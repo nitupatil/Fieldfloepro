@@ -79,12 +79,6 @@
     .secure-note svg{width:13px;height:13px;color:#18a979}
     .bottom-note{border-top:1px solid #edf0f5;margin-top:34px;padding-top:21px;text-align:center;color:#a0aabc;font-size:10px;line-height:1.7}
     .bottom-note strong{color:#65728a;font-weight:600}
-    .recovery{display:none}
-    .recovery.active{display:block}
-    .login-form.hidden{display:none}
-    .recovery .intro{margin-bottom:20px}
-    .back-link{display:inline-flex;align-items:center;gap:7px;color:#68758b;text-decoration:none;font-size:11px;font-weight:600;margin-top:18px}
-    .back-link:hover{color:var(--blue)}
     .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
     @media(max-width:900px){body{padding:20px}.shell{min-height:640px}.brand-panel{padding:38px 35px}.form-panel{padding:48px 38px}.brand-copy h1{font-size:38px}}
@@ -160,7 +154,7 @@
               </div>
             </div>
             <div class="field">
-              <div class="field-head"><label for="password">Password</label><a class="forgot" href="#" id="forgotLink">Password help?</a></div>
+              <div class="field-head"><label for="password">Password</label></div>
               <div class="input-wrap">
                 <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
                 <button class="show-password" type="button" id="togglePassword" aria-label="Show password">
@@ -170,33 +164,10 @@
             </div>
             <button class="submit" id="loginButton" type="submit"><span>Sign in securely</span><span class="arrow">→</span></button>
           </form>
-          <div style="text-align:center;margin-top:17px;font-size:11px;color:#8793a7">Employee account? Contact your administrator for access.<br><a href="EmployeeSetup.html" style="display:inline-block;margin-top:9px;color:#4268f5;font-weight:700;text-decoration:none">Administrator · Manage employee accounts →</a></div>
+          <div style="text-align:center;margin-top:17px;font-size:11px;color:#8793a7">Employee account? Contact your administrator for login credentials.</div>
           <div class="secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Your connection is encrypted and secure</div>
         </div>
 
-        <div class="recovery" id="recoveryView">
-          <div class="form-kicker">Account recovery</div>
-          <h2 id="recoveryTitle">Set up your password</h2>
-          <p class="intro" id="recoveryIntro">Enter your registered work email. We’ll send a secure one-time setup link so you can create your password.</p>
-          <div class="message" id="recoveryMessage" role="alert" aria-live="polite"></div>
-          <form id="recoveryForm" novalidate>
-            <div class="field"><div class="field-head"><label for="recoveryEmail">Work email</label></div><input id="recoveryEmail" type="email" autocomplete="email" placeholder="name@company.com" required></div>
-            <button class="submit" id="recoveryButton" type="submit"><span>Send secure link</span><span class="arrow">→</span></button>
-          </form>
-          <a class="back-link" href="#" id="backToLogin">← Back to sign in</a>
-        </div>
-
-        <div class="recovery" id="newPasswordView">
-          <div class="form-kicker">Secure your account</div>
-          <h2>Create a new password</h2>
-          <p class="intro">Choose a strong password with at least 8 characters.</p>
-          <div class="message" id="newPasswordMessage" role="alert" aria-live="polite"></div>
-          <form id="newPasswordForm" novalidate>
-            <div class="field"><div class="field-head"><label for="newPassword">New password</label></div><input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8"></div>
-            <div class="field"><div class="field-head"><label for="confirmPassword">Confirm password</label></div><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" required minlength="8"></div>
-            <button class="submit" id="newPasswordButton" type="submit"><span>Update password</span><span class="arrow">→</span></button>
-          </form>
-        </div>
         <div class="bottom-note"><strong>Need access?</strong> Contact your Fieldflow administrator.<br>Authorised team members only.</div>
       </div>
     </section>
@@ -237,10 +208,6 @@
       if (trimmed.startsWith('+') && digits.length >= 8 && digits.length <= 15) return '+' + digits;
       return null;
     }
-    let recoveryMode = 'setup';
-    function safeDestination(role) {
-      return ['delivery_boy','delivery_staff'].includes(String(role || '').toLowerCase()) ? 'Delivery.html' : 'Dashboard.html';
-    }
     async function routeAuthenticatedUser(user) {
       const { data: profile, error } = await supabaseClient
         .from('profiles')
@@ -256,15 +223,17 @@
         await supabaseClient.auth.signOut();
         throw new Error('Your account is inactive. Please contact your administrator.');
       }
-      if (user.user_metadata?.password_initialized !== true) {
-        $('loginView').classList.add('hidden');
-        $('recoveryView').classList.remove('active');
-        $('newPasswordView').classList.add('active');
-        $('newPasswordView').querySelector('h2').textContent = 'Set your password';
-        $('newPasswordView').querySelector('.intro').textContent = 'Your administrator created a temporary password. Choose a new password to secure your account.';
+      const role = String(profile.role || '').toLowerCase();
+      if (role === 'admin') {
+        window.location.replace('Dashboard.html');
         return;
       }
-      window.location.replace(safeDestination(profile.role));
+      if (role === 'delivery_boy' || role === 'delivery_staff') {
+        window.location.replace('Delivery.html');
+        return;
+      }
+      await supabaseClient.auth.signOut();
+      throw new Error('Your account role is not configured for Fieldflow. Please contact your administrator.');
     }
 
     $('togglePassword').addEventListener('click', () => {
@@ -304,88 +273,12 @@
       }
     });
 
-    function openRecovery(mode) {
-      recoveryMode = mode;
-      $('loginView').classList.add('hidden');
-      $('recoveryView').classList.add('active');
-      $('recoveryEmail').value = $('identity').value.includes('@') ? $('identity').value.trim() : '';
-      $('recoveryTitle').textContent = mode === 'setup' ? 'Set up your password' : 'Reset your password';
-      $('recoveryIntro').textContent = mode === 'setup'
-        ? 'Enter your registered work email. We’ll send a secure one-time setup link so you can create your password.'
-        : 'Enter the email address linked to your account. We’ll send you a secure password reset link.';
-      $('recoveryButton').innerHTML = '<span>' + (mode === 'setup' ? 'Send setup link' : 'Send reset link') + '</span><span class="arrow">→</span>';
-      clearMessage('recoveryMessage');
-    }
-    $('forgotLink').addEventListener('click', (event) => {
-      event.preventDefault();
-      showMessage('loginMessage', 'Password reset is managed by your Fieldflow administrator. Ask your administrator to set a new temporary password for your account.', 'success');
-    });
-    $('backToLogin').addEventListener('click', (event) => {
-      event.preventDefault();
-      $('recoveryView').classList.remove('active');
-      $('loginView').classList.remove('hidden');
-      clearMessage('recoveryMessage');
-    });
-
-    $('recoveryForm').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      clearMessage('recoveryMessage');
-      const email = $('recoveryEmail').value.trim().toLowerCase();
-      if (!email) return showMessage('recoveryMessage', 'Enter your registered email address.', 'error');
-      const button = $('recoveryButton');
-      setBusy(button, true, 'Send reset link');
-      try {
-        const redirectTo = window.location.origin + window.location.pathname + '?recovery=1';
-        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
-        if (error) throw error;
-        showMessage('recoveryMessage', recoveryMode === 'setup'
-          ? 'If this email belongs to an active account, a secure setup link has been sent. Open it on this device to create your password.'
-          : 'If this email is registered, a password reset link has been sent.', 'success');
-      } catch (error) {
-        showMessage('recoveryMessage', error.message || 'Could not send the reset email.', 'error');
-      } finally {
-        setBusy(button, false, recoveryMode === 'setup' ? 'Send setup link' : 'Send reset link');
-      }
-    });
-
-    $('newPasswordForm').addEventListener('submit', async (event) => {
-      event.preventDefault();
-      clearMessage('newPasswordMessage');
-      const password = $('newPassword').value;
-      const confirm = $('confirmPassword').value;
-      if (password.length < 8) return showMessage('newPasswordMessage', 'Use at least 8 characters.', 'error');
-      if (password !== confirm) return showMessage('newPasswordMessage', 'The passwords do not match.', 'error');
-      const button = $('newPasswordButton');
-      setBusy(button, true, 'Update password');
-      try {
-        const { error } = await supabaseClient.auth.updateUser({ password, data: { password_initialized: true } });
-        if (error) throw error;
-        showMessage('newPasswordMessage', 'Password created successfully. You can now sign in with it.', 'success');
-        const firstTimeLink = $('firstTimeLink'); if (firstTimeLink) firstTimeLink.style.display = 'none';
-        await supabaseClient.auth.signOut();
-        setTimeout(() => {
-          $('newPasswordView').classList.remove('active');
-          $('loginView').classList.remove('hidden');
-          $('identity').focus();
-        }, 1400);
-      } catch (error) {
-        showMessage('newPasswordMessage', error.message || 'Could not update the password.', 'error');
-      } finally {
-        setBusy(button, false, 'Update password');
-      }
-    });
-
     supabaseClient.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY') {
-        $('loginView').classList.add('hidden');
-        $('recoveryView').classList.remove('active');
-        $('newPasswordView').classList.add('active');
-      }
+
     });
 
     (async function restoreSession() {
       const params = new URLSearchParams(window.location.search);
-      if (params.get('recovery') === '1') return;
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (session) {
         try { await routeAuthenticatedUser(session.user); }
