@@ -1,1 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b35">
+  <meta name="description" content="Sign in to Fieldflow ERP to manage customers, orders, deliveries, inventory and business operations.">
+  <title>Sign in | Fieldflow ERP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#101b35;--navy-2:#172747;--blue:#4268f5;--blue-2:#6685ff;--ink:#18243b;--muted:#7d899e;--line:#e8edf5;--surface:#fff;--bg:#f4f6fb;--green:#18a979;--danger:#d94b5b;--shadow:0 24px 70px rgba(20,35,70,.12)}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink)}
+    body{min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:34px}
+    button,input{font:inherit}
+    button{cursor:pointer}
+    .shell{width:min(1120px,100%);min-height:690px;background:var(--surface);border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1.04fr .96fr;box-shadow:var(--shadow);border:1px solid rgba(226,232,243,.8)}
+    .brand-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#101b35 0%,#14264a 55%,#203e77 100%);color:#fff;padding:48px 52px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
+    .brand-panel:before,.brand-panel:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.09);border-radius:50%;z-index:-1}
+    .brand-panel:before{width:560px;height:560px;right:-250px;top:80px;box-shadow:0 0 0 45px rgba(255,255,255,.025),0 0 0 95px rgba(255,255,255,.02)}
+    .brand-panel:after{width:330px;height:330px;right:-95px;top:195px;background:radial-gradient(circle,rgba(74,115,255,.24),transparent 68%)}
+    .brand-top{display:flex;align-items:center;gap:13px}
+    .brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#7390ff,#4164ef);display:grid;place-items:center;box-shadow:0 9px 22px rgba(46,88,240,.35)}
+    .brand-mark svg{width:25px;height:25px}
+    .brand-name{font-family:Manrope,sans-serif;font-size:20px;font-weight:800;letter-spacing:.5px}
+    .brand-name span{font-weight:500;color:#aebfff}
+    .brand-copy{max-width:440px;margin:70px 0 36px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:#b8c7ff;text-transform:uppercase;letter-spacing:1.8px;font-size:10px;font-weight:700}
+    .eyebrow:before{content:"";width:20px;height:1px;background:#8099ff}
+    .brand-copy h1{font-family:Manrope,sans-serif;font-size:clamp(34px,4vw,48px);line-height:1.16;letter-spacing:-1.8px;margin:20px 0 16px;font-weight:800}
+    .brand-copy h1 em{font-style:normal;color:#8da5ff}
+    .brand-copy p{font-size:14px;line-height:1.8;color:#b4c0d7;max-width:365px;margin:0}
+    .visual{position:relative;width:min(410px,100%);height:190px;margin:0 auto 12px}
+    .visual-card{position:absolute;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);border-radius:15px;box-shadow:0 20px 50px rgba(0,0,0,.16)}
+    .visual-main{left:20px;right:22px;top:18px;height:145px;padding:17px 19px}
+    .visual-head{display:flex;justify-content:space-between;align-items:center;color:#dce5ff;font-size:10px}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:#48d6a5;display:inline-block;margin-right:5px;box-shadow:0 0 0 4px rgba(72,214,165,.13)}
+    .visual-stats{display:flex;gap:10px;margin-top:17px}
+    .visual-stat{flex:1;background:rgba(255,255,255,.07);border-radius:9px;padding:11px}
+    .visual-stat small{display:block;color:#aebbd4;font-size:9px}
+    .visual-stat strong{display:block;color:white;font:700 19px Manrope,sans-serif;margin-top:5px}
+    .visual-stat span{font-size:9px;color:#73dfb7}
+    .visual-float{width:118px;height:48px;right:-4px;bottom:0;padding:9px 12px;display:flex;align-items:center;gap:9px}
+    .float-icon{width:28px;height:28px;border-radius:9px;background:rgba(105,139,255,.3);display:grid;place-items:center;color:#dce5ff}
+    .visual-float strong{display:block;font-size:10px}.visual-float small{font-size:8px;color:#b9c7e2}
+    .brand-foot{font-size:11px;color:#8f9fbd;display:flex;justify-content:space-between;gap:10px}
+    .brand-foot span:last-child{color:#b8c7ff}
+    .form-panel{padding:64px 68px;display:flex;flex-direction:column;justify-content:center;background:#fff}
+    .mobile-brand{display:none}
+    .form-wrap{width:100%;max-width:370px;margin:0 auto}
+    .form-kicker{font-size:11px;color:var(--blue);font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:12px}
+    .form-wrap h2{font:800 30px/1.2 Manrope,sans-serif;letter-spacing:-1px;margin:0 0 9px;color:#17243d}
+    .intro{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 31px}
+    .field{margin-bottom:19px}
+    .field-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
+    label{font-size:12px;font-weight:700;color:#34415a}
+    .field input{width:100%;height:52px;border:1px solid #e3e8f1;border-radius:11px;background:#fbfcfe;padding:0 15px;color:#17243d;outline:none;font-size:13px;transition:.2s}
+    .field input::placeholder{color:#aab3c2}
+    .field input:focus{border-color:#7790ff;box-shadow:0 0 0 4px rgba(66,104,245,.09);background:#fff}
+    .input-wrap{position:relative}
+    .input-wrap input{padding-right:48px}
+    .input-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#9aa6b9;display:grid;place-items:center;pointer-events:none}
+    .input-icon svg{width:17px;height:17px}
+    .show-password{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#8490a5;padding:7px;display:grid;place-items:center}
+    .show-password svg{width:17px;height:17px}
+    .forgot{font-size:11px;color:var(--blue);font-weight:700;text-decoration:none}
+    .forgot:hover{text-decoration:underline}
+    .submit{height:53px;width:100%;border:0;border-radius:11px;color:#fff;font-weight:700;font-size:13px;background:linear-gradient(110deg,#4268f5,#5579ff);box-shadow:0 9px 18px rgba(66,104,245,.22);transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:7px}
+    .submit:hover{transform:translateY(-1px);box-shadow:0 13px 22px rgba(66,104,245,.28)}
+    .submit:disabled{opacity:.7;cursor:wait;transform:none}
+    .arrow{font-size:18px;font-weight:400;line-height:0}
+    .message{display:none;margin:0 0 17px;padding:11px 13px;border-radius:9px;font-size:11px;line-height:1.5}
+    .message.show{display:block}
+    .message.error{background:#fff1f2;color:#b93445;border:1px solid #ffd9de}
+    .message.success{background:#ecfbf5;color:#087b55;border:1px solid #c9f2e2}
+    .secure-note{display:flex;justify-content:center;align-items:center;gap:7px;color:#9aa5b6;font-size:10px;margin-top:23px}
+    .secure-note svg{width:13px;height:13px;color:#18a979}
+    .bottom-note{border-top:1px solid #edf0f5;margin-top:34px;padding-top:21px;text-align:center;color:#a0aabc;font-size:10px;line-height:1.7}
+    .bottom-note strong{color:#65728a;font-weight:600}
+    .recovery{display:none}
+    .recovery.active{display:block}
+    .login-form.hidden{display:none}
+    .recovery .intro{margin-bottom:20px}
+    .back-link{display:inline-flex;align-items:center;gap:7px;color:#68758b;text-decoration:none;font-size:11px;font-weight:600;margin-top:18px}
+    .back-link:hover{color:var(--blue)}
+    .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @media(max-width:900px){body{padding:20px}.shell{min-height:640px}.brand-panel{padding:38px 35px}.form-panel{padding:48px 38px}.brand-copy h1{font-size:38px}}
+    @media(max-width:680px){
+      html,body{min-height:100%;background:#fff}
+      body{padding:0;display:block}
+      .shell{width:100%;min-height:100svh;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;background:#fff}
+      .brand-panel{min-height:245px;padding:24px 25px 30px;border-radius:0 0 27px 27px;justify-content:flex-start}
+      .brand-panel:before{width:360px;height:360px;right:-195px;top:35px;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 60px rgba(255,255,255,.02)}
+      .brand-panel:after{width:210px;height:210px;right:-70px;top:70px}
+      .brand-top{gap:10px}.brand-mark{width:38px;height:38px;border-radius:12px}.brand-mark svg{width:22px;height:22px}.brand-name{font-size:17px}
+      .brand-copy{margin:30px 0 0;max-width:310px}
+      .brand-copy .eyebrow{font-size:9px;letter-spacing:1.4px}
+      .brand-copy h1{font-size:28px;line-height:1.16;letter-spacing:-1px;margin:12px 0 7px;max-width:285px}
+      .brand-copy p{font-size:11px;line-height:1.5;max-width:280px;color:#c0cbe0}
+      .visual,.brand-foot{display:none}
+      .form-panel{padding:32px 25px 26px;flex:1;justify-content:flex-start}
+      .form-wrap{max-width:440px}
+      .form-kicker{font-size:10px;margin-bottom:9px}
+      .form-wrap h2{font-size:26px}
+      .intro{font-size:12px;margin-bottom:24px}
+      .field{margin-bottom:17px}
+      .field input{height:54px;font-size:14px}
+      .submit{height:55px;margin-top:8px;font-size:14px}
+      .secure-note{margin-top:20px}
+      .bottom-note{margin-top:auto;padding-top:22px;font-size:10px}
+    }
+    @media(max-width:360px){.brand-panel{min-height:230px;padding-left:20px;padding-right:20px}.form-panel{padding-left:20px;padding-right:20px}.brand-copy h1{font-size:25px}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <section class="brand-panel" aria-label="Fieldflow introduction">
+      <div class="brand-top">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="brand-name">FIELD<span>FLOW</span></div>
+      </div>
+      <div class="brand-copy">
+        <div class="eyebrow">Business operations, simplified</div>
+        <h1>Everything in sync.<br><em>Every day.</em></h1>
+        <p>Your business command centre for orders, customers, inventory, deliveries and accounts — all in one place.</p>
+      </div>
+      <div class="visual" aria-hidden="true">
+        <div class="visual-card visual-main">
+          <div class="visual-head"><span>Operations overview</span><span><i class="live-dot"></i>Live workspace</span></div>
+          <div class="visual-stats">
+            <div class="visual-stat"><small>Orders today</small><strong>128</strong><span>↑ On track</span></div>
+            <div class="visual-stat"><small>Deliveries</small><strong>94</strong><span>↑ Updated live</span></div>
+            <div class="visual-stat"><small>Collections</small><strong>₹18.4k</strong><span>↑ This week</span></div>
+          </div>
+        </div>
+        <div class="visual-card visual-float"><div class="float-icon">↗</div><div><strong>All systems go</strong><small>Workspace connected</small></div></div>
+      </div>
+      <div class="brand-foot"><span>© <span id="year">2026</span> Fieldflow</span><span>Built for better business</span></div>
+    </section>
 
+    <section class="form-panel">
+      <div class="form-wrap">
+        <div class="login-form" id="loginView">
+          <div class="form-kicker">Welcome back</div>
+          <h2>Sign in to Fieldflow</h2>
+          <p class="intro">Enter your work credentials to access your workspace.</p>
+          <div class="message" id="loginMessage" role="alert" aria-live="polite"></div>
+          <form id="loginForm" novalidate>
+            <div class="field">
+              <div class="field-head"><label for="identity">Email or mobile number</label></div>
+              <div class="input-wrap">
+                <input id="identity" name="identity" type="text" autocomplete="username" placeholder="Enter your email or mobile" required>
+                <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.1-5 7-5s6.3 1.7 7 5"/></svg></span>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-head"><label for="password">Password</label><a class="forgot" href="#" id="forgotLink">Forgot password?</a></div>
+              <div class="input-wrap">
+                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                <button class="show-password" type="button" id="togglePassword" aria-label="Show password">
+                  <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                </button>
+              </div>
+            </div>
+            <button class="submit" id="loginButton" type="submit"><span>Sign in securely</span><span class="arrow">→</span></button>
+          </form>
+          <div style="text-align:center;margin-top:17px;font-size:11px;color:#8793a7">First time here? <a href="#" id="firstTimeLink" style="color:#4268f5;font-weight:700;text-decoration:none">Set up your password</a></div>
+          <div class="secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Your connection is encrypted and secure</div>
+        </div>
+
+        <div class="recovery" id="recoveryView">
+          <div class="form-kicker">Account recovery</div>
+          <h2 id="recoveryTitle">Set up your password</h2>
+          <p class="intro" id="recoveryIntro">Enter your registered work email. We’ll send a secure one-time setup link so you can create your password.</p>
+          <div class="message" id="recoveryMessage" role="alert" aria-live="polite"></div>
+          <form id="recoveryForm" novalidate>
+            <div class="field"><div class="field-head"><label for="recoveryEmail">Work email</label></div><input id="recoveryEmail" type="email" autocomplete="email" placeholder="name@company.com" required></div>
+            <button class="submit" id="recoveryButton" type="submit"><span>Send secure link</span><span class="arrow">→</span></button>
+          </form>
+          <a class="back-link" href="#" id="backToLogin">← Back to sign in</a>
+        </div>
+
+        <div class="recovery" id="newPasswordView">
+          <div class="form-kicker">Secure your account</div>
+          <h2>Create a new password</h2>
+          <p class="intro">Choose a strong password with at least 8 characters.</p>
+          <div class="message" id="newPasswordMessage" role="alert" aria-live="polite"></div>
+          <form id="newPasswordForm" novalidate>
+            <div class="field"><div class="field-head"><label for="newPassword">New password</label></div><input id="newPassword" type="password" autocomplete="new-password" placeholder="At least 8 characters" required minlength="8"></div>
+            <div class="field"><div class="field-head"><label for="confirmPassword">Confirm password</label></div><input id="confirmPassword" type="password" autocomplete="new-password" placeholder="Re-enter your password" required minlength="8"></div>
+            <button class="submit" id="newPasswordButton" type="submit"><span>Update password</span><span class="arrow">→</span></button>
+          </form>
+        </div>
+        <div class="bottom-note"><strong>Need access?</strong> Contact your Fieldflow administrator.<br>Authorised team members only.</div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    // Public browser configuration only. Never place a service_role key in this file.
+    const SUPABASE_URL = 'https://pldwrbjolcytodqedrqc.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+
+    const $ = (id) => document.getElementById(id);
+    $('year').textContent = new Date().getFullYear();
+
+    function showMessage(id, text, type) {
+      const node = $(id);
+      node.textContent = text;
+      node.className = 'message show ' + type;
+    }
+    function clearMessage(id) {
+      const node = $(id);
+      node.textContent = '';
+      node.className = 'message';
+    }
+    function setBusy(button, busy, label) {
+      button.disabled = busy;
+      button.innerHTML = busy ? '<span class="spinner"></span><span>Please wait…</span>' : '<span>' + label + '</span><span class="arrow">→</span>';
+    }
+    function normalizePhone(value) {
+      const trimmed = value.trim();
+      if (trimmed.includes('@')) return null;
+      const digits = trimmed.replace(/[^\d]/g, '');
+      if (digits.length === 10) return '+91' + digits;
+      if (digits.length === 12 && digits.startsWith('91')) return '+' + digits;
+      if (trimmed.startsWith('+') && digits.length >= 8 && digits.length <= 15) return '+' + digits;
+      return null;
+    }
+    let recoveryMode = 'setup';
+    function safeDestination(role) {
+      return ['delivery_boy','delivery_staff'].includes(String(role || '').toLowerCase()) ? 'Delivery.html' : 'Dashboard.html';
+    }
+    async function routeAuthenticatedUser(user) {
+      const { data: profile, error } = await supabaseClient
+        .from('profiles')
+        .select('id, full_name, role, is_active')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (error || !profile) {
+        await supabaseClient.auth.signOut();
+        throw new Error('Your employee profile could not be verified. Please contact your administrator.');
+      }
+      if (profile.is_active !== true) {
+        await supabaseClient.auth.signOut();
+        throw new Error('Your account is inactive. Please contact your administrator.');
+      }
+      if (user.user_metadata?.password_initialized !== true) {
+        await supabaseClient.auth.updateUser({ data: { password_initialized: true } }).catch(() => {});
+      }
+      $('firstTimeLink').style.display = 'none';
+      window.location.replace(safeDestination(profile.role));
+    }
+
+    $('togglePassword').addEventListener('click', () => {
+      const input = $('password');
+      const reveal = input.type === 'password';
+      input.type = reveal ? 'text' : 'password';
+      $('togglePassword').setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+    });
+
+    $('loginForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearMessage('loginMessage');
+      const identity = $('identity').value.trim();
+      const password = $('password').value;
+      if (!identity || !password) {
+        showMessage('loginMessage', 'Enter your email or mobile number and password.', 'error');
+        return;
+      }
+
+      const button = $('loginButton');
+      setBusy(button, true, 'Sign in securely');
+      try {
+        let credentials;
+        if (identity.includes('@')) {
+          credentials = { email: identity.toLowerCase(), password };
+        } else {
+          const phone = normalizePhone(identity);
+          if (!phone) throw new Error('Enter a valid email or 10-digit Indian mobile number.');
+          credentials = { phone, password };
+        }
+        const { data, error } = await supabaseClient.auth.signInWithPassword(credentials);
+        if (error) throw error;
+        await routeAuthenticatedUser(data.user);
+      } catch (error) {
+        showMessage('loginMessage', error.message || 'Unable to sign in. Please try again.', 'error');
+        setBusy(button, false, 'Sign in securely');
+      }
+    });
+
+    function openRecovery(mode) {
+      recoveryMode = mode;
+      $('loginView').classList.add('hidden');
+      $('recoveryView').classList.add('active');
+      $('recoveryEmail').value = $('identity').value.includes('@') ? $('identity').value.trim() : '';
+      $('recoveryTitle').textContent = mode === 'setup' ? 'Set up your password' : 'Reset your password';
+      $('recoveryIntro').textContent = mode === 'setup'
+        ? 'Enter your registered work email. We’ll send a secure one-time setup link so you can create your password.'
+        : 'Enter the email address linked to your account. We’ll send you a secure password reset link.';
+      $('recoveryButton').innerHTML = '<span>' + (mode === 'setup' ? 'Send setup link' : 'Send reset link') + '</span><span class="arrow">→</span>';
+      clearMessage('recoveryMessage');
+    }
+    $('forgotLink').addEventListener('click', (event) => {
+      event.preventDefault();
+      openRecovery('reset');
+    });
+    $('firstTimeLink').addEventListener('click', (event) => {
+      event.preventDefault();
+      openRecovery('setup');
+    });
+    $('backToLogin').addEventListener('click', (event) => {
+      event.preventDefault();
+      $('recoveryView').classList.remove('active');
+      $('loginView').classList.remove('hidden');
+      clearMessage('recoveryMessage');
+    });
+
+    $('recoveryForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearMessage('recoveryMessage');
+      const email = $('recoveryEmail').value.trim().toLowerCase();
+      if (!email) return showMessage('recoveryMessage', 'Enter your registered email address.', 'error');
+      const button = $('recoveryButton');
+      setBusy(button, true, 'Send reset link');
+      try {
+        const redirectTo = window.location.origin + window.location.pathname + '?recovery=1';
+        const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+        if (error) throw error;
+        showMessage('recoveryMessage', recoveryMode === 'setup'
+          ? 'If this email belongs to an active account, a secure setup link has been sent. Open it on this device to create your password.'
+          : 'If this email is registered, a password reset link has been sent.', 'success');
+      } catch (error) {
+        showMessage('recoveryMessage', error.message || 'Could not send the reset email.', 'error');
+      } finally {
+        setBusy(button, false, recoveryMode === 'setup' ? 'Send setup link' : 'Send reset link');
+      }
+    });
+
+    $('newPasswordForm').addEventListener('submit', async (event) => {
+      event.preventDefault();
+      clearMessage('newPasswordMessage');
+      const password = $('newPassword').value;
+      const confirm = $('confirmPassword').value;
+      if (password.length < 8) return showMessage('newPasswordMessage', 'Use at least 8 characters.', 'error');
+      if (password !== confirm) return showMessage('newPasswordMessage', 'The passwords do not match.', 'error');
+      const button = $('newPasswordButton');
+      setBusy(button, true, 'Update password');
+      try {
+        const { error } = await supabaseClient.auth.updateUser({ password, data: { password_initialized: true } });
+        if (error) throw error;
+        showMessage('newPasswordMessage', 'Password created successfully. You can now sign in with it.', 'success');
+        $('firstTimeLink').style.display = 'none';
+        await supabaseClient.auth.signOut();
+        setTimeout(() => {
+          $('newPasswordView').classList.remove('active');
+          $('loginView').classList.remove('hidden');
+          $('identity').focus();
+        }, 1400);
+      } catch (error) {
+        showMessage('newPasswordMessage', error.message || 'Could not update the password.', 'error');
+      } finally {
+        setBusy(button, false, 'Update password');
+      }
+    });
+
+    supabaseClient.auth.onAuthStateChange((event, session) => {
+      if (event === 'PASSWORD_RECOVERY') {
+        $('loginView').classList.add('hidden');
+        $('recoveryView').classList.remove('active');
+        $('newPasswordView').classList.add('active');
+      }
+    });
+
+    (async function restoreSession() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('recovery') === '1') return;
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      if (session) {
+        try { await routeAuthenticatedUser(session.user); }
+        catch (error) { showMessage('loginMessage', error.message, 'error'); }
+      }
+    })();
+  </script>
+</body>
+</html>
