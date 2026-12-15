@@ -257,9 +257,13 @@
         throw new Error('Your account is inactive. Please contact your administrator.');
       }
       if (user.user_metadata?.password_initialized !== true) {
-        await supabaseClient.auth.updateUser({ data: { password_initialized: true } }).catch(() => {});
+        $('loginView').classList.add('hidden');
+        $('recoveryView').classList.remove('active');
+        $('newPasswordView').classList.add('active');
+        $('newPasswordView').querySelector('h2').textContent = 'Set your password';
+        $('newPasswordView').querySelector('.intro').textContent = 'Your administrator created a temporary password. Choose a new password to secure your account.';
+        return;
       }
-      const firstTimeLink = $('firstTimeLink'); if (firstTimeLink) firstTimeLink.style.display = 'none';
       window.location.replace(safeDestination(profile.role));
     }
 
