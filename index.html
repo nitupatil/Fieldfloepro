@@ -314,11 +314,7 @@
     }
     $('forgotLink').addEventListener('click', (event) => {
       event.preventDefault();
-      openRecovery('reset');
-    });
-    $('firstTimeLink').addEventListener('click', (event) => {
-      event.preventDefault();
-      openRecovery('setup');
+      showMessage('loginMessage', 'Password reset is managed by your Fieldflow administrator. Ask your administrator to set a new temporary password for your account.', 'success');
     });
     $('backToLogin').addEventListener('click', (event) => {
       event.preventDefault();
