@@ -160,7 +160,7 @@
               </div>
             </div>
             <div class="field">
-              <div class="field-head"><label for="password">Password</label><a class="forgot" href="#" id="forgotLink">Forgot password?</a></div>
+              <div class="field-head"><label for="password">Password</label><a class="forgot" href="#" id="forgotLink">Password help?</a></div>
               <div class="input-wrap">
                 <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
                 <button class="show-password" type="button" id="togglePassword" aria-label="Show password">
@@ -170,7 +170,7 @@
             </div>
             <button class="submit" id="loginButton" type="submit"><span>Sign in securely</span><span class="arrow">→</span></button>
           </form>
-          <div style="text-align:center;margin-top:17px;font-size:11px;color:#8793a7">First time here? <a href="#" id="firstTimeLink" style="color:#4268f5;font-weight:700;text-decoration:none">Set up your password</a></div>
+          <div style="text-align:center;margin-top:17px;font-size:11px;color:#8793a7">Employee account? Contact your administrator for access.<br><a href="EmployeeSetup.html" style="display:inline-block;margin-top:9px;color:#4268f5;font-weight:700;text-decoration:none">Administrator · Manage employee accounts →</a></div>
           <div class="secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Your connection is encrypted and secure</div>
         </div>
 
@@ -259,7 +259,7 @@
       if (user.user_metadata?.password_initialized !== true) {
         await supabaseClient.auth.updateUser({ data: { password_initialized: true } }).catch(() => {});
       }
-      $('firstTimeLink').style.display = 'none';
+      const firstTimeLink = $('firstTimeLink'); if (firstTimeLink) firstTimeLink.style.display = 'none';
       window.location.replace(safeDestination(profile.role));
     }
 
@@ -361,7 +361,7 @@
         const { error } = await supabaseClient.auth.updateUser({ password, data: { password_initialized: true } });
         if (error) throw error;
         showMessage('newPasswordMessage', 'Password created successfully. You can now sign in with it.', 'success');
-        $('firstTimeLink').style.display = 'none';
+        const firstTimeLink = $('firstTimeLink'); if (firstTimeLink) firstTimeLink.style.display = 'none';
         await supabaseClient.auth.signOut();
         setTimeout(() => {
           $('newPasswordView').classList.remove('active');
