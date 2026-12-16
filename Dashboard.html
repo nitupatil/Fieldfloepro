@@ -44,7 +44,7 @@
 <main class="main" id="main">
 <header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="crumb">Workspace <span style="padding:0 7px;color:#c3cad6">/</span> <strong>Overview</strong></div></div><div class="top-actions"><select class="date-select" id="dateRange" aria-label="Dashboard date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="month" selected>This month</option><option value="custom">Custom range</option></select><button class="icon-btn" id="refreshBtn" title="Refresh dashboard" aria-label="Refresh dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button></div></header>
 <div class="content">
-<div class="notice" id="dataNotice">Dashboard layout is ready. Live business figures will appear after the secure Fieldflow data API is connected to the MySQL source of truth. No sample figures are being displayed.</div>
+<div class="notice" id="dataNotice" role="status">Connecting to live Aquanic data…</div>
 <section class="welcome"><div><div class="eyebrow">Business overview</div><h1>Good day, <span id="greetingName">Administrator</span></h1><p>Here’s what’s happening across your Aquanic workspace.</p></div><div class="welcome-actions"><button class="btn" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>Export overview</button><a class="btn primary" href="Orders.html" style="text-decoration:none;display:inline-flex;align-items:center"><span style="font-size:15px">＋</span> New order</a></div></section>
 <div class="section-head"><h2>Performance snapshot</h2><span id="rangeLabel">For this month</span></div>
 <section class="kpis" aria-label="Business performance indicators">
@@ -58,11 +58,11 @@
 <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total expenses</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4zM8 9h8m-8 4h5"/><path d="m16 16 2 2 3-4"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Recorded expenses · <em>Awaiting data</em></div></article>
 </section>
 <div class="dashboard-grid">
-<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Sales overview</h2><div class="panel-sub">Revenue trend for the selected period</div></div><button class="panel-action" data-module="Reports">View report ↗</button></div><div class="chart-empty"><div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 19V5m0 14h18M7 15v-4m5 4V7m5 8V9"/></svg></div><strong>Sales data will appear here</strong><p>Connect the secure reporting API to see daily sales, collections and revenue trends.</p></div></section>
-<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Orders by status</h2><div class="panel-sub">Current order pipeline</div></div><a class="panel-action" href="Orders.html" style="text-decoration:none">All orders ↗</a></div><div class="status-list"><div class="status-row"><span class="status-name">New / pending</span><strong class="status-value">—</strong><div class="status-track"><span></span></div></div><div class="status-row"><span class="status-name">Confirmed</span><strong class="status-value">—</strong><div class="status-track"><span></span></div></div><div class="status-row"><span class="status-name">Assigned</span><strong class="status-value">—</strong><div class="status-track"><span></span></div></div><div class="status-row"><span class="status-name">Out for delivery</span><strong class="status-value">—</strong><div class="status-track"><span></span></div></div><div class="status-row"><span class="status-name">Delivered</span><strong class="status-value">—</strong><div class="status-track"><span></span></div></div></div></section>
+<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Sales overview</h2><div class="panel-sub">Revenue trend for the selected period</div></div><button class="panel-action" data-module="Reports">View report ↗</button></div><div id="salesChart" class="chart-empty"><div class="empty-icon">↗</div><strong>Loading sales data…</strong><p>Sales trend will appear here.</p></div></section>
+<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Orders by status</h2><div class="panel-sub">Current order pipeline</div></div><a class="panel-action" href="Orders.html" style="text-decoration:none">All orders ↗</a></div><div class="status-list" id="statusList"><div class="table-empty">Loading order pipeline…</div></div></section>
 </div>
 <div class="bottom-grid">
-<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recent orders</h2><div class="panel-sub">Latest customer orders across Aquanic</div></div><a class="panel-action" href="Orders.html" style="text-decoration:none">View all ↗</a></div><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td colspan="5" class="table-empty">No order records to display yet. Connect the business data API to load orders.</td></tr></tbody></table></div></section>
+<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recent orders</h2><div class="panel-sub">Latest customer orders across Aquanic</div></div><a class="panel-action" href="Orders.html" style="text-decoration:none">View all ↗</a></div><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody id="recentOrders"><tr><td colspan="5" class="table-empty">Loading recent orders…</td></tr></tbody></table></div></section>
 <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Quick actions</h2><div class="panel-sub">Common workspace tasks</div></div></div><div class="quick-grid"><button class="quick" data-module="Create order"><span class="quick-icon">＋</span><span><strong>Create an order</strong><small>Record a customer order</small></span></button><button class="quick" data-module="Point of sale"><span class="quick-icon">▣</span><span><strong>Open POS</strong><small>Create a walk-in sale</small></span></button><button class="quick" data-module="Add customer"><span class="quick-icon">＋</span><span><strong>Add customer</strong><small>Save a new customer</small></span></button><button class="quick" data-module="Record expense"><span class="quick-icon">₹</span><span><strong>Record expense</strong><small>Track business spending</small></span></button></div></section>
 </div>
 </div>
@@ -75,8 +75,22 @@ const SUPABASE_URL='https://pldwrbjolcytodqedrqc.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-function toast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),2800)}
+let currentProfile=null,lastDashboardData=null,customDates=null,loading=false;
+function toast(message){const node=$('toast');node.textContent=message;node.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>node.classList.remove('show'),3000)}
 function initials(name){return String(name||'Admin').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
+function money(value){return '₹'+Number(value||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
+function periodBounds(){
+ const now=new Date(),today=localDate(now),key=$('dateRange').value;let from,to=today;
+ if(key==='today')from=today;
+ else if(key==='yesterday'){const d=new Date(now);d.setDate(d.getDate()-1);from=to=localDate(d)}
+ else if(key==='week'){const d=new Date(now);d.setDate(d.getDate()-((d.getDay()+6)%7));from=localDate(d)}
+ else if(key==='month')from=today.slice(0,7)+'-01';
+ else if(key==='custom'&&customDates){from=customDates.from;to=customDates.to}
+ else if(key==='custom')return null;
+ return {from,to};
+}
+function dateLabel(b){return b.from===b.to?'For '+b.from:'For '+b.from+' to '+b.to}
 async function boot(){
  const {data:{session},error:sessionError}=await sb.auth.getSession();
  if(sessionError||!session){location.replace('index.html');return}
@@ -85,23 +99,72 @@ async function boot(){
  const role=String(profile.role||'').toLowerCase();
  if(role==='delivery_boy'||role==='delivery_staff'){location.replace('Delivery.html');return}
  if(role!=='admin'){await sb.auth.signOut();location.replace('index.html');return}
+ currentProfile=profile;
  const name=profile.full_name||session.user.email?.split('@')[0]||'Administrator';
  $('userName').textContent=name;$('greetingName').textContent=name.split(/\s+/)[0];$('avatar').textContent=initials(name);
+ await loadDashboard();
+}
+function setKpi(index,value,foot){const card=document.querySelectorAll('.kpi')[index];if(!card)return;card.querySelector('.kpi-value').textContent=value;const f=card.querySelector('.kpi-foot');if(f&&foot)f.innerHTML=foot}
+function showNotice(message,isError=false){const n=$('dataNotice');n.textContent=message;n.classList.add('show');n.style.borderColor=isError?'#f0c6cc':'';n.style.background=isError?'#fff3f4':'';n.style.color=isError?'#a63748':''}
+function statusKey(s){return String(s||'').toLowerCase().replace(/[ -]+/g,'_')}
+function renderStatuses(rows){
+ const labels=[['pending','New / pending'],['confirmed','Confirmed'],['assigned','Assigned'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
+ const counts={};rows.forEach(o=>{const k=statusKey(o.order_status);counts[k]=(counts[k]||0)+1});
+ const max=Math.max(1,...labels.map(([k])=>counts[k]||0));
+ $('statusList').innerHTML=labels.map(([k,label])=>'<div class="status-row"><span class="status-name">'+label+'</span><strong class="status-value">'+(counts[k]||0)+'</strong><div class="status-track"><span style="width:'+Math.round((counts[k]||0)/max*100)+'%;background:'+(k==='delivered'?'#13a77a':k==='out_for_delivery'?'#4268f5':'#9eadd0')+'"></span></div></div>').join('');
+}
+function renderChart(rows,bounds){
+ const node=$('salesChart');const days={};rows.forEach(o=>{const d=String(o.order_date||'').slice(0,10);if(d)days[d]=(days[d]||0)+Number(o.total_amount||0)});
+ let keys=Object.keys(days).sort();
+ if(!keys.length){node.innerHTML='<div class="empty-icon">↗</div><strong>No sales in this period</strong><p>Orders recorded in the selected date range will appear here.</p>';return}
+ if(keys.length>14){const buckets={};keys.forEach(k=>{const wk=k.slice(0,7);buckets[wk]=(buckets[wk]||0)+days[k]});keys=Object.keys(buckets).sort();Object.keys(days).forEach(k=>delete days[k]);Object.assign(days,buckets)}
+ const max=Math.max(1,...keys.map(k=>days[k]||0));
+ node.className='chart-empty';node.style.height='205px';node.style.display='flex';node.style.flexDirection='row';node.style.alignItems='end';node.style.justifyContent='space-around';node.style.gap='7px';node.style.padding='20px 18px 26px';
+ node.innerHTML=keys.map(k=>'<div title="'+k+': '+money(days[k])+'" style="flex:1;max-width:48px;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px"><div style="width:100%;height:'+Math.max(4,days[k]/max*100)+'%;background:linear-gradient(180deg,#6685ff,#4268f5);border-radius:6px 6px 2px 2px;min-height:4px"></div><small style="font-size:8px;color:#8995a9;white-space:nowrap">'+(k.length===7?k.slice(5):k.slice(5))+'</small></div>').join('');
+}
+async function loadDashboard(){
+ if(loading)return;loading=true;$('refreshBtn').disabled=true;
+ try{
+  const bounds=periodBounds();if(!bounds){showNotice('Choose a custom date range to load the dashboard.');return}
+  const fromIso=bounds.from+'T00:00:00+05:30',toDate=new Date(bounds.to+'T00:00:00+05:30');toDate.setDate(toDate.getDate()+1);const toIso=toDate.toISOString();
+  $('rangeLabel').textContent=dateLabel(bounds);
+  const [ordersRes,customersRes,activeRes,allOrdersRes]=await Promise.all([
+   sb.from('orders').select('order_id,customer_id,order_date,total_amount,amount_received,order_status,payment_status').gte('order_date',fromIso).lt('order_date',toIso).order('order_date',{ascending:false}).limit(5000),
+   sb.from('customers').select('customer_id',{count:'exact',head:true}),
+   sb.from('customers').select('customer_id',{count:'exact',head:true}).eq('status','active'),
+   sb.from('orders').select('total_amount,amount_received').limit(10000)
+  ]);
+  for(const [name,res] of [['orders',ordersRes],['customers',customersRes],['active customers',activeRes],['outstanding balances',allOrdersRes]])if(res.error)throw new Error(name+': '+res.error.message);
+  const orders=ordersRes.data||[],allOrders=allOrdersRes.data||[];
+  const sales=orders.reduce((s,o)=>s+Number(o.total_amount||0),0),collections=orders.reduce((s,o)=>s+Number(o.amount_received||0),0);
+  const outstanding=allOrders.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
+  const pending=orders.filter(o=>['pending','confirmed','assigned','out_for_delivery'].includes(statusKey(o.order_status))).length;
+  setKpi(0,money(sales),'Order value · <em>'+orders.length+' orders in period</em>');
+  setKpi(1,orders.length.toLocaleString('en-IN'),'Orders placed · <em>Selected period</em>');
+  setKpi(2,Number(customersRes.count||0).toLocaleString('en-IN'),'All customer accounts · <em>Live count</em>');
+  setKpi(3,Number(activeRes.count||0).toLocaleString('en-IN'),'Active customer accounts · <em>Live count</em>');
+  setKpi(4,pending.toLocaleString('en-IN'),'Awaiting delivery · <em>Selected period</em>');
+  setKpi(5,money(collections),'Payments received · <em>Selected period</em>');
+  setKpi(6,money(outstanding),'Receivables · <em>All outstanding orders</em>');
+  setKpi(7,'—','Expense ledger · <em>Not configured yet</em>');
+  renderStatuses(orders);renderChart(orders,bounds);
+  const recent=orders.slice(0,8),ids=[...new Set(recent.map(o=>o.customer_id).filter(Boolean))];let customerMap={};
+  if(ids.length){const {data,error}=await sb.from('customers').select('customer_id,customer_name').in('customer_id',ids);if(error)throw new Error('Recent order customers: '+error.message);(data||[]).forEach(x=>customerMap[x.customer_id]=x.customer_name)}
+  $('recentOrders').innerHTML=recent.length?recent.map(o=>'<tr><td><strong>#'+o.order_id+'</strong></td><td>'+String(customerMap[o.customer_id]||'Customer').replace(/[&<>"]/g,'')+'</td><td>'+new Date(o.order_date).toLocaleDateString('en-IN')+'</td><td><strong>'+money(o.total_amount)+'</strong></td><td>'+String(o.order_status||'—').replace(/_/g,' ')+'</td></tr>').join(''):'<tr><td colspan="5" class="table-empty">No orders found for this period.</td></tr>';
+  lastDashboardData={bounds,orders,customers:Number(customersRes.count||0),active:Number(activeRes.count||0),sales,collections,outstanding};
+  $('exportBtn').disabled=false;showNotice('Live data connected · Updated '+new Date().toLocaleTimeString('en-IN')+'. Expense tracking is not yet available because no expenses table is configured.');
+ }catch(e){console.error('Dashboard load failed:',e);showNotice('Could not load dashboard data: '+e.message,true);toast('Dashboard data could not be refreshed.')}
+ finally{loading=false;$('refreshBtn').disabled=false}
 }
 const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
-$('menuBtn').addEventListener('click',()=>{
- if(window.innerWidth<=820){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}
- else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}
-});
+$('menuBtn').addEventListener('click',()=>{if(window.innerWidth<=820){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}});
 overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
-const rangeNames={today:'Today',yesterday:'Yesterday',week:'This week',month:'This month',custom:'Custom range'};
-$('dateRange').addEventListener('change',e=>{const v=e.target.value;$('rangeLabel').textContent='For '+(rangeNames[v]||'selected period');if(v==='custom')toast('Custom date filtering will be enabled with the reporting API.')});
-$('refreshBtn').addEventListener('click',()=>toast('Dashboard layout refreshed. Live data API is not connected yet.'));
-/* Order actions now navigate to Orders.html. */
-$('exportBtn').addEventListener('click',()=>toast('Export will be available when live dashboard data is connected.'));
-$('helpBtn').addEventListener('click',()=>toast('Fieldflow brings orders, customers, deliveries, inventory and accounts into one workspace.'));
-document.querySelectorAll('[data-module]').forEach(node=>node.addEventListener('click',()=>{const module=node.dataset.module;if(module==='Overview')return;toast(module+' module is not connected yet. It will be added in the next build phase.');}));
+$('dateRange').addEventListener('change',async e=>{if(e.target.value==='custom'){const from=prompt('Start date (YYYY-MM-DD)');if(!from||!/^\d{4}-\d{2}-\d{2}$/.test(from)){e.target.value='month';return}const to=prompt('End date (YYYY-MM-DD)',localDate(new Date()));if(!to||!/^\d{4}-\d{2}-\d{2}$/.test(to)||to<from){toast('Please enter a valid date range.');e.target.value='month';return}customDates={from,to}}await loadDashboard()});
+$('refreshBtn').addEventListener('click',loadDashboard);
+$('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Total sales',d.sales],['Total orders',d.orders.length],['Total customers',d.customers],['Active customers',d.active],['Total collections',d.collections],['Outstanding payments',d.outstanding],['Total expenses','Not configured']];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
+$('helpBtn').addEventListener('click',()=>toast('Overview is now reading live orders and customer records from Supabase.'));
+document.querySelectorAll('[data-module]').forEach(node=>node.addEventListener('click',()=>{const module=node.dataset.module;if(module==='Point of sale'){location.href='POS.html';return}if(module==='Create order'){location.href='POS.html';return}if(module==='Add customer'){location.href='Customers.html';return}toast(module+' module is not connected yet.')}));
 window.addEventListener('resize',()=>{if(window.innerWidth>820){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
 boot();
 </script>
