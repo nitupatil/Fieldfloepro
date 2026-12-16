@@ -49,6 +49,34 @@ html,body{min-height:100%;font-size:14px}
 @media(max-width:1000px){.content{padding:20px 16px}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.screenbody{padding:14px}}
 @media(max-width:800px){.screen{inset:0}.screenbar{height:58px}.screenbody{padding:12px}.content{padding:16px 12px}.heading h1{font-size:26px}}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi strong{font-size:20px}.heading h1{font-size:24px}.screenbar b{font-size:16px}}
+
+/* Full-screen statements and strict column alignment */
+#detailModal{padding:0;align-items:stretch;justify-content:stretch}
+#detailModal .dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border-radius:0;display:flex;flex-direction:column;overflow:hidden}
+#detailModal .dialoghead{min-height:68px;padding:14px 24px;flex:none;z-index:5}
+#detailModal .dialoghead b{font:800 21px Manrope}
+#detailModal #detailBody{display:block;flex:1;min-height:0;overflow:auto;padding:20px 24px 30px;gap:0}
+.statement-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+.statement-stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 17px}
+.statement-stat small{display:block;color:var(--muted);font-size:12px;margin-bottom:7px}
+.statement-stat strong{font:800 21px Manrope;color:#24344f}
+.statement-table-wrap{width:100%;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:11px}
+.statement-table{width:100%;min-width:850px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.statement-table th{position:sticky;top:0;z-index:2;background:#f5f7fc;color:#718099;text-transform:uppercase;letter-spacing:.65px;font-size:11px;font-weight:800;text-align:left;padding:15px 16px;border-bottom:1px solid #e5eaf2}
+.statement-table td{font-size:13px;padding:15px 16px;color:#35445e;border-bottom:1px solid #edf0f5;vertical-align:middle}
+.statement-table tbody tr:hover td{background:#fafbff}
+.statement-table th:nth-child(1),.statement-table td:nth-child(1){width:13%}
+.statement-table th:nth-child(2),.statement-table td:nth-child(2){width:19%}
+.statement-table th:nth-child(3),.statement-table td:nth-child(3){width:24%}
+.statement-table th:nth-child(4),.statement-table td:nth-child(4),.statement-table th:nth-child(5),.statement-table td:nth-child(5),.statement-table th:nth-child(6),.statement-table td:nth-child(6){width:14%;text-align:right;font-variant-numeric:tabular-nums}
+.statement-table tfoot td{font-weight:800;background:#f7f9fd;border-top:2px solid #e2e8f2}
+.statement-empty{text-align:center!important;padding:38px!important;color:#8792a6!important}
+#detailBody .statement-note{font-size:12px;color:#78869b;margin:0 0 14px}
+.panel table{table-layout:fixed}
+.panel th,.panel td{vertical-align:middle}
+.panel th.num,.panel td.num{text-align:right}
+.panel th{white-space:normal;line-height:1.35}
+@media(max-width:800px){#detailModal .dialoghead{padding:12px 15px}#detailModal .dialoghead b{font-size:17px}#detailModal #detailBody{padding:13px}.statement-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.statement-stat strong{font-size:18px}}
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand">FIELD<span>FLOW</span></div><div class="workspace">AQUANIC · Business workspace</div><div class="nav-label">WORKSPACE</div><nav class="nav">
 <a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><button class="nav-link" data-module="Live map">⌖　Live map · SOON</button><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link active" href="Accounts.html">▤　Accounts</a><a class="nav-link" href="EmployeeSetup.html">♙　Employees</a><a class="nav-link" href="Delivery.html">🚚　Delivery staff</a><button class="nav-link" data-module="Coupons">◇　Coupons · SOON</button><button class="nav-link" data-module="Reports">▥　Reports · SOON</button><button class="nav-link" data-module="Settings">⚙　Settings · SOON</button></nav><div class="bottom"><div class="avatar" id="avatar">A</div><div class="profile"><b id="userName">Administrator</b><small>Workspace admin</small></div><button class="logout" id="logout">↪</button></div></aside><div class="overlay" id="overlay"></div>
@@ -125,7 +153,7 @@ function renderKpis(){
 const titles={transactions:'Transactions',customers:'Customer ledger',collections:'Collections',expenses:'Expenses',staff:'Staff accounts',suppliers:'Supplier accounts',deposits:'Jar deposits',cash:'Cash & bank',reports:'Financial reports'};
 function openSection(k){active=k;$('screenTitle').textContent=titles[k];$('home').style.display='none';$('screen').classList.add('open');renderSection(k)}
 function closeSection(){active='';$('screen').classList.remove('open');$('home').style.display='block'}
-function table(headers,rows){return '<div class="panel"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="empty" colspan="'+headers.length+'">No records found.</td></tr>')+'</tbody></table></div>'}
+function table(headers,rows){return '<div class="panel"><table><thead><tr>'+headers.map(x=>'<th'+(/^(Debit|Credit|Balance|Amount|Payable|Purchases|Payments|Earned|Pending|Paid|Refunds|Total|Delivered sales|Net sales|Product cost estimate|Refill cost|Operating expenses|Commission earned|Estimated operating result)$/i.test(x)?' class="num"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="empty" colspan="'+headers.length+'">No records found.</td></tr>')+'</tbody></table></div>'}
 function toolbar(left,right){return '<div class="toolbar"><div>'+left+'</div><div style="display:flex;gap:7px;flex-wrap:wrap">'+right+'</div></div>'}
 function renderSection(k){
  data.orders=data.orders||[];data.order_payments=data.order_payments||[];data.order_refunds=data.order_refunds||[];data.business_expenses=data.business_expenses||[];data.order_items=data.order_items||[];data.products=data.products||[];data.employee_commission_summary=data.employee_commission_summary||[];data.delivery_commission_report=data.delivery_commission_report||[];data.customers=data.customers||[];data.customer_account_entries=data.customer_account_entries||[];data.business_suppliers=data.business_suppliers||[];data.supplier_account_entries=data.supplier_account_entries||[];data.business_cash_entries=data.business_cash_entries||[];data.jar_refills=data.jar_refills||[];
@@ -197,8 +225,11 @@ function wireSection(k){
 function customerLedger(id){
  const c=data.customers.find(x=>String(x.customer_id)===String(id));
  const entries=data.orders.filter(x=>String(x.customer_id)===String(id)&&x.order_status==='delivered').map(x=>({date:x.order_date,ref:'Order #'+x.order_id,kind:'Delivered order',debit:+x.total_amount||0,credit:+x.amount_received||0})).concat(data.customer_account_entries.filter(x=>String(x.customer_id)===String(id)).map(x=>({date:x.entry_date,ref:x.reference||'Entry #'+x.entry_id,kind:x.entry_type,debit:+x.debit||0,credit:+x.credit||0}))).sort((a,b)=>new Date(a.date)-new Date(b.date));
- let balance=0;const rows=entries.map(x=>{balance+=x.debit-x.credit;return '<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.ref)+'</td><td>'+esc(x.kind)+'</td><td>'+money(x.debit)+'</td><td>'+money(x.credit)+'</td><td>'+money(balance)+'</td></tr>'});
- $('detailTitle').textContent=(c?.customer_name||'Customer')+' · Statement';$('detailBody').innerHTML='<div class="pill">Closing balance <strong>'+money(balance)+'</strong></div>'+table(['Date','Reference','Particulars','Debit','Credit','Balance'],rows);modal('detailModal',true);
+ let balance=0;const opening=0,rows=entries.map(x=>{balance+=x.debit-x.credit;return '<tr><td>'+fmt(x.date)+'</td><td><strong>'+esc(x.ref)+'</strong></td><td>'+esc(x.kind)+'</td><td class="num">'+money(x.debit)+'</td><td class="num pos">'+money(x.credit)+'</td><td class="num '+(balance>0?'neg':'pos')+'">'+money(balance)+'</td></tr>'});
+ const debit=entries.reduce((n,x)=>n+x.debit,0),credit=entries.reduce((n,x)=>n+x.credit,0);
+ $('detailTitle').textContent=(c?.customer_name||'Customer')+' · Account statement';
+ $('detailBody').innerHTML='<div class="statement-summary"><div class="statement-stat"><small>Customer</small><strong>'+esc(c?.customer_name||'—')+'</strong></div><div class="statement-stat"><small>Total debit</small><strong>'+money(debit)+'</strong></div><div class="statement-stat"><small>Total credit</small><strong>'+money(credit)+'</strong></div><div class="statement-stat"><small>Closing balance</small><strong style="color:'+(balance>0?'var(--red)':'var(--green)')+'">'+money(balance)+'</strong></div></div><p class="statement-note">Customer #'+esc(id)+' · '+esc(c?.contact_number||'No mobile number')+' · Debit increases amount due; credit reduces amount due.</p><div class="statement-table-wrap"><table class="statement-table"><thead><tr><th>Date</th><th>Reference</th><th>Particulars</th><th>Debit (₹)</th><th>Credit (₹)</th><th>Running balance (₹)</th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="6">No ledger entries for this customer yet.</td></tr>')+'</tbody><tfoot><tr><td colspan="3">TOTAL / CLOSING BALANCE</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num">'+money(balance)+'</td></tr></tfoot></table></div>';
+ modal('detailModal',true);
 }
 function supplierLedger(id){
  const s=data.business_suppliers.find(x=>String(x.supplier_id)===String(id)),entries=data.supplier_account_entries.filter(x=>String(x.supplier_id)===String(id)).sort((a,b)=>new Date(a.entry_date)-new Date(b.entry_date));
