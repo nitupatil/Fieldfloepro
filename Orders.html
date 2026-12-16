@@ -11,6 +11,40 @@ body{overflow-x:hidden}.order-content{max-width:1700px;margin:0 auto;padding:27p
 @media(max-width:1120px){.order-content{padding:23px 20px}.order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){.order-content{padding:20px 14px}.order-heading{align-items:flex-start;flex-direction:column}.order-heading h1{font-size:22px}.orders-toolbar input{min-width:100%;flex-basis:100%}.table-scroll{max-height:none}.orders-table{min-width:1450px}}
 @media(max-width:560px){.order-kpis{gap:8px}.order-kpi{padding:12px}.order-kpi strong{font-size:19px}}
+</style><style id="orders-screen-fit">
+html,body,.app{height:100%;min-height:100%;overflow:hidden}
+:root{--sidebar:256px}
+.main{height:100vh;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.topbar{height:54px;min-height:54px;padding:0 18px}
+.order-content{width:100%;max-width:none;height:calc(100vh - 54px);min-height:0;margin:0;padding:8px 12px 10px;display:flex;flex-direction:column;gap:8px}
+.order-heading,.order-kpis{display:none!important}
+.notice{margin:0;padding:9px 13px;font-size:15px;flex:none}
+.orders-panel{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:8px}
+.orders-toolbar{padding:10px;gap:8px;flex:none}
+.orders-toolbar input,.orders-toolbar select{height:46px;font-size:18px;padding:0 12px;border-radius:7px}
+.orders-toolbar input{min-width:260px}
+.orders-toolbar select{min-width:170px}
+.orders-toolbar .btn{height:46px;font-size:17px;padding:0 15px}
+.table-scroll{flex:1;min-height:0;max-height:none;overflow:auto}
+.orders-table{min-width:1900px}
+.orders-table th{font-size:16px;letter-spacing:.25px;padding:15px 13px;white-space:nowrap}
+.orders-table td{font-size:18px;padding:15px 13px;line-height:1.45}
+.orders-table td strong{font-size:19px}
+.orders-table .muted{font-size:16px;line-height:1.45}
+.orders-table .cell-select{height:44px;min-width:155px;font-size:17px;padding:0 10px}
+.orders-table .status-select{min-width:175px}
+.orders-table .assign-select{min-width:200px}
+.status-pill{font-size:16px;padding:7px 11px}
+.order-desc,.address-cell{font-size:18px;max-width:260px}
+.table-empty{font-size:20px!important;padding:45px!important}
+@media(max-width:820px){
+ html,body,.app{height:auto;min-height:100%;overflow:auto}
+ .main{height:auto;min-height:100vh;overflow:visible}
+ .order-content{height:auto;min-height:calc(100vh - 66px);padding:8px}
+ .orders-panel{min-height:65vh}
+ .table-scroll{max-height:calc(100vh - 180px)}
+ .orders-toolbar input{min-width:100%;flex-basis:100%}
+}
 </style></head>
 <body><div class="app"><aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-name">FIELD<span>FLOW</span></div></div>
@@ -49,7 +83,7 @@ function toast(message){$('toast').textContent=message;$('toast').classList.add(
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function money(value){return '₹'+Number(value||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function dateText(value){return value?new Date(value).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—'}
-async function api(action,payload={}){const {data,error}=await sb.functions.invoke('fieldflow-orders',{body:{action,...payload}});if(error)throw new Error(data?.error||error.message||'Order API request failed');if(data?.error)throw new Error(data.error);return data||{}}
+async function api(action,payload={}){const {data,error}=await sb.functions.invoke('fieldflow-orders',{body:{action,...payload}});if(error){let detail=data?.error||error.message||'Order API request failed';try{const response=error.context;if(response&&typeof response.clone==='function'){const body=await response.clone().json();detail=body.error||detail}}catch{}throw new Error(detail)}if(data?.error)throw new Error(data.error);return data||{}}
 function statusOptions(current){const map={pending:['pending','confirmed','cancelled'],confirmed:['confirmed','cancelled'],assigned:['assigned','out_for_delivery'],out_for_delivery:['out_for_delivery','delivered'],delivered:['delivered'],cancelled:['cancelled']};return (map[current]||[current]).map(s=>'<option value="'+s+'" '+(s===current?'selected':'')+'>'+s.replaceAll('_',' ')+'</option>').join('')}
 function paymentClass(status){return status==='paid'?'payment-paid':status==='partial'?'payment-partial':'payment-unpaid'}
 async function boot(){
@@ -58,7 +92,7 @@ async function boot(){
  if(error||!profile||!profile.is_active){await sb.auth.signOut();location.replace('index.html');return}
  if(profile.role!=='admin'){location.replace('Delivery.html');return}
  const name=profile.full_name||session.user.email||'Administrator';$('userName').textContent=name;$('avatar').textContent=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
- try{const result=await api('list-delivery-staff');staff=result.staff||[];$('connectionNotice').textContent='Secure connection established. Order creation is handled in POS; this page is the order register.';$('connectionNotice').classList.add('show');await loadOrders()}catch(e){$('connectionNotice').textContent='Could not connect to Fieldflow order API: '+e.message;$('connectionNotice').classList.add('show');toast(e.message)}
+ try{const result=await api('list-delivery-staff');staff=result.staff||[];$('connectionNotice').classList.remove('show');await loadOrders()}catch(e){$('connectionNotice').textContent='Could not load order data: '+e.message;$('connectionNotice').classList.add('show');$('ordersBody').innerHTML='<tr><td colspan="11" class="table-empty">Unable to load orders. Use the refresh button to retry.</td></tr>';toast(e.message)}
 }
 async function loadOrders(){
  const data=await api('list-orders');orders=data.orders||[];
