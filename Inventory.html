@@ -7,6 +7,54 @@
 button{cursor:pointer}
 .sidebar.mobile-open{transform:translateX(0)}
 @media(max-width:760px){.sidebar{transform:translateX(-100%);width:260px;z-index:50}.sidebar.mobile-open{transform:translateX(0)}.main{margin-left:0}.content{padding:13px}.topbar{padding:0 13px}}
+
+/* Inventory workspace: larger, spreadsheet-first presentation */
+:root{--inv-font:16px}
+body{font-size:var(--inv-font)}
+.content{max-width:none;width:100%;padding:28px 30px}
+.heading{margin-bottom:24px}
+.heading h1{font-size:32px;letter-spacing:-.7px}
+.heading p{font-size:16px;line-height:1.55}
+.topbar{height:68px}
+.crumb{font-size:14px}
+.btn{font-size:15px;padding:12px 17px;min-height:44px}
+.tabs{gap:10px;margin:0 0 22px}
+.tab{font-size:15px;padding:14px 19px;min-height:48px;transition:background .2s,border-color .2s,transform .2s}
+.tab:hover{transform:translateY(-2px)}
+.tab.active{box-shadow:0 5px 14px #4268f51f}
+.cards{gap:16px;margin-bottom:20px}
+.card{padding:21px;min-height:126px}
+.card small{font-size:14px}
+.card strong{font-size:34px;margin:12px 0 5px}
+.card span{font-size:14px}
+.panel{padding:22px;margin-bottom:20px;border-radius:15px}
+.panel-head{margin-bottom:18px}
+.panel-head h2{font-size:20px}
+.muted,.status{font-size:14px;line-height:1.55}
+.notice{font-size:15px;line-height:1.6;padding:15px 18px;margin-bottom:18px}
+.formgrid{gap:16px}
+.field label{font-size:14px;margin-bottom:8px}
+.field input,.field select{height:50px;font-size:16px;padding:0 14px;border-radius:9px}
+.form-actions .btn{min-height:50px}
+.tablewrap{border:1px solid #d8e0ec;border-radius:10px;background:#fff;max-height:calc(100vh - 310px);overflow:auto;scrollbar-gutter:stable}
+table{width:100%;min-width:1050px;border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:15px}
+th{position:sticky;top:0;z-index:3;background:#eaf0fb;color:#33435e;font-size:13px;letter-spacing:.55px;font-weight:800;padding:16px 17px;border-right:1px solid #d4ddeb;border-bottom:2px solid #c8d3e4}
+td{font-size:15px;padding:15px 17px;line-height:1.5;color:#293952;border-right:1px solid #e1e7f0;border-bottom:1px solid #e1e7f0;min-height:52px}
+td:last-child,th:last-child{border-right:0}
+tbody tr:nth-child(even){background:#f7f9fd}
+tbody tr:hover{background:#edf3ff}
+td strong{font-size:16px;font-weight:800}
+.pill{font-size:13px;padding:6px 10px;border-radius:7px}
+.empty{padding:40px 20px;font-size:16px}
+#register .panel{animation:invSlideIn .38s ease both}
+#register .panel:nth-child(2){animation-delay:.08s}
+#overview,#locations,#opening,#transfer,#register,#ledger{animation:invFadeIn .28s ease both}
+@keyframes invFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes invSlideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bb0ff;outline-offset:2px}
+#saveRegisterEntry,#saveOpening,#saveTransfer{font-size:16px;font-weight:800;padding:14px 22px;box-shadow:0 7px 18px #4268f52b}
+@media(min-width:1500px){.content{padding:32px 38px}.tablewrap{max-height:calc(100vh - 330px)}}
+@media(max-width:760px){.content{padding:15px}.heading h1{font-size:27px}.heading p{font-size:14px}.tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}.tab{flex:none;font-size:14px;padding:12px 15px}.panel{padding:14px}.tablewrap{max-height:65vh}th{font-size:12px;padding:13px}td{font-size:14px;padding:13px}.card strong{font-size:28px}}
 </style></head><body><aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-name">FIELD<span>FLOW</span></div></div>
   <div class="workspace"><div class="workspace-icon">A</div><div class="workspace-copy"><strong>Aquanic</strong><small>Business workspace</small></div></div>
