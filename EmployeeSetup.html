@@ -64,7 +64,23 @@ function toast(message){const n=$('toast');n.textContent=message;n.classList.add
 function notice(id,msg,type='ok'){const n=$(id);n.textContent=msg;n.className='notice show '+(type==='err'?'err':'ok')}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 async function requireAdmin(){const {data:{session},error:sessionError}=await sb.auth.getSession();if(sessionError||!session){location.replace('index.html');return false}const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();if(error||!p||p.role!=='admin'||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return false}const name=p.full_name||session.user.email?.split('@')[0]||'Administrator';$('userName').textContent=name;$('avatar').textContent=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();return true}
-async function invoke(body){const {data,error}=await sb.functions.invoke('admin-employee-accounts',{body});if(error)throw new Error(data?.error||error.message);if(data?.error)throw new Error(data.error);return data}
+async function invoke(body){
+  const {data,error}=await sb.functions.invoke('admin-employee-accounts',{body});
+  if(error){
+    let detail=data?.error||'';
+    const context=error.context;
+    if(!detail&&context){
+      try{
+        const payload=typeof context.json==='function'?await context.clone().json():null;
+        detail=payload?.error||payload?.message||'';
+      }catch(_){}
+    }
+    if(!detail&&context?.status)detail='Server returned HTTP '+context.status+'.';
+    throw new Error(detail||error.message||'Employee service request failed. Please try again.');
+  }
+  if(data?.error)throw new Error(data.error);
+  return data;
+}
 async function loadEmployees(){ $('employeeRows').innerHTML='<tr><td colspan="4" class="empty">Loading employees…</td></tr>';try{const result=await invoke({action:'list'});const data=result.employees||[];$('employeeCount').textContent=data.length+' account'+(data.length===1?'':'s');$('employeeRows').innerHTML=data.map(p=>'<tr><td><strong>'+esc(p.full_name||'Unnamed employee')+'</strong></td><td>'+esc(p.email||p.id)+'</td><td><span class="pill">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span></td><td><span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span></td></tr>').join('')||'<tr><td colspan="4" class="empty">No employee profiles found.</td></tr>'}catch(err){$('employeeCount').textContent='';notice('listNotice',err.message||'Could not load employees.','err');$('employeeRows').innerHTML='<tr><td colspan="4" class="empty">Unable to load employee accounts.</td></tr>'}}
 $('createForm').addEventListener('submit',async e=>{e.preventDefault();$('createBtn').disabled=true;try{const password=$('tempPassword').value;if(password!==$('confirmTempPassword').value)throw new Error('The passwords do not match.');await invoke({action:'create',full_name:$('fullName').value,email:$('email').value,mobile_number:$('mobile').value,role:$('role').value,temporary_password:password});notice('createNotice','Employee account created successfully. The profile was created automatically. No email was sent.');$('createForm').reset();await loadEmployees()}catch(err){notice('createNotice',err.message||'Could not create account.','err')}finally{$('createBtn').disabled=false}});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
