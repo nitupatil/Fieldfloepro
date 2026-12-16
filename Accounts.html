@@ -60,8 +60,9 @@ async function load(){
  const r=dateRange();
  const spec=[['orders','order_date'],['order_payments','received_at'],['order_refunds','refunded_at'],['business_expenses','expense_date'],['order_items',null],['products',null],['employee_commission_summary',null],['delivery_commission_report',null],['customers',null],['customer_account_entries','entry_date'],['business_suppliers',null],['supplier_account_entries','entry_date'],['business_cash_entries','entry_date'],['jar_refills',null]];
  const results=await Promise.all(spec.map(([name,col])=>{let q=db.from(name).select('*').limit(5000);if(col)q=range(q,col,r);return q}));
- data={};results.forEach((x,i)=>{if(x.error)throw Error(spec[i][0]+': '+x.error.message);data[spec[i][0]]=x.data||[]});
+ data={};const loadErrors=[];results.forEach((x,i)=>{if(x.error){data[spec[i][0]]=[];loadErrors.push(spec[i][0]+': '+x.error.message)}else data[spec[i][0]]=x.data||[]});
  renderKpis();if(active)renderSection(active);
+ if(loadErrors.length)toast('Some account data could not load: '+loadErrors.join(' | '));
 }
 function renderKpis(){
  const delivered=data.orders.filter(x=>x.order_status==='delivered');
@@ -80,6 +81,7 @@ function closeSection(){active='';$('screen').classList.remove('open');$('home')
 function table(headers,rows){return '<div class="panel"><table><thead><tr>'+headers.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="empty" colspan="'+headers.length+'">No records found.</td></tr>')+'</tbody></table></div>'}
 function toolbar(left,right){return '<div class="toolbar"><div>'+left+'</div><div style="display:flex;gap:7px;flex-wrap:wrap">'+right+'</div></div>'}
 function renderSection(k){
+ data.orders=data.orders||[];data.order_payments=data.order_payments||[];data.order_refunds=data.order_refunds||[];data.business_expenses=data.business_expenses||[];data.order_items=data.order_items||[];data.products=data.products||[];data.employee_commission_summary=data.employee_commission_summary||[];data.delivery_commission_report=data.delivery_commission_report||[];data.customers=data.customers||[];data.customer_account_entries=data.customer_account_entries||[];data.business_suppliers=data.business_suppliers||[];data.supplier_account_entries=data.supplier_account_entries||[];data.business_cash_entries=data.business_cash_entries||[];data.jar_refills=data.jar_refills||[];
  let rows=[],body='';
  if(k==='transactions'){
   const a=[];
@@ -193,7 +195,7 @@ function exportCsv(){
 $('period').onchange=$('from').onchange=$('to').onchange=()=>load().catch(e=>toast(e.message));
 $('refresh').onclick=()=>load().catch(e=>toast(e.message));
 $('back').onclick=$('closeScreen').onclick=closeSection;
-document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>openSection(b.dataset.open));
+document.addEventListener('click',e=>{const card=e.target.closest('[data-open]');if(card){e.preventDefault();openSection(card.dataset.open)}});
 $('closeForm').onclick=$('cancel').onclick=()=>modal('formModal',false);
 $('closeDetail').onclick=()=>modal('detailModal',false);
 $('quickExpense').onclick=()=>{openSection('expenses');openForm('expense')};
