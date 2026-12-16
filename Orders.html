@@ -41,7 +41,7 @@ async function boot(){
  if(p.role!=='admin'){location.replace('Delivery.html');return}
  const n=p.full_name||session.user.email||'Administrator';$('userName').textContent=n;$('avatar').textContent=n.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
  try{const [pr,st]=await Promise.all([api('list-products'),api('list-delivery-staff')]);products=pr.products||[];staff=st.staff||[];
- $('product').innerHTML=products.length?products.map(x=>'<option value="'+esc(x.product_id)+'">'+esc(x.product_name)+' · '+esc(x.jar_type)+' · '+money(x.selling_price)+'</option>').join(''):'<option value="">No active products configured</option>';
+ $('product').innerHTML=products.length?products.map(x=>'<option value="'+esc(x.product_id)+'" data-stock="'+Number(x.available_stock||0)+'">'+esc(x.product_name)+' · Available: '+Number(x.available_stock||0)+'</option>').join(''):'<option value="">No active products configured</option>';
  if(!products.length){$('connectionNotice').textContent='API connected. Add active products and opening filled-jar inventory in the Inventory setup before creating orders.';$('connectionNotice').style.display='block';$('orderForm').querySelector('[type=submit]').disabled=true}
  else {$('connectionNotice').textContent='Secure API connected. Orders reserve available filled stock; delivery assignment becomes available after confirmation and full payment.';$('connectionNotice').style.display='block'}
  await loadOrders();
