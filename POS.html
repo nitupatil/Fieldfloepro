@@ -74,15 +74,23 @@ async function findCustomers(term){
  $('customerSuggestions').innerHTML=customerMatches.map(x=>'<button type="button" class="suggestion" data-customer-id="'+x.customer_id+'"><strong>'+esc(x.customer_name)+' · #'+x.customer_id+'</strong><small>'+esc(x.contact_number||x.whatsapp_number||'')+'</small></button>').join('')+(customerMatches.length?'':'<div class="new-customer-hint">＋ New customer — will be saved with this order</div>');
  $('customerSuggestions').classList.add('show');
 }
+let customerSelectRun=0;
 async function chooseCustomer(id){
+ const run=++customerSelectRun;
  selectedCustomer=customerMatches.find(x=>String(x.customer_id)===String(id));if(!selectedCustomer)return;
  $('customerName').value=selectedCustomer.customer_name;$('mobile').value=(selectedCustomer.contact_number||selectedCustomer.whatsapp_number||'').replace(/\D/g,'').slice(-10);$('customerSuggestions').classList.remove('show');
- const {data,error}=await db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default').eq('customer_id',id).order('is_default',{ascending:false});
+ $('savedAddress').innerHTML='<option value="">Enter a new address</option>';$('address').value='';$('floor').value='0';$('lift').value='false';
+ const {data,error}=await db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default').eq('customer_id',id).order('is_default',{ascending:false}).order('address_id',{ascending:true});
+ if(run!==customerSelectRun)return;
  if(error){toast(error.message);return}
- $('savedAddress').innerHTML='<option value="">Enter a new address</option>'+(data||[]).map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+a.floor_number+'" data-lift="'+a.lift_available+'">'+esc(a.address_label||a.full_address)+'</option>').join('');
- if(data?.length){$('savedAddress').value=String(data[0].address_id);applySavedAddress()}
- const {data:prices}=await db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true);
- if(prices?.length){cart.forEach(row=>{const price=prices.find(p=>p.product_id===row.product_id);if(price)row.unit_price=Number(price.unit_price)});renderCart();toast('Customer-specific default prices loaded. You can edit them in the cart.')}
+ const addresses=data||[];
+ $('savedAddress').innerHTML='<option value="">Enter a new address</option>'+addresses.map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+a.floor_number+'" data-lift="'+a.lift_available+'">'+(a.is_default?'★ ':'')+esc(a.address_label||a.full_address)+(a.is_default?' (Default)':'')+'</option>').join('');
+ const defaultAddress=addresses.find(a=>a.is_default===true)||addresses[0];
+ if(defaultAddress){$('savedAddress').value=String(defaultAddress.address_id);applySavedAddress();toast('Default delivery address selected.')}
+ const {data:prices,error:priceError}=await db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true);
+ if(run!==customerSelectRun)return;
+ if(priceError)console.warn('Could not load customer-specific prices:',priceError.message);
+ if(prices?.length){cart.forEach(row=>{const price=prices.find(p=>p.product_id===row.product_id);if(price)row.unit_price=Number(price.unit_price)});renderCart();toast('Default address and customer-specific prices loaded. You can edit prices in the cart.')}
 }
 function applySavedAddress(){const opt=$('savedAddress').selectedOptions[0];if(!opt||!opt.value){$('address').value='';return}$('address').value=opt.dataset.address||'';$('floor').value=opt.dataset.floor||0;$('lift').value=opt.dataset.lift==='true'?'true':'false';updateDeliveryTotal()}
 $('customerName').addEventListener('input',()=>{selectedCustomer=null;$('savedAddress').innerHTML='<option value="">Enter a new address</option>';findCustomers($('customerName').value)});
