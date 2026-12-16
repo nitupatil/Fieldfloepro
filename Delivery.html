@@ -17,14 +17,62 @@
 .mobile-order-actions a,.mobile-order-actions button{display:flex;justify-content:center;align-items:center;min-height:40px;text-decoration:none;border:1px solid var(--line);background:#fff;color:#43536f;border-radius:8px;font-size:11px;font-weight:800;padding:7px 4px}
 .mobile-order-actions .primary{background:var(--blue);border-color:var(--blue);color:#fff}
 .distance{color:var(--green);font-weight:800;font-size:11px}
+
+.finance-section{margin-top:24px;scroll-margin-top:82px}
+.finance-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin:0 0 13px}
+.finance-head h2{font:800 21px Manrope;margin:5px 0;color:#192741}
+.finance-head p{font-size:12px;color:var(--muted);margin:0}
+.finance-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-bottom:14px}
+.finance-card{position:relative;overflow:hidden;background:linear-gradient(145deg,#fff,#f7f9ff);border:1px solid #e7ecf7;border-radius:15px;padding:16px;box-shadow:0 10px 28px #243a6410;transform:translateZ(0);animation:financeIn .55s both}
+.finance-card:before{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-45px;top:-55px;background:radial-gradient(circle,#5878ff20,transparent 70%);pointer-events:none}
+.finance-card small{display:block;color:#7c8aa3;font-size:11px;font-weight:700}
+.finance-card strong{display:block;font:800 25px Manrope;color:#1d2d49;margin:8px 0 3px}
+.finance-card span{font-size:10px;color:#929db0}
+.finance-card.green strong{color:#0b9b72}.finance-card.amber strong{color:#c58120}
+.finance-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.finance-item{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 7px 22px #1b29420b;animation:financeIn .45s both;min-width:0}
+.finance-item-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.finance-item b{font-size:13px;color:#263650}.finance-item small{display:block;color:#8792a6;font-size:10px;margin-top:4px}
+.finance-amount{font:800 20px Manrope;margin:12px 0 3px;color:#c58120}
+.finance-amount.receivable{color:#d04f5d}.finance-amount.payable{color:#0b9b72}
+.finance-actions{display:flex;gap:7px;margin-top:12px}
+.finance-actions a{flex:1;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:9px;padding:9px 7px;font-size:11px;font-weight:800;color:#43536f;background:#fff}
+.finance-actions a.whatsapp{background:#e9f8f0;color:#11885d;border-color:#d3f0e0}
+.finance-table-wrap{background:white;border:1px solid var(--line);border-radius:13px;overflow:auto}
+.finance-table{width:100%;min-width:620px;border-collapse:collapse}
+.finance-table th,.finance-table td{padding:12px 14px;text-align:left;border-bottom:1px solid #edf0f5;font-size:12px}
+.finance-table th{background:#f7f9fd;color:#718099;font-size:10px;text-transform:uppercase}
+.finance-table td strong{font-variant-numeric:tabular-nums}
+.finance-empty{padding:22px;text-align:center;color:#8792a6;background:#fff;border:1px dashed #dfe5ef;border-radius:12px;font-size:12px}
+@keyframes financeIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(hover:hover){.finance-card:hover,.finance-item:hover{transform:translateY(-3px) perspective(900px) rotateX(1deg);box-shadow:0 16px 32px #243a6417;transition:.22s ease}}
+@media(max-width:700px){.finance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-list{grid-template-columns:1fr}.finance-head{align-items:flex-start;flex-direction:column}.finance-card strong{font-size:22px}.finance-section{margin-top:20px}}
+@media(max-width:380px){.finance-grid{grid-template-columns:1fr}}
+
 @media(max-width:560px){.kpis{gap:8px}.kpi{padding:12px}.kpi strong{font-size:21px}.heading h1{font-size:25px}.toolbar-left{flex-direction:column;align-items:stretch}.filter{width:100%}.panel{display:none}.mobile-orders{display:block}.content{padding:14px 11px 28px}.top{height:58px}.kpi small{font-size:10px}.kpi span{font-size:9px}.mobile-order-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.mobile-order-actions a,.mobile-order-actions button{font-size:10px}}
 </style></head><body>
-<aside class="sidebar" id="sidebar"><div class="brand"><img src="assets/aquanic-logo.svg" alt="Aquanic"></div><div class="workspace">AQUANIC · Delivery workspace</div><div class="nav-label">WORKSPACE</div><nav class="nav"><a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html">🚚　Delivery</a></nav><div class="bottom"><div class="avatar" id="avatar">D</div><div class="profile"><b id="userName">Delivery staff</b><small>Delivery workspace</small></div><button class="logout" id="logoutBtn">Logout</button></div></aside><div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar"><div class="brand"><img src="assets/aquanic-logo.svg" alt="Aquanic"></div><div class="workspace">AQUANIC · Delivery workspace</div><div class="nav-label">WORKSPACE</div><nav class="nav"><a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html">🚚　Delivery</a><a class="nav-link" href="#finance">₹　My finance</a></nav><div class="bottom"><div class="avatar" id="avatar">D</div><div class="profile"><b id="userName">Delivery staff</b><small>Delivery workspace</small></div><button class="logout" id="logoutBtn">Logout</button></div></aside><div class="overlay" id="overlay"></div>
 <main class="main"><header class="top"><div class="left"><button class="menu" id="menuBtn">☰</button><span class="crumb">Aquanic / <b>Delivery</b></span></div><div class="actions"><button class="btn" id="refreshBtn">↻ Refresh</button></div></header>
 <section class="content"><div class="heading"><div><div class="eyebrow">DELIVERY OPERATIONS</div><h1>My deliveries</h1><p>View your assigned orders and delivery details.</p></div></div><div class="notice" id="notice"></div>
 <div class="kpis"><div class="kpi"><small>Assigned to me</small><strong id="assignedCount">0</strong><span>Orders in your queue</span></div><div class="kpi"><small>To deliver</small><strong id="pendingCount">0</strong><span>Assigned / confirmed</span></div><div class="kpi"><small>Out for delivery</small><strong id="outCount">0</strong><span>Currently on route</span></div><div class="kpi"><small>Delivered</small><strong id="deliveredCount">0</strong><span>Completed orders</span></div></div>
 <div class="toolbar"><div class="toolbar-left"><input class="search" id="search" placeholder="Search order, customer, mobile or address…"><select class="filter" id="statusFilter"><option value="">All statuses</option><option value="assigned">Assigned</option><option value="out_for_delivery">Out for delivery</option><option value="delivered">Delivered</option></select></div><div class="toolbar-right"><span class="muted" id="resultCount">0 orders</span></div></div>
-<div class="mobile-orders" id="mobileOrders"></div><div class="panel"><table><thead><tr><th style="width:9%">Order / Date</th><th style="width:16%">Customer / Contact</th><th style="width:19%">Delivery address</th><th style="width:17%">Items</th><th style="width:10%">Amount</th><th style="width:11%">Status</th><th style="width:18%">Delivery notes</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="empty">Loading your deliveries…</td></tr></tbody></table></div></section></main><div class="toast" id="toast"></div>
+<div class="mobile-orders" id="mobileOrders"></div>
+<section class="finance-section" id="finance">
+ <div class="finance-head"><div><div class="eyebrow">MY MONEY & CUSTOMER FOLLOW-UP</div><h2 id="financeTitle">My finance</h2><p id="financeSubtitle">Your delivery earnings and customer balances.</p></div><button class="btn" id="financeRefresh">↻ Refresh finance</button></div>
+ <div class="finance-grid">
+  <div class="finance-card green"><small>Commission earned</small><strong id="commissionEarned">₹0</strong><span>From successful deliveries</span></div>
+  <div class="finance-card amber"><small>Commission pending</small><strong id="commissionPending">₹0</strong><span>Yet to be paid by admin</span></div>
+  <div class="finance-card"><small>Commission paid</small><strong id="commissionPaid">₹0</strong><span>Settled commission</span></div>
+ </div>
+ <div id="adminCommissionArea"></div>
+ <div class="finance-head" style="margin-top:22px"><div><div class="eyebrow">PAYMENT FOLLOW-UP</div><h2>Customer balances</h2><p>Customers linked to your deliveries with an unsettled account balance.</p></div></div>
+ <div class="finance-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="finance-card"><small>Total receivable</small><strong id="customerReceivable">₹0</strong><span>Customers who need to pay</span></div>
+  <div class="finance-card green"><small>Customer credit / payable</small><strong id="customerPayable">₹0</strong><span>Advance or credit held for customers</span></div>
+ </div>
+ <div class="finance-list" id="customerBalanceList"><div class="finance-empty">Loading customer balances…</div></div>
+</section>
+<div class="panel"><table><thead><tr><th style="width:9%">Order / Date</th><th style="width:16%">Customer / Contact</th><th style="width:19%">Delivery address</th><th style="width:17%">Items</th><th style="width:10%">Amount</th><th style="width:11%">Status</th><th style="width:18%">Delivery notes</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="empty">Loading your deliveries…</td></tr></tbody></table></div></section></main><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');const $=id=>document.getElementById(id);let orders=[],currentLocation=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -36,9 +84,9 @@ async function boot(){
  const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
  if(error||!p||!p.is_active){await db.auth.signOut();location.replace('index.html');return}
  if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
- const name=p.full_name||session.user.email||'Delivery staff';$('userName').textContent=name;$('avatar').textContent=name.split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+ window.__fieldflowRole=p.role;const name=p.full_name||session.user.email||'Delivery staff';$('userName').textContent=name;$('avatar').textContent=name.split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{currentLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};render()},()=>{toast('Location unavailable. Showing newest orders first.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
- await loadOrders(session.user.id);
+ await loadOrders(session.user.id);await loadFinance(p.role);
 }
 async function loadOrders(uid){
  $('ordersBody').innerHTML='<tr><td colspan="7" class="empty">Loading deliveries…</td></tr>';
@@ -69,6 +117,38 @@ function render(){
  $('mobileOrders').innerHTML=filtered.length?filtered.map(o=>{const c=o.customer,a=o.address,items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join(' · ')||'—',dist=distanceKm(a);const phone=(c.contact_number||c.whatsapp_number||'').replace(/[^0-9+]/g,'');return '<article class="mobile-order"><div class="mobile-order-top"><div><div class="mobile-order-name">'+esc(c.customer_name||'Customer #'+o.customer_id)+'</div><div class="muted">Order #'+o.order_id+' · '+dateText(o.order_date)+'</div></div><span class="status '+esc(o.order_status)+'">'+esc((o.order_status||'').replaceAll('_',' '))+'</span></div><div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'<br><span class="muted">'+(a.floor_number!=null?'Floor '+esc(a.floor_number):'')+(a.lift_available?' · Lift available':'')+'</span></div><div class="muted">'+items+'</div><div class="mobile-order-meta"><div><small>Order amount</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Distance</small><strong class="distance">'+(dist==null?'Location unavailable':dist.toFixed(1)+' km away')+'</strong></div><div><small>Customer mobile</small><strong>'+esc(c.contact_number||'—')+'</strong></div><div><small>Payment status</small><strong>'+esc(o.payment_status||'Pending')+'</strong></div></div><div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a><button class="primary" onclick="toast(\'Delivery actions will be enabled in the next workflow update\')">Open order</button></div></article>'}).join(''):'<div class="empty">No assigned deliveries match these filters.</div>';
  $('ordersBody').innerHTML=filtered.length?filtered.map(o=>{const c=o.customer,a=o.address,items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join('<br>')||'—';return '<tr><td><b>#'+o.order_id+'</b><br><span class="muted">'+dateText(o.order_date)+'</span></td><td><b>'+esc(c.customer_name||'Customer #'+o.customer_id)+'</b><br><span class="muted">'+esc(c.contact_number||'—')+'</span></td><td>'+esc(a.full_address||'Address not available')+'<br><span class="muted">'+(a.floor_number?'Floor '+esc(a.floor_number):'')+(a.lift_available?' · Lift available':'')+'</span></td><td>'+items+'</td><td class="num"><b>'+money(o.total_amount)+'</b></td><td><span class="status '+esc(o.order_status)+'">'+esc((o.order_status||'').replaceAll('_',' '))+'</span></td><td>'+esc([o.order_description,o.basic_requirements,a.delivery_instructions].filter(Boolean).join(' · ')||'—')+'</td></tr>'}).join(''):'<tr><td colspan="7" class="empty">No assigned deliveries match these filters.</td></tr>';
 }
+
+function fmtFinance(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function safePhone(s){return String(s||'').replace(/[^0-9]/g,'')}
+async function loadFinance(role){
+ $('customerBalanceList').innerHTML='<div class="finance-empty">Loading customer balances…</div>';
+ const {data,error}=await db.rpc('get_delivery_finance_dashboard');
+ if(error){$('customerBalanceList').innerHTML='<div class="finance-empty">Finance data unavailable: '+esc(error.message)+'</div>';toast('Could not load finance summary');return}
+ const commissions=Array.isArray(data?.commissions)?data.commissions:[],customers=Array.isArray(data?.customers)?data.customers:[];
+ const own=commissions[0]||{earned:0,paid:0,pending:0};
+ const total=(key,arr)=>arr.reduce((s,x)=>s+Number(x[key]||0),0);
+ $('commissionEarned').textContent=fmtFinance(total('earned',commissions));
+ $('commissionPending').textContent=fmtFinance(total('pending',commissions));
+ $('commissionPaid').textContent=fmtFinance(total('paid',commissions));
+ $('customerReceivable').textContent=fmtFinance(customers.filter(x=>Number(x.balance)>0).reduce((s,x)=>s+Number(x.balance),0));
+ $('customerPayable').textContent=fmtFinance(customers.filter(x=>Number(x.balance)<0).reduce((s,x)=>s+Math.abs(Number(x.balance)),0));
+ if(role==='admin'){
+  $('financeTitle').textContent='Team finance overview';
+  $('financeSubtitle').textContent='Commission earned, paid and pending for every active delivery person.';
+  $('adminCommissionArea').innerHTML='<div class="finance-head"><div><h2>Delivery team commissions</h2><p>Admin view · all active delivery staff</p></div></div>'+(commissions.length?'<div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Delivery person</th><th>Deliveries</th><th>Earned</th><th>Paid</th><th>Pending</th></tr></thead><tbody>'+commissions.map(x=>'<tr><td><strong>'+esc(x.employee_name||'Delivery staff')+'</strong></td><td>'+Number(x.commission_orders||0)+'</td><td>'+fmtFinance(x.earned)+'</td><td>'+fmtFinance(x.paid)+'</td><td><strong>'+fmtFinance(x.pending)+'</strong></td></tr>').join('')+'</tbody></table></div>':'<div class="finance-empty">No delivery commissions recorded yet.</div>');
+ }else{
+  $('financeTitle').textContent='My earnings';
+  $('financeSubtitle').textContent='Your personal delivery commission and customer follow-ups.';
+  $('adminCommissionArea').innerHTML='';
+ }
+ $('customerBalanceList').innerHTML=customers.length?customers.map((x,i)=>{
+  const bal=Number(x.balance||0),receivable=bal>0,name=esc(x.customer_name||('Customer #'+x.customer_id)),phone=safePhone(x.whatsapp_number||x.contact_number),message=receivable?'Hello '+(x.customer_name||'')+', Aquanic account shows an outstanding balance of '+fmtFinance(bal)+'. Kindly clear the pending amount. Thank you.':'Hello '+(x.customer_name||'')+', your Aquanic account has a credit balance of '+fmtFinance(Math.abs(bal))+'. Please contact us to adjust it. Thank you.';
+  const wa=phone?'https://wa.me/'+(phone.length===10?'91':'')+phone+'?text='+encodeURIComponent(message):'';
+  return '<article class="finance-item" style="animation-delay:'+Math.min(i,8)*45+'ms"><div class="finance-item-top"><div><b>'+name+'</b><small>Customer ID #'+x.customer_id+' · '+esc(x.contact_number||x.whatsapp_number||'No phone')+'</small></div><span class="status '+(receivable?'out_for_delivery':'delivered')+'">'+(receivable?'Receivable':'Credit')+'</span></div><div class="finance-amount '+(receivable?'receivable':'payable')+'">'+fmtFinance(Math.abs(bal))+'</div><small>'+(receivable?'Amount customer needs to pay':'Amount available as customer credit')+'</small><div class="finance-actions">'+(x.contact_number?'<a href="tel:'+encodeURIComponent(x.contact_number)+'">☎ Call</a>':'')+(wa?'<a class="whatsapp" href="'+wa+'" target="_blank" rel="noopener">WhatsApp reminder ↗</a>':'')+'</div></article>'
+ }).join(''):'<div class="finance-empty">No outstanding customer balances for your delivery accounts.</div>';
+}
+$('financeRefresh').onclick=()=>loadFinance(window.__fieldflowRole||'delivery_boy');
+
 $('search').addEventListener('input',render);$('statusFilter').addEventListener('change',render);
 $('refreshBtn').onclick=()=>db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 $('menuBtn').onclick=()=>{$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')};$('overlay').onclick=()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')};
