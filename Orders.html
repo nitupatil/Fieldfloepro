@@ -14,13 +14,13 @@
 <body>
 <aside class="sidebar"><div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round"/></svg></div>FIELD<span>FLOW</span></div><div class="workspace"><div class="workspace-icon">A</div><div><strong>Aquanic</strong><small>Business workspace</small></div></div><div class="nav-label">Workspace</div><nav class="nav"><a href="Dashboard.html">▦ &nbsp; Overview</a><a class="active" href="Orders.html">▤ &nbsp; Orders</a><a href="EmployeeSetup.html">♙ &nbsp; Employees</a></nav><div class="bottom"><div class="avatar" id="avatar">A</div><div class="profile"><strong id="userName">Administrator</strong><small>Workspace admin</small></div><button class="logout" id="logoutBtn">Sign out</button></div></aside>
 <main class="main"><header class="topbar"><div class="crumb"><a href="Dashboard.html">Workspace</a> / <strong>Orders</strong></div><a class="btn" href="Dashboard.html">← Dashboard</a></header><div class="content">
-<section class="welcome"><div><div class="eyebrow">Order management</div><h1>Orders</h1><p>Review incoming orders and prepare customer deliveries.</p></div><button class="btn primary" id="jumpCreate">＋ Create order</button></section>
-<div class="notice"><strong>Data connection pending:</strong> This order workspace is ready, but live order saving and listing are not connected yet. No sample orders or figures are shown. Connect the secured Fieldflow business API before using this form for actual customer orders.</div>
-<section class="stats"><article class="stat"><small>Total orders</small><strong>—</strong></article><article class="stat"><small>Pending confirmation</small><strong>—</strong></article><article class="stat"><small>Out for delivery</small><strong>—</strong></article><article class="stat"><small>Delivered</small><strong>—</strong></article></section>
-<section class="panel"><div class="panel-head"><div><h2>Order register</h2><p>Search and filter the customer order register.</p></div><button class="btn" id="refreshBtn">↻ Refresh</button></div><div class="filters"><input id="search" type="search" placeholder="Search order ID, customer or mobile"><select id="status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Assigned</option><option>Out for delivery</option><option>Delivered</option><option>Cancelled</option></select><select id="period"><option value="">All dates</option><option>Today</option><option>This week</option><option>This month</option></select></div><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Mobile</th><th>Order date</th><th>Items</th><th>Amount</th><th>Status</th><th>Action</th></tr></thead><tbody><tr><td colspan="8" class="empty">No live order data connected yet.<br>Once the secure order API is connected, customer orders will appear here.</td></tr></tbody></table></div></section>
-<section class="panel" id="createOrder"><div class="panel-head"><div><h2>Create a new order</h2><p>Order-entry layout for Aquanic customer deliveries.</p></div></div><div class="form-body"><form id="orderForm"><div class="form-grid">
+<section class="welcome"><div><div class="eyebrow">Order management</div><h1>Orders</h1><p>Live customer orders, stock reservations and delivery assignments.</p></div><button class="btn primary" id="jumpCreate">＋ Create order</button></section>
+<div class="notice" id="connectionNotice">Connecting securely to the Fieldflow order service…</div>
+<section class="stats"><article class="stat"><small>Total orders</small><strong id="totalOrders">—</strong></article><article class="stat"><small>Pending confirmation</small><strong id="pendingOrders">—</strong></article><article class="stat"><small>Out for delivery</small><strong id="outOrders">—</strong></article><article class="stat"><small>Delivered</small><strong id="deliveredOrders">—</strong></article></section>
+<section class="panel"><div class="panel-head"><div><h2>Order register</h2><p>Search and filter the customer order register.</p></div><button class="btn" id="refreshBtn">↻ Refresh</button></div><div class="filters"><input id="search" type="search" placeholder="Search order ID, customer or mobile"><select id="status"><option value="">All statuses</option><option>Pending</option><option>Confirmed</option><option>Assigned</option><option>Out for delivery</option><option>Delivered</option><option>Cancelled</option></select><select id="period"><option value="">All dates</option><option>Today</option><option>This week</option><option>This month</option></select></div><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Mobile</th><th>Order date</th><th>Items</th><th>Amount</th><th>Status</th><th>Delivery staff</th><th>Action</th></tr></thead><tbody id="ordersBody"><tr><td colspan="9" class="empty">Loading orders…</td></tr></tbody></table></div></section>
+<section class="panel" id="createOrder"><div class="panel-head"><div><h2>Create a new order</h2><p>Customer, inventory reservation and order records are saved together.</p></div></div><div class="form-body"><form id="orderForm"><div class="form-grid">
 <div class="field"><label for="customer">Customer name</label><input id="customer" required placeholder="Enter customer name"></div><div class="field"><label for="mobile">Mobile number</label><input id="mobile" required inputmode="tel" placeholder="10-digit mobile number"></div>
-<div class="field"><label for="product">Product</label><select id="product"><option value="20L Jar">20L Jar</option><option value="5L Bottle">5L Bottle</option></select></div><div class="field"><label for="quantity">Quantity</label><input id="quantity" type="number" min="1" step="1" value="1" required></div>
+<div class="field"><label for="product">Product</label><select id="product" required><option value="">Loading active products…</option></select></div><div class="field"><label for="quantity">Quantity</label><input id="quantity" type="number" min="1" step="1" value="1" required></div>
 <div class="field"><label for="address">Delivery address</label><input id="address" required placeholder="Building, street and area"></div><div class="field"><label for="floor">Floor</label><input id="floor" type="number" min="0" value="0"></div>
 <div class="field"><label for="lift">Lift available?</label><select id="lift"><option value="yes">Yes</option><option value="no">No</option></select></div><div class="field"><label for="deliveryDate">Preferred delivery date</label><input id="deliveryDate" type="date"></div>
 <div class="field wide"><label for="notes">Order notes</label><textarea id="notes" placeholder="Special delivery instructions"></textarea></div>
@@ -29,12 +29,52 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const URL='https://pldwrbjolcytodqedrqc.supabase.co',KEY='sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
 const sb=window.supabase.createClient(URL,KEY,{auth:{persistSession:true,autoRefreshToken:true}});
-const $=id=>document.getElementById(id);
-function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3000)}
-async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){location.replace('index.html');return}const {data:p,error}=await sb.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();if(error||!p||!p.is_active){await sb.auth.signOut();location.replace('index.html');return}if(p.role!=='admin'){location.replace('Delivery.html');return}const n=p.full_name||session.user.email||'Administrator';$('userName').textContent=n;$('avatar').textContent=n.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase()}
+const $=id=>document.getElementById(id);let products=[],staff=[],orders=[];
+function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3500)}
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function money(v){return '₹'+Number(v||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+async function api(action,payload={}){const {data,error}=await sb.functions.invoke('fieldflow-orders',{body:{action,...payload}});if(error)throw new Error(data?.error||error.message||'Order service request failed');if(data?.error)throw new Error(data.error);return data||{}}
+async function boot(){
+ const {data:{session}}=await sb.auth.getSession();if(!session){location.replace('index.html');return}
+ const {data:p,error}=await sb.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+ if(error||!p||!p.is_active){await sb.auth.signOut();location.replace('index.html');return}
+ if(p.role!=='admin'){location.replace('Delivery.html');return}
+ const n=p.full_name||session.user.email||'Administrator';$('userName').textContent=n;$('avatar').textContent=n.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+ try{const [pr,st]=await Promise.all([api('list-products'),api('list-delivery-staff')]);products=pr.products||[];staff=st.staff||[];
+ $('product').innerHTML=products.length?products.map(x=>'<option value="'+esc(x.product_id)+'">'+esc(x.product_name)+' · '+esc(x.jar_type)+' · '+money(x.selling_price)+'</option>').join(''):'<option value="">No active products configured</option>';
+ if(!products.length){$('connectionNotice').textContent='API connected. Add active products and opening filled-jar inventory in the Inventory setup before creating orders.';$('connectionNotice').style.display='block';$('orderForm').querySelector('[type=submit]').disabled=true}
+ else {$('connectionNotice').textContent='Secure API connected. Orders reserve available filled stock; delivery assignment becomes available after confirmation and full payment.';$('connectionNotice').style.display='block'}
+ await loadOrders();
+ }catch(e){$('connectionNotice').textContent='Could not connect to the secure order service: '+e.message;$('connectionNotice').style.display='block';toast(e.message)}
+}
+async function loadOrders(){
+ const result=await api('list-orders');orders=result.orders||[];
+ const search=$('search').value.trim().toLowerCase(),status=$('status').value,period=$('period').value,now=new Date();
+ const filtered=orders.filter(o=>{
+  const cust=o.customers||{},q=[o.order_id,cust.customer_name,cust.contact_number].join(' ').toLowerCase();
+  if(search&&!q.includes(search))return false;if(status&&o.order_status!==status.toLowerCase().replaceAll(' ','_'))return false;
+  if(period){const d=new Date(o.created_at),start=new Date(now);if(period==='Today')start.setHours(0,0,0,0);if(period==='This week'){start.setDate(now.getDate()-((now.getDay()+6)%7));start.setHours(0,0,0,0)}if(period==='This month'){start.setDate(1);start.setHours(0,0,0,0)}if(d<start)return false}
+  return true
+ });
+ $('totalOrders').textContent=orders.length;$('pendingOrders').textContent=orders.filter(x=>x.order_status==='pending').length;$('outOrders').textContent=orders.filter(x=>x.order_status==='out_for_delivery').length;$('deliveredOrders').textContent=orders.filter(x=>x.order_status==='delivered').length;
+ if(!filtered.length){$('ordersBody').innerHTML='<tr><td colspan="9" class="empty">No orders match these filters.</td></tr>';return}
+ $('ordersBody').innerHTML=filtered.map(o=>{
+  const c=o.customers||{},a=o.addresses||{},items=o.items||[],itemText=items.map(i=>(i.products?.product_name||'Product')+' × '+i.quantity).join(', ');
+  const canAssign=o.order_status==='confirmed'&&o.payment_status==='paid'&&!o.assigned_delivery_person;
+  const assignment=canAssign?'<select data-staff-for="'+o.order_id+'" class="staff-select"><option value="">Select staff</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button class="btn assign-btn" data-order="'+o.order_id+'">Assign</button>':esc(o.delivery_staff_name||'Unassigned');
+  return '<tr><td>#'+o.order_id+'</td><td>'+esc(c.customer_name||'—')+'</td><td>'+esc(c.contact_number||'—')+'</td><td>'+new Date(o.created_at).toLocaleDateString('en-IN')+'</td><td>'+esc(itemText)+'</td><td>'+money(o.total_amount)+'</td><td>'+esc(o.order_status.replaceAll('_',' '))+'<br><small>'+esc(o.payment_status)+'</small></td><td>'+assignment+'</td><td><button class="btn" data-refresh="1">Refresh</button></td></tr>'
+ }).join('');
+ document.querySelectorAll('.assign-btn').forEach(b=>b.onclick=async()=>{const id=b.dataset.order,sel=document.querySelector('[data-staff-for="'+id+'"]');if(!sel?.value){toast('Select delivery staff first');return}b.disabled=true;try{await api('assign-order',{order_id:Number(id),staff_id:sel.value});toast('Delivery assigned and stock transferred to staff');await loadOrders()}catch(e){toast(e.message);b.disabled=false}});
+ document.querySelectorAll('[data-refresh]').forEach(b=>b.onclick=loadOrders);
+}
 $('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.replace('index.html')};
 $('jumpCreate').onclick=()=>$('createOrder').scrollIntoView({behavior:'smooth'});
-$('refreshBtn').onclick=()=>toast('Live order API is not connected yet.');
-$('orderForm').onsubmit=e=>{e.preventDefault();toast('Order form is ready, but saving is disabled until the secure order API and database are connected. No order was saved.')};
+$('refreshBtn').onclick=()=>loadOrders().catch(e=>toast(e.message));
+$('search').oninput=()=>loadOrders().catch(e=>toast(e.message));$('status').onchange=()=>loadOrders().catch(e=>toast(e.message));$('period').onchange=()=>loadOrders().catch(e=>toast(e.message));
+$('orderForm').onsubmit=async e=>{e.preventDefault();const btn=$('orderForm').querySelector('[type=submit]');btn.disabled=true;btn.textContent='Saving…';
+ try{const result=await api('create-order',{payload:{customer_name:$('customer').value,mobile:$('mobile').value,full_address:$('address').value,floor_number:Number($('floor').value||0),lift_available:$('lift').value==='yes',delivery_date:$('deliveryDate').value||null,notes:$('notes').value,items:[{product_id:Number($('product').value),quantity:Number($('quantity').value)}]}});
+ toast('Order #'+result.order_id+' created. Customer saved and filled stock reserved. Assignment waits for confirmation and full payment.');$('orderForm').reset();$('quantity').value=1;await loadOrders();
+ }catch(err){toast(err.message)}finally{btn.disabled=!products.length;btn.textContent='Save order'}
+};
 boot();
 </script></body></html>
