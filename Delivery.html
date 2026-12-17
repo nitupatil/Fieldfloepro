@@ -50,51 +50,14 @@
 @media(max-width:380px){.finance-grid{grid-template-columns:1fr}}.jar-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.jar-form-grid label{display:block;font-size:11px;color:#718099;font-weight:700}.jar-form-grid select,.jar-form-grid input{margin-top:6px}@media(max-width:430px){.jar-form-grid{grid-template-columns:1fr}}
 
 @media(max-width:560px){.main-search{display:block}.main-search .muted{display:block;margin:8px 2px}.kpis{gap:8px}.kpi{padding:12px}.kpi strong{font-size:21px}.heading h1{font-size:25px}.toolbar-left{flex-direction:column;align-items:stretch}.filter{width:100%}.panel{display:none}.mobile-orders{display:block}.content{padding:14px 11px 28px}.top{height:58px}.kpi small{font-size:10px}.kpi span{font-size:9px}.mobile-order-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.mobile-order-actions a,.mobile-order-actions button{font-size:10px}}
+
+#finance,#vanStock{display:none!important}.content{padding:18px 24px 30px}.main-search{margin:0 0 14px}.create-order-btn{height:48px;white-space:nowrap;border:0;border-radius:11px;background:var(--blue);color:#fff;padding:0 18px;font-weight:800;font-size:13px;box-shadow:0 7px 18px #4268f52b}.main-search .search{height:48px}.order-modal{display:none;position:fixed;inset:0;z-index:120;background:#101b3577;align-items:center;justify-content:center;padding:14px}.order-modal.open{display:flex}.order-dialog{width:min(760px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 25px 90px #101b3540}.order-dialog-head{position:sticky;top:0;background:#fff;padding:17px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;z-index:2}.order-dialog-head h2{font:800 19px Manrope;margin:0}.order-dialog-body{padding:18px 20px}.order-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}.order-fields label{font-size:11px;font-weight:700;color:#66738a;display:block}.order-fields input,.order-fields select,.order-fields textarea{display:block;width:100%;margin-top:5px;height:42px;border:1px solid #dfe5ef;border-radius:8px;padding:0 10px;font-size:13px}.order-fields textarea{height:68px;padding:10px;resize:vertical}.order-products{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:15px 0}.order-product{border:1px solid var(--line);border-radius:10px;padding:11px;display:flex;align-items:center;justify-content:space-between;gap:8px}.order-product b{font-size:13px}.order-product small{display:block;color:var(--muted);margin-top:3px}.order-product input{width:65px;height:36px;border:1px solid var(--line);border-radius:7px;text-align:center}.order-dialog-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}.order-dialog-foot strong{font:800 18px Manrope}.order-dialog-foot button{height:44px;border:0;border-radius:9px;background:var(--blue);color:#fff;padding:0 20px;font-weight:800}.order-dialog-foot button:disabled{opacity:.55}.order-error{color:#c33b4c;font-size:12px;margin-top:10px}@media(max-width:560px){.content{padding:12px 10px 24px}.main-search{display:flex;gap:8px}.main-search .search{min-width:0;font-size:13px}.create-order-btn{padding:0 12px;font-size:12px}.order-fields,.order-products{grid-template-columns:1fr}.order-dialog-body{padding:14px}.order-dialog-head,.order-dialog-foot{padding:14px}}
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand"><img src="assets/aquanic-logo.svg" alt="Aquanic"></div><div class="workspace">AQUANIC · Delivery workspace</div><div class="nav-label">WORKSPACE</div><nav class="nav" id="workspaceNav"><a class="nav-link active" href="Delivery.html">🚚　My deliveries</a></nav><div class="bottom"><div class="avatar" id="avatar">D</div><div class="profile"><b id="userName">Delivery staff</b><small>Delivery workspace</small></div><button class="logout" id="logoutBtn">Logout</button></div></aside><div class="overlay" id="overlay"></div>
 <main class="main"><header class="top"><div class="left"><button class="menu" id="menuBtn">☰</button><span class="crumb">Aquanic / <b>Delivery</b></span></div><div class="actions"><button class="btn" id="refreshBtn">↻ Refresh</button></div></header>
 <section class="content"><div class="notice" id="notice"></div>
 
-<section class="finance-section" id="finance">
-<div class="kpis"><div class="kpi"><small>Assigned to me</small><strong id="assignedCount">0</strong><span>Orders in your queue</span></div><div class="kpi"><small>To deliver</small><strong id="pendingCount">0</strong><span>Assigned / confirmed</span></div><div class="kpi"><small>Out for delivery</small><strong id="outCount">0</strong><span>Currently on route</span></div><div class="kpi"><small>Delivered</small><strong id="deliveredCount">0</strong><span>Completed orders</span></div></div>
- <div class="finance-head"><div><div class="eyebrow">MY MONEY & CUSTOMER FOLLOW-UP</div><h2 id="financeTitle">My finance</h2><p id="financeSubtitle">Your delivery earnings and customer balances.</p></div><button class="btn" id="financeRefresh">↻ Refresh finance</button></div>
- <div class="finance-grid">
-  <div class="finance-card green"><small>Commission earned</small><strong id="commissionEarned">₹0</strong><span>From successful deliveries</span></div>
-  <div class="finance-card amber"><small>Commission pending</small><strong id="commissionPending">₹0</strong><span>Yet to be paid by admin</span></div>
-  <div class="finance-card"><small>Commission paid</small><strong id="commissionPaid">₹0</strong><span>Settled commission</span></div>
- </div>
- <div id="adminCommissionArea"></div><div class="finance-head" style="margin-top:22px"><div><div class="eyebrow">DELIVERY CASH ACCOUNT</div><h2>Cash collected & settlement</h2><p>Customer collections, cash handed to admin and refill costs paid personally.</p></div></div>
- <div class="finance-grid"><div class="finance-card"><small>Collected from customers</small><strong id="cashCollected">₹0</strong><span>Payable to admin</span></div><div class="finance-card amber"><small>Paid to admin</small><strong id="cashRemitted">₹0</strong><span>Settled amount</span></div><div class="finance-card green"><small>Refill paid by staff</small><strong id="cashRefillPaid">₹0</strong><span>Receivable from admin</span></div><div class="finance-card"><small>Cash received from admin</small><strong id="cashReceivedAdmin">₹0</strong><span>Cash advance / received</span></div><div class="finance-card"><small>Net payable to admin</small><strong id="cashNetPayable">₹0</strong><span>Negative means admin owes you</span></div></div>
- <div id="adminCashArea"></div><div class="finance-head" style="margin-top:18px"><div><h2>Cash ledger</h2><p>Recorded collections and refill expenses.</p></div></div>
- <div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Date</th><th>Type</th><th>Reference</th><th>Mode</th><th>Amount</th></tr></thead><tbody id="cashLedgerRows"><tr><td colspan="5">Loading ledger…</td></tr></tbody></table></div>
- <div id="customerFinanceAdmin">
- <div class="finance-head" style="margin-top:22px"><div><div class="eyebrow">PAYMENT FOLLOW-UP</div><h2>Customer balances</h2><p>Customers linked to your deliveries with an unsettled account balance.</p></div></div>
- <div class="finance-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
-  <div class="finance-card"><small>Total receivable</small><strong id="customerReceivable">₹0</strong><span>Customers who need to pay</span></div>
-  <div class="finance-card green"><small>Customer credit / payable</small><strong id="customerPayable">₹0</strong><span>Customer credit balances</span></div>
- </div>
- <div class="finance-list" id="customerBalanceList"><div class="finance-empty">Loading customer balances…</div></div>
-</div>
-<div id="customerLookup" style="display:none">
- <div class="finance-head" style="margin-top:22px"><div><div class="eyebrow">PRIVATE CUSTOMER LOOKUP</div><h2>Check customer balance</h2><p>Search only when you need to collect an outstanding payment.</p></div></div>
- <input class="search" id="customerBalanceSearch" style="width:100%;max-width:520px" placeholder="Enter customer name or mobile number">
- <div class="finance-list" id="customerSearchResults" style="margin-top:12px"><div class="finance-empty">Search a customer to view their balance.</div></div>
-</div>
-</section>
-<section class="finance-section" id="vanStock">
- <div class="finance-head"><div><div class="eyebrow">SINGLE VAN OPERATIONS</div><h2>Van delivery movement</h2><p>Counts from successful deliveries and empty jars collected. No load/unload transfers.</p></div><button class="btn" id="vanRefresh">↻ Refresh</button></div>
- <div class="finance-grid"><div class="finance-card"><small>Filled jars delivered</small><strong id="vanFilledDelivered">0</strong><span>Completed deliveries</span></div><div class="finance-card green"><small>Empty jars collected</small><strong id="vanEmptyCollected">0</strong><span>Returned by customers</span></div></div>
- <div class="finance-item"><div class="finance-head"><div><b>Complete a refill</b><p>Uses existing empty-jar stock and updates the central register.</p></div></div>
- <div class="jar-form-grid">
- <label>Jar type<select id="refillJarType" class="filter" style="width:100%"><option value="20L">20L jar</option><option value="5L">5L bottle</option></select></label>
- <label>Quantity<input id="refillQuantity" class="filter" type="number" min="1" step="1" placeholder="Quantity" style="width:100%"></label>
- <label>Cost per jar (₹)<input id="refillCost" class="filter" type="number" min="0" step=".01" placeholder="Configured rate" style="width:100%"></label>
- <label>Paid by<select id="refillPaidBy" class="filter" style="width:100%"><option value="staff">I paid</option><option value="admin">Admin paid</option></select></label>
- <label>Payment mode<select id="refillPaymentMode" class="filter" style="width:100%"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option></select></label>
- </div><input id="refillRemarks" class="search" style="width:100%;margin-top:10px" placeholder="Supplier / notes (optional)">
- <button class="btn primary" id="completeRefill" style="margin-top:12px;width:100%">Complete refill & update stock</button><div id="refillMessage" class="muted" style="margin-top:8px"></div></div>
-</section>
-<div class="main-search"><input class="search" id="search" type="search" placeholder="Search customer, mobile, order or address…"><span class="muted" id="resultCount">0 orders</span></div><div class="mobile-orders" id="mobileOrders"></div><div class="panel" style="display:none"><table><tbody id="ordersBody"></tbody></table></div></section></main><div id="orderActionModal" class="overlay" style="display:none;align-items:center;justify-content:center;padding:16px;z-index:100"><div class="finance-item" style="width:min(100%,460px);box-shadow:0 24px 80px #0b183866"><div class="finance-head"><div><div class="eyebrow">ORDER ACTIONS</div><h2 id="actionOrderTitle">Order</h2><p id="actionOrderDue">Outstanding balance</p></div><button class="btn" onclick="closeOrderActions()">✕</button></div><div class="finance-actions" style="flex-wrap:wrap"><button class="btn" id="startDeliveryAction">Start delivery</button><button class="btn" id="markDeliveredAction">Mark delivered</button></div><label style="display:block;font-size:11px;font-weight:700;color:#718099;margin-top:14px">Collect payment amount (₹)<input id="collectAmount" class="search" type="number" min=".01" step=".01" style="width:100%;margin-top:6px"></label><label style="display:block;font-size:11px;font-weight:700;color:#718099;margin-top:10px">Payment mode<select id="collectMode" class="filter" style="width:100%;margin-top:6px"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label><button class="btn primary" id="saveCollection" style="width:100%;margin-top:12px">Record customer collection</button><div id="orderActionMessage" class="muted" style="margin-top:9px"></div></div></div><div class="toast" id="toast"></div>
+<div class="main-search"><input class="search" id="search" type="search" placeholder="Search customer, mobile, order or address…"><button class="create-order-btn" id="openCreateOrder">＋ Create order</button></div><div class="muted" id="resultCount" style="margin:0 2px 12px">0 orders</div><div class="mobile-orders" id="mobileOrders"></div><div class="panel" style="display:none"><table><tbody id="ordersBody"></tbody></table></div></section></main><div class="order-modal" id="createOrderModal"><div class="order-dialog"><div class="order-dialog-head"><h2>Create delivery order</h2><button class="btn" id="closeCreateOrder">✕</button></div><div class="order-dialog-body"><div class="order-fields"><label>Customer name<input id="newOrderName" placeholder="Customer name" autocomplete="name"></label><label>Mobile number<input id="newOrderMobile" inputmode="numeric" placeholder="10-digit mobile"></label><label style="grid-column:1/-1">Full delivery address<input id="newOrderAddress" placeholder="Flat, building, area and landmark"></label><label>Floor number<input id="newOrderFloor" type="number" min="0" value="0"></label><label>Lift available<select id="newOrderLift"><option value="false">No</option><option value="true">Yes</option></select></label><label style="grid-column:1/-1">Order notes<textarea id="newOrderNotes" placeholder="Optional delivery instructions"></textarea></label></div><div style="font-weight:800;margin-top:18px">Select products and quantities</div><div class="order-products" id="newOrderProducts"><div class="finance-empty">Loading products…</div></div><div class="order-fields"><label>Discount (₹)<input id="newOrderDiscount" type="number" min="0" step=".01" value="0"></label></div><div class="order-error" id="newOrderError"></div></div><div class="order-dialog-foot"><strong id="newOrderCount">0 items</strong><button id="saveNewOrder">Create order</button></div></div></div><div id="orderActionModal" class="overlay" style="display:none;align-items:center;justify-content:center;padding:16px;z-index:100"><div class="finance-item" style="width:min(100%,460px);box-shadow:0 24px 80px #0b183866"><div class="finance-head"><div><div class="eyebrow">ORDER ACTIONS</div><h2 id="actionOrderTitle">Order</h2><p id="actionOrderDue">Outstanding balance</p></div><button class="btn" onclick="closeOrderActions()">✕</button></div><div class="finance-actions" style="flex-wrap:wrap"><button class="btn" id="startDeliveryAction">Start delivery</button><button class="btn" id="markDeliveredAction">Mark delivered</button></div><label style="display:block;font-size:11px;font-weight:700;color:#718099;margin-top:14px">Collect payment amount (₹)<input id="collectAmount" class="search" type="number" min=".01" step=".01" style="width:100%;margin-top:6px"></label><label style="display:block;font-size:11px;font-weight:700;color:#718099;margin-top:10px">Payment mode<select id="collectMode" class="filter" style="width:100%;margin-top:6px"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label><button class="btn primary" id="saveCollection" style="width:100%;margin-top:12px">Record customer collection</button><div id="orderActionMessage" class="muted" style="margin-top:9px"></div></div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');const $=id=>document.getElementById(id);let orders=[],currentLocation=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -108,7 +71,7 @@ async function boot(){
  if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
  window.__fieldflowRole=p.role;window.__fieldflowUid=session.user.id;
  if(p.role==='delivery_boy'){
-  $('workspaceNav').innerHTML='<a class="nav-link active" href="Delivery.html">🚚　My deliveries</a><a class="nav-link" href="#vanStock">🚐　Van & refill</a><a class="nav-link" href="#finance">₹　My commission</a>';
+  $('workspaceNav').innerHTML='<a class="nav-link active" href="Delivery.html">🚚　Orders</a>';
   $('userName').textContent=p.full_name||'Delivery partner';
  }else{
   $('workspaceNav').innerHTML="<a class=\"nav-link\" href=\"Dashboard.html\">▦　Overview</a><a class=\"nav-link\" href=\"Orders.html\">▤　Orders</a><a class=\"nav-link\" href=\"POS.html\">▦　Point of sale</a><a class=\"nav-link\" href=\"Customers.html\">♙　Customers</a><a class=\"nav-link\" href=\"Inventory.html\">▣　Inventory & jars</a><a class=\"nav-link\" href=\"Accounts.html\">▤　Accounts</a><a class=\"nav-link active\" href=\"Delivery.html\">🚚　Delivery</a><a class=\"nav-link\" href=\"#finance\">₹　My finance</a>";
@@ -266,6 +229,44 @@ $('completeRefill').onclick=async()=>{
  $('refillMessage').textContent='Refill #'+data+' completed. Stock and cash ledger updated.';
  $('refillQuantity').value='';$('refillCost').value='';$('refillRemarks').value='';
  await loadVanMovement();await loadFinance(window.__fieldflowRole||'delivery_boy');toast('Refill completed');
+};
+
+
+// Compact POS flow embedded in Delivery: both admin and delivery staff can create an order.
+let createProducts=[],createProductQty={};
+function closeCreateOrder(){$('createOrderModal').classList.remove('open')}
+async function openCreateOrder(){
+ $('createOrderModal').classList.add('open');$('newOrderError').textContent='';
+ if(createProducts.length)return;
+ const {data,error}=await db.from('products').select('product_id,product_name,jar_type,selling_price,image_url,is_active,display_order').eq('is_active',true).order('display_order',{ascending:true});
+ if(error){$('newOrderProducts').innerHTML='<div class="order-error">Could not load products: '+esc(error.message)+'</div>';return}
+ createProducts=data||[];
+ $('newOrderProducts').innerHTML=createProducts.map(p=>'<label class="order-product"><span><b>'+esc(p.product_name||p.jar_type)+'</b><small>'+esc(p.jar_type||'Product')+' · '+money(p.selling_price)+'</small></span><input type="number" min="0" step="1" value="0" data-new-product="'+p.product_id+'" aria-label="Quantity for '+esc(p.product_name||p.jar_type)+'"></label>').join('')||'<div class="finance-empty">No active products available.</div>';
+ $('newOrderProducts').querySelectorAll('input').forEach(i=>i.addEventListener('input',updateNewOrderCount));
+}
+function updateNewOrderCount(){
+ const qty=[...$('newOrderProducts').querySelectorAll('[data-new-product]')].reduce((n,x)=>n+Math.max(0,Math.floor(Number(x.value)||0)),0);
+ $('newOrderCount').textContent=qty+' items';
+}
+$('openCreateOrder').onclick=openCreateOrder;
+$('closeCreateOrder').onclick=closeCreateOrder;
+$('createOrderModal').addEventListener('click',e=>{if(e.target===$('createOrderModal'))closeCreateOrder()});
+$('saveNewOrder').onclick=async()=>{
+ const name=$('newOrderName').value.trim(),mobile=$('newOrderMobile').value.replace(/\D/g,''),address=$('newOrderAddress').value.trim(),floor=Number($('newOrderFloor').value),lift=$('newOrderLift').value==='true',discount=Number($('newOrderDiscount').value||0);
+ const items=[...$('newOrderProducts').querySelectorAll('[data-new-product]')].map(x=>({product_id:Number(x.dataset.newProduct),quantity:Math.floor(Number(x.value)||0)})).filter(x=>x.quantity>0);
+ if(!name||mobile.length!==10||address.length<5||!Number.isInteger(floor)||floor<0||discount<0||!items.length){$('newOrderError').textContent='Enter customer details, a valid address and select at least one product.';return}
+ const btn=$('saveNewOrder');btn.disabled=true;btn.textContent='Creating…';$('newOrderError').textContent='';
+ try{
+  const {data,error}=await db.rpc('create_delivery_order',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('newOrderNotes').value.trim()||null,p_discount:discount});
+  if(error)throw error;
+  toast('Order #'+data+' created successfully');
+  closeCreateOrder();
+  ['newOrderName','newOrderMobile','newOrderAddress','newOrderNotes'].forEach(id=>$(id).value='');
+  $('newOrderFloor').value='0';$('newOrderDiscount').value='0';
+  $('newOrderProducts').querySelectorAll('input').forEach(x=>x.value='0');updateNewOrderCount();
+  const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
+ }catch(e){$('newOrderError').textContent=e.message||'Unable to create order.'}
+ finally{btn.disabled=false;btn.textContent='Create order'}
 };
 
 document.addEventListener('click',async ev=>{
