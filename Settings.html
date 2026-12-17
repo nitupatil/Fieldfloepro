@@ -20,6 +20,21 @@
 .modal-foot{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px}.modal-foot small{font-size:12px;color:#475467}.foot-actions{display:flex;gap:9px}.toast{position:fixed;right:20px;bottom:20px;background:#101828;color:white;padding:13px 16px;border-radius:10px;font-size:13px;display:none;z-index:70}.toast.show{display:block}
 @media(max-width:850px){.sidebar{transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.cards{grid-template-columns:1fr 1fr}.content{padding:22px 18px}.top{padding:0 18px}}
 @media(max-width:560px){.cards{grid-template-columns:1fr}.setting-card{min-height:112px;padding:18px}.content{padding:20px 14px}.heading h1{font-size:25px}.fields{grid-template-columns:1fr}.overlay{padding:10px}.modal{max-height:94vh}.modal-head,.modal-body{padding:18px}.modal-foot{padding:14px 18px;align-items:flex-start;flex-direction:column}.foot-actions{width:100%}.foot-actions button{flex:1}.top{height:60px}}
+
+/* Fieldflow shared navigation and visual system */
+:root{--ff-navy:#14213d;--ff-blue:#4268f5;--ff-bg:#f5f7fc;--ff-ink:#17243b;--ff-muted:#66748b;--ff-line:#e7ebf2}
+.sidebar{background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;width:256px!important}
+.sidebar .nav{display:grid;gap:4px}
+.sidebar .nav-link{min-height:43px;height:auto;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#c5d0e2;display:flex;align-items:center;gap:11px;text-decoration:none;font:600 12px 'DM Sans',sans-serif;line-height:1.25;text-align:left;width:100%}
+.sidebar .nav-link svg{width:19px;height:19px;flex:none}
+.sidebar .nav-link:hover{background:#ffffff12;color:#fff}
+.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff}
+.sidebar .nav-link .soon{margin-left:auto;font-size:8px;letter-spacing:.6px;color:#c5d0e2;background:#ffffff17;padding:3px 6px;border-radius:10px}
+.sidebar .nav-label{font-size:9px;letter-spacing:1.5px;color:#9eacc7;font-weight:700;padding:0 12px 10px}
+.sidebar .brand{color:#fff}.sidebar .brand span{color:#aebfff}
+.sidebar .workspace{color:#fff;border:1px solid #ffffff22}
+.sidebar .workspace small,.sidebar .profile small{color:#aebbd1}
+.sidebar .bottom{border-top:1px solid #ffffff22}
 </style>
 </head>
 <body>
@@ -28,8 +43,21 @@
  <div class="workspace"><div class="workspace-icon">A</div><div><strong>Aquanic</strong><small>Business workspace</small></div></div>
  <div class="nav-label">WORKSPACE</div>
  <nav class="nav">
-  <a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link" href="Reorder.html">↻　Repeated Orders</a><a class="nav-link" href="EmployeeSetup.html">♧　Employees</a><a class="nav-link" href="Coupons.html">◇　Coupons</a><a class="nav-link" href="Reports.html">▥　Reports</a><a class="nav-link active" href="Settings.html">⚙　Settings</a>
- </nav>
+
+<a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
+<a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
+<a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
+<a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
+<button class="nav-link" type="button" data-module="Live map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span><span class="soon">SOON</span></button>
+<a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory & jars</span></a>
+<a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
+<a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
+<a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
+<a class="nav-link" data-page="Delivery.html" href="Delivery.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg><span class="nav-text">Delivery staff</span></a>
+<a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
+<a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
+<a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
+  </nav>
  <div class="bottom"><div class="avatar" id="avatar">A</div><div class="profile"><strong id="userName">Administrator</strong><small>Workspace admin</small></div><button class="logout" id="logout" title="Sign out">↪</button></div>
 </aside>
 <main class="main">
@@ -116,4 +144,6 @@ function getValues(){const ext=structuredClone(extendedOriginal||{});writePath(e
 async function save(){if(!profile)return notice('Admin session unavailable. Reload and sign in again.',false);const numeric=['p20ground','p20lift','p20base','p20extra','p5base','p5extra','baseCommission','floorCommission','startsAfter','refill20','refill5','jarDeposit','jarDamage'];for(const id of numeric){const n=Number($(id).value);if(!Number.isFinite(n)||n<0)return notice('Enter a valid non-negative value for '+id+'.',false)}if(!Number.isInteger(num('startsAfter')))return notice('Incentive start floor must be a whole number.',false);const values=getValues();$('save').disabled=true;try{for(const key of keys){const {data,error}=await sb.from('app_settings').update({setting_value:values[key],updated_by:profile.id,updated_at:new Date().toISOString()}).eq('setting_key',key).eq('is_editable',true).select('setting_key');if(error)throw new Error(key+': '+error.message);if(!data||data.length!==1)throw new Error(key+': editable database row was not updated.')}const {data,error}=await sb.from('app_settings').select('setting_key,setting_value').in('setting_key',keys);if(error)throw error;const check={};(data||[]).forEach(r=>check[r.setting_key]=r.setting_value);const missing=keys.filter(k=>!(k in check));if(missing.length)throw new Error('Could not verify: '+missing.join(', '));original=structuredClone(check);populate(check);notice('Settings saved and verified in Supabase.',true);closePanel()}catch(e){console.error(e);notice('Save failed: '+e.message+'. Reload to check which values were saved.',false)}finally{$('save').disabled=false}}
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.open)));['liftCommission','depositEnabled'].forEach(id=>$(id).addEventListener('click',()=>{toggle(id,!$(id).classList.contains('on'));preview()}));document.querySelectorAll('.field input').forEach(el=>el.addEventListener('input',preview));$('save').addEventListener('click',save);$('cancel').addEventListener('click',closePanel);$('closeModal').addEventListener('click',closePanel);$('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closePanel()});$('reload').addEventListener('click',load);$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});$('menu').addEventListener('click',()=>$('sidebar').classList.toggle('open'));document.addEventListener('keydown',e=>{if(e.key==='Escape')closePanel()});load();
 </script>
-</body></html>
+<script>
+(()=>{const page=(location.pathname.split('/').pop()||'Dashboard.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+</script></body></html>
