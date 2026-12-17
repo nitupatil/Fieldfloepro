@@ -700,17 +700,19 @@ function renderSection(k){
   }
   if(k==='deposits'){
     const depRows=data.customer_account_entries.filter(x=>x.entry_type==='deposit'||x.entry_type==='refund');
-    const pending=depRows.reduce((n,x)=>n+Number(x.debit||0),0);
-    const received=depRows.reduce((n,x)=>n+Number(x.credit||0),0);
-    const outstanding=pending-received;
+    const depositEntries=depRows.filter(x=>x.entry_type==='deposit');
+    const charged=depositEntries.reduce((n,x)=>n+Number(x.debit||0),0);
+    const received=depositEntries.reduce((n,x)=>n+Number(x.credit||0),0);
+    const refunded=depRows.filter(x=>x.entry_type==='refund').reduce((n,x)=>n+Number(x.debit||0),0);
+    const outstanding=charged-received;
     rows=depRows.slice().sort((x,y)=>new Date(y.entry_date||0)-new Date(x.entry_date||0)).map(x=>{
       const customer=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));
       const debit=Number(x.debit||0),credit=Number(x.credit||0);
-      const kind=debit>0?'Deposit charged / due':credit>0?'Deposit received':'Deposit adjustment';
+      const kind=x.entry_type==='refund'?'Deposit refunded':debit>0?'Deposit charged / due':credit>0?'Deposit received':'Deposit adjustment';
       return '<tr><td>'+fmt(x.entry_date)+'</td><td>'+esc(customer?.customer_name||'Customer #'+x.customer_id)+'</td><td>'+kind+'</td><td>'+esc(x.reference||x.notes||'—')+'</td><td class="num">'+(debit?money(debit):'—')+'</td><td class="num pos">'+(credit?money(credit):'—')+'</td></tr>';
     });
     window.exportData=depRows;
-    const summary='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><span class="pill">Deposit charged <strong>'+money(pending)+'</strong></span><span class="pill">Deposit received <strong>'+money(received)+'</strong></span><span class="pill">Outstanding deposit <strong>'+money(outstanding)+'</strong></span></div>';
+    const summary='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><span class="pill">Deposit charged <strong>'+money(charged)+'</strong></span><span class="pill">Deposit received <strong>'+money(received)+'</strong></span><span class="pill">Outstanding deposit <strong>'+money(outstanding)+'</strong></span><span class="pill">Refunds paid <strong>'+money(refunded)+'</strong></span></div>';
     body=summary+toolbar('<div class="pill">POS deposit charges are recorded separately from orders. Record the actual receipt here when the customer pays.</div>','<button type="button" class="btn primary" id="addDeposit">＋ Record deposit received / refund</button>')+table(['Date','Customer','Type','Reference','Debit','Credit'],rows);
   }
   if(k==='cash'){
