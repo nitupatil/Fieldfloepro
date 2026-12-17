@@ -47,16 +47,36 @@
 @keyframes financeIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(hover:hover){.finance-card:hover,.finance-item:hover{transform:translateY(-3px) perspective(900px) rotateX(1deg);box-shadow:0 16px 32px #243a6417;transition:.22s ease}}
 @media(max-width:700px){.finance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-list{grid-template-columns:1fr}.finance-head{align-items:flex-start;flex-direction:column}.finance-card strong{font-size:22px}.finance-section{margin-top:20px}}
-@media(max-width:380px){.finance-grid{grid-template-columns:1fr}}
+@media(max-width:380px){.finance-grid{grid-template-columns:1fr}}.jar-form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:15px}.jar-form-grid label{display:block;font-size:11px;color:#718099;font-weight:700}.jar-form-grid select,.jar-form-grid input{margin-top:6px}@media(max-width:430px){.jar-form-grid{grid-template-columns:1fr}}
 
 @media(max-width:560px){.kpis{gap:8px}.kpi{padding:12px}.kpi strong{font-size:21px}.heading h1{font-size:25px}.toolbar-left{flex-direction:column;align-items:stretch}.filter{width:100%}.panel{display:none}.mobile-orders{display:block}.content{padding:14px 11px 28px}.top{height:58px}.kpi small{font-size:10px}.kpi span{font-size:9px}.mobile-order-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.mobile-order-actions a,.mobile-order-actions button{font-size:10px}}
 </style></head><body>
-<aside class="sidebar" id="sidebar"><div class="brand"><img src="assets/aquanic-logo.svg" alt="Aquanic"></div><div class="workspace">AQUANIC · Delivery workspace</div><div class="nav-label">WORKSPACE</div><nav class="nav"><a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html">🚚　Delivery</a><a class="nav-link" href="#finance">₹　My finance</a></nav><div class="bottom"><div class="avatar" id="avatar">D</div><div class="profile"><b id="userName">Delivery staff</b><small>Delivery workspace</small></div><button class="logout" id="logoutBtn">Logout</button></div></aside><div class="overlay" id="overlay"></div>
+<aside class="sidebar" id="sidebar"><div class="brand"><img src="assets/aquanic-logo.svg" alt="Aquanic"></div><div class="workspace">AQUANIC · Delivery workspace</div><div class="nav-label">WORKSPACE</div><nav class="nav" id="workspaceNav"><a class="nav-link active" href="Delivery.html">🚚　My deliveries</a></nav><div class="bottom"><div class="avatar" id="avatar">D</div><div class="profile"><b id="userName">Delivery staff</b><small>Delivery workspace</small></div><button class="logout" id="logoutBtn">Logout</button></div></aside><div class="overlay" id="overlay"></div>
 <main class="main"><header class="top"><div class="left"><button class="menu" id="menuBtn">☰</button><span class="crumb">Aquanic / <b>Delivery</b></span></div><div class="actions"><button class="btn" id="refreshBtn">↻ Refresh</button></div></header>
 <section class="content"><div class="heading"><div><div class="eyebrow">DELIVERY OPERATIONS</div><h1>My deliveries</h1><p>View your assigned orders and delivery details.</p></div></div><div class="notice" id="notice"></div>
 <div class="kpis"><div class="kpi"><small>Assigned to me</small><strong id="assignedCount">0</strong><span>Orders in your queue</span></div><div class="kpi"><small>To deliver</small><strong id="pendingCount">0</strong><span>Assigned / confirmed</span></div><div class="kpi"><small>Out for delivery</small><strong id="outCount">0</strong><span>Currently on route</span></div><div class="kpi"><small>Delivered</small><strong id="deliveredCount">0</strong><span>Completed orders</span></div></div>
 <div class="toolbar"><div class="toolbar-left"><input class="search" id="search" placeholder="Search order, customer, mobile or address…"><select class="filter" id="statusFilter"><option value="">All statuses</option><option value="assigned">Assigned</option><option value="out_for_delivery">Out for delivery</option><option value="delivered">Delivered</option></select></div><div class="toolbar-right"><span class="muted" id="resultCount">0 orders</span></div></div>
 <div class="mobile-orders" id="mobileOrders"></div>
+
+<section class="finance-section" id="jarStock">
+ <div class="finance-head"><div><div class="eyebrow">YOUR JAR STOCK</div><h2>Load / unload jars</h2><p>Record jars loaded into your vehicle or returned to company stock.</p></div><button class="btn" id="jarRefresh">↻ Refresh stock</button></div>
+ <div class="finance-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+  <div class="finance-card"><small>Filled jars with you</small><strong id="staffFilledStock">0</strong><span>Available for delivery</span></div>
+  <div class="finance-card green"><small>Empty jars with you</small><strong id="staffEmptyStock">0</strong><span>Ready to return / refill</span></div>
+ </div>
+ <div class="finance-item">
+  <div class="finance-item-top"><div><b>Record jar movement</b><small>Movement is saved to the central jar register.</small></div></div>
+  <div class="jar-form-grid">
+   <label>Action<select id="jarDirection" class="filter" style="width:100%"><option value="load">Load from company to my stock</option><option value="unload">Unload from my stock to company</option></select></label>
+   <label>Jar type<select id="jarType" class="filter" style="width:100%"><option value="20L">20L jar</option><option value="5L">5L bottle</option></select></label>
+   <label>Condition<select id="jarCondition" class="filter" style="width:100%"><option value="filled">Filled</option><option value="empty">Empty</option></select></label>
+   <label>Quantity<input id="jarQuantity" class="filter" type="number" min="1" step="1" placeholder="Enter quantity" style="width:100%"></label>
+  </div>
+  <input id="jarRemarks" class="search" style="width:100%;margin-top:10px" placeholder="Optional note">
+  <button class="btn primary" id="saveJarMovement" style="margin-top:12px;width:100%">Confirm jar movement</button>
+  <div id="jarMovementMessage" class="muted" style="margin-top:8px"></div>
+ </div>
+</section>
 <section class="finance-section" id="finance">
  <div class="finance-head"><div><div class="eyebrow">MY MONEY & CUSTOMER FOLLOW-UP</div><h2 id="financeTitle">My finance</h2><p id="financeSubtitle">Your delivery earnings and customer balances.</p></div><button class="btn" id="financeRefresh">↻ Refresh finance</button></div>
  <div class="finance-grid">
@@ -65,12 +85,19 @@
   <div class="finance-card"><small>Commission paid</small><strong id="commissionPaid">₹0</strong><span>Settled commission</span></div>
  </div>
  <div id="adminCommissionArea"></div>
+ <div id="customerFinanceAdmin">
  <div class="finance-head" style="margin-top:22px"><div><div class="eyebrow">PAYMENT FOLLOW-UP</div><h2>Customer balances</h2><p>Customers linked to your deliveries with an unsettled account balance.</p></div></div>
  <div class="finance-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
   <div class="finance-card"><small>Total receivable</small><strong id="customerReceivable">₹0</strong><span>Customers who need to pay</span></div>
-  <div class="finance-card green"><small>Customer credit / payable</small><strong id="customerPayable">₹0</strong><span>Advance or credit held for customers</span></div>
+  <div class="finance-card green"><small>Customer credit / payable</small><strong id="customerPayable">₹0</strong><span>Customer credit balances</span></div>
  </div>
  <div class="finance-list" id="customerBalanceList"><div class="finance-empty">Loading customer balances…</div></div>
+</div>
+<div id="customerLookup" style="display:none">
+ <div class="finance-head" style="margin-top:22px"><div><div class="eyebrow">PRIVATE CUSTOMER LOOKUP</div><h2>Check customer balance</h2><p>Search only when you need to collect an outstanding payment.</p></div></div>
+ <input class="search" id="customerBalanceSearch" style="width:100%;max-width:520px" placeholder="Enter customer name or mobile number">
+ <div class="finance-list" id="customerSearchResults" style="margin-top:12px"><div class="finance-empty">Search a customer to view their balance.</div></div>
+</div><div class="finance-list" id="customerBalanceList"><div class="finance-empty">Loading customer balances…</div></div>
 </section>
 <div class="panel"><table><thead><tr><th style="width:9%">Order / Date</th><th style="width:16%">Customer / Contact</th><th style="width:19%">Delivery address</th><th style="width:17%">Items</th><th style="width:10%">Amount</th><th style="width:11%">Status</th><th style="width:18%">Delivery notes</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="empty">Loading your deliveries…</td></tr></tbody></table></div></section></main><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
@@ -84,9 +111,16 @@ async function boot(){
  const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
  if(error||!p||!p.is_active){await db.auth.signOut();location.replace('index.html');return}
  if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
- window.__fieldflowRole=p.role;const name=p.full_name||session.user.email||'Delivery staff';$('userName').textContent=name;$('avatar').textContent=name.split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+ window.__fieldflowRole=p.role;
+ if(p.role==='delivery_boy'){
+  $('workspaceNav').innerHTML='<a class="nav-link active" href="Delivery.html">🚚　My deliveries</a><a class="nav-link" href="#jarStock">📦　Load / unload jars</a><a class="nav-link" href="#finance">₹　My commission</a>';
+  $('userName').textContent=p.full_name||'Delivery partner';
+ }else{
+  $('workspaceNav').innerHTML="<a class=\"nav-link\" href=\"Dashboard.html\">▦　Overview</a><a class=\"nav-link\" href=\"Orders.html\">▤　Orders</a><a class=\"nav-link\" href=\"POS.html\">▦　Point of sale</a><a class=\"nav-link\" href=\"Customers.html\">♙　Customers</a><a class=\"nav-link\" href=\"Inventory.html\">▣　Inventory & jars</a><a class=\"nav-link\" href=\"Accounts.html\">▤　Accounts</a><a class=\"nav-link active\" href=\"Delivery.html\">🚚　Delivery</a><a class=\"nav-link\" href=\"#finance\">₹　My finance</a>";
+ }
+ const name=p.full_name||session.user.email||'Delivery staff';$('userName').textContent=name;$('avatar').textContent=name.split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{currentLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};render()},()=>{toast('Location unavailable. Showing newest orders first.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
- await loadOrders(session.user.id);await loadFinance(p.role);
+ await loadOrders(session.user.id);await loadFinance(p.role);if(p.role==="delivery_boy")await loadJarStock();
 }
 async function loadOrders(uid){
  $('ordersBody').innerHTML='<tr><td colspan="7" class="empty">Loading deliveries…</td></tr>';
@@ -125,6 +159,13 @@ async function loadFinance(role){
  const {data,error}=await db.rpc('get_delivery_finance_dashboard');
  if(error){$('customerBalanceList').innerHTML='<div class="finance-empty">Finance data unavailable: '+esc(error.message)+'</div>';toast('Could not load finance summary');return}
  const commissions=Array.isArray(data?.commissions)?data.commissions:[],customers=Array.isArray(data?.customers)?data.customers:[];
+ if(role==='delivery_boy'){
+  $('customerFinanceAdmin').style.display='none';
+  $('customerLookup').style.display='block';
+ }else{
+  $('customerFinanceAdmin').style.display='block';
+  $('customerLookup').style.display='none';
+ }
  const own=commissions[0]||{earned:0,paid:0,pending:0};
  const total=(key,arr)=>arr.reduce((s,x)=>s+Number(x[key]||0),0);
  $('commissionEarned').textContent=fmtFinance(total('earned',commissions));
@@ -148,6 +189,41 @@ async function loadFinance(role){
  }).join(''):'<div class="finance-empty">No outstanding customer balances for your delivery accounts.</div>';
 }
 $('financeRefresh').onclick=()=>loadFinance(window.__fieldflowRole||'delivery_boy');
+let customerSearchTimer;
+$('customerBalanceSearch').addEventListener('input',()=>{
+ clearTimeout(customerSearchTimer);
+ const q=$('customerBalanceSearch').value.trim();
+ if(q.length<2){$('customerSearchResults').innerHTML='<div class="finance-empty">Enter at least 2 characters to search.</div>';return}
+ $('customerSearchResults').innerHTML='<div class="finance-empty">Searching…</div>';
+ customerSearchTimer=setTimeout(async()=>{
+  const {data,error}=await db.rpc('search_delivery_customer_balance',{p_search:q});
+  if(error){$('customerSearchResults').innerHTML='<div class="finance-empty">Search unavailable: '+esc(error.message)+'</div>';return}
+  const rows=Array.isArray(data)?data:[];
+  $('customerSearchResults').innerHTML=rows.length?rows.map(x=>{
+   const bal=Number(x.balance||0),due=bal>0,phone=safePhone(x.whatsapp_number||x.contact_number),msg='Hello '+(x.customer_name||'')+', Aquanic account shows an outstanding balance of '+fmtFinance(Math.abs(bal))+'. Kindly clear the pending amount. Thank you.',wa=phone?'https://wa.me/'+(phone.length===10?'91':'')+phone+'?text='+encodeURIComponent(msg):'';
+   return '<article class="finance-item"><div class="finance-item-top"><div><b>'+esc(x.customer_name)+'</b><small>'+esc(x.contact_number||x.whatsapp_number||'No mobile')+'</small></div><span class="status '+(due?'out_for_delivery':'delivered')+'">'+(due?'Receivable':'Credit')+'</span></div><div class="finance-amount '+(due?'receivable':'payable')+'">'+fmtFinance(Math.abs(bal))+'</div><small>'+(due?'Customer amount due':'Customer credit balance')+'</small><div class="finance-actions">'+(phone?'<a href="tel:'+phone+'">☎ Call</a>':'')+(wa?'<a class="whatsapp" target="_blank" rel="noopener" href="'+wa+'">WhatsApp reminder ↗</a>':'')+'</div></article>';
+  }).join(''):'<div class="finance-empty">No matching customer found with an outstanding balance.</div>';
+ },350);
+});
+async function loadJarStock(){
+ const {data,error}=await db.from('jar_location_balances').select('jar_type,jar_condition,balance').eq('location_type','employee').eq('location_id',(await db.auth.getUser()).data.user.id);
+ if(error){$('jarMovementMessage').textContent='Could not load stock: '+error.message;return}
+ const rows=data||[];
+ $('staffFilledStock').textContent=rows.filter(x=>x.jar_condition==='filled').reduce((s,x)=>s+Number(x.balance||0),0);
+ $('staffEmptyStock').textContent=rows.filter(x=>x.jar_condition==='empty').reduce((s,x)=>s+Number(x.balance||0),0);
+}
+$('jarRefresh').onclick=loadJarStock;
+$('saveJarMovement').onclick=async()=>{
+ const qty=Number($('jarQuantity').value),direction=$('jarDirection').value;
+ if(!Number.isInteger(qty)||qty<1){$('jarMovementMessage').textContent='Enter a valid quantity.';return}
+ const btn=$('saveJarMovement');btn.disabled=true;btn.textContent='Saving…';
+ const {error}=await db.rpc('delivery_staff_jar_transfer',{p_jar_type:$('jarType').value,p_jar_condition:$('jarCondition').value,p_quantity:qty,p_direction:direction,p_remarks:$('jarRemarks').value.trim()||null});
+ btn.disabled=false;btn.textContent='Confirm jar movement';
+ if(error){$('jarMovementMessage').textContent=error.message;return}
+ $('jarMovementMessage').textContent=direction==='load'?'Jars loaded into your stock successfully.':'Jars unloaded to company stock successfully.';
+ $('jarQuantity').value='';$('jarRemarks').value='';await loadJarStock();toast('Jar movement recorded');
+};
+
 
 $('search').addEventListener('input',render);$('statusFilter').addEventListener('change',render);
 $('refreshBtn').onclick=()=>db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
