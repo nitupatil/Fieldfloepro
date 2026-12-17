@@ -53,24 +53,8 @@
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand"><img src="assets/aquanic-logo.svg" alt="Aquanic"></div><div class="workspace">AQUANIC · Delivery workspace</div><div class="nav-label">WORKSPACE</div><nav class="nav" id="workspaceNav"><a class="nav-link active" href="Delivery.html">🚚　My deliveries</a></nav><div class="bottom"><div class="avatar" id="avatar">D</div><div class="profile"><b id="userName">Delivery staff</b><small>Delivery workspace</small></div><button class="logout" id="logoutBtn">Logout</button></div></aside><div class="overlay" id="overlay"></div>
 <main class="main"><header class="top"><div class="left"><button class="menu" id="menuBtn">☰</button><span class="crumb">Aquanic / <b>Delivery</b></span></div><div class="actions"><button class="btn" id="refreshBtn">↻ Refresh</button></div></header>
-<section class="content"><div class="heading"><div><div class="eyebrow">DELIVERY OPERATIONS</div><h1>My deliveries</h1><p>View your assigned orders and delivery details.</p></div></div><div class="notice" id="notice"></div>
+<section class="content"><div class="heading"><div><div class="eyebrow">DELIVERY OPERATIONS</div><h1>Delivery workspace</h1><p>Commission, cash settlement, customer follow-up and van operations.</p></div></div><div class="notice" id="notice"></div>
 
-<div class="toolbar"><div class="toolbar-left"><input class="search" id="search" placeholder="Search order, customer, mobile or address…"><select class="filter" id="statusFilter"><option value="">All statuses</option><option value="assigned">Assigned</option><option value="out_for_delivery">Out for delivery</option><option value="delivered">Delivered</option></select></div><div class="toolbar-right"><span class="muted" id="resultCount">0 orders</span></div></div>
-<div class="mobile-orders" id="mobileOrders"></div>
-
-<section class="finance-section" id="vanStock">
- <div class="finance-head"><div><div class="eyebrow">SINGLE VAN OPERATIONS</div><h2>Van delivery movement</h2><p>Counts from successful deliveries and empty jars collected. No load/unload transfers.</p></div><button class="btn" id="vanRefresh">↻ Refresh</button></div>
- <div class="finance-grid"><div class="finance-card"><small>Filled jars delivered</small><strong id="vanFilledDelivered">0</strong><span>Completed deliveries</span></div><div class="finance-card green"><small>Empty jars collected</small><strong id="vanEmptyCollected">0</strong><span>Returned by customers</span></div></div>
- <div class="finance-item"><div class="finance-head"><div><b>Complete a refill</b><p>Uses existing empty-jar stock and updates the central register.</p></div></div>
- <div class="jar-form-grid">
- <label>Jar type<select id="refillJarType" class="filter" style="width:100%"><option value="20L">20L jar</option><option value="5L">5L bottle</option></select></label>
- <label>Quantity<input id="refillQuantity" class="filter" type="number" min="1" step="1" placeholder="Quantity" style="width:100%"></label>
- <label>Cost per jar (₹)<input id="refillCost" class="filter" type="number" min="0" step=".01" placeholder="Configured rate" style="width:100%"></label>
- <label>Paid by<select id="refillPaidBy" class="filter" style="width:100%"><option value="staff">I paid</option><option value="admin">Admin paid</option></select></label>
- <label>Payment mode<select id="refillPaymentMode" class="filter" style="width:100%"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option></select></label>
- </div><input id="refillRemarks" class="search" style="width:100%;margin-top:10px" placeholder="Supplier / notes (optional)">
- <button class="btn primary" id="completeRefill" style="margin-top:12px;width:100%">Complete refill & update stock</button><div id="refillMessage" class="muted" style="margin-top:8px"></div></div>
-</section>
 <section class="finance-section" id="finance">
 <div class="kpis"><div class="kpi"><small>Assigned to me</small><strong id="assignedCount">0</strong><span>Orders in your queue</span></div><div class="kpi"><small>To deliver</small><strong id="pendingCount">0</strong><span>Assigned / confirmed</span></div><div class="kpi"><small>Out for delivery</small><strong id="outCount">0</strong><span>Currently on route</span></div><div class="kpi"><small>Delivered</small><strong id="deliveredCount">0</strong><span>Completed orders</span></div></div>
  <div class="finance-head"><div><div class="eyebrow">MY MONEY & CUSTOMER FOLLOW-UP</div><h2 id="financeTitle">My finance</h2><p id="financeSubtitle">Your delivery earnings and customer balances.</p></div><button class="btn" id="financeRefresh">↻ Refresh finance</button></div>
@@ -97,6 +81,22 @@
  <div class="finance-list" id="customerSearchResults" style="margin-top:12px"><div class="finance-empty">Search a customer to view their balance.</div></div>
 </div>
 </section>
+<section class="finance-section" id="vanStock">
+ <div class="finance-head"><div><div class="eyebrow">SINGLE VAN OPERATIONS</div><h2>Van delivery movement</h2><p>Counts from successful deliveries and empty jars collected. No load/unload transfers.</p></div><button class="btn" id="vanRefresh">↻ Refresh</button></div>
+ <div class="finance-grid"><div class="finance-card"><small>Filled jars delivered</small><strong id="vanFilledDelivered">0</strong><span>Completed deliveries</span></div><div class="finance-card green"><small>Empty jars collected</small><strong id="vanEmptyCollected">0</strong><span>Returned by customers</span></div></div>
+ <div class="finance-item"><div class="finance-head"><div><b>Complete a refill</b><p>Uses existing empty-jar stock and updates the central register.</p></div></div>
+ <div class="jar-form-grid">
+ <label>Jar type<select id="refillJarType" class="filter" style="width:100%"><option value="20L">20L jar</option><option value="5L">5L bottle</option></select></label>
+ <label>Quantity<input id="refillQuantity" class="filter" type="number" min="1" step="1" placeholder="Quantity" style="width:100%"></label>
+ <label>Cost per jar (₹)<input id="refillCost" class="filter" type="number" min="0" step=".01" placeholder="Configured rate" style="width:100%"></label>
+ <label>Paid by<select id="refillPaidBy" class="filter" style="width:100%"><option value="staff">I paid</option><option value="admin">Admin paid</option></select></label>
+ <label>Payment mode<select id="refillPaymentMode" class="filter" style="width:100%"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option></select></label>
+ </div><input id="refillRemarks" class="search" style="width:100%;margin-top:10px" placeholder="Supplier / notes (optional)">
+ <button class="btn primary" id="completeRefill" style="margin-top:12px;width:100%">Complete refill & update stock</button><div id="refillMessage" class="muted" style="margin-top:8px"></div></div>
+</section>
+<div class="toolbar"><div class="toolbar-left"><input class="search" id="search" placeholder="Search order, customer, mobile or address…"><select class="filter" id="statusFilter"><option value="">All statuses</option><option value="assigned">Assigned</option><option value="out_for_delivery">Out for delivery</option><option value="delivered">Delivered</option></select></div><div class="toolbar-right"><span class="muted" id="resultCount">0 orders</span></div></div>
+<div class="mobile-orders" id="mobileOrders"></div>
+
 <div class="panel"><table><thead><tr><th style="width:9%">Order / Date</th><th style="width:16%">Customer / Contact</th><th style="width:19%">Delivery address</th><th style="width:17%">Items</th><th style="width:10%">Amount</th><th style="width:11%">Status</th><th style="width:18%">Delivery notes</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="empty">Loading your deliveries…</td></tr></tbody></table></div></section></main><div id="orderActionModal" class="overlay" style="display:none;align-items:center;justify-content:center;padding:16px;z-index:100"><div class="finance-item" style="width:min(100%,460px);box-shadow:0 24px 80px #0b183866"><div class="finance-head"><div><div class="eyebrow">ORDER ACTIONS</div><h2 id="actionOrderTitle">Order</h2><p id="actionOrderDue">Outstanding balance</p></div><button class="btn" onclick="closeOrderActions()">✕</button></div><div class="finance-actions" style="flex-wrap:wrap"><button class="btn" id="startDeliveryAction">Start delivery</button><button class="btn" id="markDeliveredAction">Mark delivered</button></div><label style="display:block;font-size:11px;font-weight:700;color:#718099;margin-top:14px">Collect payment amount (₹)<input id="collectAmount" class="search" type="number" min=".01" step=".01" style="width:100%;margin-top:6px"></label><label style="display:block;font-size:11px;font-weight:700;color:#718099;margin-top:10px">Payment mode<select id="collectMode" class="filter" style="width:100%;margin-top:6px"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label><button class="btn primary" id="saveCollection" style="width:100%;margin-top:12px">Record customer collection</button><div id="orderActionMessage" class="muted" style="margin-top:9px"></div></div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');const $=id=>document.getElementById(id);let orders=[],currentLocation=null;
@@ -122,7 +122,9 @@ async function boot(){
 }
 async function loadOrders(uid){
  $('ordersBody').innerHTML='<tr><td colspan="7" class="empty">Loading deliveries…</td></tr>';
- const {data:base,error}=await db.from('orders').select('order_id,customer_id,address_id,order_date,order_status,total_amount,amount_received,payment_status,order_description,basic_requirements,assigned_delivery_person,created_at').eq('assigned_delivery_person',uid).order('order_date',{ascending:false}).limit(1000);
+ let orderQuery=db.from('orders').select('order_id,customer_id,address_id,order_date,order_status,total_amount,amount_received,payment_status,order_description,basic_requirements,assigned_delivery_person,created_at').order('order_date',{ascending:false}).limit(1000);
+ if(window.__fieldflowRole!=='admin')orderQuery=orderQuery.eq('assigned_delivery_person',uid);
+ const {data:base,error}=await orderQuery;
  if(error){$('notice').textContent='Could not load assigned deliveries: '+error.message;$('notice').classList.add('show');$('ordersBody').innerHTML='<tr><td colspan="7" class="empty">Unable to load deliveries.</td></tr>';return}
  const ids=[...new Set((base||[]).map(x=>x.customer_id).filter(Boolean))],aids=[...new Set((base||[]).map(x=>x.address_id).filter(Boolean))],oids=(base||[]).map(x=>x.order_id);
  const [cr,ar,ir]=await Promise.all([
