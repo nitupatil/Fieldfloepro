@@ -327,6 +327,15 @@ a{text-decoration:none}
 .sidebar .profile-mini{padding:14px 6px 2px!important;gap:10px!important}.sidebar .avatar{width:40px!important;height:40px!important;min-width:40px!important;border-radius:13px!important;font:800 15px Manrope,sans-serif!important}.sidebar .profile-text strong{font-size:13.5px!important;color:#0b1220!important}.sidebar .profile-text small{font-size:11.5px!important;color:#334155!important}.sidebar .logout{width:36px!important;height:36px!important;color:#1e293b!important}
 .sidebar.collapsed{width:78px!important;min-width:78px!important;padding:20px 10px!important}.sidebar.collapsed .nav-link{width:100%!important;height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:center!important;padding:0!important}
 @media(max-width:860px){.sidebar{width:280px!important;min-width:280px!important;padding:20px 15px!important}.sidebar.collapsed{width:280px!important;min-width:280px!important;padding:20px 15px!important}.sidebar .nav-link{height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:flex-start!important;padding:0 14px!important}}
+
+.rate-table-wrap{width:100%;overflow-x:auto;border:1px solid #dbe3ef;border-radius:12px;margin:12px 0 16px;background:#fff}
+.rate-table{width:100%;min-width:490px;border-collapse:collapse;font-size:13px}
+.rate-table th,.rate-table td{padding:10px 12px;border-bottom:1px solid #e5eaf2;text-align:left}
+.rate-table thead th{background:#f1f5fb;color:#334155;font-weight:800}
+.rate-table tbody th{font-weight:750;color:#1e293b;white-space:nowrap}
+.rate-table td{width:29%}
+.rate-table td input{width:100%;min-width:86px;height:38px;padding:0 9px;border:1px solid #cbd5e1;border-radius:8px;font:700 14px inherit;text-align:right;color:#0f172a;background:#fff}
+.rate-table td input:focus{outline:2px solid #93b4ff;border-color:#2554e8}
 </style>
 </head>
 <body>
@@ -425,21 +434,23 @@ a{text-decoration:none}
 
     <div class="modal-body">
       <div class="panel" data-panel="pricing">
-        <h3 class="subhead">20L jar delivery charges</h3>
-        <div class="fields">
-          <div class="field"><label for="p20ground">Ground floor charge (₹)</label><input id="p20ground" type="number" min="0" step=".01"></div>
-          <div class="field"><label for="p20lift">Charge with lift (any floor) (₹)</label><input id="p20lift" type="number" min="0" step=".01"></div>
-          <div class="field"><label for="p20base">No-lift charge up to 1st floor (₹)</label><input id="p20base" type="number" min="0" step=".01"></div>
-          <div class="field"><label for="p20extra">Extra per floor above 1st (₹)</label><input id="p20extra" type="number" min="0" step=".01"></div>
+        <h3 class="subhead">Customer delivery charges · editable rate table</h3>
+        <p class="hint">Edit the rates in this table and save. The 2nd and 3rd floor values must follow the same per-floor increase because POS uses a base + per-floor formula.</p>
+        <div class="rate-table-wrap">
+          <table class="rate-table">
+            <thead><tr><th>Delivery condition</th><th>20L jar (₹)</th><th>5L bottle (₹)</th></tr></thead>
+            <tbody>
+              <tr><th>Ground floor</th><td><input id="p20ground" type="number" min="0" step=".01" aria-label="20L ground floor charge"><input id="p5ground" type="number" min="0" step=".01" aria-label="5L ground floor charge"></td><td class="mobile-hidden"></td></tr>
+              <tr><th>1st floor, no lift</th><td><input id="p20base" type="number" min="0" step=".01" aria-label="20L first floor no lift charge"><input id="p5first" type="number" min="0" step=".01" aria-label="5L first floor no lift charge"></td><td class="mobile-hidden"></td></tr>
+              <tr><th>2nd floor, no lift</th><td><input id="p20second" type="number" min="0" step=".01" aria-label="20L second floor no lift charge"><input id="p5second" type="number" min="0" step=".01" aria-label="5L second floor no lift charge"></td><td class="mobile-hidden"></td></tr>
+              <tr><th>3rd floor, no lift</th><td><input id="p20third" type="number" min="0" step=".01" aria-label="20L third floor no lift charge"><input id="p5third" type="number" min="0" step=".01" aria-label="5L third floor no lift charge"></td><td class="mobile-hidden"></td></tr>
+              <tr><th>Lift available (any floor)</th><td><input id="p20lift" type="number" min="0" step=".01" aria-label="20L with lift charge"></td><td><input id="p5lift" type="number" min="0" step=".01" aria-label="5L with lift charge"></td></tr>
+            </tbody>
+          </table>
         </div>
         <div class="preview" id="preview20"></div>
-
-        <h3 class="subhead" style="margin-top:24px">5L bottle delivery charges</h3>
-        <div class="fields">
-          <div class="field"><label for="p5base">Base charge (₹)</label><input id="p5base" type="number" min="0" step=".01"></div>
-          <div class="field"><label for="p5extra">No-lift extra per floor above 1st (₹)</label><input id="p5extra" type="number" min="0" step=".01"></div>
-        </div>
         <div class="preview" id="preview5"></div>
+        <input id="p20extra" type="hidden" value="0"><input id="p5base" type="hidden" value="0"><input id="p5extra" type="hidden" value="0">
       </div>
 
       <div class="panel" data-panel="commission">
@@ -542,8 +553,9 @@ function populate(v){
   extendedOriginal=structuredClone(v.extended_settings||{});
   const inv=readPath(extendedOriginal,'inventory')||{};
   const p=v.delivery_charge_rules||{},a=p['20L']||{},b=p['5L']||{};
-  set('p20ground',a.ground_floor);set('p20lift',a.with_lift);set('p20base',a.without_lift_base);set('p20extra',a.extra_per_floor);
-  set('p5base',b.base_price);set('p5extra',b.no_lift_extra_per_floor);
+  const p20base=Number(a.without_lift_base??60),p20extra=Number(a.extra_per_floor??5),p5base=Number(b.base_price??50),p5extra=Number(b.no_lift_extra_per_floor??5);
+  set('p20ground',a.ground_floor??50);set('p20lift',a.with_lift??60);set('p20base',p20base);set('p20second',p20base+p20extra);set('p20third',p20base+2*p20extra);set('p20extra',p20extra);
+  set('p5base',p5base);set('p5extra',p5extra);set('p5ground',p5base);set('p5first',p5base);set('p5second',p5base+p5extra);set('p5third',p5base+2*p5extra);set('p5lift',p5base);
   set('baseCommission',v.base_delivery_commission);set('floorCommission',v.delivery_floor_commission_per_floor);set('startsAfter',v.commission_starts_after_floor);
   toggle('liftCommission',v.commission_when_lift_available);
   set('refill20',v.refill_cost_per_jar_20L);set('refill5',v.refill_cost_per_jar_5L);
@@ -584,8 +596,8 @@ function getValues(){
   writePath(ext,'inventory.empty_jar_return_credit_per_jar',num('jarReturnCredit'));
   return {
     'delivery_charge_rules':{
-      '20L':{ground_floor:num('p20ground'),with_lift:num('p20lift'),without_lift_base:num('p20base'),extra_per_floor:num('p20extra')},
-      '5L':{base_price:num('p5base'),no_lift_extra_per_floor:num('p5extra')}
+      '20L':{ground_floor:num('p20ground'),with_lift:num('p20lift'),without_lift_base:num('p20base'),extra_per_floor:num('p20second')-num('p20base')},
+      '5L':{base_price:num('p5first'),no_lift_extra_per_floor:num('p5second')-num('p5first')}
     },
     'base_delivery_commission':num('baseCommission'),
     'delivery_floor_commission_per_floor':num('floorCommission'),
@@ -601,11 +613,15 @@ function getValues(){
 
 async function save(){
   if(!profile)return notice('Admin session unavailable. Reload and sign in again.',false);
-  const numeric=['p20ground','p20lift','p20base','p20extra','p5base','p5extra','baseCommission','floorCommission','startsAfter','refill20','refill5','jarDeposit','jarDamage','jarReturnCredit'];
+  const numeric=['p20ground','p20lift','p20base','p20second','p20third','p5ground','p5first','p5second','p5third','p5lift','baseCommission','floorCommission','startsAfter','refill20','refill5','jarDeposit','jarDamage','jarReturnCredit'];
   for(const id of numeric){
     const n=Number($(id).value);
     if(!Number.isFinite(n)||n<0)return notice('Enter a valid non-negative value for '+id+'.',false);
   }
+  const near=(a,b)=>Math.abs(a-b)<0.005;
+  const p20step=num('p20second')-num('p20base'),p5step=num('p5second')-num('p5first');
+  if(p20step<0||!near(num('p20third'),num('p20base')+2*p20step))return notice('20L 2nd and 3rd floor rates must increase by the same amount per floor.',false);
+  if(!near(num('p5ground'),num('p5first'))||!near(num('p5lift'),num('p5first'))||p5step<0||!near(num('p5third'),num('p5first')+2*p5step))return notice('5L ground, 1st-floor and lift rates must match, and 2nd/3rd-floor rates must use the same per-floor increase.',false);
   if(!Number.isInteger(num('startsAfter')))return notice('Incentive start floor must be a whole number.',false);
   const values=getValues();
   $('save').disabled=true;
@@ -636,7 +652,7 @@ async function save(){
 
 document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>openPanel(b.dataset.open)));
 ['liftCommission','depositEnabled'].forEach(id=>$(id).addEventListener('click',()=>{toggle(id,!$(id).classList.contains('on'));preview()}));
-document.querySelectorAll('.field input').forEach(el=>el.addEventListener('input',preview));
+document.querySelectorAll('.field input,.rate-table input').forEach(el=>el.addEventListener('input',preview));
 $('save').addEventListener('click',save);
 $('cancel').addEventListener('click',closePanel);
 $('closeModal').addEventListener('click',closePanel);
