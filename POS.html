@@ -609,7 +609,7 @@ function refreshJarCharges(){
     ?'Already with customer: 20L '+Number(customerJarBalances['20L']||0)+' · 5L '+Number(customerJarBalances['5L']||0)+' | New jars: '+depositQuantity
     :'New customer / no saved jar balance | New jars: '+depositQuantity;
   $('jarDepositRule').textContent=jarDepositEnabled
-    ?'Settings rate: '+money(jarDepositRate)+' per new jar. New jars = filled quantity minus the greater of customer-held jars or empty jars collected. Deposit can be manually set to ₹0.'
+    ?'Calculation: '+depositQuantity+' new jar(s) × '+money(jarDepositRate)+' = '+money(jarDepositEnabled?depositQuantity*jarDepositRate:0)+'. Existing jars are not charged again. You can manually set the deposit to ₹0.'
     :'Jar deposits are disabled in Settings; deposit is ₹0.';
 }
 function renderCart(){
