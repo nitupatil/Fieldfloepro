@@ -530,7 +530,7 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
 const SUPABASE_KEY="sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let products=[],cart=[],category='all',busy=false,profile=null,customerMatches=[],selectedCustomer=null,deliveryChargeValue=0,deliveryManuallyEdited=false,aquanicLogoSvgCache=null,jarDepositRate=0,jarReturnCreditRate=0,jarDepositEnabled=true,customerJarBalances={'20L':0,'5L':0},jarBalanceLoaded=true,depositManuallyEdited=false,depositQuantity=0;
+let products=[],cart=[],category='all',busy=false,profile=null,customerMatches=[],selectedCustomer=null,deliveryChargeValue=0,deliveryManuallyEdited=false,aquanicLogoSvgCache=null,deliveryChargeRules={},jarDepositRate=0,jarReturnCreditRate=0,jarDepositEnabled=true,customerJarBalances={'20L':0,'5L':0},jarBalanceLoaded=true,depositManuallyEdited=false,depositQuantity=0;
 const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),4200)}
@@ -550,10 +550,11 @@ async function guard(){
 }
 
 async function loadJarSettings(){
-  const {data,error}=await db.from('app_settings').select('setting_key,setting_value').in('setting_key',['jar_deposit_enabled','extended_settings']);
+  const {data,error}=await db.from('app_settings').select('setting_key,setting_value').in('setting_key',['jar_deposit_enabled','extended_settings','delivery_charge_rules']);
   if(error)throw error;
   const values={};(data||[]).forEach(row=>values[row.setting_key]=row.setting_value);
   jarDepositEnabled=values.jar_deposit_enabled===true;
+  deliveryChargeRules=values.delivery_charge_rules||{};
   const inventory=(values.extended_settings||{}).inventory||{};
   jarDepositRate=Number(inventory.jar_deposit_amount||0);
   jarReturnCreditRate=Number(inventory.empty_jar_return_credit_per_jar||0);
@@ -638,6 +639,31 @@ function renderCart(){
   updateDeliveryTotal();
 }
 
+function buildDeliveryChargeBreakdown(vals,floor,lift,manual){
+  const lines=['DELIVERY CHARGE · FLOOR-WISE BREAKDOWN', 'Delivery floor: '+(floor===0?'Ground floor':'Floor '+floor)+' · Lift: '+(lift?'Available':'Not available')];
+  vals.forEach(x=>{
+    const rule=deliveryChargeRules[x.type]||{};
+    let formula='';
+    if(x.type==='20L'){
+      if(floor===0) formula='Ground floor rate '+money(Number(rule.ground_floor??x.unit))+' per jar';
+      else if(lift) formula='With-lift flat rate '+money(Number(rule.with_lift??x.unit))+' per jar · No floor surcharge';
+      else {
+        const base=Number(rule.without_lift_base??x.unit),extra=Number(rule.extra_per_floor??0),steps=Math.max(floor-1,0);
+        formula='No lift: 1st-floor base '+money(base)+(steps?' + ('+floor+' − 1) × '+money(extra)+' floor surcharge':' · No extra floor surcharge')+' = '+money(x.unit)+' per jar';
+      }
+    }else if(x.type==='5L'){
+      const base=Number(rule.base_price??x.unit),extra=Number(rule.no_lift_extra_per_floor??0),steps=(!lift?Math.max(floor-1,0):0);
+      formula='Base '+money(base)+(steps?' + ('+floor+' − 1) × '+money(extra)+' no-lift floor surcharge':' · No additional floor surcharge')+' = '+money(x.unit)+' per jar';
+    }else formula='Calculated rate '+money(x.unit)+' per jar';
+    lines.push(x.type+': '+formula);
+    lines.push('  '+x.quantity+' × '+money(x.unit)+' = '+money(x.amount));
+  });
+  const calculated=vals.reduce((sum,x)=>sum+x.amount,0);
+  lines.push('Calculated delivery charge: '+money(calculated));
+  if(manual) lines.push('Manual override applied: customer delivery charge set to '+money(vals.reduce((sum,x)=>sum+x.amount,0)===0?0:Number($('deliveryCharge').value||0)));
+  return lines.join('\n');
+}
+
 let calcRun=0;
 async function updateDeliveryTotal(){
   const run=++calcRun;
@@ -657,7 +683,7 @@ async function updateDeliveryTotal(){
     }));
     if(run!==calcRun)return;
     const defaultCharge=vals.reduce((a,b)=>a+b.amount,0);
-    $('deliveryBreakdown').textContent=vals.map(x=>x.type+' · '+x.quantity+' × '+money(x.unit)+' = '+money(x.amount)).join('  |  ')+'  ·  Floor '+floor+' · '+(lift?'Lift available':'No lift')+(deliveryManuallyEdited?'  ·  Manual charge override':'');
+    $('deliveryBreakdown').textContent=buildDeliveryChargeBreakdown(vals,floor,lift,deliveryManuallyEdited);
     if(!deliveryManuallyEdited){deliveryChargeValue=defaultCharge;$('deliveryCharge').value=defaultCharge.toFixed(2)}
     const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
     $('subtotal').textContent=money(sub);
@@ -702,7 +728,7 @@ function buildBillMarkup(info,logoMarkup){
   '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:18px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px"><div><b>PREPARED FOR</b><div style="font-size:15px;font-weight:800;margin-top:5px">'+esc(info.name)+'</div><div>'+esc(info.mobile)+'</div><div style="font-size:12.5px;color:#334155;margin-top:4px">'+esc(info.address)+'<br>Floor: '+esc(info.floor)+' · Lift: '+(info.lift?'Available':'Not available')+'</div></div><div style="text-align:right"><b>FROM</b><div style="font-size:15px;font-weight:800;margin-top:5px">Aquanic</div><div style="font-size:12.5px;color:#334155">Freshness in Every Drop.</div></div></div>'+
   '<table style="width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13px"><thead><tr style="background:#e8eef8"><th style="padding:10px;border:1px solid #94a3b8">#</th><th style="padding:10px;border:1px solid #94a3b8;text-align:left">Product</th><th style="padding:10px;border:1px solid #94a3b8;text-align:right">Qty</th><th style="padding:10px;border:1px solid #94a3b8;text-align:right">Rate</th><th style="padding:10px;border:1px solid #94a3b8;text-align:right">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
   '<div style="margin:10px 0;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;font-size:12px;color:#334155"><b>Jar exchange:</b> Existing with customer — 20L: '+info.held20+', 5L: '+info.held5+'. Empty jars to collect — 20L: '+info.empty20+', 5L: '+info.empty5+'. New jars issued: '+info.depositQuantity+' · Deposit rate: '+money(info.depositRate)+' per jar · Deposit charged: '+money(info.deposit)+'. · Return credit: '+money(info.returnCreditRate)+' per empty jar = '+money(info.returnCredit)+'.</div>'+
-  '<div style="margin:10px 0;padding:10px 12px;border-left:3px solid #2554e8;background:#eef4ff;font-size:12px;line-height:1.6;color:#334155"><b>Delivery charge calculation:</b> '+esc(info.deliveryBreakdown||'Floor and lift based delivery charge')+'</div>'+
+  '<div style="margin:10px 0;padding:12px 14px;border:1px solid #9bb8f5;border-left:4px solid #2554e8;border-radius:8px;background:#eef4ff;font-size:12px;line-height:1.75;color:#1e293b;white-space:pre-line"><b style="font-size:13px;color:#173db8">DELIVERY CHARGES · FLOOR-WISE CALCULATION</b><br>'+esc(info.deliveryBreakdown||'Floor and lift based delivery charge')+'</div>'+
   '<table style="width:330px;margin:8px 0 0 auto;border-collapse:collapse;font-size:13.5px">'+row('Subtotal',info.subtotal)+row('Delivery charge',info.delivery)+row('New jar deposit',info.deposit)+row('Empty jar collection credit',-info.returnCredit)+row('Discount',-info.discount)+'<tr><td style="padding:10px 8px;border-top:2px solid #2554e8;font-size:17px;font-weight:800;color:#173db8">Quotation Total</td><td style="padding:10px 8px;border-top:2px solid #2554e8;text-align:right;font-size:17px;font-weight:800;color:#173db8">'+money(info.total)+'</td></tr></table>'+
   '<div style="border-top:1px solid #cbd5e1;margin-top:26px;padding-top:12px;text-align:center;font-size:11.5px;color:#475569;line-height:1.6"><b>Aquanic · Freshness in Every Drop.</b><br>Estimate only. No payment has been collected and no order is confirmed until an order is placed.</div></div>';
 }
