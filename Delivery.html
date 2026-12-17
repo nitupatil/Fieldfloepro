@@ -349,15 +349,18 @@ button{cursor:pointer}
 .empty{grid-column:1/-1;text-align:center;padding:42px;color:var(--muted);background:#fff;border-radius:20px;border:1px dashed #d5dfef;font-weight:600}
 
 /* Balance view */
+#balanceView .simple-panel{overflow:visible}
 .balance-result{
-  display:flex;justify-content:space-between;align-items:center;gap:12px;
-  padding:16px;border:1px solid var(--line);border-radius:16px;margin-top:10px;
+  display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;
+  padding:16px 18px;border:1px solid var(--line);border-radius:16px;margin-top:10px;
   background:#fff;width:100%;text-align:left;box-shadow:0 6px 18px rgba(16,25,45,0.04);transition:.2s;
+  min-width:0;
 }
+.balance-result>span:first-child{flex:1 1 220px;min-width:0}
 .balance-result:hover{transform:translateY(-2px);border-color:#c7d6fe}
-.balance-result strong{display:block;font:800 16px Manrope;color:var(--ink)}
-.balance-result small{display:block;color:var(--muted);margin-top:3px}
-.balance-pill{font:800 19px Manrope;white-space:nowrap;text-align:right}
+.balance-result strong{display:block;font:800 16px Manrope;color:var(--ink);overflow-wrap:anywhere}
+.balance-result small{display:block;color:var(--muted);margin-top:4px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
+.balance-pill{font:800 18px Manrope;white-space:nowrap;text-align:right;flex-shrink:0}
 .balance-pill small{display:block;font-size:11px;text-transform:uppercase}
 .balance-pill.receivable{color:var(--orange-dark)}
 .balance-pill.payable{color:var(--green)}
@@ -424,9 +427,12 @@ button{cursor:pointer}
 .pos-new-customer-form .mapcoords{font-size:10px;color:var(--muted);margin-top:5px}
 .pos-new-customer-form .formfoot{display:flex;justify-content:flex-end;gap:10px;padding-top:15px}
 
-#balanceCustomerDetail{display:none;position:fixed;inset:0;z-index:160;background:rgba(16,25,45,0.52);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:14px;overflow:auto}
+#balanceCustomerDetail{display:none;position:fixed;inset:0;z-index:200;background:rgba(16,25,45,0.55);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:14px;overflow-y:auto}
 #balanceCustomerDetail.open{display:flex}
-#balanceCustomerDetail>.balance-account-dialog{width:min(100%,560px);max-height:90vh;overflow:auto;background:#fff;border-radius:24px;box-shadow:0 26px 80px rgba(16,25,45,0.35);padding:22px}
+#balanceCustomerDetail>.balance-account-dialog{width:min(100%,580px);max-height:90dvh;overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:22px;box-shadow:0 26px 80px rgba(16,25,45,0.35);padding:20px;margin:auto}
+#balanceCustomerDetail h2,#balanceCustomerDetail h3,#balanceCustomerDetail p{overflow-wrap:anywhere;word-break:break-word}
+#balanceCollectModal{z-index:210}
+#balanceCollectModal .order-dialog{max-height:90dvh;overflow-y:auto;overflow-x:hidden;margin:auto}
 .balance-account-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .balance-account-close{border:0;border-radius:12px;background:#eef2f8;color:#475569;width:36px;height:36px;font-size:18px}
 .balance-detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
@@ -473,8 +479,15 @@ button{cursor:pointer}
   .refill-form,.order-fields,.pos-new-customer-form .grid,.pos-customer{grid-template-columns:1fr}
   .pos-new-customer-form .mapsearch{grid-template-columns:1fr 1fr}
   .pos-new-customer-form .mapQuery{grid-column:1/-1}
-  .balance-order{grid-template-columns:1fr}
+  .balance-order{grid-template-columns:1fr;gap:10px}
+  .balance-order>div{min-width:0;overflow-wrap:anywhere}
   .balance-collect-btn{width:100%}
+  .balance-result{padding:14px}
+  .balance-pill{font-size:16px}
+  #balanceCustomerDetail{padding:10px}
+  #balanceCustomerDetail>.balance-account-dialog{padding:16px;border-radius:18px;max-height:92dvh}
+  .balance-adjust-actions{display:grid;grid-template-columns:1fr 1fr}
+  .balance-adjust-actions button{min-width:0;width:100%}
   .admin-order-finance{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
