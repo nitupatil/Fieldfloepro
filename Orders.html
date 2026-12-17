@@ -576,7 +576,7 @@ function renderOrders(){
       '<td><strong style="color:var(--blue-dark)">#'+o.order_id+'</strong><span class="muted">'+dateText(o.order_date||o.created_at)+'</span></td>'+
       '<td><strong>'+esc(c.customer_name||'—')+'</strong><span class="muted">'+esc(c.contact_number||c.whatsapp_number||'No contact')+' · #'+esc(c.customer_id||'—')+'</span></td>'+
       '<td>'+itemsHtml+'</td>'+
-      '<td><strong>'+money(total)+'</strong><span class="muted">Subtotal '+money(o.subtotal)+' · Delivery '+money(o.delivery_charge)+' · Jar deposit '+money(o.jar_deposit_amount)+' · Discount '+money(o.discount)+'</span>'+paymentHtml+(o.payment_mode?'<span class="muted">Mode: '+esc(o.payment_mode)+'</span>':'')+'</td>'+
+      '<td><strong>'+money(total)+'</strong><span class="muted">Subtotal '+money(o.subtotal)+' · Uplifting '+money(o.delivery_charge)+' · Discount '+money(o.discount)+'</span>'+paymentHtml+(o.payment_mode?'<span class="muted">Mode: '+esc(o.payment_mode)+'</span>':'')+'</td>'+
       '<td><select class="cell-select status-select" data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></td>'+
       '<td>'+assignHtml+'</td>'+
       '<td><div class="address-cell">'+esc(a.full_address||'—')+'</div><span class="muted">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+'</span>'+(a.google_location_link?'<span class="muted"><a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a></span>':'')+'<div class="order-desc">'+esc(o.order_description||'—')+'</div><span class="muted">'+esc(o.basic_requirements||'')+'</span></td>'+
@@ -594,7 +594,7 @@ function renderOrders(){
       '<div class="m-card-top"><div><div class="m-card-title">#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</div><div class="m-card-sub">'+dateText(o.order_date||o.created_at)+' · '+esc(c.contact_number||c.whatsapp_number||'No contact')+'</div></div><span class="status-pill '+paymentClass(o.payment_status)+'">'+esc(o.payment_status||'unpaid')+'</span></div>'+
       '<div class="m-card-box">'+esc(itemsText)+'</div>'+
       '<div class="m-card-grid"><div><small>Total</small><strong>'+money(total)+'</strong></div><div><small>Balance due</small><strong style="color:'+(due>0?'var(--red)':'var(--green)')+'">'+money(due)+'</strong></div></div>'+
-      '<div class="m-card-sub">Subtotal '+money(o.subtotal)+' · Delivery '+money(o.delivery_charge)+' · Jar deposit '+money(o.jar_deposit_amount)+' · Discount '+money(o.discount)+'</div>'+
+      '<div class="m-card-sub">Subtotal '+money(o.subtotal)+' · Uplifting '+money(o.delivery_charge)+' · Discount '+money(o.discount)+'</div>'+
       '<div class="m-card-box">'+esc(a.full_address||'—')+'<div class="m-card-sub">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+(a.google_location_link?' · <a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a>':'')+'</div></div>'+
       '<div class="m-card-controls">'+
         '<div><label>Order status</label><select data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></div>'+
