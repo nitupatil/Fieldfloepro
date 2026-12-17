@@ -531,8 +531,8 @@ function closePanel(){$('overlay').classList.remove('show');activePanel=null}
 
 function preview(){
   const g=num('p20ground'),l=num('p20lift'),b=num('p20base'),x=num('p20extra'),f=num('floorCommission'),start=num('startsAfter'),base=num('baseCommission'),lift=$('liftCommission').classList.contains('on');
-  $('preview20').innerHTML='<b>Examples:</b> Ground floor ₹'+g.toFixed(2)+' · 1st floor without lift ₹'+b.toFixed(2)+' · 3rd floor without lift ₹'+(b+2*x).toFixed(2)+' · Any floor with lift ₹'+l.toFixed(2)+'.';
-  $('preview5').innerHTML='<b>Examples:</b> Ground/1st floor ₹'+num('p5base').toFixed(2)+' · 3rd floor without lift ₹'+(num('p5base')+2*num('p5extra')).toFixed(2)+'.';
+  $('preview20').innerHTML='<b>Examples:</b> Ground floor ₹'+g.toFixed(2)+' · 1st floor without lift ₹'+b.toFixed(2)+' · 3rd floor without lift ₹'+(b+2*x).toFixed(2)+' · Any floor with lift ₹'+l.toFixed(2)+'.<br><b>Formula:</b> Ground = ₹'+g.toFixed(2)+'; with lift = ₹'+l.toFixed(2)+'; no lift above 1st = ₹'+b.toFixed(2)+' + (floor − 1) × ₹'+x.toFixed(2)+'.';
+  $('preview5').innerHTML='<b>Examples:</b> Ground/1st floor ₹'+num('p5base').toFixed(2)+' · 3rd floor without lift ₹'+(num('p5base')+2*num('p5extra')).toFixed(2)+'.<br><b>Formula:</b> Base ₹'+num('p5base').toFixed(2)+' + (floors above 1st without lift × ₹'+num('p5extra').toFixed(2)+').';
   $('commissionPreview').innerHTML='<b>Examples per successful delivery:</b> Ground floor ₹'+base.toFixed(2)+' · 3rd floor without lift ₹'+(base+Math.max(3-start,0)*f).toFixed(2)+' · 3rd floor with lift ₹'+(base+(lift?Math.max(3-start,0)*f:0)).toFixed(2)+'.';
 }
 
