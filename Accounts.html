@@ -111,9 +111,38 @@ html,body{min-height:100%;font-size:14px}
 .statement-filterbar{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin:0 0 14px;padding:12px;background:#f7f8fc;border:1px solid var(--line);border-radius:10px}
 .statement-filterbar label{font-size:11px;font-weight:700;color:#718097;display:grid;gap:5px}
 .statement-filterbar input{height:37px;border:1px solid #dfe5ef;border-radius:7px;padding:0 9px;background:white;font-size:12px}
+
+/* Fieldflow shared navigation and visual system */
+:root{--ff-navy:#14213d;--ff-blue:#4268f5;--ff-bg:#f5f7fc;--ff-ink:#17243b;--ff-muted:#66748b;--ff-line:#e7ebf2}
+.sidebar{background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;width:256px!important}
+.sidebar .nav{display:grid;gap:4px}
+.sidebar .nav-link{min-height:43px;height:auto;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#c5d0e2;display:flex;align-items:center;gap:11px;text-decoration:none;font:600 12px 'DM Sans',sans-serif;line-height:1.25;text-align:left;width:100%}
+.sidebar .nav-link svg{width:19px;height:19px;flex:none}
+.sidebar .nav-link:hover{background:#ffffff12;color:#fff}
+.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff}
+.sidebar .nav-link .soon{margin-left:auto;font-size:8px;letter-spacing:.6px;color:#c5d0e2;background:#ffffff17;padding:3px 6px;border-radius:10px}
+.sidebar .nav-label{font-size:9px;letter-spacing:1.5px;color:#9eacc7;font-weight:700;padding:0 12px 10px}
+.sidebar .brand{color:#fff}.sidebar .brand span{color:#aebfff}
+.sidebar .workspace{color:#fff;border:1px solid #ffffff22}
+.sidebar .workspace small,.sidebar .profile small{color:#aebbd1}
+.sidebar .bottom{border-top:1px solid #ffffff22}
 </style></head><body>
 <aside class="sidebar" id="sidebar"><div class="brand aquanic-brand"><img src="assets/aquanic-logo.svg" alt="Aquanic"></div><div class="workspace">AQUANIC · Business workspace</div><div class="nav-label">WORKSPACE</div><nav class="nav">
-<a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><button class="nav-link" data-module="Live map">⌖　Live map · SOON</button><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link active" href="Accounts.html">▤　Accounts</a><a class="nav-link" href="EmployeeSetup.html">♙　Employees</a><a class="nav-link" href="Delivery.html">🚚　Delivery staff</a><button class="nav-link" data-module="Coupons">◇　Coupons · SOON</button><a class="nav-link" href="Reports.html">▥　Reports</a><a class="nav-link" href="Settings.html" style="text-decoration:none">⚙　Settings</a></nav><div class="bottom"><div class="avatar" id="avatar">A</div><div class="profile"><b id="userName">Administrator</b><small>Workspace admin</small></div><button class="logout" id="logout">↪</button></div></aside><div class="overlay" id="overlay"></div>
+
+<a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
+<a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
+<a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
+<a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
+<button class="nav-link" type="button" data-module="Live map"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span><span class="soon">SOON</span></button>
+<a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory & jars</span></a>
+<a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
+<a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
+<a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
+<a class="nav-link" data-page="Delivery.html" href="Delivery.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg><span class="nav-text">Delivery staff</span></a>
+<a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
+<a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
+<a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
+  </nav><div class="bottom"><div class="avatar" id="avatar">A</div><div class="profile"><b id="userName">Administrator</b><small>Workspace admin</small></div><button class="logout" id="logout">↪</button></div></aside><div class="overlay" id="overlay"></div>
 <main class="main"><header class="top"><div class="left"><button class="menu" id="menu">☰</button><span style="font-size:11px;color:#8792a6">Workspace / <b style="color:#35435d">Accounts</b></span></div><div><button class="btn" id="refresh">↻ Refresh</button> <button class="btn primary" id="quickExpense">＋ Add expense</button></div></header>
 <div class="content" id="home"><div class="heading"><div><div class="eyebrow">FINANCE & ACCOUNTING</div><h1>Accounts overview</h1><p>Live financial position from Aquanic orders, payments, expenses and settlements.</p></div><div class="filters"><select id="period"><option value="month">This month</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="lastmonth">Previous month</option><option value="fy">FY 2026–27</option><option value="all">All time</option><option value="custom">Custom range</option></select><input type="date" id="from" hidden><input type="date" id="to" hidden></div></div>
 <div class="notice">Profit is an estimate using current product cost prices, completed refill costs, recorded expenses and earned delivery commission. It is not an audited P&L. Cashbook balances include only entries recorded in Cash & bank. Opening balances must be entered before treating them as actual cash balances.</div>
@@ -363,10 +392,12 @@ $('back').onclick=$('closeScreen').onclick=closeSection;
 document.addEventListener('click',e=>{const card=e.target.closest('[data-open]');if(card){e.preventDefault();openSection(card.dataset.open)}});
 $('closeForm').onclick=$('cancel').onclick=()=>modal('formModal',false);
 $('closeDetail').onclick=()=>modal('detailModal',false);
-$('quickExpense').onclick=()=>{openSection('expenses');openForm('expense')};
+$('quickExpense').onclick=()=>{openSection('expenses');openForm('expense')};if(location.hash==='#expense')setTimeout(()=>$('quickExpense').click(),650);
 $('menu').onclick=()=>{$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')};
 $('overlay').onclick=()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')};
 $('logout').onclick=async()=>{await db.auth.signOut();location.href='index.html'};
 document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This module is coming soon.'));
 (async()=>{try{if(await guard())await load()}catch(e){toast(e.message)}})();
+</script><script>
+(()=>{const page=(location.pathname.split('/').pop()||'Dashboard.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
 </script></body></html>
