@@ -193,6 +193,37 @@ async function loadFinance(role){
   return '<article class="finance-item" style="animation-delay:'+Math.min(i,8)*45+'ms"><div class="finance-item-top"><div><b>'+name+'</b><small>Customer ID #'+x.customer_id+' · '+esc(x.contact_number||x.whatsapp_number||'No phone')+'</small></div><span class="status '+(receivable?'out_for_delivery':'delivered')+'">'+(receivable?'Receivable':'Credit')+'</span></div><div class="finance-amount '+(receivable?'receivable':'payable')+'">'+fmtFinance(Math.abs(bal))+'</div><small>'+(receivable?'Amount customer needs to pay':'Amount available as customer credit')+'</small><div class="finance-actions">'+(x.contact_number?'<a href="tel:'+encodeURIComponent(x.contact_number)+'">☎ Call</a>':'')+(wa?'<a class="whatsapp" href="'+wa+'" target="_blank" rel="noopener">WhatsApp reminder ↗</a>':'')+'</div></article>'
  }).join(''):'<div class="finance-empty">No outstanding customer balances for your delivery accounts.</div>';
 }
+
+let createProducts=[];
+function closeCreateOrder(){$('createOrderModal').classList.remove('open')}
+async function openCreateOrder(){
+ $('createOrderModal').classList.add('open');$('newOrderError').textContent='';
+ if(createProducts.length)return;
+ const {data,error}=await db.from('products').select('product_id,product_name,jar_type,selling_price,image_url,is_active,display_order').eq('is_active',true).order('display_order',{ascending:true});
+ if(error){$('newOrderProducts').innerHTML='<div class="order-error">Could not load products: '+esc(error.message)+'</div>';return}
+ createProducts=data||[];
+ $('newOrderProducts').innerHTML=createProducts.map(p=>'<label class="order-product"><span><b>'+esc(p.product_name||p.jar_type)+'</b><small>'+esc(p.jar_type||'Product')+' · '+money(p.selling_price)+'</small></span><input type="number" min="0" step="1" value="0" data-new-product="'+p.product_id+'" aria-label="Quantity for '+esc(p.product_name||p.jar_type)+'"></label>').join('')||'<div class="finance-empty">No active products available.</div>';
+ $('newOrderProducts').querySelectorAll('input').forEach(i=>i.addEventListener('input',updateNewOrderCount));
+}
+function updateNewOrderCount(){const qty=[...$('newOrderProducts').querySelectorAll('[data-new-product]')].reduce((n,x)=>n+Math.max(0,Math.floor(Number(x.value)||0)),0);$('newOrderCount').textContent=qty+' items'}
+$('openCreateOrder').onclick=openCreateOrder;$('closeCreateOrder').onclick=closeCreateOrder;
+$('createOrderModal').addEventListener('click',e=>{if(e.target===$('createOrderModal'))closeCreateOrder()});
+$('saveNewOrder').onclick=async()=>{
+ const name=$('newOrderName').value.trim(),mobile=$('newOrderMobile').value.replace(/\D/g,''),address=$('newOrderAddress').value.trim(),floor=Number($('newOrderFloor').value),lift=$('newOrderLift').value==='true',discount=Number($('newOrderDiscount').value||0);
+ const items=[...$('newOrderProducts').querySelectorAll('[data-new-product]')].map(x=>({product_id:Number(x.dataset.newProduct),quantity:Math.floor(Number(x.value)||0)})).filter(x=>x.quantity>0);
+ if(!name||mobile.length!==10||address.length<5||!Number.isInteger(floor)||floor<0||discount<0||!items.length){$('newOrderError').textContent='Enter customer details, a valid address and select at least one product.';return}
+ const btn=$('saveNewOrder');btn.disabled=true;btn.textContent='Creating…';$('newOrderError').textContent='';
+ try{
+  const {data,error}=await db.rpc('create_delivery_order',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('newOrderNotes').value.trim()||null,p_discount:discount});
+  if(error)throw error;
+  toast('Order #'+data+' created successfully');closeCreateOrder();
+  ['newOrderName','newOrderMobile','newOrderAddress','newOrderNotes'].forEach(id=>$(id).value='');
+  $('newOrderFloor').value='0';$('newOrderDiscount').value='0';$('newOrderProducts').querySelectorAll('input').forEach(x=>x.value='0');updateNewOrderCount();
+  const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
+ }catch(e){$('newOrderError').textContent=e.message||'Unable to create order.'}
+ finally{btn.disabled=false;btn.textContent='Create order'}
+};
+
 $('search').addEventListener('input',render);
 $('refreshBtn').onclick=()=>db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 $('menuBtn').onclick=()=>{$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')};$('overlay').onclick=()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')};
