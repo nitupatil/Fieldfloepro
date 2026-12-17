@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f7fc">\n<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="theme-color" content="#f5f7fc">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="description" content="Fieldflow business operations dashboard for Aquanic.">
 <title>Overview | Fieldflow ERP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -179,7 +180,8 @@ overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');ov
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
 $('dateRange').addEventListener('change',async e=>{if(e.target.value==='custom'){const from=prompt('Start date (YYYY-MM-DD)');if(!from||!/^\d{4}-\d{2}-\d{2}$/.test(from)){e.target.value='month';return}const to=prompt('End date (YYYY-MM-DD)',localDate(new Date()));if(!to||!/^\d{4}-\d{2}-\d{2}$/.test(to)||to<from){toast('Please enter a valid date range.');e.target.value='month';return}customDates={from,to}}await loadDashboard()});
 $('refreshBtn').addEventListener('click',loadDashboard);
-$('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Total sales',d.sales],['Total orders',d.orders.length],['Total customers',d.customers],['Active customers',d.active],['Total collections',d.collections],['Outstanding payments',d.outstanding],['Total expenses','Not configured']];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
+$('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Total sales',d.sales],['Total orders',d.orders.length],['Total customers',d.customers],['Active customers',d.active],['Total collections',d.collections],['Outstanding payments',d.outstanding],['Total expenses','Not configured']];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r
+');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
 $('helpBtn').addEventListener('click',()=>toast('Overview is now reading live orders and customer records from Supabase.'));
 document.querySelectorAll('[data-module]').forEach(node=>node.addEventListener('click',()=>{const module=node.dataset.module;if(module==='Point of sale'){location.href='POS.html';return}if(module==='Create order'){location.href='POS.html';return}if(module==='Add customer'){location.href='Customers.html';return}if(module==='Record expense'){location.href='Accounts.html#expense';return}toast(module+' module is not connected yet.')}));
 window.addEventListener('resize',()=>{if(window.innerWidth>820){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
