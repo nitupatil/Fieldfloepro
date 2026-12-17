@@ -603,6 +603,15 @@ function table(headers,rows){
 }
 function toolbar(left,right){return '<div class="toolbar"><div>'+left+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+right+'</div></div>'}
 
+window.printCollectionReceipt=function(index){
+  const x=(window.collectionReceiptData||[])[Number(index)];
+  if(!x)return;
+  const w=window.open('','_blank');
+  if(!w){toast('Allow pop-ups to print the receipt.');return}
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Payment Receipt</title><style>body{font-family:Arial,sans-serif;color:#0b1220;padding:28px;margin:0}.receipt{max-width:620px;margin:auto;border:1px solid #cbd5e1;border-radius:12px;padding:26px}.head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #2554e8;padding-bottom:14px}.brand{font-size:23px;font-weight:900;color:#173db8}.muted{color:#475569;font-size:12px}.amount{font-size:27px;font-weight:900;color:#047857;margin:18px 0}.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e2e8f0}.foot{text-align:center;border-top:1px solid #cbd5e1;margin-top:22px;padding-top:12px;font-size:12px;color:#475569}@media print{@page{size:A5;margin:10mm}body{padding:0}.receipt{border:0}}</style></head><body><main class="receipt"><div class="head"><div><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div></div><div style="text-align:right"><b>PAYMENT RECEIPT</b><div class="muted">'+esc(x.receipt)+'</div><div class="muted">'+esc(fmt(x.date))+'</div></div></div><div class="amount">'+money(x.amount)+'</div><div class="line"><b>Received from</b><span>'+esc(x.name||x.party)+'</span></div><div class="line"><b>Mobile</b><span>'+esc(x.mobile||'—')+'</span></div><div class="line"><b>Order / Reference</b><span>'+esc(x.orderId?'Order #'+x.orderId:x.reference)+'</span></div><div class="line"><b>Payment mode</b><span>'+esc(x.mode)+'</span></div><div class="line"><b>Receipt reference</b><span>'+esc(x.reference||x.receipt)+'</span></div><div class="foot"><b>Payment successfully recorded.</b><br>Thank you for choosing Aquanic.</div></main><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>';
+  w.document.open();w.document.write(html);w.document.close();
+};
+
 function renderSection(k){
   data.orders=data.orders||[];data.order_payments=data.order_payments||[];data.order_refunds=data.order_refunds||[];
   data.business_expenses=data.business_expenses||[];data.order_items=data.order_items||[];data.products=data.products||[];
@@ -642,12 +651,20 @@ function renderSection(k){
     body=toolbar('<input class="search" id="search" placeholder="Search customers…">','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Customer','Mobile','Debit','Credit','Balance',''],rows);
   }
   if(k==='collections'){
-    const orderReceipts=data.order_payments.map(x=>({date:x.received_at,receipt:'Receipt #'+x.payment_id,party:'Order #'+x.order_id,mode:x.payment_mode||'—',reference:x.payment_reference||'—',amount:+x.amount||0}));
-    const directReceipts=data.customer_account_entries.filter(x=>x.entry_type==='water_charge').map(x=>({date:x.entry_date,receipt:'Water receipt #'+x.entry_id,party:(data.customers.find(c=>String(c.customer_id)===String(x.customer_id))?.customer_name||'Customer #'+x.customer_id),mode:(x.notes||'').match(/Mode: ([^.]+)/)?.[1]||'—',reference:x.reference||x.notes||'Water charges',amount:+x.credit||0}));
+    const orderReceipts=data.order_payments.map(x=>{
+      const order=data.orders.find(o=>String(o.order_id)===String(x.order_id));
+      const customer=data.customers.find(c=>String(c.customer_id)===String(order?.customer_id));
+      return {date:x.received_at,receipt:'Receipt #'+x.payment_id,party:(customer?.customer_name||'Customer')+' · Order #'+x.order_id,name:customer?.customer_name||'Customer',mobile:customer?.contact_number||customer?.whatsapp_number||'—',orderId:x.order_id,mode:x.payment_mode||'—',reference:x.payment_reference||'—',amount:+x.amount||0};
+    });
+    const directReceipts=data.customer_account_entries.filter(x=>x.entry_type==='water_charge').map(x=>{
+      const customer=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));
+      return {date:x.entry_date,receipt:'Water receipt #'+x.entry_id,party:customer?.customer_name||'Customer #'+x.customer_id,name:customer?.customer_name||'Customer',mobile:customer?.contact_number||customer?.whatsapp_number||'—',orderId:null,mode:(x.notes||'').match(/Mode: ([^.]+)/)?.[1]||'—',reference:x.reference||x.notes||'Water charges',amount:+x.credit||0};
+    });
     const receipts=orderReceipts.concat(directReceipts).sort((x,y)=>new Date(y.date||0)-new Date(x.date||0));
+    window.collectionReceiptData=receipts;
     window.exportData=receipts;
-    rows=receipts.map(x=>'<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.receipt)+'</td><td>'+esc(x.party)+'</td><td>'+esc(x.mode)+'</td><td>'+esc(x.reference)+'</td><td class="num pos">'+money(x.amount)+'</td></tr>');
-    body=toolbar('<div class="pill">Collections <strong>'+money(receipts.reduce((n,x)=>n+x.amount,0))+'</strong></div>','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','Receipt','Customer / Order','Mode','Reference / Notes','Amount'],rows);
+    rows=receipts.map((x,i)=>'<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.receipt)+'</td><td>'+esc(x.party)+'</td><td>'+esc(x.mode)+'</td><td>'+esc(x.reference)+'</td><td class="num pos">'+money(x.amount)+'</td><td><button type="button" class="btn soft" onclick="printCollectionReceipt('+i+')">Print receipt</button></td></tr>');
+    body=toolbar('<div class="pill">Collections <strong>'+money(receipts.reduce((n,x)=>n+x.amount,0))+'</strong></div>','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','Receipt','Customer / Order','Mode','Reference / Notes','Amount',''],rows);
   }
   if(k==='expenses'){
     rows=data.business_expenses.slice().sort((a,b)=>new Date(b.expense_date||0)-new Date(a.expense_date||0)).map(x=>'<tr><td>'+fmt(x.expense_date)+'</td><td>#'+x.expense_id+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description||'—')+'</td><td>'+esc(x.paid_to||'—')+'</td><td>'+esc(x.payment_mode)+'</td><td class="num neg">'+money(x.amount)+'</td></tr>');
