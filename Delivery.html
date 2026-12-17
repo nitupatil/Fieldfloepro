@@ -93,14 +93,13 @@ async function boot(){
  if(error||!p||!p.is_active){await db.auth.signOut();location.replace('index.html');return}
  if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
  window.__fieldflowRole=p.role;window.__fieldflowUid=session.user.id;
- if(p.role==='admin'){document.querySelectorAll('.delivery-tab[data-view="refillView"],.delivery-tab[data-view="profileView"]').forEach(x=>x.style.display='none');}
  if(p.role==='delivery_boy'){
-  $('workspaceNav').innerHTML='<a class="nav-link active" href="#ordersView" data-go-view="ordersView">🚚　My orders</a><a class="nav-link" href="#posView" data-go-view="posView">＋　Create order</a><a class="nav-link" href="#refillView" data-go-view="refillView">♻　Refill jars</a><a class="nav-link" href="#profileView" data-go-view="profileView">₹　My profile</a>';
+  $('workspaceNav').innerHTML='<button class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button class="nav-link" data-menu-view="posView">＋　Create order</button><button class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button class="nav-link" data-menu-view="profileView">◉　My profile</button>';
   $('userName').textContent=p.full_name||'Delivery partner';
  }else{
   $('workspaceNav').innerHTML="<a class=\"nav-link\" href=\"Dashboard.html\">▦　Overview</a><a class=\"nav-link\" href=\"Orders.html\">▤　Orders</a><a class=\"nav-link\" href=\"POS.html\">▦　Point of sale</a><a class=\"nav-link\" href=\"Customers.html\">♙　Customers</a><a class=\"nav-link\" href=\"Inventory.html\">▣　Inventory & jars</a><a class=\"nav-link\" href=\"Accounts.html\">▤　Accounts</a><a class=\"nav-link active\" href=\"Delivery.html\">🚚　Delivery</a><a class=\"nav-link\" href=\"#finance\">₹　My finance</a>";
  }
- document.querySelectorAll('[data-go-view]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();showDeliveryView(a.dataset.goView);$('sidebar').classList.remove('open');$('overlay').classList.remove('show')}));
+ $('workspaceNav').addEventListener('click',e=>{const a=e.target.closest('[data-go-view]');if(a){e.preventDefault();closeMenu();}});
  const name=p.full_name||session.user.email||'Delivery staff';$('userName').textContent=name;$('avatar').textContent=name.split(/\\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
  if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{currentLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};render()},()=>{toast('Location unavailable. Showing newest orders first.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
  await loadOrders(session.user.id);
@@ -229,7 +228,7 @@ function showDeliveryView(id){
  if(id==='profileView')loadDeliveryProfile();
  if(id==='posView')loadPosProducts();
 }
-document.querySelectorAll('[data-menu-view]').forEach(b=>b.addEventListener('click',()=>showDeliveryView(b.dataset.menuView)));
+$('workspaceNav').addEventListener('click',e=>{const b=e.target.closest('[data-menu-view]');if(b)showDeliveryView(b.dataset.menuView)});
 async function loadPosProducts(){
  if(posProducts.length)return;
  const {data,error}=await db.from('products').select('product_id,product_name,jar_type,selling_price,image_url,is_active,display_order').eq('is_active',true).order('display_order',{ascending:true});
