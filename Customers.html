@@ -1,77 +1,800 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7fc"><title>Customers | Fieldflow</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><style>
-:root{--navy:#14213d;--blue:#4268f5;--ink:#1b2942;--muted:#8792a6;--line:#e7ebf2;--bg:#f5f7fc;--green:#13a77a;--red:#d94b5b;--sidebar:256px}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:'DM Sans',sans-serif;color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(180deg,#14213d,#17294b);color:#fff;padding:23px 15px;display:flex;flex-direction:column;z-index:15;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#526486 transparent}.brand{font:800 18px Manrope;padding:4px 10px 28px}.brand span{color:#aebfff;font-weight:500}.workspace{padding:12px;border:1px solid #ffffff22;border-radius:12px;margin-bottom:20px;font-size:12px}.nav-label{font-size:9px;color:#8493b1;letter-spacing:1.5px;padding:0 12px 10px}.nav{display:grid;gap:4px}.nav-link{border:0;width:100%;background:transparent;text-align:left;cursor:pointer;height:43px;min-height:43px;padding:0 12px;border-radius:10px;color:#b5c1d7;text-decoration:none;display:flex;align-items:center;font-size:12px;font-weight:700;gap:10px;white-space:nowrap}.nav-link:hover{background:#ffffff12;color:#fff}.nav-link .soon{margin-left:auto;font-size:8px;color:#aebbd1;border:1px solid #ffffff24;border-radius:5px;padding:3px 5px}.nav-link svg{width:17px;height:17px;flex:none}.nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:white;box-shadow:0 7px 16px #3158df40}.bottom{margin-top:auto;flex:none;border-top:1px solid #ffffff22;padding:15px 8px;font-size:11px}.profile-mini{display:flex;align-items:center;gap:10px}.avatar{width:33px;height:33px;border-radius:50%;background:#dce5ff;color:#3658d9;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}.profile-text{min-width:0;flex:1}.profile-text strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}.profile-text small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.logout{border:0;background:transparent;color:#aebbd1;padding:7px;font-size:18px}.main{margin-left:var(--sidebar);min-height:100vh}.topbar{height:65px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;z-index:4}.menu-btn{width:35px;height:35px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#53627a;display:grid;place-items:center;margin-right:10px}.top-left{display:flex;align-items:center}.mobile-overlay{display:none}.content{padding:24px;max-width:1800px;margin:auto}.heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}.heading h1{font:800 26px Manrope;margin:0}.heading p{font-size:12px;color:var(--muted);margin:5px 0}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 28px #1827460a;overflow:hidden}.tools{display:flex;gap:10px;padding:14px;border-bottom:1px solid var(--line)}.search{height:42px;border:1px solid var(--line);border-radius:9px;padding:0 13px;flex:1;min-width:150px}.btn{border:0;border-radius:9px;background:var(--blue);color:#fff;font-weight:800;padding:11px 16px}.btn.soft{background:#edf1ff;color:#385be2}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:13px 14px;border-bottom:1px solid #edf0f5;font-size:12px}th{background:#f7f9fd;color:#7b879c;font-size:10px;text-transform:uppercase;letter-spacing:.4px}tbody tr:hover{background:#f8faff}.id{color:#4268f5;font-weight:800}.name{font-weight:800;font-size:13px}.sub{font-size:10px;color:var(--muted);margin-top:3px}.jar{font-weight:800}.positive{color:#13a77a;font-weight:800}.negative{color:#d94b5b;font-weight:800}.actions{display:flex;gap:6px}.iconbtn{width:32px;height:32px;border:1px solid var(--line);background:#fff;border-radius:8px;color:#52627e;display:grid;place-items:center}.iconbtn:hover{border-color:#9aafff;color:#3559dc}.empty{text-align:center;padding:32px;color:#98a3b5}.fab{position:fixed;right:30px;bottom:28px;width:58px;height:58px;border:0;border-radius:50%;background:linear-gradient(145deg,#5275ff,#3558e8);color:#fff;font-size:31px;box-shadow:0 12px 28px #4268f555;z-index:8}.modal{display:none;position:fixed;inset:0;background:#101b32a8;z-index:20;align-items:center;justify-content:center;padding:18px}.modal.show{display:flex}.dialog{background:white;border-radius:16px;width:min(760px,100%);max-height:92vh;overflow:auto;box-shadow:0 25px 80px #101b3244}.dialog-head{position:sticky;top:0;background:white;padding:18px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;z-index:2}.dialog-head h2{font:800 18px Manrope;margin:0}.close{border:0;background:#f1f4f9;border-radius:8px;width:34px;height:34px;font-size:20px}.form{padding:20px 22px;display:grid;gap:15px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:11px;font-weight:800;color:#718097;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;height:42px;border:1px solid #dfe5ef;border-radius:8px;padding:0 11px;outline:none}.field textarea{height:75px;padding:10px;resize:vertical}.field input:focus,.field textarea:focus{border-color:#7c94ff;box-shadow:0 0 0 3px #4268f51a}.address-card{padding:14px;border:1px solid var(--line);border-radius:12px;background:#fafbfe;display:grid;gap:11px}.address-top{display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:12px}.maprow{display:grid;grid-template-columns:1fr auto;gap:8px}.helper{font-size:10px;color:var(--muted);line-height:1.5}.formfoot{display:flex;justify-content:flex-end;gap:8px;padding-top:5px}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.stat{padding:13px;border:1px solid var(--line);border-radius:11px;background:#f8faff}.stat small{font-size:10px;color:var(--muted)}.stat strong{display:block;font:800 19px Manrope;margin-top:5px}.detail-section{display:grid;gap:10px}.section-title{font:800 13px Manrope}.ledgerwrap{overflow:auto;max-height:300px;border:1px solid var(--line);border-radius:10px}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#14213d;color:#fff;padding:12px 17px;border-radius:9px;display:none;z-index:30}.toast.show{display:block}
-@media(max-width:900px){.stats{grid-template-columns:1fr 1fr}}@media(max-width:700px){.sidebar{display:flex;transform:translateX(-100%);transition:transform .2s ease;width:260px}.sidebar.mobile-open{transform:translateX(0)}.mobile-overlay.show{display:block;position:fixed;inset:0;background:#101b3566;z-index:10}.main{margin:0}.content{padding:13px}.heading{align-items:flex-start}.heading h1{font-size:22px}.topbar{padding:0 14px}.grid{grid-template-columns:1fr}.tools{flex-wrap:wrap}.search{flex-basis:100%}.fab{right:18px;bottom:18px}.stats{grid-template-columns:1fr 1fr}th,td{padding:11px 10px}}
- .mapbox{display:none;border:1px solid var(--line);border-radius:10px;padding:10px;background:#fff}.mapbox.open{display:block}.mapsearch{display:grid;grid-template-columns:1fr auto;gap:7px;margin-bottom:8px}.mapresults{display:grid;gap:5px;max-height:190px;overflow:auto;margin-bottom:8px}.mapresult{display:flex;gap:9px;align-items:flex-start;border:0;border-bottom:1px solid #edf0f5;border-radius:0;background:#fff;padding:10px;text-align:left;font-size:11px;color:var(--ink);width:100%}.mapresult:hover,.mapresult:focus{background:#f1f5ff;outline:0}.mapresult:before{content:'⌖';font-size:16px;color:#4268f5;flex:0 0 18px}.maphint{font-size:10px;color:var(--muted);padding:7px 9px}.mapresult{border:1px solid var(--line);border-radius:7px;background:#f9fbff;padding:8px;text-align:left;font-size:11px;color:var(--ink)}.leafletmap{height:230px;border-radius:9px;z-index:1}.mapcoords{font-size:10px;color:var(--muted);margin-top:5px}
-/* Fieldflow shared navigation and visual system */
-:root{--ff-navy:#14213d;--ff-blue:#4268f5;--ff-bg:#f5f7fc;--ff-ink:#17243b;--ff-muted:#66748b;--ff-line:#e7ebf2}
-.sidebar{background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;width:256px!important}
-.sidebar .nav{display:grid;gap:4px}
-.sidebar .nav-link{min-height:43px;height:auto;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#c5d0e2;display:flex;align-items:center;gap:11px;text-decoration:none;font:600 12px 'DM Sans',sans-serif;line-height:1.25;text-align:left;width:100%}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#f2f5fb">
+<title>Customers | Aquanic Fieldflow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232e62f7%22/%3E%3Cpath d=%22M32 8C24 21 15 31 15 42a17 17 0 0 0 34 0C49 31 40 21 32 8Z%22 fill=%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+<style>
+:root{
+  --blue:#2554e8;
+  --blue-dark:#173db8;
+  --orange:#ff6b22;
+  --orange-dark:#d94a07;
+  --navy:#0b1220;
+  --ink:#0b1220;
+  --ink-soft:#1e293b;
+  --muted:#334155;
+  --line:#cbd5e1;
+  --line-soft:#dce4f0;
+  --bg:#eef3fb;
+  --card:#ffffff;
+  --green:#047857;
+  --red:#b91c1c;
+  --side:264px;
+  --radius:20px;
+  --shadow-3d:0 16px 36px -10px rgba(11,18,32,0.14), 0 4px 12px -2px rgba(11,18,32,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+  --shadow-btn-orange:0 10px 22px -6px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
+  --shadow-btn-blue:0 10px 22px -6px rgba(37,84,232,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+*{box-sizing:border-box}
+html,body{max-width:100vw;overflow-x:hidden;min-height:100%;font-size:15px}
+body{
+  margin:0;
+  background:radial-gradient(circle at 0% 0%, #e1ebfc 0%, var(--bg) 45%, #e8effa 100%);
+  font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select,textarea{font:inherit;max-width:100%}
+button{cursor:pointer}
+a{text-decoration:none;color:var(--blue-dark);font-weight:700}
+
+/* ===== DELIVERY-STYLE FROSTED SIDEBAR ===== */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--side);min-width:var(--side);
+  background:rgba(255,255,255,0.97);backdrop-filter:blur(18px);
+  border-right:1px solid var(--line);color:var(--ink);padding:20px 15px;
+  display:flex;flex-direction:column;z-index:150;
+  overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:12px 0 40px rgba(11,18,32,0.07);
+  transition:transform .34s cubic-bezier(.22,1,.36,1);
+}
+.sidebar .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px;color:var(--ink);font:800 19px Manrope,sans-serif}
+.sidebar .brand-mark{width:40px;height:40px;min-width:40px;border-radius:13px;background:linear-gradient(135deg,var(--orange),#ff9452);display:grid;place-items:center;color:#fff;box-shadow:0 8px 18px -4px rgba(255,107,34,0.45)}
+.sidebar .brand-name{font:800 19px Manrope,sans-serif;color:var(--ink);letter-spacing:.4px}
+.sidebar .brand-name span{color:var(--blue);font-weight:800}
+.sidebar .workspace{
+  margin:0 0 18px;padding:11px 14px;
+  border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);
+  border-radius:14px;display:flex;align-items:center;gap:9px;
+  font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--blue-dark);
+}
+.sidebar .workspace::before{
+  content:"";width:9px;height:9px;border-radius:50%;background:var(--orange);
+  box-shadow:0 0 0 4px rgba(255,107,34,0.22);animation:pulseDot 2s infinite;flex:none;
+}
+.sidebar .nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#475569;font-weight:800;padding:0 12px 10px}
+.sidebar .nav{display:grid;gap:5px}
+.sidebar .nav-link{
+  width:100%;height:48px;min-height:48px;padding:0 14px;border:0;border-radius:14px;
+  background:transparent;color:#1e293b;display:flex;align-items:center;gap:12px;
+  text-align:left;font:700 14.5px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
+  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
+}
 .sidebar .nav-link svg{width:19px;height:19px;flex:none}
-.sidebar .nav-link:hover{background:#ffffff12;color:#fff}
-.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff}
-.sidebar .nav-link .soon{margin-left:auto;font-size:8px;letter-spacing:.6px;color:#c5d0e2;background:#ffffff17;padding:3px 6px;border-radius:10px}
-.sidebar .nav-label{font-size:9px;letter-spacing:1.5px;color:#9eacc7;font-weight:700;padding:0 12px 10px}
-.sidebar .brand{color:#fff}.sidebar .brand span{color:#aebfff}
-.sidebar .workspace{color:#fff;border:1px solid #ffffff22}
-.sidebar .workspace small,.sidebar .profile small{color:#aebbd1}
-.sidebar .bottom{border-top:1px solid #ffffff22}
-</style><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/><style>/* Identical Fieldflow navigation on every admin page */.sidebar .nav{display:grid;gap:4px}.sidebar .nav-link{width:100%;height:43px;min-height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:12px;text-align:left;font-size:12px;font-weight:600;transition:.18s;text-decoration:none}.sidebar .nav-link svg{width:17px;height:17px;opacity:.9;flex:none}.sidebar .nav-link:hover{background:#ffffff0d;color:#fff}.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff;box-shadow:0 7px 16px #3158df40}</style>
-<style id="fieldflow-identical-sidebar">
-.sidebar,.ff-sidebar{position:fixed!important;inset:0 auto 0 0!important;width:256px!important;min-width:256px!important;background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;padding:23px 15px!important;display:flex!important;flex-direction:column!important;z-index:50!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#526486 transparent}
-.sidebar .brand,.ff-sidebar .brand{display:flex!important;align-items:center!important;gap:11px!important;padding:2px 10px 27px!important;color:#fff!important;font:800 17px Manrope,sans-serif!important;letter-spacing:.5px!important}
-.sidebar .brand-mark,.ff-sidebar .brand-mark{width:38px!important;height:38px!important;min-width:38px!important;border-radius:12px!important;background:linear-gradient(145deg,#7893ff,#4164ef)!important;display:grid!important;place-items:center!important;color:#fff!important;box-shadow:0 7px 18px #4268f54d!important}
-.sidebar .brand-name,.ff-sidebar .brand-name{font:800 17px Manrope,sans-serif!important;color:#fff!important;letter-spacing:.5px!important}.sidebar .brand-name span,.ff-sidebar .brand-name span,.sidebar .brand span,.ff-sidebar .brand span{color:#aebfff!important;font-weight:500!important}
-.sidebar .workspace,.ff-sidebar .workspace{margin:0 5px 23px!important;padding:12px!important;border:1px solid #ffffff1b!important;background:#ffffff0b!important;border-radius:12px!important;display:flex!important;align-items:center!important;gap:10px!important;color:#fff!important;font-size:11px!important}
-.sidebar .workspace-icon,.ff-sidebar .workspace-icon{width:30px;height:30px;border-radius:9px;background:#ffffff17;display:grid;place-items:center;color:#fff;flex:none}
-.sidebar .workspace-copy,.ff-sidebar .workspace-copy{min-width:0}.sidebar .workspace-copy strong,.ff-sidebar .workspace-copy strong{display:block;font-size:11px;color:#fff}.sidebar .workspace-copy small,.ff-sidebar .workspace-copy small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}
-.sidebar .nav-label,.ff-sidebar .nav-label{font-size:9px!important;text-transform:uppercase!important;letter-spacing:1.5px!important;color:#8493b1!important;font-weight:700!important;padding:0 12px 10px!important}
-.sidebar .nav,.ff-sidebar .nav{display:grid!important;gap:4px!important}.sidebar .nav-link,.ff-sidebar .nav-link{width:100%!important;height:43px!important;min-height:43px!important;padding:0 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#b5c1d7!important;display:flex!important;align-items:center!important;gap:12px!important;text-align:left!important;font:600 12px 'DM Sans',sans-serif!important;line-height:1.25!important;text-decoration:none!important;white-space:nowrap!important;transition:.18s!important}.sidebar .nav-link svg,.ff-sidebar .nav-link svg{width:17px!important;height:17px!important;opacity:.9!important;flex:none!important}.sidebar .nav-link:hover,.ff-sidebar .nav-link:hover{background:#ffffff0d!important;color:#fff!important}.sidebar .nav-link.active,.ff-sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5)!important;color:#fff!important;box-shadow:0 7px 16px #3158df40!important}
-.sidebar .sidebar-bottom,.ff-sidebar .sidebar-bottom{margin-top:auto!important}.sidebar .help-card,.ff-sidebar .help-card{margin:12px 5px 15px!important;padding:13px!important;border-radius:12px!important;background:#ffffff0d!important;border:1px solid #ffffff16!important}.sidebar .help-card strong,.ff-sidebar .help-card strong{font-size:11px;color:#fff}.sidebar .help-card p,.ff-sidebar .help-card p{font-size:10px;line-height:1.55;color:#9eacc7;margin:6px 0 10px}.sidebar .help-card button,.ff-sidebar .help-card button{border:0;background:#ffffff16;color:#fff;border-radius:7px;padding:7px 9px;font-size:9px;font-weight:700}
-.sidebar .profile-mini,.ff-sidebar .profile-mini{border-top:1px solid #ffffff18!important;padding:16px 7px 2px!important;display:flex!important;align-items:center!important;gap:10px!important}.sidebar .avatar,.ff-sidebar .avatar{width:33px!important;height:33px!important;border-radius:50%!important;background:#dce5ff!important;color:#3658d9!important;display:grid!important;place-items:center!important;font-size:11px!important;font-weight:800!important;flex:none!important}.sidebar .profile-text,.ff-sidebar .profile-text{min-width:0;flex:1}.sidebar .profile-text strong,.ff-sidebar .profile-text strong{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebar .profile-text small,.ff-sidebar .profile-text small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.sidebar .logout,.ff-sidebar .logout{border:0!important;background:transparent!important;color:#aebbd1!important;padding:7px!important}
-@media(max-width:820px){.sidebar.open,.ff-sidebar.open{transform:translateX(0)!important}.sidebar,.ff-sidebar{transform:translateX(-100%)!important;width:260px!important;min-width:260px!important}.sidebar.mobile-open,.ff-sidebar.mobile-open{transform:translateX(0)!important}}
+.sidebar .nav-link:hover{background:#eaf0fc;color:var(--ink);transform:translateX(4px)}
+.sidebar .nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
+.sidebar .sidebar-bottom{margin-top:auto}
+.sidebar .help-card{margin:12px 2px 14px;padding:14px;border-radius:16px;background:#f1f5fb;border:1px solid var(--line)}
+.sidebar .help-card strong{font-size:13px;color:var(--ink)}
+.sidebar .help-card p{font-size:12px;line-height:1.45;color:var(--muted);margin:5px 0 10px;font-weight:600}
+.sidebar .help-card button{border:0;background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow-btn-orange)}
+.sidebar .profile-mini{border-top:1px solid var(--line);padding:14px 6px 2px;display:flex;align-items:center;gap:10px}
+.sidebar .avatar{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--orange),#ff9452);color:#fff;display:grid;place-items:center;font:800 15px Manrope;box-shadow:0 8px 16px -4px rgba(255,107,34,0.4);flex:none}
+.sidebar .profile-text{min-width:0;flex:1}
+.sidebar .profile-text strong{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar .profile-text small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin-top:1px}
+.sidebar .logout{border:1px solid var(--line);background:#f8fafc;color:#1e293b;padding:8px;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;transition:.2s}
+.sidebar .logout:hover{background:#fee2e2;color:var(--red);border-color:#fca5a5}
+
+/* ===== MAIN SHELL & TOPBAR (FULL WIDTH) ===== */
+.main{margin-left:var(--side);min-height:100vh;transition:margin .3s ease}
+.topbar{
+  height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;position:sticky;top:0;z-index:40;gap:12px;
+}
+.top-left{display:flex;align-items:center;gap:12px}
+.menu-btn{
+  display:none;width:44px;height:44px;border:1px solid var(--line);border-radius:12px;
+  background:#fff;color:var(--ink);font-size:20px;align-items:center;justify-content:center;
+  box-shadow:0 4px 10px rgba(11,18,32,0.06);
+}
+.top-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.content{
+  width:100%;max-width:none;margin:0;
+  padding:16px 14px 86px;
+  animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* ===== HEADING ===== */
+.heading{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;color:var(--orange-dark);text-transform:uppercase}
+.heading h1{font:800 32px/1.12 Manrope,sans-serif;margin:4px 0 3px;color:var(--ink);letter-spacing:-.4px}
+.heading p{font-size:14.5px;color:var(--muted);font-weight:600;margin:0}
+.count-pill{
+  background:#fff;border:1px solid var(--line);border-radius:999px;
+  padding:8px 15px;font:800 14px Manrope,sans-serif;color:var(--ink);
+  box-shadow:0 4px 12px rgba(11,18,32,0.05);
+}
+
+/* ===== 3D BUTTONS ===== */
+.btn{
+  height:44px;border:1px solid var(--line);border-radius:13px;
+  background:#fff;color:var(--ink);font:800 14px 'DM Sans',sans-serif;
+  padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 4px 12px rgba(11,18,32,0.06);transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,18,32,0.12)}
+.btn:active{transform:translateY(1px) scale(.97)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
+  color:#fff;box-shadow:var(--shadow-btn-orange);
+}
+.btn.soft{background:#e8f0ff;border-color:#bfd2ff;color:var(--blue-dark)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+/* ===== PANEL, TOOLBAR & HIGH-CONTRAST BIG-FONT TABLE ===== */
+.panel{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-3d);overflow:hidden;width:100%;
+}
+.tools{
+  display:flex;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);
+  background:#f8faff;flex-wrap:wrap;align-items:center;
+}
+.search{
+  height:48px;border:1.5px solid #cbd5e1;border-radius:15px;padding:0 16px;
+  flex:1;min-width:200px;font:700 16px 'DM Sans',sans-serif;color:var(--ink);
+  background:#fff;outline:none;transition:.2s;
+}
+.search::placeholder{color:#475569;font-weight:600}
+.search:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
+
+.tablewrap{overflow:auto;width:100%}
+table{width:100%;min-width:860px;border-collapse:separate;border-spacing:0;white-space:nowrap}
+th,td{text-align:left;padding:15px 16px;border-bottom:1px solid #dce4f0;vertical-align:middle}
+th{
+  position:sticky;top:0;z-index:2;
+  background:#e8eef8;color:#0b1220;
+  font:800 12.5px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.5px;
+  border-bottom:2px solid #cbd5e1;
+}
+td{font-size:15px;font-weight:600;color:#0b1220;background:#fff}
+tbody tr:nth-child(even) td{background:#f8fafc}
+tbody tr:hover td{background:#edf4ff}
+tbody tr:last-child td{border-bottom:0}
+
+.id{color:var(--blue-dark);font:800 15.5px Manrope,sans-serif}
+.name{font:800 16.5px Manrope,sans-serif;color:#0b1220}
+.sub{font-size:13px;color:#334155;font-weight:600;margin-top:3px}
+.jar{font:800 16px Manrope,sans-serif;color:#0b1220}
+.positive{color:var(--green);font:800 16px Manrope,sans-serif;font-variant-numeric:tabular-nums}
+.negative{color:var(--red);font:800 16px Manrope,sans-serif;font-variant-numeric:tabular-nums}
+
+.actions{display:flex;gap:8px}
+.iconbtn{
+  height:38px;min-width:38px;padding:0 11px;border:1.5px solid #cbd5e1;background:#fff;
+  border-radius:11px;color:#0b1220;font-size:14px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.18s;
+}
+.iconbtn:hover{border-color:var(--blue);background:#eef3ff;color:var(--blue-dark);transform:translateY(-1px)}
+.empty{text-align:center;padding:40px;color:#334155;font-size:15px;font-weight:700}
+
+/* ===== MOBILE 3D CUSTOMER CARDS ===== */
+.mobile-cards{display:none;flex-direction:column;gap:14px;padding:0}
+.customer-card{
+  background:linear-gradient(180deg,#ffffff 0%,#f9fbff 100%);
+  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:18px;
+  box-shadow:var(--shadow-3d);display:flex;flex-direction:column;gap:12px;
+  animation:cardPop .4s cubic-bezier(.22,1,.36,1) both;
+}
+.customer-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.customer-card-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.customer-card-meta>div{
+  background:#f8fafc;border:1px solid #cbd5e1;border-radius:14px;padding:11px 13px;min-width:0;
+}
+.customer-card-meta small{display:block;color:#334155;font-size:12px;font-weight:800;margin-bottom:4px}
+.customer-card-meta strong{font:800 17px Manrope,sans-serif;color:#0b1220;overflow-wrap:anywhere}
+.customer-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+/* ===== FLOATING 3D ADD BUTTON ===== */
+.fab{
+  position:fixed;right:22px;bottom:22px;width:62px;height:62px;border:0;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;
+  font-size:32px;line-height:1;display:grid;place-items:center;
+  box-shadow:0 14px 30px -6px rgba(255,107,34,0.55), inset 0 2px 0 rgba(255,255,255,0.4);
+  z-index:45;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s;
+}
+.fab:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 18px 36px -6px rgba(255,107,34,0.65)}
+.fab:active{transform:scale(.95)}
+
+/* ===== MODALS ===== */
+.modal{
+  display:none;position:fixed;inset:0;background:rgba(11,18,32,0.62);
+  backdrop-filter:blur(5px);z-index:200;align-items:center;justify-content:center;
+  padding:14px;overflow-y:auto;
+}
+.modal.show{display:flex}
+.dialog{
+  background:#fff;border-radius:24px;width:min(820px,100%);max-height:92dvh;
+  overflow-y:auto;overflow-x:hidden;box-shadow:0 28px 80px rgba(11,18,32,0.42);
+  margin:auto;animation:cardPop .26s cubic-bezier(.22,1,.36,1) both;
+}
+.dialog-head{
+  position:sticky;top:0;background:#fff;padding:18px 22px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;z-index:5;
+}
+.dialog-head h2{font:800 22px Manrope,sans-serif;margin:0;color:var(--ink)}
+.close{
+  border:0;background:#e2e8f0;color:#0b1220;border-radius:12px;
+  width:38px;height:38px;font-size:22px;font-weight:800;display:grid;place-items:center;
+}
+.form{padding:20px 22px;display:grid;gap:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{min-width:0}
+.field label{display:block;font-size:13px;font-weight:800;color:#1e293b;margin-bottom:6px}
+.field input,.field select,.field textarea{
+  width:100%;height:46px;border:1.5px solid #cbd5e1;border-radius:12px;
+  padding:0 13px;font:700 16px 'DM Sans',sans-serif;color:#0b1220;background:#f8fafc;outline:none;
+}
+.field textarea{height:82px;padding:11px 13px;resize:vertical}
+.field input:focus,.field select:focus,.field textarea:focus{
+  border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,84,232,0.14);
+}
+.address-card{
+  padding:15px;border:1.5px solid #cbd5e1;border-radius:16px;background:#f8fafc;
+  display:grid;gap:12px;color:var(--ink);
+}
+.address-top{display:flex;align-items:center;justify-content:space-between;font:800 15px Manrope,sans-serif;color:var(--ink)}
+.maprow{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end}
+.helper{font-size:13.5px;color:#334155;font-weight:600;line-height:1.5}
+.formfoot{display:flex;justify-content:flex-end;gap:10px;padding-top:6px;flex-wrap:wrap}
+
+/* ===== DETAILS MODAL STATS & LEDGER ===== */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.stat{padding:14px;border:1.5px solid #cbd5e1;border-radius:14px;background:#f8fafc}
+.stat small{display:block;font-size:12px;font-weight:800;color:#334155}
+.stat strong{display:block;font:800 20px Manrope,sans-serif;color:#0b1220;margin-top:6px;font-variant-numeric:tabular-nums}
+.detail-section{display:grid;gap:10px}
+.section-title{font:800 16px Manrope,sans-serif;color:var(--ink)}
+.ledgerwrap{overflow:auto;max-height:320px;border:1.5px solid #94a3b8;border-radius:10px}
+.ledgerwrap table{min-width:520px;border-collapse:collapse}
+.ledgerwrap th,.ledgerwrap td{border:1px solid #cbd5e1;padding:10px 12px;font-size:14px;color:#0b1220}
+.ledgerwrap th{background:#e8eef8;border-color:#94a3b8;font-size:12px}
+
+/* ===== LEAFLET MAP PICKER ===== */
+.mapbox{display:none;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff}
+.mapbox.open{display:block}
+.mapsearch{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:9px}
+.mapsearch input{height:44px;border:1.5px solid #cbd5e1;border-radius:11px;padding:0 12px;font-size:15px;font-weight:600;color:var(--ink)}
+.mapresults{display:grid;gap:6px;max-height:190px;overflow:auto;margin-bottom:9px}
+.mapresult{
+  display:flex;gap:9px;align-items:flex-start;border:1px solid #cbd5e1;border-radius:10px;
+  background:#f8faff;padding:10px;text-align:left;font-size:13px;font-weight:600;color:var(--ink);width:100%;
+}
+.mapresult:hover,.mapresult:focus{background:#e8f0ff;border-color:var(--blue);outline:0}
+.mapresult:before{content:'⌖';font-size:17px;color:var(--blue);flex:0 0 18px}
+.maphint{font-size:12.5px;color:#334155;font-weight:600;padding:8px 10px}
+.leafletmap{height:240px;border-radius:10px;z-index:1;border:1px solid #cbd5e1}
+.mapcoords{font-size:12px;color:#334155;font-weight:600;margin-top:6px}
+
+/* ===== TOAST & OVERLAY ===== */
+.toast{
+  position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;
+  padding:14px 18px;border-radius:14px;font-size:14px;font-weight:700;
+  display:none;z-index:260;max-width:380px;box-shadow:0 18px 36px rgba(11,18,32,0.38);
+}
+.toast.show{display:block;animation:cardPop .25s ease both}
+.mobile-overlay{display:none}
+
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.85}}
+@keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){
+  .main{margin-left:0}
+  .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
+  .sidebar.mobile-open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
+  .menu-btn{display:inline-flex}
+  .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
+  .topbar{height:64px;padding:0 12px}
+  .content{padding:12px 10px 84px}
+  .heading h1{font-size:27px}
+}
+@media(max-width:760px){
+  .tablewrap{display:none}
+  .mobile-cards{display:flex}
+  .panel{background:transparent;border:0;box-shadow:none;overflow:visible}
+  .tools{border-radius:18px;border:1.5px solid #cbd5e1;margin-bottom:12px;background:#fff}
+}
+@media(max-width:560px){
+  .heading{align-items:flex-start;flex-direction:column}
+  .grid{grid-template-columns:1fr}
+  .maprow{grid-template-columns:1fr}
+  .dialog{border-radius:18px}
+  .dialog-head{padding:14px 16px}
+  .form{padding:14px 16px}
+  .toast{left:12px;right:12px;bottom:16px;max-width:none}
+}
 </style>
-</head><body>
+</head>
+<body>
 <aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-name">FIELD<span>FLOW</span></div></div>
-  <div class="workspace"><div class="workspace-icon">A</div><div class="workspace-copy"><strong>Aquanic</strong><small>Business workspace</small></div></div>
+  <div class="workspace">AQUANIC · CUSTOMERS</div>
   <div class="nav-label">Workspace</div>
   <nav class="nav" aria-label="Main navigation">
-
-<a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
-<a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
-<a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
-<a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
-<a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
-<a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory & jars</span></a>
-<a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
-<a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
-<a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
-
-<a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
-<a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
-<a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
+    <a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
+    <a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
+    <a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
+    <a class="nav-link active" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
+    <a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
+    <a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory &amp; jars</span></a>
+    <a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
+    <a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
+    <a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
+    <a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
+    <a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
+    <a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
   </nav>
-  <div class="sidebar-bottom"><div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div><div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button class="logout" id="logout" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div></div>
-</aside><div class="mobile-overlay" id="mobileOverlay"></div>
-<main class="main"><header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button><strong>Workspace / Customers</strong></div><a href="POS.html" class="btn soft" style="text-decoration:none">Open POS →</a></header><div class="content"><div class="heading"><div><h1>Customers</h1><p>Customer directory · jar custody · account balances</p></div><span class="sub" id="count">Loading…</span></div><section class="panel"><div class="tools"><input id="search" class="search" placeholder="Search customer ID or name…"><button class="btn soft" id="refresh">↻ Refresh</button></div><div class="tablewrap"><table><thead><tr><th>Customer ID</th><th>Customer name</th><th>Filled jars with customer</th><th>Empty jars with customer</th><th>Receivable</th><th>Payable</th><th>View details</th></tr></thead><tbody id="rows"><tr><td colspan="7" class="empty">Loading customers…</td></tr></tbody></table></div></section></div></main>
-<button class="fab" id="addBtn" title="Add customer">＋</button>
-<div class="modal" id="editModal"><div class="dialog"><div class="dialog-head"><h2 id="formTitle">Add customer</h2><button class="close" data-close="editModal">×</button></div><form class="form" id="customerForm"><div class="grid"><div class="field"><label>Customer name *</label><input id="name" required minlength="2" placeholder="Full name"></div><div class="field"><label>Mobile number *</label><input id="mobile" required maxlength="10" inputmode="numeric" placeholder="10-digit number"></div><div class="field"><label>WhatsApp number</label><input id="whatsapp" maxlength="10" inputmode="numeric" placeholder="Optional"></div><div class="field"><label>Status</label><select id="status"><option value="active">Active</option><option value="inactive">Inactive</option><option value="blocked">Blocked</option></select></div><div class="field" style="grid-column:1/-1"><label>Notes</label><textarea id="notes" placeholder="Optional customer notes"></textarea></div></div><div class="detail-section"><div class="address-top"><span>Delivery address *</span><button class="btn soft" type="button" id="addAddress">＋ Add address</button></div><div id="addresses"></div><div class="helper">Enter the complete address in the text box (mandatory). Use “Search Google Maps” to find the place, then paste the Google Maps link if you want to save it. The map link is optional.</div></div><div class="formfoot"><button class="btn soft" type="button" data-close="editModal">Cancel</button><button class="btn" type="submit" id="saveBtn">Save customer</button></div></form></div></div>
-<div class="modal" id="detailModal"><div class="dialog"><div class="dialog-head"><h2 id="detailTitle">Customer details</h2><button class="close" data-close="detailModal">×</button></div><div class="form" id="detailBody"></div></div></div><div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script><script>
-const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77"),$=id=>document.getElementById(id);let customers=[],editing=null,addrCount=0;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3200)}function show(id){$(id).classList.add('show')}function hide(id){$(id).classList.remove('show')}
-async function guard(){const {data:{session}}=await db.auth.getSession();if(!session){location.href='index.html';return false}const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).single();if(error||!p?.is_active||p.role!=='admin'){await db.auth.signOut();location.href='index.html';return false}$('userName').textContent=p.full_name||'Administrator';$('userRole').textContent=p.role==='admin'?'Workspace admin':p.role;$('avatar').textContent=(p.full_name||'A').trim().charAt(0).toUpperCase();return true}
-async function load(){const [c,o,e,j]=await Promise.all([db.from('customers').select('*').order('customer_id',{ascending:false}),db.from('orders').select('customer_id,total_amount,amount_received'),db.from('customer_account_entries').select('customer_id,debit,credit'),db.from('jar_location_balances').select('location_id,jar_type,jar_condition,balance').eq('location_type','customer')]);for(const x of [c,o,e,j])if(x.error)throw x.error;const sums={};(c.data||[]).forEach(x=>sums[x.customer_id]={orders:0,debit:0,credit:0,filled:0,empty:0});(o.data||[]).forEach(x=>{const s=sums[x.customer_id];if(s){s.orders++;s.debit+=Number(x.total_amount||0);s.credit+=Number(x.amount_received||0)}});(e.data||[]).forEach(x=>{const s=sums[x.customer_id];if(s){s.debit+=Number(x.debit||0);s.credit+=Number(x.credit||0)}});(j.data||[]).forEach(x=>{const s=sums[x.location_id];if(s){const n=Number(x.balance||0);if(x.jar_condition==='filled')s.filled+=n;else if(x.jar_condition==='empty')s.empty+=n}});customers=(c.data||[]).map(x=>{const s=sums[x.customer_id]||{};const net=(s.debit||0)-(s.credit||0);return {...x,_filled:s.filled||0,_empty:s.empty||0,_receivable:Math.max(0,net),_payable:Math.max(0,-net),_orders:s.orders||0}});render()}
-function render(){const q=$('search').value.trim().toLowerCase(),list=customers.filter(x=>String(x.customer_id).includes(q)||(x.customer_name||'').toLowerCase().includes(q));$('count').textContent=customers.length+' customers';$('rows').innerHTML=list.map(x=>'<tr><td class="id">#'+x.customer_id+'</td><td><div class="name">'+esc(x.customer_name)+'</div></td><td class="jar">'+x._filled+'</td><td class="jar">'+x._empty+'</td><td class="positive">'+money(x._receivable)+'</td><td class="negative">'+money(x._payable)+'</td><td><div class="actions"><button class="iconbtn" title="View details" data-view="'+x.customer_id+'">◉</button><button class="iconbtn" title="Edit customer" data-edit="'+x.customer_id+'">✎</button></div></td></tr>').join('')||'<tr><td colspan="7" class="empty">No customers found.</td></tr>'}
-function addAddress(a={}){const id=++addrCount,d=document.createElement('div');d.className='address-card';d.dataset.addressId=a.address_id||'';d.innerHTML='<div class="address-top"><span>Address '+id+'</span><button type="button" class="iconbtn removeAddress" title="Remove">×</button></div><div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div><div class="maprow"><div class="field"><label>Map link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Map link will be filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div><input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'"><div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div><div class="mapbox"><div class="mapsearch"><input class="field mapQuery" placeholder="Search area, street or landmark"><button type="button" class="btn mapSearchBtn">Search</button></div><div class="mapresults"></div><div class="leafletmap"></div><div class="mapcoords">Type to see place suggestions, choose one, or click the map to pin the exact delivery location. © OpenStreetMap contributors</div></div>';d.querySelector('.removeAddress').onclick=()=>{if($('addresses').children.length===1){toast('At least one address is required.');return}if(d._map)d._map.remove();d.remove()};const box=d.querySelector('.mapbox'),results=d.querySelector('.mapresults'),mapEl=d.querySelector('.leafletmap');let map=null,marker=null;function setPlace(lat,lon,label){d.querySelector('[data-k=latitude]').value=lat;d.querySelector('[data-k=longitude]').value=lon;d.querySelector('[data-k=full_address]').value=label;const url='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;d.querySelector('[data-k=google_location_link]').value=url;if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon],{draggable:true}).addTo(map);marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)});map.setView([lat,lon],17);d.querySelector('.mapcoords').textContent='Selected: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+' · © OpenStreetMap contributors'}async function reverse(lat,lon){try{const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Address lookup unavailable');const x=await r.json();setPlace(lat,lon,x.display_name||('Pinned location '+lat+', '+lon))}catch(e){setPlace(lat,lon,'Pinned location '+lat+', '+lon)}}d.querySelector('.mapToggle').onclick=()=>{box.classList.toggle('open');if(box.classList.contains('open')){if(!map){map=L.map(mapEl).setView([a.latitude||18.5204,a.longitude||73.8567],a.latitude?16:12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);map.on('click',e=>{setPlace(e.latlng.lat,e.latlng.lng,'Pinned location '+e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6));reverse(e.latlng.lat,e.latlng.lng)});if(a.latitude&&a.longitude){marker=L.marker([a.latitude,a.longitude],{draggable:true}).addTo(map);marker.on('dragend',()=>{const p=marker.getLatLng();reverse(p.lat,p.lng)})}}setTimeout(()=>map.invalidateSize(),100)}};let suggestTimer=null,lastSuggestAt=0,suggestCache=new Map(),suggestHits=[];async function findPlaces(showErrors=false){const q=d.querySelector('.mapQuery').value.trim();if(q.length<3){results.innerHTML='';return}const key=q.toLowerCase();if(suggestCache.has(key)){renderSuggestions(suggestCache.get(key));return}const wait=Math.max(0,1100-(Date.now()-lastSuggestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));if(d.querySelector('.mapQuery').value.trim()!==q)return;lastSuggestAt=Date.now();results.innerHTML='<div class="maphint">Finding places…</div>';try{const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q);const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Map suggestions are temporarily unavailable.');const hits=await r.json();suggestCache.set(key,hits);renderSuggestions(hits);if(showErrors&&!hits.length)toast('No matching places found. Try an area, street or landmark.')}catch(err){results.innerHTML='<div class="maphint">Suggestions unavailable. You can still pin the map manually.</div>';if(showErrors)toast(err.message)}}function renderSuggestions(hits){suggestHits=hits;results.innerHTML=hits.map((x,i)=>'<button type="button" class="mapresult" data-result="'+i+'"><span>'+esc(x.display_name)+'</span></button>').join('')||'<div class="maphint">No matching places. Try a nearby landmark or area.</div>';results.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=()=>{const x=suggestHits[Number(btn.dataset.result)];setPlace(Number(x.lat),Number(x.lon),x.display_name);results.innerHTML='<div class="maphint">Location selected. You can adjust the pin on the map.</div>'})}const queryInput=d.querySelector('.mapQuery');queryInput.addEventListener('input',()=>{clearTimeout(suggestTimer);const q=queryInput.value.trim();if(q.length<3){results.innerHTML='';return}suggestTimer=setTimeout(()=>findPlaces(false),650)});queryInput.addEventListener('keydown',e=>{if(e.key==='Escape')results.innerHTML='';if(e.key==='Enter'){e.preventDefault();if(suggestHits.length){const x=suggestHits[0];setPlace(Number(x.lat),Number(x.lon),x.display_name);results.innerHTML=''}else findPlaces(true)}});d.querySelector('.mapSearchBtn').onclick=()=>findPlaces(true);$('addresses').append(d);if(a.latitude&&a.longitude){d.querySelector('.mapToggle').click()}}
-function openForm(id=null){editing=id?customers.find(x=>String(x.customer_id)===String(id)):null;$('customerForm').reset();$('addresses').innerHTML='';addrCount=0;$('formTitle').textContent=editing?'Edit customer #'+id:'Add customer';$('name').value=editing?.customer_name||'';$('mobile').value=editing?.contact_number||'';$('whatsapp').value=editing?.whatsapp_number||'';$('status').value=editing?.status||'active';$('notes').value=editing?.notes||'';show('editModal');(async()=>{if(editing){const {data,error}=await db.from('customer_addresses').select('*').eq('customer_id',id).order('is_default',{ascending:false});if(error){toast(error.message);return}(data||[]).forEach(addAddress)}if(!$('addresses').children.length)addAddress()})()}
-async function details(id){const c=customers.find(x=>String(x.customer_id)===String(id));if(!c)return;const [a,o,e]=await Promise.all([db.from('customer_addresses').select('*').eq('customer_id',id).order('is_default',{ascending:false}),db.from('orders').select('order_id,order_date,total_amount,amount_received,payment_status').eq('customer_id',id).order('order_date',{ascending:false}),db.from('customer_account_entries').select('*').eq('customer_id',id).order('entry_date',{ascending:false})]);for(const x of [a,o,e])if(x.error)throw x.error;const ledger=[...(o.data||[]).map(x=>({date:x.order_date,ref:'Order #'+x.order_id,desc:'Order invoice',debit:+x.total_amount||0,credit:+x.amount_received||0})),...(e.data||[]).map(x=>({date:x.entry_date,ref:x.reference||'Entry #'+x.entry_id,desc:x.entry_type+(x.notes?' · '+x.notes:''),debit:+x.debit||0,credit:+x.credit||0}))].sort((x,y)=>new Date(y.date)-new Date(x.date));$('detailTitle').textContent=c.customer_name+' · #'+id;$('detailBody').innerHTML='<div class="stats"><div class="stat"><small>Total orders</small><strong>'+c._orders+'</strong></div><div class="stat"><small>Filled jars</small><strong>'+c._filled+'</strong></div><div class="stat"><small>Empty jars</small><strong>'+c._empty+'</strong></div><div class="stat"><small>Receivable</small><strong>'+money(c._receivable)+'</strong></div><div class="stat"><small>Payable</small><strong>'+money(c._payable)+'</strong></div></div><div class="detail-section"><div class="section-title">Customer profile</div><div class="helper">Mobile: '+esc(c.contact_number||'—')+' · WhatsApp: '+esc(c.whatsapp_number||'—')+' · Status: '+esc(c.status)+'<br>'+esc(c.notes||'No notes')+'</div></div><div class="detail-section"><div class="section-title">Delivery addresses</div>'+(a.data||[]).map(x=>'<div class="address-card"><b>'+esc(x.address_label||'Delivery address')+'</b><div>'+esc(x.full_address)+'</div><div class="helper">Floor '+x.floor_number+' · Lift '+(x.lift_available?'available':'not available')+(x.google_location_link?' · <a target="_blank" rel="noopener" href="'+esc(x.google_location_link)+'">Open map</a>':'')+(x.latitude&&x.longitude?' · '+Number(x.latitude).toFixed(5)+', '+Number(x.longitude).toFixed(5):'')+'</div></div>').join('')+'</div><div class="detail-section"><div class="section-title">Account ledger</div><div class="ledgerwrap"><table><thead><tr><th>Date / ref</th><th>Details</th><th>Debit</th><th>Credit</th></tr></thead><tbody>'+(ledger.map(x=>'<tr><td>'+new Date(x.date).toLocaleDateString('en-IN')+'<div class="sub">'+esc(x.ref)+'</div></td><td>'+esc(x.desc)+'</td><td>'+money(x.debit)+'</td><td>'+money(x.credit)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No account transactions yet.</td></tr>')+'</tbody></table></div></div><div class="formfoot"><button class="btn soft" id="editFromDetails">✎ Edit customer</button></div>';show('detailModal');$('editFromDetails').onclick=()=>{hide('detailModal');openForm(id)}}
-$('rows').addEventListener('click',e=>{const v=e.target.closest('[data-view]'),ed=e.target.closest('[data-edit]');if(v)details(v.dataset.view).catch(x=>toast(x.message));if(ed)openForm(ed.dataset.edit)});$('search').oninput=render;$('addBtn').onclick=()=>openForm();$('addAddress').onclick=()=>addAddress();$('refresh').onclick=()=>load().catch(e=>toast(e.message));document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hide(m.id)}));
-$('customerForm').onsubmit=async e=>{e.preventDefault();const name=$('name').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),wa=$('whatsapp').value.replace(/\D/g,'');if(name.length<2||mobile.length!==10){toast('Enter customer name and valid 10-digit mobile.');return}const nodes=[...$('addresses').querySelectorAll('.address-card')],addr=nodes.map(n=>({address_id:n.dataset.addressId||null,full_address:n.querySelector('[data-k=full_address]').value.trim(),google_location_link:n.querySelector('[data-k=google_location_link]').value.trim(),floor_number:Number(n.querySelector('[data-k=floor_number]').value||0),lift_available:n.querySelector('[data-k=lift_available]').value==='true',latitude:n.querySelector('[data-k=latitude]').value?Number(n.querySelector('[data-k=latitude]').value):null,longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null}));if(!addr.length||addr.some(x=>x.full_address.length<5)){toast('Every customer must have at least one complete address.');return}if(addr.some(x=>x.google_location_link&&!/^https?:\/\//i.test(x.google_location_link))){toast('Google Maps link must start with http:// or https://');return}$('saveBtn').disabled=true;try{let id=editing?.customer_id;if(id){const {error}=await db.from('customers').update({customer_name:name,contact_number:mobile,whatsapp_number:wa||mobile,status:$('status').value,notes:$('notes').value.trim()}).eq('customer_id',id);if(error)throw error}else{const {data,error}=await db.from('customers').insert({customer_name:name,contact_number:mobile,whatsapp_number:wa||mobile,status:$('status').value,notes:$('notes').value.trim()}).select('customer_id').single();if(error)throw error;id=data.customer_id}const {data:old,error:oe}=await db.from('customer_addresses').select('address_id').eq('customer_id',id);if(oe)throw oe;const keep=[];for(let i=0;i<addr.length;i++){const x=addr[i],payload={full_address:x.full_address,google_location_link:x.google_location_link||null,latitude:x.latitude,longitude:x.longitude,floor_number:x.floor_number,lift_available:x.lift_available,address_label:'Address '+(i+1),is_default:i===0};if(x.address_id){const {error}=await db.from('customer_addresses').update(payload).eq('address_id',x.address_id);if(error)throw error;keep.push(x.address_id)}else{const {data,error}=await db.from('customer_addresses').insert({...payload,customer_id:id}).select('address_id').single();if(error)throw error;keep.push(data.address_id)}}/* Historical addresses are retained so old orders keep their address references. */await load();hide('editModal');toast('Customer #'+id+' saved.')}catch(x){toast(x.message)}finally{$('saveBtn').disabled=false}};
-const sidebar=$('sidebar'),overlay=$('mobileOverlay');$('menuBtn').onclick=()=>{sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')};overlay.onclick=()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')};document.querySelectorAll('[data-module]').forEach(b=>b.addEventListener('click',()=>toast(b.dataset.module+' module is coming soon.')));$('logout').onclick=async()=>{await db.auth.signOut();location.href='index.html'};(async()=>{try{if(await guard())await load()}catch(e){toast(e.message)}})();
-</script><script>
-(()=>{const page=(location.pathname.split('/').pop()||'Dashboard.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
-</script></body></html>
+  <div class="sidebar-bottom">
+    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div>
+    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" class="logout" id="logout" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
+  </div>
+</aside>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<main class="main">
+  <header class="topbar">
+    <div class="top-left">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+    </div>
+    <div class="top-actions">
+      <a href="POS.html" class="btn soft">Open POS →</a>
+      <button type="button" class="btn primary" id="topAddBtn">＋ Add customer</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="heading">
+      <div>
+        <div class="eyebrow">CUSTOMER DIRECTORY</div>
+        <h1>Customers</h1>
+        <p>Jar custody · account balances · delivery addresses</p>
+      </div>
+      <span class="count-pill" id="count">Loading…</span>
+    </div>
+
+    <section class="panel">
+      <div class="tools">
+        <input id="search" class="search" type="search" placeholder="Search customer ID, name or mobile…">
+        <button type="button" class="btn" id="refresh">↻ Refresh</button>
+      </div>
+
+      <div class="tablewrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer ID</th>
+              <th>Customer name</th>
+              <th>Filled jars</th>
+              <th>Empty jars</th>
+              <th>Receivable</th>
+              <th>Payable</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr><td colspan="7" class="empty">Loading customers…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mobile-cards" id="mobileCards">
+        <div class="empty">Loading customers…</div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<button type="button" class="fab" id="addBtn" title="Add customer" aria-label="Add customer">＋</button>
+
+<!-- ADD / EDIT CUSTOMER MODAL -->
+<div class="modal" id="editModal" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h2 id="formTitle">Add customer</h2>
+      <button type="button" class="close" data-close="editModal" aria-label="Close">×</button>
+    </div>
+    <form class="form" id="customerForm">
+      <div class="grid">
+        <div class="field"><label>Customer name *</label><input id="name" required minlength="2" placeholder="Full name"></div>
+        <div class="field"><label>Mobile number *</label><input id="mobile" required maxlength="10" inputmode="numeric" placeholder="10-digit number"></div>
+        <div class="field"><label>WhatsApp number</label><input id="whatsapp" maxlength="10" inputmode="numeric" placeholder="Optional"></div>
+        <div class="field"><label>Status</label><select id="status"><option value="active">Active</option><option value="inactive">Inactive</option><option value="blocked">Blocked</option></select></div>
+        <div class="field" style="grid-column:1/-1"><label>Notes</label><textarea id="notes" placeholder="Optional customer notes"></textarea></div>
+      </div>
+      <div class="detail-section">
+        <div class="address-top">
+          <span>Delivery address *</span>
+          <button class="btn soft" type="button" id="addAddress">＋ Add address</button>
+        </div>
+        <div id="addresses"></div>
+        <div class="helper">Enter the complete address in the text box (mandatory). Use “Find on map” to pin the location or paste a map link (optional).</div>
+      </div>
+      <div class="formfoot">
+        <button class="btn" type="button" data-close="editModal">Cancel</button>
+        <button class="btn primary" type="submit" id="saveBtn">Save customer</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CUSTOMER DETAILS MODAL -->
+<div class="modal" id="detailModal" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog-head">
+      <h2 id="detailTitle">Customer details</h2>
+      <button type="button" class="close" data-close="detailModal" aria-label="Close">×</button>
+    </div>
+    <div class="form" id="detailBody"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script>
+const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77"),$=id=>document.getElementById(id);
+let customers=[],editing=null,addrCount=0;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3200)}
+function show(id){$(id).classList.add('show')}
+function hide(id){$(id).classList.remove('show')}
+
+async function guard(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){location.href='index.html';return false}
+  const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).single();
+  if(error||!p?.is_active||p.role!=='admin'){await db.auth.signOut();location.href='index.html';return false}
+  $('userName').textContent=p.full_name||'Administrator';
+  $('userRole').textContent=p.role==='admin'?'Workspace admin':p.role;
+  $('avatar').textContent=(p.full_name||'A').trim().charAt(0).toUpperCase();
+  return true;
+}
+
+async function load(){
+  const [c,o,e,j]=await Promise.all([
+    db.from('customers').select('*').order('customer_id',{ascending:false}),
+    db.from('orders').select('customer_id,total_amount,amount_received'),
+    db.from('customer_account_entries').select('customer_id,debit,credit'),
+    db.from('jar_location_balances').select('location_id,jar_type,jar_condition,balance').eq('location_type','customer')
+  ]);
+  for(const x of [c,o,e,j])if(x.error)throw x.error;
+  const sums={};
+  (c.data||[]).forEach(x=>sums[x.customer_id]={orders:0,debit:0,credit:0,filled:0,empty:0});
+  (o.data||[]).forEach(x=>{const s=sums[x.customer_id];if(s){s.orders++;s.debit+=Number(x.total_amount||0);s.credit+=Number(x.amount_received||0)}});
+  (e.data||[]).forEach(x=>{const s=sums[x.customer_id];if(s){s.debit+=Number(x.debit||0);s.credit+=Number(x.credit||0)}});
+  (j.data||[]).forEach(x=>{const s=sums[x.location_id];if(s){const n=Number(x.balance||0);if(x.jar_condition==='filled')s.filled+=n;else if(x.jar_condition==='empty')s.empty+=n}});
+  customers=(c.data||[]).map(x=>{
+    const s=sums[x.customer_id]||{};
+    const net=(s.debit||0)-(s.credit||0);
+    return {...x,_filled:s.filled||0,_empty:s.empty||0,_receivable:Math.max(0,net),_payable:Math.max(0,-net),_orders:s.orders||0};
+  });
+  render();
+}
+
+function render(){
+  const q=$('search').value.trim().toLowerCase();
+  const list=customers.filter(x=>
+    String(x.customer_id).includes(q)||
+    (x.customer_name||'').toLowerCase().includes(q)||
+    (x.contact_number||'').toLowerCase().includes(q)||
+    (x.whatsapp_number||'').toLowerCase().includes(q)
+  );
+  $('count').textContent=customers.length+' customers';
+
+  $('rows').innerHTML=list.map(x=>
+    '<tr>'+
+      '<td class="id">#'+x.customer_id+'</td>'+
+      '<td><div class="name">'+esc(x.customer_name)+'</div><div class="sub">'+esc(x.contact_number||'No mobile')+'</div></td>'+
+      '<td class="jar">'+x._filled+'</td>'+
+      '<td class="jar">'+x._empty+'</td>'+
+      '<td class="positive">'+money(x._receivable)+'</td>'+
+      '<td class="negative">'+money(x._payable)+'</td>'+
+      '<td><div class="actions">'+
+        '<button type="button" class="iconbtn" title="View details" data-view="'+x.customer_id+'">◉ View</button>'+
+        '<button type="button" class="iconbtn" title="Edit customer" data-edit="'+x.customer_id+'">✎ Edit</button>'+
+      '</div></td>'+
+    '</tr>'
+  ).join('')||'<tr><td colspan="7" class="empty">No customers found.</td></tr>';
+
+  $('mobileCards').innerHTML=list.map(x=>
+    '<article class="customer-card">'+
+      '<div class="customer-card-top">'+
+        '<div><div class="name">'+esc(x.customer_name)+'</div><div class="sub">#'+x.customer_id+' · '+esc(x.contact_number||'No mobile')+'</div></div>'+
+        '<span class="id">#'+x.customer_id+'</span>'+
+      '</div>'+
+      '<div class="customer-card-meta">'+
+        '<div><small>Filled jars</small><strong>'+x._filled+'</strong></div>'+
+        '<div><small>Empty jars</small><strong>'+x._empty+'</strong></div>'+
+        '<div><small>Receivable</small><strong class="positive">'+money(x._receivable)+'</strong></div>'+
+        '<div><small>Payable</small><strong class="negative">'+money(x._payable)+'</strong></div>'+
+      '</div>'+
+      '<div class="customer-card-actions">'+
+        '<button type="button" class="btn soft" data-view="'+x.customer_id+'">◉ View details</button>'+
+        '<button type="button" class="btn primary" data-edit="'+x.customer_id+'">✎ Edit</button>'+
+      '</div>'+
+    '</article>'
+  ).join('')||'<div class="empty">No customers found.</div>';
+}
+
+function addAddress(a={}){
+  const id=++addrCount,d=document.createElement('div');
+  d.className='address-card';
+  d.dataset.addressId=a.address_id||'';
+  d.innerHTML=
+    '<div class="address-top"><span>Address '+id+'</span><button type="button" class="iconbtn removeAddress" title="Remove">×</button></div>'+
+    '<div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div>'+
+    '<div class="maprow"><div class="field"><label>Map link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Map link will be filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div>'+
+    '<input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'">'+
+    '<div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div>'+
+    '<div class="mapbox"><div class="mapsearch"><input class="mapQuery" placeholder="Search area, street or landmark"><button type="button" class="btn soft mapSearchBtn">Search</button></div><div class="mapresults"></div><div class="leafletmap"></div><div class="mapcoords">Type to see place suggestions, choose one, or click the map to pin the exact delivery location. © OpenStreetMap contributors</div></div>';
+
+  d.querySelector('.removeAddress').onclick=()=>{
+    if($('addresses').children.length===1){toast('At least one address is required.');return}
+    if(d._map)d._map.remove();
+    d.remove();
+  };
+
+  const box=d.querySelector('.mapbox'),results=d.querySelector('.mapresults'),mapEl=d.querySelector('.leafletmap');
+  let map=null,marker=null;
+
+  function setPlace(lat,lon,label){
+    d.querySelector('[data-k=latitude]').value=lat;
+    d.querySelector('[data-k=longitude]').value=lon;
+    d.querySelector('[data-k=full_address]').value=label;
+    const url='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;
+    d.querySelector('[data-k=google_location_link]').value=url;
+    if(marker)marker.setLatLng([lat,lon]);
+    else marker=L.marker([lat,lon],{draggable:true}).addTo(map);
+    marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)});
+    map.setView([lat,lon],17);
+    d.querySelector('.mapcoords').textContent='Selected: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+' · © OpenStreetMap contributors';
+  }
+
+  async function reverse(lat,lon){
+    try{
+      const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon);
+      const r=await fetch(u,{headers:{Accept:'application/json'}});
+      if(!r.ok)throw Error('Address lookup unavailable');
+      const x=await r.json();
+      setPlace(lat,lon,x.display_name||('Pinned location '+lat+', '+lon));
+    }catch(e){
+      setPlace(lat,lon,'Pinned location '+lat+', '+lon);
+    }
+  }
+
+  d.querySelector('.mapToggle').onclick=()=>{
+    box.classList.toggle('open');
+    if(box.classList.contains('open')){
+      if(!map){
+        map=L.map(mapEl).setView([a.latitude||18.5204,a.longitude||73.8567],a.latitude?16:12);
+        d._map=map;
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+        map.on('click',e=>{
+          setPlace(e.latlng.lat,e.latlng.lng,'Pinned location '+e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6));
+          reverse(e.latlng.lat,e.latlng.lng);
+        });
+        if(a.latitude&&a.longitude){
+          marker=L.marker([a.latitude,a.longitude],{draggable:true}).addTo(map);
+          marker.on('dragend',()=>{const p=marker.getLatLng();reverse(p.lat,p.lng)});
+        }
+      }
+      setTimeout(()=>map.invalidateSize(),100);
+    }
+  };
+
+  let suggestTimer=null,lastSuggestAt=0,suggestCache=new Map(),suggestHits=[];
+  async function findPlaces(showErrors=false){
+    const q=d.querySelector('.mapQuery').value.trim();
+    if(q.length<3){results.innerHTML='';return}
+    const key=q.toLowerCase();
+    if(suggestCache.has(key)){renderSuggestions(suggestCache.get(key));return}
+    const wait=Math.max(0,1100-(Date.now()-lastSuggestAt));
+    if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
+    if(d.querySelector('.mapQuery').value.trim()!==q)return;
+    lastSuggestAt=Date.now();
+    results.innerHTML='<div class="maphint">Finding places…</div>';
+    try{
+      const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q);
+      const r=await fetch(url,{headers:{Accept:'application/json'}});
+      if(!r.ok)throw Error('Map suggestions are temporarily unavailable.');
+      const hits=await r.json();
+      suggestCache.set(key,hits);
+      renderSuggestions(hits);
+      if(showErrors&&!hits.length)toast('No matching places found. Try an area, street or landmark.');
+    }catch(err){
+      results.innerHTML='<div class="maphint">Suggestions unavailable. You can still pin the map manually.</div>';
+      if(showErrors)toast(err.message);
+    }
+  }
+
+  function renderSuggestions(hits){
+    suggestHits=hits;
+    results.innerHTML=hits.map((x,i)=>'<button type="button" class="mapresult" data-result="'+i+'"><span>'+esc(x.display_name)+'</span></button>').join('')||'<div class="maphint">No matching places. Try a nearby landmark or area.</div>';
+    results.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=()=>{
+      const x=suggestHits[Number(btn.dataset.result)];
+      setPlace(Number(x.lat),Number(x.lon),x.display_name);
+      results.innerHTML='<div class="maphint">Location selected. You can adjust the pin on the map.</div>';
+    });
+  }
+
+  const queryInput=d.querySelector('.mapQuery');
+  queryInput.addEventListener('input',()=>{
+    clearTimeout(suggestTimer);
+    const q=queryInput.value.trim();
+    if(q.length<3){results.innerHTML='';return}
+    suggestTimer=setTimeout(()=>findPlaces(false),650);
+  });
+  queryInput.addEventListener('keydown',e=>{
+    if(e.key==='Escape')results.innerHTML='';
+    if(e.key==='Enter'){
+      e.preventDefault();
+      if(suggestHits.length){
+        const x=suggestHits[0];
+        setPlace(Number(x.lat),Number(x.lon),x.display_name);
+        results.innerHTML='';
+      }else findPlaces(true);
+    }
+  });
+  d.querySelector('.mapSearchBtn').onclick=()=>findPlaces(true);
+  $('addresses').append(d);
+  if(a.latitude&&a.longitude){d.querySelector('.mapToggle').click()}
+}
+
+function openForm(id=null){
+  editing=id?customers.find(x=>String(x.customer_id)===String(id)):null;
+  $('customerForm').reset();
+  $('addresses').innerHTML='';
+  addrCount=0;
+  $('formTitle').textContent=editing?'Edit customer #'+id:'Add customer';
+  $('name').value=editing?.customer_name||'';
+  $('mobile').value=editing?.contact_number||'';
+  $('whatsapp').value=editing?.whatsapp_number||'';
+  $('status').value=editing?.status||'active';
+  $('notes').value=editing?.notes||'';
+  show('editModal');
+  (async()=>{
+    if(editing){
+      const {data,error}=await db.from('customer_addresses').select('*').eq('customer_id',id).order('is_default',{ascending:false});
+      if(error){toast(error.message);return}
+      (data||[]).forEach(addAddress);
+    }
+    if(!$('addresses').children.length)addAddress();
+  })();
+}
+
+async function details(id){
+  const c=customers.find(x=>String(x.customer_id)===String(id));
+  if(!c)return;
+  const [a,o,e]=await Promise.all([
+    db.from('customer_addresses').select('*').eq('customer_id',id).order('is_default',{ascending:false}),
+    db.from('orders').select('order_id,order_date,total_amount,amount_received,payment_status').eq('customer_id',id).order('order_date',{ascending:false}),
+    db.from('customer_account_entries').select('*').eq('customer_id',id).order('entry_date',{ascending:false})
+  ]);
+  for(const x of [a,o,e])if(x.error)throw x.error;
+  const ledger=[
+    ...(o.data||[]).map(x=>({date:x.order_date,ref:'Order #'+x.order_id,desc:'Order invoice',debit:+x.total_amount||0,credit:+x.amount_received||0})),
+    ...(e.data||[]).map(x=>({date:x.entry_date,ref:x.reference||'Entry #'+x.entry_id,desc:x.entry_type+(x.notes?' · '+x.notes:''),debit:+x.debit||0,credit:+x.credit||0}))
+  ].sort((x,y)=>new Date(y.date)-new Date(x.date));
+
+  $('detailTitle').textContent=c.customer_name+' · #'+id;
+  $('detailBody').innerHTML=
+    '<div class="stats">'+
+      '<div class="stat"><small>Total orders</small><strong>'+c._orders+'</strong></div>'+
+      '<div class="stat"><small>Filled jars</small><strong>'+c._filled+'</strong></div>'+
+      '<div class="stat"><small>Empty jars</small><strong>'+c._empty+'</strong></div>'+
+      '<div class="stat"><small>Receivable</small><strong class="positive">'+money(c._receivable)+'</strong></div>'+
+      '<div class="stat"><small>Payable</small><strong class="negative">'+money(c._payable)+'</strong></div>'+
+    '</div>'+
+    '<div class="detail-section"><div class="section-title">Customer profile</div><div class="helper">Mobile: '+esc(c.contact_number||'—')+' · WhatsApp: '+esc(c.whatsapp_number||'—')+' · Status: '+esc(c.status)+'<br>'+esc(c.notes||'No notes')+'</div></div>'+
+    '<div class="detail-section"><div class="section-title">Delivery addresses</div>'+((a.data||[]).map(x=>'<div class="address-card"><b style="font-size:15px">'+esc(x.address_label||'Delivery address')+'</b><div style="font-size:15px;font-weight:600">'+esc(x.full_address)+'</div><div class="helper">Floor '+x.floor_number+' · Lift '+(x.lift_available?'available':'not available')+(x.google_location_link?' · <a target="_blank" rel="noopener" href="'+esc(x.google_location_link)+'">Open map ↗</a>':'')+(x.latitude&&x.longitude?' · '+Number(x.latitude).toFixed(5)+', '+Number(x.longitude).toFixed(5):'')+'</div></div>').join('')||'<div class="helper">No addresses added.</div>')+'</div>'+
+    '<div class="detail-section"><div class="section-title">Account ledger</div><div class="ledgerwrap"><table><thead><tr><th>Date / ref</th><th>Details</th><th>Debit</th><th>Credit</th></tr></thead><tbody>'+(ledger.map(x=>'<tr><td><b>'+new Date(x.date).toLocaleDateString('en-IN')+'</b><div class="sub">'+esc(x.ref)+'</div></td><td>'+esc(x.desc)+'</td><td class="negative">'+money(x.debit)+'</td><td class="positive">'+money(x.credit)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No account transactions yet.</td></tr>')+'</tbody></table></div></div>'+
+    '<div class="formfoot"><button type="button" class="btn primary" id="editFromDetails">✎ Edit customer</button></div>';
+  show('detailModal');
+  $('editFromDetails').onclick=()=>{hide('detailModal');openForm(id)};
+}
+
+document.addEventListener('click',e=>{
+  const v=e.target.closest('[data-view]'),ed=e.target.closest('[data-edit]');
+  if(v){details(v.dataset.view).catch(x=>toast(x.message));return}
+  if(ed){openForm(ed.dataset.edit);return}
+});
+
+$('search').oninput=render;
+$('addBtn').onclick=()=>openForm();
+$('topAddBtn').onclick=()=>openForm();
+$('addAddress').onclick=()=>addAddress();
+$('refresh').onclick=()=>load().catch(e=>toast(e.message));
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>hide(b.dataset.close));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)hide(m.id)}));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){hide('editModal');hide('detailModal')}
+});
+
+$('customerForm').onsubmit=async e=>{
+  e.preventDefault();
+  const name=$('name').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),wa=$('whatsapp').value.replace(/\D/g,'');
+  if(name.length<2||mobile.length!==10){toast('Enter customer name and valid 10-digit mobile.');return}
+  const nodes=[...$('addresses').querySelectorAll('.address-card')];
+  const addr=nodes.map(n=>({
+    address_id:n.dataset.addressId||null,
+    full_address:n.querySelector('[data-k=full_address]').value.trim(),
+    google_location_link:n.querySelector('[data-k=google_location_link]').value.trim(),
+    floor_number:Number(n.querySelector('[data-k=floor_number]').value||0),
+    lift_available:n.querySelector('[data-k=lift_available]').value==='true',
+    latitude:n.querySelector('[data-k=latitude]').value?Number(n.querySelector('[data-k=latitude]').value):null,
+    longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null
+  }));
+  if(!addr.length||addr.some(x=>x.full_address.length<5)){toast('Every customer must have at least one complete address.');return}
+  if(addr.some(x=>x.google_location_link&&!/^https?:\/\//i.test(x.google_location_link))){toast('Google Maps link must start with http:// or https://');return}
+  $('saveBtn').disabled=true;
+  try{
+    let id=editing?.customer_id;
+    if(id){
+      const {error}=await db.from('customers').update({customer_name:name,contact_number:mobile,whatsapp_number:wa||mobile,status:$('status').value,notes:$('notes').value.trim()}).eq('customer_id',id);
+      if(error)throw error;
+    }else{
+      const {data,error}=await db.from('customers').insert({customer_name:name,contact_number:mobile,whatsapp_number:wa||mobile,status:$('status').value,notes:$('notes').value.trim()}).select('customer_id').single();
+      if(error)throw error;
+      id=data.customer_id;
+    }
+    const {data:old,error:oe}=await db.from('customer_addresses').select('address_id').eq('customer_id',id);
+    if(oe)throw oe;
+    const keep=[];
+    for(let i=0;i<addr.length;i++){
+      const x=addr[i],payload={full_address:x.full_address,google_location_link:x.google_location_link||null,latitude:x.latitude,longitude:x.longitude,floor_number:x.floor_number,lift_available:x.lift_available,address_label:'Address '+(i+1),is_default:i===0};
+      if(x.address_id){
+        const {error}=await db.from('customer_addresses').update(payload).eq('address_id',x.address_id);
+        if(error)throw error;
+        keep.push(x.address_id);
+      }else{
+        const {data,error}=await db.from('customer_addresses').insert({...payload,customer_id:id}).select('address_id').single();
+        if(error)throw error;
+        keep.push(data.address_id);
+      }
+    }
+    await load();
+    hide('editModal');
+    toast('Customer #'+id+' saved.');
+  }catch(x){
+    toast(x.message);
+  }finally{
+    $('saveBtn').disabled=false;
+  }
+};
+
+const sidebar=$('sidebar'),overlay=$('mobileOverlay');
+$('menuBtn').onclick=()=>{sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')};
+overlay.onclick=()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')};
+$('helpBtn').onclick=()=>toast('Click any customer to view jar custody, addresses, and account ledger.');
+$('logout').onclick=async()=>{await db.auth.signOut();location.href='index.html'};
+(async()=>{try{if(await guard())await load()}catch(e){toast(e.message)}})();
+</script>
+<script>
+(()=>{const page=(location.pathname.split('/').pop()||'Customers.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+</script>
+</body>
+</html>
