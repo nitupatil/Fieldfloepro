@@ -729,12 +729,12 @@ async function downloadAquanicPdf(info){
     toast('Opening print dialog as fallback…');
     await openAquanicPrintBill(info);
   }finally{
-    if(btn){btn.disabled=false;btn.textContent='⬇ Download PDF Bill'}
+    if(btn){btn.disabled=false;btn.textContent='⬇ Download Quotation PDF'}
   }
 }
 
 async function openAquanicPrintBill(info){
-  if(!info){toast('Add items to the cart or place an order first.');return}
+  if(!info){toast('Add products to prepare a quotation.');return}
   const win=window.open('','_blank');
   if(!win){toast('Please allow pop-ups to print the bill.');return}
   const logoMarkup=await getAquanicLogoMarkup();
