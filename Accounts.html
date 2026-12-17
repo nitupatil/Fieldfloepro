@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#f2f5fb">
 <title>Accounts | Fieldflow ERP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -172,7 +173,7 @@ button{cursor:pointer}
 .screen{display:none;position:fixed;inset:0 0 0 var(--side);z-index:80;background:var(--bg);overflow:auto}
 .screen.open{display:block;animation:fadeSlide .25s ease both}
 .screenbar{
-  height:68px;background:rgba(255,255,255,0.9);backdrop-filter:blur(16px);
+  height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
   border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
   padding:0 24px;position:sticky;top:0;z-index:10;
 }
@@ -181,7 +182,7 @@ button{cursor:pointer}
 .toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .search{
   height:42px;border:1px solid #dfe6f2;border-radius:13px;padding:0 14px;
-  min-width:260px;font-size:14px;font-weight:600;background:#fff;color:var(--ink);
+  min-width:260px;font-size:15px;font-weight:600;background:#fff;color:var(--ink);
   box-shadow:0 4px 12px rgba(16,25,45,0.04);outline:none;
 }
 .search:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(46,98,247,0.12)}
@@ -189,14 +190,14 @@ button{cursor:pointer}
   background:#fff;border:1px solid var(--line);border-radius:18px;
   overflow:auto;box-shadow:var(--shadow-3d);
 }
-.panel table{width:100%;min-width:780px;border-collapse:separate;border-spacing:0;table-layout:fixed}
+.panel table{width:100%;min-width:680px;border-collapse:separate;border-spacing:0;table-layout:auto}
 .panel th{
   position:sticky;top:0;z-index:2;background:#f5f8fd;color:#64748b;
   text-transform:uppercase;letter-spacing:.65px;font-size:10.5px;font-weight:800;
-  padding:14px;border-bottom:1px solid #e5eaf2;text-align:left;white-space:normal;line-height:1.35;
+  padding:14px;border-bottom:1px solid #e5eaf2;text-align:left;white-space:nowrap;
 }
 .panel td{
-  font-size:12.5px;color:#334155;padding:14px;border-bottom:1px solid #edf0f5;
+  font-size:12.5px;color:#334155;padding:13px 14px;border-bottom:1px solid #edf0f5;
   vertical-align:middle;white-space:nowrap;
 }
 .panel tbody tr:hover td{background:#f8faff}
@@ -213,17 +214,18 @@ button{cursor:pointer}
 .pill strong{color:var(--ink);font-weight:800}
 
 /* ===== MODALS & STATEMENTS ===== */
-.modal{display:none;position:fixed;inset:0;background:rgba(16,25,45,0.56);backdrop-filter:blur(5px);z-index:180;align-items:center;justify-content:center;padding:15px}
+.modal{display:none;position:fixed;inset:0;background:rgba(16,25,45,0.58);backdrop-filter:blur(5px);z-index:200;align-items:center;justify-content:center;padding:15px}
 .modal.show{display:flex}
-.dialog{background:#fff;border-radius:22px;width:min(620px,100%);max-height:92vh;overflow:auto;box-shadow:0 28px 80px rgba(16,25,45,0.38)}
+.dialog{background:#fff;border-radius:22px;width:min(620px,100%);max-height:92dvh;overflow:auto;box-shadow:0 28px 80px rgba(16,25,45,0.38)}
 .dialoghead{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#fff;z-index:5}
 .dialoghead b{font:800 18px Manrope;color:var(--ink)}
 .form{padding:18px 20px;display:grid;gap:14px}
 .formgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{min-width:0}
 .field label{display:block;font-size:12px;font-weight:700;color:#52627c;margin-bottom:5px}
 .field input,.field select,.field textarea{
   width:100%;height:44px;border:1px solid #dfe6f2;border-radius:12px;
-  padding:0 12px;font-size:15px;background:#f9fbff;color:var(--ink);
+  padding:0 12px;font-size:16px;background:#f9fbff;color:var(--ink);
 }
 .field textarea{height:72px;padding:10px}
 .formfoot{display:flex;justify-content:flex-end;gap:10px;padding-top:6px}
@@ -237,7 +239,7 @@ button{cursor:pointer}
 .statement-filterbar[hidden]{display:none!important}
 .statement-filterbar{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:0 0 14px;padding:14px;background:#fff;border:1px solid var(--line);border-radius:16px}
 .statement-filterbar label{font-size:12px;font-weight:700;color:#52627c;display:grid;gap:5px}
-.statement-filterbar input{height:40px;border:1px solid #dfe6f2;border-radius:10px;padding:0 10px;background:#f9fbff;font-size:13px}
+.statement-filterbar input{height:40px;border:1px solid #dfe6f2;border-radius:10px;padding:0 10px;background:#f9fbff;font-size:14px}
 .statement-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
 .statement-stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 18px;box-shadow:var(--shadow-3d)}
 .statement-stat small{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:6px}
@@ -245,7 +247,7 @@ button{cursor:pointer}
 .statement-table-wrap{width:100%;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-3d)}
 .statement-table{width:100%;min-width:850px;border-collapse:separate;border-spacing:0;table-layout:fixed}
 .statement-table th{position:sticky;top:0;z-index:2;background:#f5f8fd;color:#64748b;text-transform:uppercase;letter-spacing:.65px;font-size:11px;font-weight:800;text-align:left;padding:14px 16px;border-bottom:1px solid #e5eaf2}
-.statement-table td{font-size:13px;padding:14px 16px;color:#334155;border-bottom:1px solid #edf0f5;vertical-align:middle}
+.statement-table td{font-size:13px;padding:14px 16px;color:#334155;border-bottom:1px solid #edf0f5;vertical-align:middle;overflow-wrap:anywhere}
 .statement-table tbody tr:hover td{background:#f8faff}
 .statement-table th:nth-child(1),.statement-table td:nth-child(1){width:13%}
 .statement-table th:nth-child(2),.statement-table td:nth-child(2){width:19%}
@@ -294,12 +296,12 @@ button{cursor:pointer}
 
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:820px){
-  .sidebar,.ff-sidebar{transform:translateX(-100%)!important;width:280px!important;min-width:280px!important}
+  .sidebar,.ff-sidebar{transform:translateX(-100%)!important;width:280px!important;min-width:280px!important;z-index:175!important}
   .sidebar.open,.ff-sidebar.open,.sidebar.mobile-open,.ff-sidebar.mobile-open{transform:translateX(0)!important;box-shadow:24px 0 70px rgba(16,25,45,0.35)!important}
   .main{margin-left:0}
   .screen{inset:0;z-index:160}
   .menu{display:inline-flex}
-  .overlay.show{display:block;position:fixed;inset:0;background:rgba(16,25,45,0.48);backdrop-filter:blur(4px);z-index:140}
+  .overlay.show{display:block;position:fixed;inset:0;background:rgba(16,25,45,0.48);backdrop-filter:blur(4px);z-index:170}
   .content{padding:18px 14px 32px}
   .top{height:64px;padding:0 14px}
   .screenbody{padding:14px 12px 28px}
@@ -361,7 +363,7 @@ button{cursor:pointer}
   <div class="content" id="home">
     <div class="heading">
       <div>
-        <div class="eyebrow">FINANCE & ACCOUNTING</div>
+        <div class="eyebrow">FINANCE &amp; ACCOUNTING</div>
         <h1>Accounts overview</h1>
         <p>Live financial position from Aquanic orders, payments, expenses and settlements.</p>
       </div>
@@ -381,7 +383,7 @@ button{cursor:pointer}
       </div>
     </div>
 
-    <div class="notice">Profit is an estimate using current product cost prices, completed refill costs, recorded expenses and earned delivery commission. It is not an audited P&L. Cashbook balances include only entries recorded in Cash & bank. Opening balances must be entered before treating them as actual cash balances.</div>
+    <div class="notice">Profit is an estimate using current product cost prices, completed refill costs, recorded expenses and earned delivery commission. It is not an audited P&amp;L. Cashbook balances include only entries recorded in Cash &amp; bank. Opening balances must be entered before treating them as actual cash balances.</div>
 
     <div class="kpis">
       <div class="kpi"><small>Delivered sales</small><strong id="sales">₹0.00</strong><span>Delivered orders</span></div>
@@ -402,7 +404,7 @@ button{cursor:pointer}
       <button type="button" class="module" data-open="staff"><span class="ico">♧</span><span><b>Staff accounts</b><small>Earned, pending and paid delivery commissions.</small></span></button>
       <button type="button" class="module" data-open="suppliers"><span class="ico">▱</span><span><b>Supplier accounts</b><small>Supplier directory, purchases, payments and balances.</small></span></button>
       <button type="button" class="module" data-open="deposits"><span class="ico">◉</span><span><b>Jar deposits</b><small>Refundable deposits recorded in customer accounts.</small></span></button>
-      <button type="button" class="module" data-open="cash"><span class="ico">▣</span><span><b>Cash & bank</b><small>Cashbook and bankbook with calculated balances.</small></span></button>
+      <button type="button" class="module" data-open="cash"><span class="ico">▣</span><span><b>Cash &amp; bank</b><small>Cashbook and bankbook with calculated balances.</small></span></button>
       <a class="module" href="Reports.html" style="text-decoration:none"><span class="ico">▥</span><span><b>Reports</b><small>Profit estimate, receivables, payables and CSV export.</small></span></a>
     </div>
   </div>
@@ -437,236 +439,417 @@ button{cursor:pointer}
 const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77");
 const $=id=>document.getElementById(id);
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const total=(a,k)=>(a||[]).reduce((n,x)=>n+Number(x[k]||0),0);
 const fmt=d=>d?new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
 const start=s=>new Date(s+'T00:00:00+05:30').toISOString();
 const end=s=>new Date(new Date(s+'T00:00:00+05:30').getTime()+86400000).toISOString();
+const safeLabel=s=>String(s||'').replaceAll('_',' ');
 let user=null,data={},active='';
+
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3300)}
 function modal(id,on){$(id).classList.toggle('show',on)}
+
 async function guard(){
- const {data:{session}}=await db.auth.getSession();
- if(!session){location.href='index.html';return false}
- const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).single();
- if(error||!p?.is_active||p.role!=='admin'){await db.auth.signOut();location.href='index.html';return false}
- user=session.user;$('userName').textContent=p.full_name||'Administrator';$('avatar').textContent=(p.full_name||'A').trim()[0].toUpperCase();return true;
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){location.href='index.html';return false}
+  const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).single();
+  if(error||!p?.is_active||p.role!=='admin'){await db.auth.signOut();location.href='index.html';return false}
+  user=session.user;
+  $('userName').textContent=p.full_name||'Administrator';
+  $('avatar').textContent=(p.full_name||'A').trim()[0].toUpperCase();
+  return true;
 }
+
 function dateRange(){
- const now=today(),d=new Date(now+'T12:00:00+05:30');let from=null,to=null;
- const mode=$('period').value;
- if(mode==='today')from=to=now;
- if(mode==='yesterday'){d.setDate(d.getDate()-1);from=to=d.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});}
- if(mode==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7));from=d.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});to=now;}
- if(mode==='month'){from=now.slice(0,8)+'01';to=now;}
- if(mode==='lastmonth'){from=new Date(d.getFullYear(),d.getMonth()-1,1).toLocaleDateString('en-CA');to=new Date(d.getFullYear(),d.getMonth(),0).toLocaleDateString('en-CA');}
- if(mode==='fy'){from='2026-04-01';to='2027-03-31';}
- if(mode==='custom'){from=$('from').value||now;to=$('to').value||now;}
- $('from').hidden=$('to').hidden=mode!=='custom';return {from,to};
+  const now=today(),d=new Date(now+'T12:00:00+05:30');let from=null,to=null;
+  const mode=$('period').value;
+  if(mode==='today')from=to=now;
+  if(mode==='yesterday'){d.setDate(d.getDate()-1);from=to=d.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});}
+  if(mode==='week'){d.setDate(d.getDate()-((d.getDay()+6)%7));from=d.toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});to=now;}
+  if(mode==='month'){from=now.slice(0,8)+'01';to=now;}
+  if(mode==='lastmonth'){from=new Date(d.getFullYear(),d.getMonth()-1,1).toLocaleDateString('en-CA');to=new Date(d.getFullYear(),d.getMonth(),0).toLocaleDateString('en-CA');}
+  if(mode==='fy'){from='2026-04-01';to='2027-03-31';}
+  if(mode==='custom'){from=$('from').value||now;to=$('to').value||now;}
+  $('from').hidden=$('to').hidden=mode!=='custom';
+  return {from,to};
 }
 function range(q,col,r){if(r.from)q=q.gte(col,start(r.from));if(r.to)q=q.lt(col,end(r.to));return q}
+
 async function load(){
- const r=dateRange();
- const spec=[['orders','order_date'],['order_payments','received_at'],['order_refunds','refunded_at'],['business_expenses','expense_date'],['order_items',null],['products',null],['employee_commission_summary',null],['delivery_commission_report',null],['customers',null],['customer_account_entries','entry_date'],['business_suppliers',null],['supplier_account_entries','entry_date'],['business_cash_entries','entry_date'],['jar_refills',null],['delivery_staff_cash_ledger',null]];
- const results=await Promise.all(spec.map(([name,col])=>{let q=db.from(name).select('*').limit(5000);if(col)q=range(q,col,r);return q}));
- data={};const loadErrors=[];results.forEach((x,i)=>{if(x.error){data[spec[i][0]]=[];loadErrors.push(spec[i][0]+': '+x.error.message)}else data[spec[i][0]]=x.data||[]});
- renderKpis();if(active)renderSection(active);
- if(loadErrors.length)toast('Some account data could not load: '+loadErrors.join(' | '));
+  const r=dateRange();
+  const spec=[
+    ['orders','order_date'],
+    ['order_payments','received_at'],
+    ['order_refunds','refunded_at'],
+    ['business_expenses','expense_date'],
+    ['order_items',null],
+    ['products',null],
+    ['employee_commission_summary',null],
+    ['delivery_commission_report',null],
+    ['customers',null],
+    ['customer_account_entries','entry_date'],
+    ['business_suppliers',null],
+    ['supplier_account_entries','entry_date'],
+    ['business_cash_entries','entry_date'],
+    ['jar_refills',null],
+    ['delivery_staff_cash_ledger',null]
+  ];
+  const results=await Promise.all(spec.map(([name,col])=>{let q=db.from(name).select('*').limit(5000);if(col)q=range(q,col,r);return q}));
+  data={};const loadErrors=[];
+  results.forEach((x,i)=>{
+    if(x.error){data[spec[i][0]]=[];loadErrors.push(spec[i][0]+': '+x.error.message)}
+    else data[spec[i][0]]=x.data||[];
+  });
+  renderKpis();
+  if(active)renderSection(active);
+  if(loadErrors.length)toast('Some account data could not load: '+loadErrors.join(' | '));
 }
+
 function renderKpis(){
- const delivered=data.orders.filter(x=>x.order_status==='delivered');
- const sales=total(delivered,'total_amount'),refund=total(data.order_refunds,'amount'),payments=total(data.order_payments,'amount'),expenses=total(data.business_expenses,'amount');
- const costs=data.order_items.filter(i=>delivered.some(o=>o.order_id===i.order_id)).reduce((n,i)=>n+Number(i.quantity||0)*Number(data.products.find(p=>p.product_id===i.product_id)?.cost_price||0),0);
- const refill=total(data.jar_refills.filter(x=>x.status==='completed'),'total_cost'),commission=total(delivered,'delivery_commission_amount');
- const pending=total(data.delivery_commission_report.filter(x=>x.commission_status==='pending'),'delivery_commission_amount');
- const due=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
- const cash=data.business_cash_entries.reduce((n,x)=>n+(x.direction==='in'?1:-1)*Number(x.amount),0);
- const profit=sales-refund-costs-refill-expenses-commission;
- $('sales').textContent=money(sales);$('collections').textContent=money(payments-refund);$('receivable').textContent=money(due);$('expenses').textContent=money(expenses);$('refunds').textContent=money(refund);$('staffDue').textContent=money(pending);$('cashNet').textContent=money(cash);$('profit').textContent=money(profit);$('profit').style.color=profit>=0?'var(--green)':'var(--red)';
+  const delivered=(data.orders||[]).filter(x=>x.order_status==='delivered');
+  const sales=total(delivered,'total_amount'),refund=total(data.order_refunds,'amount'),payments=total(data.order_payments,'amount'),expenses=total(data.business_expenses,'amount');
+  const costs=(data.order_items||[]).filter(i=>delivered.some(o=>o.order_id===i.order_id)).reduce((n,i)=>n+Number(i.quantity||0)*Number((data.products||[]).find(p=>p.product_id===i.product_id)?.cost_price||0),0);
+  const refill=total((data.jar_refills||[]).filter(x=>x.status==='completed'),'total_cost'),commission=total(delivered,'delivery_commission_amount');
+  const pending=total((data.delivery_commission_report||[]).filter(x=>x.commission_status==='pending'),'delivery_commission_amount');
+  const due=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
+  const cash=(data.business_cash_entries||[]).reduce((n,x)=>n+(x.direction==='in'?1:-1)*Number(x.amount||0),0);
+  const profit=sales-refund-costs-refill-expenses-commission;
+  $('sales').textContent=money(sales);
+  $('collections').textContent=money(payments-refund);
+  $('receivable').textContent=money(due);
+  $('expenses').textContent=money(expenses);
+  $('refunds').textContent=money(refund);
+  $('staffDue').textContent=money(pending);
+  $('cashNet').textContent=money(cash);
+  $('profit').textContent=money(profit);
+  $('profit').style.color=profit>=0?'var(--green)':'var(--red)';
 }
+
 const titles={transactions:'Transactions',customers:'Customer ledger',collections:'Collections',expenses:'Expenses',staff:'Staff accounts',suppliers:'Supplier accounts',deposits:'Jar deposits',cash:'Cash & bank',reports:'Financial reports'};
-function openSection(k){active=k;$('screenTitle').textContent=titles[k];$('home').style.display='none';$('screen').classList.add('open');renderSection(k)}
-function closeSection(){active='';$('screen').classList.remove('open');$('home').style.display='block'}
-function table(headers,rows){return '<div class="panel"><table><thead><tr>'+headers.map(x=>'<th'+(/^(Debit|Credit|Balance|Amount|Payable|Purchases|Payments|Earned|Pending|Paid|Refunds|Total|Delivered sales|Net sales|Product cost estimate|Refill cost|Operating expenses|Commission earned|Estimated operating result)$/i.test(x)?' class="num"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="empty" colspan="'+headers.length+'">No records found.</td></tr>')+'</tbody></table></div>'}
+function openSection(k){
+  active=k;
+  $('screenTitle').textContent=titles[k]||'Accounts';
+  $('home').style.display='none';
+  $('screen').classList.add('open');
+  renderSection(k);
+}
+function closeSection(){
+  active='';
+  $('screen').classList.remove('open');
+  $('home').style.display='block';
+}
+function table(headers,rows){
+  return '<div class="panel"><table><thead><tr>'+headers.map(x=>'<th'+(/^(Debit|Credit|Balance|Amount|Payable|Purchases|Payments|Earned|Pending|Paid|Refunds|Total|Staff balance|Delivered sales|Net sales|Product cost estimate|Refill cost|Operating expenses|Commission earned|Estimated operating result)$/i.test(x)?' class="num"':'')+'>'+x+'</th>').join('')+'</tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="empty" colspan="'+headers.length+'">No records found.</td></tr>')+'</tbody></table></div>';
+}
 function toolbar(left,right){return '<div class="toolbar"><div>'+left+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+right+'</div></div>'}
+
 function renderSection(k){
- data.orders=data.orders||[];data.order_payments=data.order_payments||[];data.order_refunds=data.order_refunds||[];data.business_expenses=data.business_expenses||[];data.order_items=data.order_items||[];data.products=data.products||[];data.employee_commission_summary=data.employee_commission_summary||[];data.delivery_commission_report=data.delivery_commission_report||[];data.customers=data.customers||[];data.customer_account_entries=data.customer_account_entries||[];data.business_suppliers=data.business_suppliers||[];data.supplier_account_entries=data.supplier_account_entries||[];data.business_cash_entries=data.business_cash_entries||[];data.jar_refills=data.jar_refills||[];
- let rows=[],body='';
- if(k==='transactions'){
-  const a=[];
-  data.orders.forEach(x=>a.push({date:x.order_date,ref:'Order #'+x.order_id,what:'Order · '+x.order_status,party:'Customer #'+x.customer_id,debit:+x.total_amount||0,credit:0}));
-  data.order_payments.forEach(x=>a.push({date:x.received_at,ref:'Receipt #'+x.payment_id,what:'Collection · '+x.payment_mode,party:'Order #'+x.order_id,debit:0,credit:+x.amount||0}));
-  data.order_refunds.forEach(x=>a.push({date:x.refunded_at,ref:'Refund #'+x.refund_id,what:'Refund · '+x.refund_mode,party:'Order #'+x.order_id,debit:+x.amount||0,credit:0}));
-  data.business_expenses.forEach(x=>a.push({date:x.expense_date,ref:'Expense #'+x.expense_id,what:x.category,party:x.paid_to||'—',debit:+x.amount||0,credit:0}));
-  data.customer_account_entries.forEach(x=>{const customer=data.customers.find(c=>c.customer_id===x.customer_id);a.push({date:x.entry_date,ref:x.reference||'Customer entry '+x.entry_id,what:x.entry_type.replaceAll('_',' ')+(x.notes?' · '+x.notes:''),party:customer?customer.customer_name+' (#'+x.customer_id+')':'Customer #'+x.customer_id,debit:+x.debit||0,credit:+x.credit||0})});
-  data.supplier_account_entries.forEach(x=>a.push({date:x.entry_date,ref:x.reference||'Supplier entry '+x.entry_id,what:x.entry_type,party:'Supplier #'+x.supplier_id,debit:+x.debit||0,credit:+x.credit||0}));
-  a.sort((x,y)=>new Date(y.date)-new Date(x.date));window.exportData=a;
-  rows=a.map(x=>'<tr><td>'+fmt(x.date)+'</td><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.what)+'</td><td>'+esc(x.party)+'</td><td class="num">'+(x.debit?money(x.debit):'—')+'</td><td class="num pos">'+(x.credit?money(x.credit):'—')+'</td></tr>');
-  body=toolbar('<input class="search" id="search" placeholder="Search transactions…">','<button type="button" class="btn" onclick="exportCsv()">↓ Export CSV</button>')+table(['Date','Reference','Particulars','Party','Debit','Credit'],rows);
- }
- if(k==='customers'){
-  const exportRows=[];
-  rows=data.customers.map(c=>{const o=data.orders.filter(x=>x.customer_id===c.customer_id&&x.order_status==='delivered'),e=data.customer_account_entries.filter(x=>x.customer_id===c.customer_id),debit=total(o,'total_amount')+total(e,'debit'),credit=total(o,'amount_received')+total(e,'credit'),balance=debit-credit;exportRows.push({customer:c.customer_name,mobile:c.contact_number,debit,credit,balance});return '<tr><td><b>#'+c.customer_id+' '+esc(c.customer_name)+'</b></td><td>'+esc(c.contact_number||'—')+'</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num '+(balance>0?'neg':'pos')+'">'+money(balance)+'</td><td><button type="button" class="btn soft" data-ledger="'+c.customer_id+'">Statement</button></td></tr>'});
-  window.exportData=exportRows;body=toolbar('<input class="search" id="search" placeholder="Search customers…">','<button type="button" class="btn" onclick="exportCsv()">↓ Export CSV</button>')+table(['Customer','Mobile','Debit','Credit','Balance',''],rows);
- }
- if(k==='collections'){
-  const orderReceipts=data.order_payments.map(x=>({date:x.received_at,receipt:'Receipt #'+x.payment_id,party:'Order #'+x.order_id,mode:x.payment_mode,reference:x.payment_reference||'—',amount:+x.amount||0}));
-  const directReceipts=data.customer_account_entries.filter(x=>x.entry_type==='water_charge').map(x=>({date:x.entry_date,receipt:'Water receipt #'+x.entry_id,party:(data.customers.find(c=>c.customer_id===x.customer_id)?.customer_name||'Customer #'+x.customer_id),mode:(x.notes||'').match(/Mode: ([^.]+)/)?.[1]||'—',reference:x.reference||x.notes||'Water charges',amount:+x.credit||0}));
-  const receipts=orderReceipts.concat(directReceipts).sort((x,y)=>new Date(y.date)-new Date(x.date));window.exportData=receipts;
-  rows=receipts.map(x=>'<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.receipt)+'</td><td>'+esc(x.party)+'</td><td>'+esc(x.mode)+'</td><td>'+esc(x.reference)+'</td><td class="num pos">'+money(x.amount)+'</td></tr>');
-  body=toolbar('<div class="pill">Collections <strong>'+money(receipts.reduce((n,x)=>n+x.amount,0))+'</strong></div>','<button type="button" class="btn" onclick="exportCsv()">↓ Export CSV</button>')+table(['Date','Receipt','Customer / Order','Mode','Reference / Notes','Amount'],rows);
- }
- if(k==='expenses'){
-  rows=data.business_expenses.slice().sort((a,b)=>new Date(b.expense_date)-new Date(a.expense_date)).map(x=>'<tr><td>'+fmt(x.expense_date)+'</td><td>#'+x.expense_id+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description||'—')+'</td><td>'+esc(x.paid_to||'—')+'</td><td>'+esc(x.payment_mode)+'</td><td class="num neg">'+money(x.amount)+'</td></tr>');window.exportData=data.business_expenses;
-  body=toolbar('<div class="pill">Total expenses <strong>'+money(total(data.business_expenses,'amount'))+'</strong></div>','<button type="button" class="btn primary" id="addExpense">＋ Add expense</button><button type="button" class="btn" onclick="exportCsv()">↓ Export CSV</button>')+table(['Date','ID','Category','Description','Paid to','Mode','Amount'],rows);
- }
- if(k==='staff'){
-  const cashByStaff={};(data.delivery_staff_cash_ledger||[]).forEach(e=>{const z=cashByStaff[e.employee_id]||(cashByStaff[e.employee_id]={collected:0,remitted:0,refill:0,admin:0,refunds:0});if(e.entry_type==='customer_collection')z.collected+=Number(e.amount);if(e.entry_type==='paid_to_admin')z.remitted+=Number(e.amount);if(e.entry_type==='refill_paid_by_staff')z.refill+=Number(e.amount);if(e.entry_type==='received_from_admin')z.admin+=Number(e.amount);if(e.entry_type==='adjustment')z.refunds+=Number(e.amount)});
-  rows=data.employee_commission_summary.map(x=>{const z=cashByStaff[x.employee_id]||{},staffBalance=-Number(z.collected||0)+Number(z.remitted||0)+Number(z.refill||0)-Number(z.admin||0)+Number(z.refunds||0)+Number(x.total_earned||0)-Number(x.paid_commission||0);return '<tr><td><b>'+esc(x.full_name)+'</b></td><td>'+x.delivered_orders+'</td><td class="num">'+money(x.total_earned)+'</td><td class="num neg">'+money(x.pending_commission)+'</td><td class="num pos">'+money(x.paid_commission)+'</td><td class="num '+(staffBalance<0?'neg':'pos')+'">'+(staffBalance<0?'−':'＋')+money(Math.abs(staffBalance))+'</td><td><button type="button" class="btn soft" title="View staff statement" aria-label="View staff statement" data-staff-statement="'+x.employee_id+'">👁</button> <button type="button" class="btn soft" data-settle="'+x.employee_id+'">Settle</button></td></tr>'});
-  window.exportData=data.employee_commission_summary;
-  body=toolbar('<div class="pill">Commission is earned only on successful deliveries. Staff balance: negative means amount payable to Aquanic; positive means staff credit.</div>','')+table(['Employee','Deliveries','Earned','Pending','Paid','Staff balance',''],rows);
- }
- if(k==='suppliers'){
-  rows=data.business_suppliers.map(s=>{const e=data.supplier_account_entries.filter(x=>x.supplier_id===s.supplier_id),debit=total(e,'debit'),credit=total(e,'credit');return '<tr><td><b>'+esc(s.supplier_name)+'</b></td><td>'+esc(s.contact_number||'—')+'</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num '+(debit>credit?'neg':'pos')+'">'+money(debit-credit)+'</td><td><button type="button" class="btn soft" data-supplier="'+s.supplier_id+'">Statement</button></td></tr>'});window.exportData=data.business_suppliers;
-  body=toolbar('<div class="pill">Payable = supplier purchases/debits − payments and advances/credits.</div>','<button type="button" class="btn primary" id="addSupplier">＋ Add supplier</button>')+table(['Supplier','Contact','Purchases','Payments','Payable',''],rows);
- }
- if(k==='deposits'){
-  rows=data.customer_account_entries.filter(x=>x.entry_type==='deposit'&&Number(x.credit)>0).map(x=>{const customer=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));return '<tr><td>'+fmt(x.entry_date)+'</td><td>'+esc(customer?.customer_name||'Customer name unavailable')+'</td><td>Jar deposit received</td><td>'+esc(x.reference||x.notes||'—')+'</td><td class="num">—</td><td class="num pos">'+money(x.credit)+'</td></tr>'});window.exportData=rows;
-  body=toolbar('<div class="pill">Deposit received = customer credit; deposit refund = customer debit.</div>','<button type="button" class="btn primary" id="addDeposit">＋ Record deposit / refund</button>')+table(['Date','Customer','Type','Reference','Debit','Credit'],rows);
- }
- if(k==='cash'){
-  const balances={};data.business_cash_entries.forEach(x=>{balances[x.account_name]=(balances[x.account_name]||0)+(x.direction==='in'?1:-1)*Number(x.amount)});
-  const pills=Object.entries(balances).map(([n,v])=>'<span class="pill">'+esc(n)+' <strong>'+money(v)+'</strong></span>').join('');
-  rows=data.business_cash_entries.slice().sort((a,b)=>new Date(b.entry_date)-new Date(a.entry_date)).map(x=>'<tr><td>'+fmt(x.entry_date)+'</td><td>'+esc(x.account_name)+'</td><td>'+esc(x.entry_type)+'</td><td class="'+(x.direction==='in'?'pos':'neg')+'">'+(x.direction==='in'?'In':'Out')+'</td><td class="num">'+money(x.amount)+'</td><td>'+esc(x.reference||'—')+'</td></tr>');window.exportData=data.business_cash_entries;
-  body='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'+pills+'</div>'+toolbar('<div class="pill">Balance = opening balance + money in − money out.</div>','<button type="button" class="btn primary" id="addCash">＋ Add cash / bank entry</button>')+table(['Date','Account','Type','Direction','Amount','Reference'],rows);
- }
- if(k==='reports'){
-  const del=data.orders.filter(x=>x.order_status==='delivered'),sales=total(del,'total_amount'),refund=total(data.order_refunds,'amount');
-  const cost=del.reduce((n,o)=>n+data.order_items.filter(i=>i.order_id===o.order_id).reduce((m,i)=>m+Number(i.quantity||0)*Number(data.products.find(p=>p.product_id===i.product_id)?.cost_price||0),0),0);
-  const refill=total(data.jar_refills.filter(x=>x.status==='completed'),'total_cost'),expense=total(data.business_expenses,'amount'),commission=total(del,'delivery_commission_amount'),profit=sales-refund-cost-refill-expense-commission;
-  body='<div class="kpis"><div class="kpi"><small>Delivered sales</small><strong>'+money(sales)+'</strong></div><div class="kpi"><small>Refunds</small><strong>'+money(refund)+'</strong></div><div class="kpi"><small>Net sales</small><strong>'+money(sales-refund)+'</strong></div><div class="kpi"><small>Product cost estimate</small><strong>'+money(cost)+'</strong></div><div class="kpi"><small>Refill cost</small><strong>'+money(refill)+'</strong></div><div class="kpi"><small>Operating expenses</small><strong>'+money(expense)+'</strong></div><div class="kpi"><small>Commission earned</small><strong>'+money(commission)+'</strong></div><div class="kpi"><small>Estimated operating result</small><strong>'+money(profit)+'</strong></div></div><div class="notice">Formula: delivered sales − refunds − estimated product cost − completed refill cost − operating expenses − earned delivery commission. Product costs use the current products.cost_price, not historical cost snapshots. This is a management estimate, not an audited profit & loss or balance sheet.</div><button type="button" class="btn" onclick="exportCsv()">↓ Export CSV</button>';
-  window.exportData=[{delivered_sales:sales,refunds:refund,product_cost_estimate:cost,refill_cost:refill,operating_expenses:expense,commission_earned:commission,estimated_operating_result:profit}];
- }
- $('screenBody').innerHTML=body;wireSection(k);
+  data.orders=data.orders||[];data.order_payments=data.order_payments||[];data.order_refunds=data.order_refunds||[];
+  data.business_expenses=data.business_expenses||[];data.order_items=data.order_items||[];data.products=data.products||[];
+  data.employee_commission_summary=data.employee_commission_summary||[];data.delivery_commission_report=data.delivery_commission_report||[];
+  data.customers=data.customers||[];data.customer_account_entries=data.customer_account_entries||[];
+  data.business_suppliers=data.business_suppliers||[];data.supplier_account_entries=data.supplier_account_entries||[];
+  data.business_cash_entries=data.business_cash_entries||[];data.jar_refills=data.jar_refills||[];
+  data.delivery_staff_cash_ledger=data.delivery_staff_cash_ledger||[];
+
+  let rows=[],body='';
+  if(k==='transactions'){
+    const a=[];
+    data.orders.forEach(x=>a.push({date:x.order_date,ref:'Order #'+x.order_id,what:'Order · '+safeLabel(x.order_status),party:'Customer #'+x.customer_id,debit:+x.total_amount||0,credit:0}));
+    data.order_payments.forEach(x=>a.push({date:x.received_at,ref:'Receipt #'+x.payment_id,what:'Collection · '+safeLabel(x.payment_mode),party:'Order #'+x.order_id,debit:0,credit:+x.amount||0}));
+    data.order_refunds.forEach(x=>a.push({date:x.refunded_at,ref:'Refund #'+x.refund_id,what:'Refund · '+safeLabel(x.refund_mode),party:'Order #'+x.order_id,debit:+x.amount||0,credit:0}));
+    data.business_expenses.forEach(x=>a.push({date:x.expense_date,ref:'Expense #'+x.expense_id,what:x.category||'Expense',party:x.paid_to||'—',debit:+x.amount||0,credit:0}));
+    data.customer_account_entries.forEach(x=>{
+      const customer=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));
+      a.push({date:x.entry_date,ref:x.reference||'Customer entry '+x.entry_id,what:safeLabel(x.entry_type)+(x.notes?' · '+x.notes:''),party:customer?customer.customer_name+' (#'+x.customer_id+')':'Customer #'+x.customer_id,debit:+x.debit||0,credit:+x.credit||0});
+    });
+    data.supplier_account_entries.forEach(x=>a.push({date:x.entry_date,ref:x.reference||'Supplier entry '+x.entry_id,what:safeLabel(x.entry_type),party:'Supplier #'+x.supplier_id,debit:+x.debit||0,credit:+x.credit||0}));
+    a.sort((x,y)=>new Date(y.date||0)-new Date(x.date||0));
+    window.exportData=a;
+    rows=a.map(x=>'<tr><td>'+fmt(x.date)+'</td><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.what)+'</td><td>'+esc(x.party)+'</td><td class="num">'+(x.debit?money(x.debit):'—')+'</td><td class="num pos">'+(x.credit?money(x.credit):'—')+'</td></tr>');
+    body=toolbar('<input class="search" id="search" placeholder="Search transactions…">','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','Reference','Particulars','Party','Debit','Credit'],rows);
+  }
+  if(k==='customers'){
+    const exportRows=[];
+    rows=data.customers.map(c=>{
+      const o=data.orders.filter(x=>String(x.customer_id)===String(c.customer_id)&&x.order_status==='delivered');
+      const e=data.customer_account_entries.filter(x=>String(x.customer_id)===String(c.customer_id));
+      const debit=total(o,'total_amount')+total(e,'debit'),credit=total(o,'amount_received')+total(e,'credit'),balance=debit-credit;
+      exportRows.push({customer:c.customer_name,mobile:c.contact_number,debit,credit,balance});
+      return '<tr><td><b>#'+c.customer_id+' '+esc(c.customer_name)+'</b></td><td>'+esc(c.contact_number||'—')+'</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num '+(balance>0?'neg':'pos')+'">'+money(balance)+'</td><td><button type="button" class="btn soft" data-ledger="'+c.customer_id+'">Statement</button></td></tr>';
+    });
+    window.exportData=exportRows;
+    body=toolbar('<input class="search" id="search" placeholder="Search customers…">','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Customer','Mobile','Debit','Credit','Balance',''],rows);
+  }
+  if(k==='collections'){
+    const orderReceipts=data.order_payments.map(x=>({date:x.received_at,receipt:'Receipt #'+x.payment_id,party:'Order #'+x.order_id,mode:x.payment_mode||'—',reference:x.payment_reference||'—',amount:+x.amount||0}));
+    const directReceipts=data.customer_account_entries.filter(x=>x.entry_type==='water_charge').map(x=>({date:x.entry_date,receipt:'Water receipt #'+x.entry_id,party:(data.customers.find(c=>String(c.customer_id)===String(x.customer_id))?.customer_name||'Customer #'+x.customer_id),mode:(x.notes||'').match(/Mode: ([^.]+)/)?.[1]||'—',reference:x.reference||x.notes||'Water charges',amount:+x.credit||0}));
+    const receipts=orderReceipts.concat(directReceipts).sort((x,y)=>new Date(y.date||0)-new Date(x.date||0));
+    window.exportData=receipts;
+    rows=receipts.map(x=>'<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.receipt)+'</td><td>'+esc(x.party)+'</td><td>'+esc(x.mode)+'</td><td>'+esc(x.reference)+'</td><td class="num pos">'+money(x.amount)+'</td></tr>');
+    body=toolbar('<div class="pill">Collections <strong>'+money(receipts.reduce((n,x)=>n+x.amount,0))+'</strong></div>','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','Receipt','Customer / Order','Mode','Reference / Notes','Amount'],rows);
+  }
+  if(k==='expenses'){
+    rows=data.business_expenses.slice().sort((a,b)=>new Date(b.expense_date||0)-new Date(a.expense_date||0)).map(x=>'<tr><td>'+fmt(x.expense_date)+'</td><td>#'+x.expense_id+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description||'—')+'</td><td>'+esc(x.paid_to||'—')+'</td><td>'+esc(x.payment_mode)+'</td><td class="num neg">'+money(x.amount)+'</td></tr>');
+    window.exportData=data.business_expenses;
+    body=toolbar('<div class="pill">Total expenses <strong>'+money(total(data.business_expenses,'amount'))+'</strong></div>','<button type="button" class="btn primary" id="addExpense">＋ Add expense</button><button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','ID','Category','Description','Paid to','Mode','Amount'],rows);
+  }
+  if(k==='staff'){
+    const cashByStaff={};
+    data.delivery_staff_cash_ledger.forEach(e=>{
+      const z=cashByStaff[e.employee_id]||(cashByStaff[e.employee_id]={collected:0,remitted:0,refill:0,admin:0,refunds:0});
+      if(e.entry_type==='customer_collection')z.collected+=Number(e.amount||0);
+      if(e.entry_type==='paid_to_admin')z.remitted+=Number(e.amount||0);
+      if(e.entry_type==='refill_paid_by_staff')z.refill+=Number(e.amount||0);
+      if(e.entry_type==='received_from_admin')z.admin+=Number(e.amount||0);
+      if(e.entry_type==='adjustment')z.refunds+=Number(e.amount||0);
+    });
+    rows=data.employee_commission_summary.map(x=>{
+      const z=cashByStaff[x.employee_id]||{};
+      const staffBalance=-Number(z.collected||0)+Number(z.remitted||0)+Number(z.refill||0)-Number(z.admin||0)+Number(z.refunds||0)+Number(x.total_earned||0)-Number(x.paid_commission||0);
+      return '<tr><td><b>'+esc(x.full_name)+'</b></td><td>'+x.delivered_orders+'</td><td class="num">'+money(x.total_earned)+'</td><td class="num neg">'+money(x.pending_commission)+'</td><td class="num pos">'+money(x.paid_commission)+'</td><td class="num '+(staffBalance<0?'neg':'pos')+'">'+(staffBalance<0?'−':'＋')+money(Math.abs(staffBalance))+'</td><td><button type="button" class="btn soft" title="View staff statement" aria-label="View staff statement" data-staff-statement="'+x.employee_id+'">👁</button> <button type="button" class="btn soft" data-settle="'+x.employee_id+'">Settle</button></td></tr>';
+    });
+    window.exportData=data.employee_commission_summary;
+    body=toolbar('<div class="pill">Commission is earned only on successful deliveries. Staff balance: negative means amount payable to Aquanic; positive means staff credit.</div>','')+table(['Employee','Deliveries','Earned','Pending','Paid','Staff balance',''],rows);
+  }
+  if(k==='suppliers'){
+    rows=data.business_suppliers.map(s=>{
+      const e=data.supplier_account_entries.filter(x=>String(x.supplier_id)===String(s.supplier_id)),debit=total(e,'debit'),credit=total(e,'credit');
+      return '<tr><td><b>'+esc(s.supplier_name)+'</b></td><td>'+esc(s.contact_number||'—')+'</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num '+(debit>credit?'neg':'pos')+'">'+money(debit-credit)+'</td><td><button type="button" class="btn soft" data-supplier="'+s.supplier_id+'">Statement</button></td></tr>';
+    });
+    window.exportData=data.business_suppliers;
+    const entryBtn=data.business_suppliers.length?'<button type="button" class="btn soft" id="addSupplierEntry">＋ Purchase / payment</button>':'';
+    body=toolbar('<div class="pill">Payable = supplier purchases/debits − payments and advances/credits.</div>',entryBtn+'<button type="button" class="btn primary" id="addSupplier">＋ Add supplier</button>')+table(['Supplier','Contact','Purchases','Payments','Payable',''],rows);
+  }
+  if(k==='deposits'){
+    const depRows=data.customer_account_entries.filter(x=>x.entry_type==='deposit'&&Number(x.credit)>0);
+    rows=depRows.map(x=>{
+      const customer=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));
+      return '<tr><td>'+fmt(x.entry_date)+'</td><td>'+esc(customer?.customer_name||'Customer #'+x.customer_id)+'</td><td>Jar deposit received</td><td>'+esc(x.reference||x.notes||'—')+'</td><td class="num">—</td><td class="num pos">'+money(x.credit)+'</td></tr>';
+    });
+    window.exportData=depRows;
+    body=toolbar('<div class="pill">Deposit received = customer credit; deposit refund = customer debit.</div>','<button type="button" class="btn primary" id="addDeposit">＋ Record deposit / refund</button>')+table(['Date','Customer','Type','Reference','Debit','Credit'],rows);
+  }
+  if(k==='cash'){
+    const balances={};
+    data.business_cash_entries.forEach(x=>{balances[x.account_name]=(balances[x.account_name]||0)+(x.direction==='in'?1:-1)*Number(x.amount||0)});
+    const pills=Object.entries(balances).map(([n,v])=>'<span class="pill">'+esc(n)+' <strong>'+money(v)+'</strong></span>').join('');
+    rows=data.business_cash_entries.slice().sort((a,b)=>new Date(b.entry_date||0)-new Date(a.entry_date||0)).map(x=>'<tr><td>'+fmt(x.entry_date)+'</td><td>'+esc(x.account_name)+'</td><td>'+esc(safeLabel(x.entry_type))+'</td><td class="'+(x.direction==='in'?'pos':'neg')+'">'+(x.direction==='in'?'In':'Out')+'</td><td class="num">'+money(x.amount)+'</td><td>'+esc(x.reference||'—')+'</td></tr>');
+    window.exportData=data.business_cash_entries;
+    body=(pills?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'+pills+'</div>':'')+toolbar('<div class="pill">Balance = opening balance + money in − money out.</div>','<button type="button" class="btn primary" id="addCash">＋ Add cash / bank entry</button>')+table(['Date','Account','Type','Direction','Amount','Reference'],rows);
+  }
+  if(k==='reports'){
+    const del=data.orders.filter(x=>x.order_status==='delivered'),sales=total(del,'total_amount'),refund=total(data.order_refunds,'amount');
+    const cost=del.reduce((n,o)=>n+data.order_items.filter(i=>i.order_id===o.order_id).reduce((m,i)=>m+Number(i.quantity||0)*Number(data.products.find(p=>p.product_id===i.product_id)?.cost_price||0),0),0);
+    const refill=total(data.jar_refills.filter(x=>x.status==='completed'),'total_cost'),expense=total(data.business_expenses,'amount'),commission=total(del,'delivery_commission_amount'),profit=sales-refund-cost-refill-expense-commission;
+    body='<div class="kpis"><div class="kpi"><small>Delivered sales</small><strong>'+money(sales)+'</strong></div><div class="kpi"><small>Refunds</small><strong>'+money(refund)+'</strong></div><div class="kpi"><small>Net sales</small><strong>'+money(sales-refund)+'</strong></div><div class="kpi"><small>Product cost estimate</small><strong>'+money(cost)+'</strong></div><div class="kpi"><small>Refill cost</small><strong>'+money(refill)+'</strong></div><div class="kpi"><small>Operating expenses</small><strong>'+money(expense)+'</strong></div><div class="kpi"><small>Commission earned</small><strong>'+money(commission)+'</strong></div><div class="kpi"><small>Estimated operating result</small><strong>'+money(profit)+'</strong></div></div><div class="notice">Formula: delivered sales − refunds − estimated product cost − completed refill cost − operating expenses − earned delivery commission. Product costs use the current products.cost_price, not historical cost snapshots. This is a management estimate, not an audited profit &amp; loss or balance sheet.</div><button type="button" class="btn" id="exportBtn">↓ Export CSV</button>';
+    window.exportData=[{delivered_sales:sales,refunds:refund,product_cost_estimate:cost,refill_cost:refill,operating_expenses:expense,commission_earned:commission,estimated_operating_result:profit}];
+  }
+  $('screenBody').innerHTML=body;
+  const search=$('screenBody').querySelector('#search');
+  if(search)search.oninput=()=>$('screenBody').querySelectorAll('tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(search.value.toLowerCase())?'':'none');
 }
-function wireSection(k){
- const s=$('screenBody');
- if(s.querySelector('#addExpense'))s.querySelector('#addExpense').onclick=()=>openForm('expense');
- if(s.querySelector('#addSupplier'))s.querySelector('#addSupplier').onclick=()=>openForm('supplier');
- if(s.querySelector('#addSupplierEntry'))s.querySelector('#addSupplierEntry').onclick=()=>openForm('supplierEntry');
- if(s.querySelector('#addDeposit'))s.querySelector('#addDeposit').onclick=()=>openForm('deposit');
- if(s.querySelector('#addCash'))s.querySelector('#addCash').onclick=()=>openForm('cash');
- s.querySelectorAll('[data-ledger]').forEach(b=>b.onclick=()=>customerLedger(b.dataset.ledger));
- s.querySelectorAll('[data-supplier]').forEach(b=>b.onclick=()=>supplierLedger(b.dataset.supplier));
- s.querySelectorAll('[data-settle]').forEach(b=>b.onclick=()=>openForm('settlement',b.dataset.settle));
- s.querySelectorAll('[data-staff-statement]').forEach(b=>b.onclick=()=>staffLedger(b.dataset.staffStatement));
- const search=s.querySelector('#search');if(search)search.oninput=()=>s.querySelectorAll('tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(search.value.toLowerCase())?'':'none');
-}
+
+// Robust event delegation for all buttons inside #screenBody
+$('screenBody').addEventListener('click',e=>{
+  if(e.target.closest('#addExpense')){openForm('expense');return}
+  if(e.target.closest('#addSupplier')){openForm('supplier');return}
+  if(e.target.closest('#addSupplierEntry')){openForm('supplierEntry');return}
+  if(e.target.closest('#addDeposit')){openForm('deposit');return}
+  if(e.target.closest('#addCash')){openForm('cash');return}
+  if(e.target.closest('#exportBtn')){exportCsv();return}
+  const ledgerBtn=e.target.closest('[data-ledger]');
+  if(ledgerBtn){customerLedger(ledgerBtn.dataset.ledger);return}
+  const supBtn=e.target.closest('[data-supplier]');
+  if(supBtn){supplierLedger(supBtn.dataset.supplier);return}
+  const settleBtn=e.target.closest('[data-settle]');
+  if(settleBtn){openForm('settlement',settleBtn.dataset.settle);return}
+  const staffBtn=e.target.closest('[data-staff-statement]');
+  if(staffBtn){staffLedger(staffBtn.dataset.staffStatement);return}
+});
+
 async function customerLedger(id){
- const c=data.customers.find(x=>String(x.customer_id)===String(id));
- $('detailTitle').textContent=(c?.customer_name||'Customer')+' · Account statement';
- $('detailBody').innerHTML='<div class="statement-filter-toggle"><button type="button" class="btn" id="toggleStatementFilters">⚙ Date filter</button><button type="button" class="btn" id="printStatement">⎙ Print statement</button><span class="sub" id="statementPeriodLabel">All dates</span></div><div class="statement-filterbar" id="statementFilterBar" hidden><label>From date<input type="date" id="statementFrom"></label><label>To date<input type="date" id="statementTo"></label><button type="button" class="btn primary" id="applyStatement">Apply filter</button><button type="button" class="btn" id="resetStatement">All dates</button></div><div id="statementContent" class="empty">Loading customer statement…</div>';
- modal('detailModal',true);
- $('toggleStatementFilters').onclick=()=>{const panel=$('statementFilterBar');panel.hidden=!panel.hidden;$('toggleStatementFilters').textContent=panel.hidden?'⚙ Date filter':'✕ Hide filters'};
- const render=async()=>{
-  const from=$('statementFrom').value,to=$('statementTo').value;
-  if(from&&to&&from>to){toast('From date cannot be later than To date');return}
-  $('statementPeriodLabel').textContent=(from||to)?(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present'):'All dates';
-  let oq=db.from('orders').select('order_id,order_date,total_amount,amount_received,order_status').eq('customer_id',Number(id)).eq('order_status','delivered').order('order_date',{ascending:true}).limit(5000);
-  let eq=db.from('customer_account_entries').select('entry_id,entry_date,reference,notes,entry_type,debit,credit').eq('customer_id',Number(id)).order('entry_date',{ascending:true}).limit(5000);
-  if(from){oq=oq.gte('order_date',from);eq=eq.gte('entry_date',from)}
-  if(to){oq=oq.lte('order_date',to);eq=eq.lte('entry_date',to)}
-  const [or,er]=await Promise.all([oq,eq]);
-  if(or.error||er.error){$('statementContent').innerHTML='<div class="notice">Could not load statement: '+esc(or.error?.message||er.error?.message)+'</div>';return}
-  const entries=(or.data||[]).map(x=>({date:x.order_date,ref:'Order #'+x.order_id,kind:'Delivered order',debit:+x.total_amount||0,credit:+x.amount_received||0})).concat((er.data||[]).map(x=>({date:x.entry_date,ref:x.reference||'Entry #'+x.entry_id,kind:x.entry_type.replaceAll('_',' ')+(x.notes?' — '+x.notes:''),debit:+x.debit||0,credit:+x.credit||0}))).sort((a,b)=>new Date(a.date)-new Date(b.date));
-  let balance=0;const debit=entries.reduce((n,x)=>n+x.debit,0),credit=entries.reduce((n,x)=>n+x.credit,0);
-  const rows=entries.map(x=>{balance+=x.debit-x.credit;return '<tr><td>'+fmt(x.date)+'</td><td><strong>'+esc(x.ref)+'</strong></td><td>'+esc(x.kind)+'</td><td class="num">'+money(x.debit)+'</td><td class="num pos">'+money(x.credit)+'</td><td class="num '+(balance>0?'neg':'pos')+'">'+money(balance)+'</td></tr>'});
-  $('statementContent').innerHTML='<div class="statement-print-head"><img src="assets/aquanic-logo.svg" alt="Aquanic"><div><strong>ACCOUNT STATEMENT</strong><br>Generated: '+fmt(new Date())+'<br>Period: '+(from?fmt(from):'Beginning')+' to '+(to?fmt(to):'Present')+'</div></div><div class="statement-summary"><div class="statement-stat"><small>Customer</small><strong>'+esc(c?.customer_name||'—')+'</strong></div><div class="statement-stat"><small>Total debit</small><strong>'+money(debit)+'</strong></div><div class="statement-stat"><small>Total credit</small><strong>'+money(credit)+'</strong></div><div class="statement-stat"><small>Closing balance</small><strong style="color:'+(balance>0?'var(--red)':'var(--green)')+'">'+money(balance)+'</strong></div></div><p class="statement-note">Customer #'+esc(id)+' · '+esc(c?.contact_number||'No mobile number')+' · Debit increases amount due; credit reduces amount due.</p><div class="statement-table-wrap"><table class="statement-table"><thead><tr><th>Date</th><th>Reference</th><th>Particulars</th><th>Debit (₹)</th><th>Credit (₹)</th><th>Running balance (₹)</th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="6">No ledger entries in the selected period.</td></tr>')+'</tbody><tfoot><tr><td colspan="3">TOTAL / CLOSING BALANCE</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num">'+money(balance)+'</td></tr></tfoot></table></div><div class="statement-footer">Aquanic · Freshness in Every Drop. This statement is generated from recorded transactions. Please contact us if you notice any discrepancy.</div>';
- };
- $('applyStatement').onclick=render;
- $('resetStatement').onclick=()=>{$('statementFrom').value='';$('statementTo').value='';render()};
- $('printStatement').onclick=()=>window.print();
- await render();
+  const c=(data.customers||[]).find(x=>String(x.customer_id)===String(id));
+  $('detailTitle').textContent=(c?.customer_name||'Customer')+' · Account statement';
+  $('detailBody').innerHTML='<div class="statement-filter-toggle"><button type="button" class="btn" id="toggleStatementFilters">⚙ Date filter</button><button type="button" class="btn" id="printStatement">⎙ Print statement</button><span class="sub" id="statementPeriodLabel">All dates</span></div><div class="statement-filterbar" id="statementFilterBar" hidden><label>From date<input type="date" id="statementFrom"></label><label>To date<input type="date" id="statementTo"></label><button type="button" class="btn primary" id="applyStatement">Apply filter</button><button type="button" class="btn" id="resetStatement">All dates</button></div><div id="statementContent" class="empty">Loading customer statement…</div>';
+  modal('detailModal',true);
+  $('toggleStatementFilters').onclick=()=>{const panel=$('statementFilterBar');panel.hidden=!panel.hidden;$('toggleStatementFilters').textContent=panel.hidden?'⚙ Date filter':'✕ Hide filters'};
+  const render=async()=>{
+    const from=$('statementFrom').value,to=$('statementTo').value;
+    if(from&&to&&from>to){toast('From date cannot be later than To date');return}
+    $('statementPeriodLabel').textContent=(from||to)?(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present'):'All dates';
+    let oq=db.from('orders').select('order_id,order_date,total_amount,amount_received,order_status').eq('customer_id',Number(id)).eq('order_status','delivered').order('order_date',{ascending:true}).limit(5000);
+    let eq=db.from('customer_account_entries').select('entry_id,entry_date,reference,notes,entry_type,debit,credit').eq('customer_id',Number(id)).order('entry_date',{ascending:true}).limit(5000);
+    if(from){oq=oq.gte('order_date',start(from));eq=eq.gte('entry_date',start(from))}
+    if(to){oq=oq.lt('order_date',end(to));eq=eq.lt('entry_date',end(to))}
+    const [or,er]=await Promise.all([oq,eq]);
+    if(or.error||er.error){$('statementContent').innerHTML='<div class="notice">Could not load statement: '+esc(or.error?.message||er.error?.message)+'</div>';return}
+    const entries=(or.data||[]).map(x=>({date:x.order_date,ref:'Order #'+x.order_id,kind:'Delivered order',debit:+x.total_amount||0,credit:+x.amount_received||0})).concat((er.data||[]).map(x=>({date:x.entry_date,ref:x.reference||'Entry #'+x.entry_id,kind:safeLabel(x.entry_type)+(x.notes?' — '+x.notes:''),debit:+x.debit||0,credit:+x.credit||0}))).sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
+    let balance=0;const debit=entries.reduce((n,x)=>n+x.debit,0),credit=entries.reduce((n,x)=>n+x.credit,0);
+    const rows=entries.map(x=>{balance+=x.debit-x.credit;return '<tr><td>'+fmt(x.date)+'</td><td><strong>'+esc(x.ref)+'</strong></td><td>'+esc(x.kind)+'</td><td class="num">'+money(x.debit)+'</td><td class="num pos">'+money(x.credit)+'</td><td class="num '+(balance>0?'neg':'pos')+'">'+money(balance)+'</td></tr>'});
+    $('statementContent').innerHTML='<div class="statement-print-head"><img src="assets/aquanic-logo.svg" alt="Aquanic"><div><strong>ACCOUNT STATEMENT</strong><br>Generated: '+fmt(new Date())+'<br>Period: '+(from?fmt(from):'Beginning')+' to '+(to?fmt(to):'Present')+'</div></div><div class="statement-summary"><div class="statement-stat"><small>Customer</small><strong>'+esc(c?.customer_name||'—')+'</strong></div><div class="statement-stat"><small>Total debit</small><strong>'+money(debit)+'</strong></div><div class="statement-stat"><small>Total credit</small><strong>'+money(credit)+'</strong></div><div class="statement-stat"><small>Closing balance</small><strong style="color:'+(balance>0?'var(--red)':'var(--green)')+'">'+money(balance)+'</strong></div></div><p class="statement-note">Customer #'+esc(id)+' · '+esc(c?.contact_number||'No mobile number')+' · Debit increases amount due; credit reduces amount due.</p><div class="statement-table-wrap"><table class="statement-table"><thead><tr><th>Date</th><th>Reference</th><th>Particulars</th><th>Debit (₹)</th><th>Credit (₹)</th><th>Running balance (₹)</th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="6">No ledger entries in the selected period.</td></tr>')+'</tbody><tfoot><tr><td colspan="3">TOTAL / CLOSING BALANCE</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num">'+money(balance)+'</td></tr></tfoot></table></div><div class="statement-footer">Aquanic · Freshness in Every Drop. This statement is generated from recorded transactions. Please contact us if you notice any discrepancy.</div>';
+  };
+  $('applyStatement').onclick=render;
+  $('resetStatement').onclick=()=>{$('statementFrom').value='';$('statementTo').value='';render()};
+  $('printStatement').onclick=()=>window.print();
+  await render();
 }
+
 async function staffLedger(id){
- const staff=data.employee_commission_summary.find(x=>String(x.employee_id)===String(id));
- $('detailTitle').textContent=(staff?.full_name||'Staff')+' · Staff statement';
- $('detailBody').innerHTML='<div class="statement-filter-toggle"><button type="button" class="btn" id="toggleStaffFilters">⚙ Date filter</button><button type="button" class="btn" id="printStaffStatement">⎙ Print statement</button><span class="sub" id="staffPeriodLabel">All dates</span></div><div class="statement-filterbar" id="staffFilterBar" hidden><label>From date<input type="date" id="staffFrom"></label><label>To date<input type="date" id="staffTo"></label><button type="button" class="btn primary" id="applyStaffFilter">Apply filter</button><button type="button" class="btn" id="resetStaffFilter">All dates</button></div><div id="staffStatementContent" class="empty">Loading staff statement…</div>';
- modal('detailModal',true);
- $('toggleStaffFilters').onclick=()=>{const p=$('staffFilterBar');p.hidden=!p.hidden;$('toggleStaffFilters').textContent=p.hidden?'⚙ Date filter':'✕ Hide filters'};
- $('printStaffStatement').onclick=()=>window.print();
- const render=async()=>{
-  const from=$('staffFrom').value,to=$('staffTo').value;if(from&&to&&from>to){toast('From date cannot be later than To date');return}
-  $('staffPeriodLabel').textContent=(from||to)?(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present'):'All dates';
-  const [cashRes,ordersRes,settleRes]=await Promise.all([
-   db.from('delivery_staff_cash_ledger').select('entry_id,entry_date,entry_type,amount,payment_mode,reference,notes,related_order_id,related_refill_id').eq('employee_id',id).order('entry_date',{ascending:true}).limit(5000),
-   db.from('orders').select('order_id,delivered_at,delivery_commission_amount,commission_status,commission_paid_at').eq('assigned_delivery_person',id).eq('order_status','delivered').order('delivered_at',{ascending:true}).limit(5000),
-   db.from('commission_settlements').select('settlement_id,amount,payment_mode,reference,notes,paid_at').eq('employee_id',id).order('paid_at',{ascending:true}).limit(5000)
-  ]);
-  const err=cashRes.error||ordersRes.error||settleRes.error;if(err){$('staffStatementContent').innerHTML='<div class="notice">Unable to load staff statement: '+esc(err.message)+'</div>';return}
-  const entries=[];
-  (cashRes.data||[]).forEach(x=>{let sign=1,label=x.entry_type.replaceAll('_',' ');if(x.entry_type==='customer_collection'||x.entry_type==='received_from_admin')sign=-1;entries.push({date:x.entry_date,particular:label+(x.notes?' · '+x.notes:''),reference:x.reference||(x.related_order_id?'Order #'+x.related_order_id:x.related_refill_id?'Refill #'+x.related_refill_id:'Ledger #'+x.entry_id),mode:x.payment_mode||'—',amount:sign*Number(x.amount||0)})});
-  (ordersRes.data||[]).forEach(x=>entries.push({date:x.delivered_at||x.commission_paid_at,particular:'Commission earned · Order #'+x.order_id,reference:'Order #'+x.order_id,mode:'—',amount:Number(x.delivery_commission_amount||0)}));
-  (settleRes.data||[]).forEach(x=>entries.push({date:x.paid_at,particular:'Commission settled to staff'+(x.notes?' · '+x.notes:''),reference:x.reference||'Settlement #'+x.settlement_id,mode:x.payment_mode||'—',amount:-Number(x.amount||0)}));
-  entries.sort((x,y)=>new Date(x.date)-new Date(y.date));
-  const fromTs=from?new Date(from+'T00:00:00+05:30').getTime():-Infinity,toTs=to?new Date(to+'T00:00:00+05:30').getTime()+86400000:Infinity;
-  const opening=entries.filter(x=>new Date(x.date).getTime()<fromTs).reduce((n,x)=>n+x.amount,0);
-  const visible=entries.filter(x=>new Date(x.date).getTime()>=fromTs&&new Date(x.date).getTime()<toTs);
-  let balance=opening;const debit=visible.filter(x=>x.amount<0).reduce((n,x)=>n+Math.abs(x.amount),0),credit=visible.filter(x=>x.amount>0).reduce((n,x)=>n+x.amount,0);
-  const rows=visible.map(x=>{balance+=x.amount;return '<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.reference)+'</td><td>'+esc(x.particular)+'</td><td>'+esc(x.mode)+'</td><td class="num '+(x.amount>=0?'pos':'neg')+'">'+(x.amount>=0?'＋':'−')+money(Math.abs(x.amount))+'</td><td class="num">'+money(balance)+'</td></tr>'});
-  $('staffStatementContent').innerHTML='<div class="statement-summary"><div class="statement-stat"><small>Staff</small><strong>'+esc(staff?.full_name||'—')+'</strong></div><div class="statement-stat"><small>Opening balance</small><strong>'+money(opening)+'</strong></div><div class="statement-stat"><small>Debit · increases staff payable</small><strong>'+money(debit)+'</strong></div><div class="statement-stat"><small>Credit · reduces staff payable</small><strong>'+money(credit)+'</strong></div></div><p class="statement-note">Negative balance means the staff member owes Aquanic. Positive balance means Aquanic owes the staff member (commission or staff-paid refill). Closing balance is shown below.</p><div class="statement-table-wrap"><table class="statement-table"><thead><tr><th>Date</th><th>Reference</th><th>Particulars</th><th>Mode</th><th>Debit / Credit</th><th>Running balance</th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="6" class="statement-empty">No staff transactions in this date range.</td></tr>')+'</tbody><tfoot><tr><td colspan="4">CLOSING BALANCE</td><td class="num">'+money(credit-debit)+'</td><td class="num">'+money(balance)+'</td></tr></tfoot></table></div><div class="statement-footer">Aquanic · Staff account statement · Negative balance means payable by staff to Aquanic; positive balance means payable by Aquanic to staff.</div>';
- };
- $('applyStaffFilter').onclick=render;$('resetStaffFilter').onclick=()=>{$('staffFrom').value='';$('staffTo').value='';render()};await render();
+  const staff=(data.employee_commission_summary||[]).find(x=>String(x.employee_id)===String(id));
+  $('detailTitle').textContent=(staff?.full_name||'Staff')+' · Staff statement';
+  $('detailBody').innerHTML='<div class="statement-filter-toggle"><button type="button" class="btn" id="toggleStaffFilters">⚙ Date filter</button><button type="button" class="btn" id="printStaffStatement">⎙ Print statement</button><span class="sub" id="staffPeriodLabel">All dates</span></div><div class="statement-filterbar" id="staffFilterBar" hidden><label>From date<input type="date" id="staffFrom"></label><label>To date<input type="date" id="staffTo"></label><button type="button" class="btn primary" id="applyStaffFilter">Apply filter</button><button type="button" class="btn" id="resetStaffFilter">All dates</button></div><div id="staffStatementContent" class="empty">Loading staff statement…</div>';
+  modal('detailModal',true);
+  $('toggleStaffFilters').onclick=()=>{const p=$('staffFilterBar');p.hidden=!p.hidden;$('toggleStaffFilters').textContent=p.hidden?'⚙ Date filter':'✕ Hide filters'};
+  $('printStaffStatement').onclick=()=>window.print();
+  const render=async()=>{
+    const from=$('staffFrom').value,to=$('staffTo').value;if(from&&to&&from>to){toast('From date cannot be later than To date');return}
+    $('staffPeriodLabel').textContent=(from||to)?(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present'):'All dates';
+    const [cashRes,ordersRes,settleRes]=await Promise.all([
+      db.from('delivery_staff_cash_ledger').select('entry_id,entry_date,entry_type,amount,payment_mode,reference,notes,related_order_id,related_refill_id').eq('employee_id',id).order('entry_date',{ascending:true}).limit(5000),
+      db.from('orders').select('order_id,delivered_at,delivery_commission_amount,commission_status,commission_paid_at').eq('assigned_delivery_person',id).eq('order_status','delivered').order('delivered_at',{ascending:true}).limit(5000),
+      db.from('commission_settlements').select('settlement_id,amount,payment_mode,reference,notes,paid_at').eq('employee_id',id).order('paid_at',{ascending:true}).limit(5000)
+    ]);
+    const err=cashRes.error||ordersRes.error||settleRes.error;if(err){$('staffStatementContent').innerHTML='<div class="notice">Unable to load staff statement: '+esc(err.message)+'</div>';return}
+    const entries=[];
+    (cashRes.data||[]).forEach(x=>{let sign=1,label=safeLabel(x.entry_type);if(x.entry_type==='customer_collection'||x.entry_type==='received_from_admin')sign=-1;entries.push({date:x.entry_date,particular:label+(x.notes?' · '+x.notes:''),reference:x.reference||(x.related_order_id?'Order #'+x.related_order_id:x.related_refill_id?'Refill #'+x.related_refill_id:'Ledger #'+x.entry_id),mode:x.payment_mode||'—',amount:sign*Number(x.amount||0)})});
+    (ordersRes.data||[]).forEach(x=>entries.push({date:x.delivered_at||x.commission_paid_at,particular:'Commission earned · Order #'+x.order_id,reference:'Order #'+x.order_id,mode:'—',amount:Number(x.delivery_commission_amount||0)}));
+    (settleRes.data||[]).forEach(x=>entries.push({date:x.paid_at,particular:'Commission settled to staff'+(x.notes?' · '+x.notes:''),reference:x.reference||'Settlement #'+x.settlement_id,mode:x.payment_mode||'—',amount:-Number(x.amount||0)}));
+    entries.sort((x,y)=>new Date(x.date||0)-new Date(y.date||0));
+    const fromTs=from?new Date(from+'T00:00:00+05:30').getTime():-Infinity,toTs=to?new Date(to+'T00:00:00+05:30').getTime()+86400000:Infinity;
+    const opening=entries.filter(x=>new Date(x.date).getTime()<fromTs).reduce((n,x)=>n+x.amount,0);
+    const visible=entries.filter(x=>new Date(x.date).getTime()>=fromTs&&new Date(x.date).getTime()<toTs);
+    let balance=opening;const debit=visible.filter(x=>x.amount<0).reduce((n,x)=>n+Math.abs(x.amount),0),credit=visible.filter(x=>x.amount>0).reduce((n,x)=>n+x.amount,0);
+    const rows=visible.map(x=>{balance+=x.amount;return '<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.reference)+'</td><td>'+esc(x.particular)+'</td><td>'+esc(x.mode)+'</td><td class="num '+(x.amount>=0?'pos':'neg')+'">'+(x.amount>=0?'＋':'−')+money(Math.abs(x.amount))+'</td><td class="num">'+money(balance)+'</td></tr>'});
+    $('staffStatementContent').innerHTML='<div class="statement-summary"><div class="statement-stat"><small>Staff</small><strong>'+esc(staff?.full_name||'—')+'</strong></div><div class="statement-stat"><small>Opening balance</small><strong>'+money(opening)+'</strong></div><div class="statement-stat"><small>Debit · increases staff payable</small><strong>'+money(debit)+'</strong></div><div class="statement-stat"><small>Credit · reduces staff payable</small><strong>'+money(credit)+'</strong></div></div><p class="statement-note">Negative balance means the staff member owes Aquanic. Positive balance means Aquanic owes the staff member (commission or staff-paid refill). Closing balance is shown below.</p><div class="statement-table-wrap"><table class="statement-table"><thead><tr><th>Date</th><th>Reference</th><th>Particulars</th><th>Mode</th><th>Debit / Credit</th><th>Running balance</th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="6" class="statement-empty">No staff transactions in this date range.</td></tr>')+'</tbody><tfoot><tr><td colspan="4">CLOSING BALANCE</td><td class="num">'+money(credit-debit)+'</td><td class="num">'+money(balance)+'</td></tr></tfoot></table></div><div class="statement-footer">Aquanic · Staff account statement · Negative balance means payable by staff to Aquanic; positive balance means payable by Aquanic to staff.</div>';
+  };
+  $('applyStaffFilter').onclick=render;
+  $('resetStaffFilter').onclick=()=>{$('staffFrom').value='';$('staffTo').value='';render()};
+  await render();
 }
+
 function supplierLedger(id){
- const s=data.business_suppliers.find(x=>String(x.supplier_id)===String(id)),entries=data.supplier_account_entries.filter(x=>String(x.supplier_id)===String(id)).sort((a,b)=>new Date(a.entry_date)-new Date(b.entry_date));
- let balance=0;const rows=entries.map(x=>{balance+=Number(x.debit)-Number(x.credit);return '<tr><td>'+fmt(x.entry_date)+'</td><td>'+esc(x.entry_type)+'</td><td>'+esc(x.reference||'—')+'</td><td>'+money(x.debit)+'</td><td>'+money(x.credit)+'</td><td>'+money(balance)+'</td></tr>'});
- $('detailTitle').textContent=(s?.supplier_name||'Supplier')+' · Statement';$('detailBody').innerHTML='<div class="pill">Payable balance <strong>'+money(balance)+'</strong></div>'+table(['Date','Type','Reference','Debit','Credit','Balance'],rows);modal('detailModal',true);
+  const s=(data.business_suppliers||[]).find(x=>String(x.supplier_id)===String(id));
+  const entries=(data.supplier_account_entries||[]).filter(x=>String(x.supplier_id)===String(id)).sort((a,b)=>new Date(a.entry_date||0)-new Date(b.entry_date||0));
+  let balance=0;
+  const rows=entries.map(x=>{balance+=Number(x.debit||0)-Number(x.credit||0);return '<tr><td>'+fmt(x.entry_date)+'</td><td>'+esc(safeLabel(x.entry_type))+'</td><td>'+esc(x.reference||'—')+'</td><td class="num">'+money(x.debit)+'</td><td class="num">'+money(x.credit)+'</td><td class="num">'+money(balance)+'</td></tr>'});
+  $('detailTitle').textContent=(s?.supplier_name||'Supplier')+' · Statement';
+  $('detailBody').innerHTML='<div class="pill" style="display:inline-block;margin-bottom:14px">Payable balance <strong>'+money(balance)+'</strong></div>'+table(['Date','Type','Reference','Debit','Credit','Balance'],rows);
+  modal('detailModal',true);
 }
-function field(label,name,type='text',opts=''){return '<div class="field"><label>'+label+'</label>'+(type==='select'?'<select name="'+name+'" required>'+opts+'</select>':type==='textarea'?'<textarea name="'+name+'"></textarea>':'<input name="'+name+'" type="'+type+'" required '+(type==='number'?'min="0.01" step="0.01"':'')+'></div>')}
+
+// Fixed field() helper: always closes </div> and supports optional fields
+function field(label,name,type='text',opts='',req=true){
+  const r=req?' required':'';
+  let ctrl='';
+  if(type==='select')ctrl='<select name="'+name+'"'+r+'>'+opts+'</select>';
+  else if(type==='textarea')ctrl='<textarea name="'+name+'"'+r+'></textarea>';
+  else ctrl='<input name="'+name+'" type="'+type+'"'+r+(type==='number'?' min="0.01" step="0.01"':'')+'>';
+  return '<div class="field"><label>'+label+'</label>'+ctrl+'</div>';
+}
+
 function openForm(kind,extra){
- let title='',html='';
- if(kind==='expense'){title='Record business expense';html='<div class="formgrid">'+field('Date','date','date')+field('Amount (₹)','amount','number')+field('Category','category','select','<option>Fuel</option><option>Salary</option><option>Vehicle maintenance</option><option>Water purchase</option><option>Packaging</option><option>Rent</option><option>Electricity</option><option>Marketing</option><option>Telephone / internet</option><option>Other</option>')+field('Payment mode','payment_mode','select','<option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option>')+field('Paid to','paid_to')+field('Reference','reference')+'</div>'+field('Description','description','textarea')}
- if(kind==='supplier'){title='Add supplier';html='<div class="formgrid">'+field('Supplier name','supplier_name')+field('Contact number','contact_number')+'</div>'+field('Notes','notes','textarea')}
- if(kind==='supplierEntry'){title='Supplier purchase / payment';html='<div class="formgrid">'+field('Supplier','supplier_id','select',data.business_suppliers.map(s=>'<option value="'+s.supplier_id+'">'+esc(s.supplier_name)+'</option>').join(''))+field('Entry type','entry_type','select','<option value="purchase">Purchase · debit</option><option value="payment">Payment made · credit</option><option value="advance">Advance paid · credit</option>')+field('Amount (₹)','amount','number')+field('Date','date','date')+field('Reference','reference')+'</div>'+field('Notes','notes','textarea')}
- if(kind==='deposit'){title='Customer deposit / refund';html='<div class="formgrid">'+field('Customer','customer_id','select',data.customers.map(c=>'<option value="'+c.customer_id+'">#'+c.customer_id+' · '+esc(c.customer_name)+'</option>').join(''))+field('Entry type','entry_type','select','<option value="deposit">Deposit received · credit</option><option value="refund">Deposit refunded · debit</option>')+field('Amount (₹)','amount','number')+field('Date','date','date')+field('Reference','reference')+'</div>'+field('Notes','notes','textarea')}
- if(kind==='cash'){title='Cash / bank entry';html='<div class="formgrid">'+field('Date','date','date')+field('Account','account_name','select','<option>Cash in hand</option><option>Bank account</option><option>UPI account</option><option>Other</option>')+field('Direction','direction','select','<option value="in">Money in</option><option value="out">Money out</option>')+field('Entry type','entry_type','select','<option value="opening_balance">Opening balance</option><option value="collection">Collection</option><option value="adjustment">Adjustment</option>')+field('Amount (₹)','amount','number')+field('Reference','reference')+'</div>'+field('Notes','notes','textarea')}
- if(kind==='settlement'){const st=data.employee_commission_summary.find(x=>x.employee_id===extra);title='Settle delivery commission';html='<div class="notice">Only delivered, pending commission orders belonging to this employee can be settled.</div><div class="formgrid">'+field('Employee','employee','select','<option value="'+extra+'">'+esc(st?.full_name||'Employee')+'</option>')+field('Payment mode','payment_mode','select','<option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option>')+field('Reference','reference')+'</div><div class="field"><label>Pending delivery orders</label><div id="commissionOrders">Loading…</div></div>'+field('Notes','notes','textarea')}
- $('formTitle').textContent=title;$('fields').innerHTML=html;const date=$('fields').querySelector('[name=date]');if(date)date.value=today();modal('formModal',true);$('form').onsubmit=e=>saveForm(e,kind,extra);if(kind==='settlement')loadCommissionOrders(extra);
+  let title='',html='';
+  if(kind==='expense'){
+    title='Record business expense';
+    html='<div class="formgrid">'+field('Date','date','date')+field('Amount (₹)','amount','number')+field('Category','category','select','<option>Fuel</option><option>Salary</option><option>Vehicle maintenance</option><option>Water purchase</option><option>Packaging</option><option>Rent</option><option>Electricity</option><option>Marketing</option><option>Telephone / internet</option><option>Other</option>')+field('Payment mode','payment_mode','select','<option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option>')+field('Paid to','paid_to','text','',false)+field('Reference','reference','text','',false)+'</div>'+field('Description','description','textarea','',false);
+  }
+  if(kind==='supplier'){
+    title='Add supplier';
+    html='<div class="formgrid">'+field('Supplier name','supplier_name')+field('Contact number','contact_number','text','',false)+'</div>'+field('Notes','notes','textarea','',false);
+  }
+  if(kind==='supplierEntry'){
+    title='Supplier purchase / payment';
+    html='<div class="formgrid">'+field('Supplier','supplier_id','select',(data.business_suppliers||[]).map(s=>'<option value="'+s.supplier_id+'">'+esc(s.supplier_name)+'</option>').join(''))+field('Entry type','entry_type','select','<option value="purchase">Purchase · debit</option><option value="payment">Payment made · credit</option><option value="advance">Advance paid · credit</option>')+field('Amount (₹)','amount','number')+field('Date','date','date')+field('Reference','reference','text','',false)+'</div>'+field('Notes','notes','textarea','',false);
+  }
+  if(kind==='deposit'){
+    title='Customer deposit / refund';
+    html='<div class="formgrid">'+field('Customer','customer_id','select',(data.customers||[]).map(c=>'<option value="'+c.customer_id+'">#'+c.customer_id+' · '+esc(c.customer_name)+'</option>').join(''))+field('Entry type','entry_type','select','<option value="deposit">Deposit received · credit</option><option value="refund">Deposit refunded · debit</option>')+field('Amount (₹)','amount','number')+field('Date','date','date')+field('Reference','reference','text','',false)+'</div>'+field('Notes','notes','textarea','',false);
+  }
+  if(kind==='cash'){
+    title='Cash / bank entry';
+    html='<div class="formgrid">'+field('Date','date','date')+field('Account','account_name','select','<option>Cash in hand</option><option>Bank account</option><option>UPI account</option><option>Other</option>')+field('Direction','direction','select','<option value="in">Money in</option><option value="out">Money out</option>')+field('Entry type','entry_type','select','<option value="opening_balance">Opening balance</option><option value="collection">Collection</option><option value="adjustment">Adjustment</option>')+field('Amount (₹)','amount','number')+field('Reference','reference','text','',false)+'</div>'+field('Notes','notes','textarea','',false);
+  }
+  if(kind==='settlement'){
+    const st=(data.employee_commission_summary||[]).find(x=>String(x.employee_id)===String(extra));
+    title='Settle delivery commission';
+    html='<div class="notice">Only delivered, pending commission orders belonging to this employee can be settled.</div><div class="formgrid">'+field('Employee','employee','select','<option value="'+esc(extra)+'">'+esc(st?.full_name||'Employee')+'</option>')+field('Payment mode','payment_mode','select','<option value="cash">Cash</option><option value="upi">UPI</option><option value="bank_transfer">Bank transfer</option><option value="other">Other</option>')+field('Reference','reference','text','',false)+'</div><div class="field"><label>Pending delivery orders</label><div id="commissionOrders">Loading…</div></div>'+field('Notes','notes','textarea','',false);
+  }
+  $('formTitle').textContent=title;
+  $('fields').innerHTML=html;
+  const date=$('fields').querySelector('[name=date]');
+  if(date)date.value=today();
+  modal('formModal',true);
+  $('form').onsubmit=e=>saveForm(e,kind,extra);
+  if(kind==='settlement')loadCommissionOrders(extra);
 }
+
 async function loadCommissionOrders(id){
- const {data:orders,error}=await db.from('orders').select('order_id,order_date,delivery_commission_amount').eq('assigned_delivery_person',id).eq('order_status','delivered').eq('commission_status','pending').order('delivered_at');
- if(error){$('commissionOrders').textContent=error.message;return}if(!orders.length){$('commissionOrders').textContent='No pending orders.';return}
- $('commissionOrders').innerHTML=orders.map(x=>'<label style="display:block;padding:6px;border-bottom:1px solid #eee;font-size:12px"><input type="checkbox" name="order_ids" value="'+x.order_id+'" checked> Order #'+x.order_id+' · '+fmt(x.order_date)+' · '+money(x.delivery_commission_amount)+'</label>').join('');
+  const {data:orders,error}=await db.from('orders').select('order_id,order_date,delivery_commission_amount').eq('assigned_delivery_person',id).eq('order_status','delivered').eq('commission_status','pending').order('delivered_at');
+  if(error){$('commissionOrders').textContent=error.message;return}
+  if(!orders.length){$('commissionOrders').textContent='No pending orders.';return}
+  $('commissionOrders').innerHTML=orders.map(x=>'<label style="display:block;padding:8px 6px;border-bottom:1px solid #eef1f6;font-size:12px"><input type="checkbox" name="order_ids" value="'+x.order_id+'" checked> Order #'+x.order_id+' · '+fmt(x.order_date)+' · '+money(x.delivery_commission_amount)+'</label>').join('');
 }
+
 async function saveForm(e,kind,extra){
- e.preventDefault();const f=new FormData($('form')),v=Object.fromEntries(f.entries());$('save').disabled=true;
- try{
-  let result=null;
-  if(kind==='expense')result=await db.from('business_expenses').insert({expense_date:new Date(v.date+'T12:00:00+05:30').toISOString(),category:v.category,description:v.description||null,amount:Number(v.amount),payment_mode:v.payment_mode,paid_to:v.paid_to||null,reference:v.reference||null,recorded_by:user.id});
-  if(kind==='supplier')result=await db.from('business_suppliers').insert({supplier_name:v.supplier_name,contact_number:v.contact_number||null,notes:v.notes||null,created_by:user.id});
-  if(kind==='supplierEntry')result=await db.from('supplier_account_entries').insert({supplier_id:Number(v.supplier_id),entry_date:new Date(v.date+'T12:00:00+05:30').toISOString(),entry_type:v.entry_type,debit:v.entry_type==='purchase'?Number(v.amount):0,credit:v.entry_type==='purchase'?0:Number(v.amount),reference:v.reference||null,notes:v.notes||null,created_by:user.id});
-  if(kind==='deposit')result=await db.from('customer_account_entries').insert({customer_id:Number(v.customer_id),entry_date:new Date(v.date+'T12:00:00+05:30').toISOString(),entry_type:v.entry_type,debit:v.entry_type==='refund'?Number(v.amount):0,credit:v.entry_type==='deposit'?Number(v.amount):0,reference:v.reference||null,notes:v.notes||null,created_by:user.id});
-  if(kind==='cash')result=await db.from('business_cash_entries').insert({entry_date:new Date(v.date+'T12:00:00+05:30').toISOString(),account_name:v.account_name,entry_type:v.entry_type,direction:v.direction,amount:Number(v.amount),reference:v.reference||null,notes:v.notes||null,created_by:user.id});
-  if(kind==='settlement'){const ids=f.getAll('order_ids').map(Number);if(!ids.length)throw Error('Select at least one pending delivery order.');result=await db.rpc('settle_delivery_commission',{p_employee_id:extra,p_order_ids:ids,p_payment_mode:v.payment_mode,p_reference:v.reference||null,p_notes:v.notes||null})}
-  if(result?.error)throw result.error;modal('formModal',false);toast('Saved successfully.');await load();
- }catch(err){toast(err.message||'Unable to save entry.')}finally{$('save').disabled=false}
+  e.preventDefault();
+  const f=new FormData($('form')),v=Object.fromEntries(f.entries());
+  $('save').disabled=true;
+  try{
+    let result=null;
+    if(kind==='expense')result=await db.from('business_expenses').insert({expense_date:new Date(v.date+'T12:00:00+05:30').toISOString(),category:v.category,description:v.description||null,amount:Number(v.amount),payment_mode:v.payment_mode,paid_to:v.paid_to||null,reference:v.reference||null,recorded_by:user.id});
+    if(kind==='supplier')result=await db.from('business_suppliers').insert({supplier_name:v.supplier_name,contact_number:v.contact_number||null,notes:v.notes||null,created_by:user.id});
+    if(kind==='supplierEntry')result=await db.from('supplier_account_entries').insert({supplier_id:Number(v.supplier_id),entry_date:new Date(v.date+'T12:00:00+05:30').toISOString(),entry_type:v.entry_type,debit:v.entry_type==='purchase'?Number(v.amount):0,credit:v.entry_type==='purchase'?0:Number(v.amount),reference:v.reference||null,notes:v.notes||null,created_by:user.id});
+    if(kind==='deposit')result=await db.from('customer_account_entries').insert({customer_id:Number(v.customer_id),entry_date:new Date(v.date+'T12:00:00+05:30').toISOString(),entry_type:v.entry_type,debit:v.entry_type==='refund'?Number(v.amount):0,credit:v.entry_type==='deposit'?Number(v.amount):0,reference:v.reference||null,notes:v.notes||null,created_by:user.id});
+    if(kind==='cash')result=await db.from('business_cash_entries').insert({entry_date:new Date(v.date+'T12:00:00+05:30').toISOString(),account_name:v.account_name,entry_type:v.entry_type,direction:v.direction,amount:Number(v.amount),reference:v.reference||null,notes:v.notes||null,created_by:user.id});
+    if(kind==='settlement'){
+      const ids=f.getAll('order_ids').map(Number);
+      if(!ids.length)throw Error('Select at least one pending delivery order.');
+      result=await db.rpc('settle_delivery_commission',{p_employee_id:extra,p_order_ids:ids,p_payment_mode:v.payment_mode,p_reference:v.reference||null,p_notes:v.notes||null});
+    }
+    if(result?.error)throw result.error;
+    modal('formModal',false);
+    toast('Saved successfully.');
+    await load();
+  }catch(err){
+    toast(err.message||'Unable to save entry.');
+  }finally{
+    $('save').disabled=false;
+  }
 }
+
 function exportCsv(){
- const rows=window.exportData||[];if(!rows.length){toast('No data to export.');return}
- const columns=[...new Set(rows.flatMap(x=>Object.keys(x)))],csv=[columns.join(','),...rows.map(x=>columns.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
- const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='aquanic-'+(active||'accounts')+'.csv';a.click();URL.revokeObjectURL(url);
+  const rows=window.exportData||[];
+  if(!rows.length){toast('No data to export.');return}
+  const columns=[...new Set(rows.flatMap(x=>Object.keys(x)))];
+  const csv=[columns.join(','),...rows.map(x=>columns.map(k=>'"'+String(x[k]??'').replace(/"/g,'""')+'"').join(','))].join('\r\n');
+  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=url;a.download='aquanic-'+(active||'accounts')+'.csv';a.click();URL.revokeObjectURL(url);
 }
+
 $('period').onchange=$('from').onchange=$('to').onchange=()=>load().catch(e=>toast(e.message));
 $('refresh').onclick=()=>load().catch(e=>toast(e.message));
 $('back').onclick=$('closeScreen').onclick=closeSection;
-document.addEventListener('click',e=>{const card=e.target.closest('[data-open]');if(card){e.preventDefault();openSection(card.dataset.open)}});
+document.addEventListener('click',e=>{
+  const card=e.target.closest('[data-open]');
+  if(card){e.preventDefault();openSection(card.dataset.open)}
+});
 $('closeForm').onclick=$('cancel').onclick=()=>modal('formModal',false);
 $('closeDetail').onclick=()=>modal('detailModal',false);
-$('quickExpense').onclick=()=>{openSection('expenses');openForm('expense')};if(location.hash==='#expense')setTimeout(()=>$('quickExpense').click(),650);
+$('formModal').addEventListener('click',e=>{if(e.target===$('formModal'))modal('formModal',false)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('formModal').classList.contains('show'))modal('formModal',false);
+    else if($('detailModal').classList.contains('show'))modal('detailModal',false);
+  }
+});
+$('quickExpense').onclick=()=>{openSection('expenses');openForm('expense')};
+if(location.hash==='#expense')setTimeout(()=>$('quickExpense').click(),650);
 $('menu').onclick=()=>{$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')};
 $('overlay').onclick=()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')};
+$('helpBtn').onclick=()=>toast('Select any module card to view ledgers, record entries, or export CSV statements.');
 $('logout').onclick=async()=>{await db.auth.signOut();location.href='index.html'};
 document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This module is coming soon.'));
 (async()=>{try{if(await guard())await load()}catch(e){toast(e.message)}})();
@@ -676,4 +859,3 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
 </script>
 </body>
 </html>
-```[cite: 6]
