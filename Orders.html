@@ -567,7 +567,7 @@ function renderOrders(){
     const itemsHtml=items.map(i=>'<strong>'+esc(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)+'</strong><span class="muted">'+money(i.unit_price)+' each</span>').join('');
     const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),due=Math.max(total-paid,0);
     const paymentHtml='<span class="status-pill '+paymentClass(o.payment_status)+'">'+esc(o.payment_status||'unpaid')+'</span><span class="muted">Received: '+money(paid)+'<br>Balance: '+money(due)+'</span>';
-    const canAssign=o.order_status==='confirmed'&&o.payment_status==='paid'&&!o.assigned_delivery_person;
+    const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
     const assignHtml=canAssign
       ?'<select class="cell-select assign-select" data-staff="'+o.order_id+'"><option value="">Assign delivery staff</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-id="'+o.order_id+'">Assign</button>'
       :'<strong>'+esc(o.delivery_staff_name||'Not assigned')+'</strong>'+(o.assigned_delivery_person?'<span class="muted">ID: '+esc(o.assigned_delivery_person.slice(0,8))+'</span>':'');
@@ -588,7 +588,7 @@ function renderOrders(){
     const c=o.customers||{},a=o.addresses||{},items=o.items||[];
     const itemsText=items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)).join(' · ')||'—';
     const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),due=Math.max(total-paid,0);
-    const canAssign=o.order_status==='confirmed'&&o.payment_status==='paid'&&!o.assigned_delivery_person;
+    const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
     return '<article class="m-order-card">'+
       '<div class="m-card-top"><div><div class="m-card-title">#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</div><div class="m-card-sub">'+dateText(o.order_date||o.created_at)+' · '+esc(c.contact_number||c.whatsapp_number||'No contact')+'</div></div><span class="status-pill '+paymentClass(o.payment_status)+'">'+esc(o.payment_status||'unpaid')+'</span></div>'+
