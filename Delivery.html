@@ -94,7 +94,7 @@ async function boot(){
  if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
  window.__fieldflowRole=p.role;window.__fieldflowUid=session.user.id;
  if(p.role==='delivery_boy'){
-  $('workspaceNav').innerHTML='<button class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button class="nav-link" data-menu-view="posView">＋　Create order</button><button class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button class="nav-link" data-menu-view="profileView">◉　My profile</button>';
+  $('workspaceNav').innerHTML='<button class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button class="nav-link" data-menu-view="posView">＋　Create order</button><button class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button class="nav-link" data-menu-view="profileView">◉　My profile</button><button class="nav-link" data-menu-view="balanceView">₹　Check Balance</button>';
   $('userName').textContent=p.full_name||'Delivery partner';
  }else{
   $('workspaceNav').innerHTML="<a class=\"nav-link\" href=\"Dashboard.html\">▦　Overview</a><a class=\"nav-link\" href=\"Orders.html\">▤　Orders</a><a class=\"nav-link\" href=\"POS.html\">▦　Point of sale</a><a class=\"nav-link\" href=\"Customers.html\">♙　Customers</a><a class=\"nav-link\" href=\"Inventory.html\">▣　Inventory & jars</a><a class=\"nav-link\" href=\"Accounts.html\">▤　Accounts</a><a class=\"nav-link active\" href=\"Delivery.html\">🚚　Delivery</a><a class=\"nav-link\" href=\"#finance\">₹　My finance</a>";
