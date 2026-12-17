@@ -633,6 +633,7 @@ async function updateDeliveryTotal(){
   const run=++calcRun;
   if(!cart.length){
     if(!deliveryManuallyEdited){deliveryChargeValue=0;$('deliveryCharge').value='0'}
+    $('deliveryBreakdown').textContent='Add a product to calculate the floor and lift charge.';
     $('depositLine').textContent=money(Number($('jarDepositCharge').value||0));$('total').textContent=money(Number($('jarDepositCharge').value||0));
     return;
   }
@@ -772,10 +773,6 @@ async function placeOrder(){
     const {data:order,error:readError}=await db.from('orders').select('subtotal,delivery_charge,total_amount,order_status').eq('order_id',orderId).single();
     if(readError)throw readError;
     const finalSubtotal=cart.reduce((sum,x)=>sum+x.unit_price*x.quantity,0);
-    for(const item of cart){
-      const {error:itemError}=await db.from('order_items').update({unit_price:item.unit_price,line_total:item.unit_price*item.quantity}).eq('order_id',orderId).eq('product_id',item.product_id);
-      if(itemError)throw itemError;
-    }
     const finalTotal=Math.max(0,finalSubtotal+deliveryCharge+deposit-discount);
     const emptyRemaining={'20L':empty20,'5L':empty5};
     for(const item of cart){
@@ -801,7 +798,6 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('[data-change]');if(c)change(c.dataset.id,Number(c.dataset.change));
   const r=e.target.closest('[data-remove]');if(r)change(r.dataset.remove,-999);
   const cat=e.target.closest('[data-cat]');if(cat){category=cat.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===cat));renderProducts()}
-  const key=e.target.closest('[data-key]');if(key){const v=key.dataset.key;if(v==='cash'||v==='credit'){chosenPayment=v;toast(v.toUpperCase()+' selected.')}else if(v==='refund'||v==='other')toast('This payment action is not enabled yet.')}
 });
 
 function customerMatchRank(customer,term){const name=(customer.customer_name||'').toLowerCase(),q=term.toLowerCase().trim(),words=name.split(' ');if(name===q)return 0;if(name.startsWith(q))return 1;if(words.some(w=>w.startsWith(q)))return 2;if(name.includes(q))return 3;if(words.some(w=>w.includes(q)))return 4;return 9}
@@ -879,6 +875,7 @@ $('deliveryCharge').addEventListener('input',()=>{
   deliveryManuallyEdited=true;deliveryChargeValue=Math.max(0,Number($('deliveryCharge').value||0));
   const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
   $('total').textContent=money(Math.max(0,sub+deliveryChargeValue+Number($('jarDepositCharge').value||0)-disc));
+  $('deliveryBreakdown').textContent=$('deliveryBreakdown').textContent.replace(' · Manual charge override','')+' · Manual charge override';
 });
 $('jarDepositCharge').addEventListener('input',()=>{
   depositManuallyEdited=true;const value=Math.max(0,Number($('jarDepositCharge').value||0));$('depositLine').textContent=money(value);
