@@ -380,6 +380,8 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
 .jar-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.jar-fields label{display:grid;gap:5px;min-width:0}.jar-fields label span,.jar-deposit-row label{font-size:12px;font-weight:800;color:#1e293b}
 .jar-fields input{width:100%;height:40px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 10px;font:800 15px 'DM Sans',sans-serif;color:#0b1220;background:#fff;text-align:right}
 .jar-deposit-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.jar-deposit-row .charge-edit{width:125px;flex:none}
+
+.charge-breakdown{display:block;color:#475569;font-size:11px;font-weight:700;line-height:1.4;margin-top:-5px;padding:0 2px}
 </style>
 </head>
 <body>
@@ -483,6 +485,7 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
         <div class="summary">
           <div class="sumrow"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
           <div class="sumrow"><label for="deliveryCharge">Delivery charge (editable)</label><input class="charge-edit" id="deliveryCharge" type="number" inputmode="decimal" min="0" step="0.01" value="0" aria-label="Delivery charge"></div>
+          <small id="deliveryBreakdown" class="charge-breakdown">Calculated automatically from jar type, floor and lift availability. You can edit the charge above.</small>
           <div class="sumrow"><span>Jar deposit</span><strong id="depositLine">₹0.00</strong></div>
           <div class="sumrow"><span>Discount (₹)</span><input class="discount" id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
           <div class="sumrow total"><span>Quotation total</span><strong id="total">₹0.00</strong></div>
@@ -638,10 +641,12 @@ async function updateDeliveryTotal(){
     const vals=await Promise.all(cart.map(async x=>{
       const {data,error}=await db.rpc('calculate_delivery_charge',{p_jar_type:x.jar_type,p_floor:floor,p_lift_available:lift});
       if(error)throw error;
-      return Number(data||0)*x.quantity;
+      const unit=Number(data||0);
+      return {type:x.jar_type,quantity:x.quantity,unit,amount:unit*x.quantity};
     }));
     if(run!==calcRun)return;
-    const defaultCharge=vals.reduce((a,b)=>a+b,0);
+    const defaultCharge=vals.reduce((a,b)=>a+b.amount,0);
+    $('deliveryBreakdown').textContent=vals.map(x=>x.type+' · '+x.quantity+' × '+money(x.unit)+' = '+money(x.amount)).join('  |  ')+'  ·  Floor '+floor+' · '+(lift?'Lift available':'No lift')+(deliveryManuallyEdited?'  ·  Manual charge override':'');
     if(!deliveryManuallyEdited){deliveryChargeValue=defaultCharge;$('deliveryCharge').value=defaultCharge.toFixed(2)}
     const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
     $('subtotal').textContent=money(sub);
