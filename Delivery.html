@@ -122,7 +122,7 @@ async function boot(){
 }
 async function loadOrders(uid){
  $('ordersBody').innerHTML='<tr><td colspan="7" class="empty">Loading deliveries…</td></tr>';
- const {data:base,error}=await db.from('orders').select('order_id,customer_id,address_id,order_date,order_status,total_amount,order_description,basic_requirements,assigned_delivery_person,created_at').eq('assigned_delivery_person',uid).order('order_date',{ascending:false}).limit(1000);
+ const {data:base,error}=await db.from('orders').select('order_id,customer_id,address_id,order_date,order_status,total_amount,amount_received,payment_status,order_description,basic_requirements,assigned_delivery_person,created_at').eq('assigned_delivery_person',uid).order('order_date',{ascending:false}).limit(1000);
  if(error){$('notice').textContent='Could not load assigned deliveries: '+error.message;$('notice').classList.add('show');$('ordersBody').innerHTML='<tr><td colspan="7" class="empty">Unable to load deliveries.</td></tr>';return}
  const ids=[...new Set((base||[]).map(x=>x.customer_id).filter(Boolean))],aids=[...new Set((base||[]).map(x=>x.address_id).filter(Boolean))],oids=(base||[]).map(x=>x.order_id);
  const [cr,ar,ir]=await Promise.all([
@@ -192,12 +192,12 @@ async function loadFinance(role){
  if(error){$('customerBalanceList').innerHTML='<div class="finance-empty">Finance data unavailable: '+esc(error.message)+'</div>';toast('Could not load finance summary');return}
  const commissions=Array.isArray(data?.commissions)?data.commissions:[],customers=Array.isArray(data?.customers)?data.customers:[];
  const cash=Array.isArray(data?.cash_ledger)?data.cash_ledger:[];
- const mine=cash.find(x=>x.employee_id===(window.__fieldflowUid||''))||cash[0]||{};
+ const mine=role==='admin'?{collected:cash.reduce((s,x)=>s+Number(x.collected||0),0),remitted:cash.reduce((s,x)=>s+Number(x.remitted||0),0),refill_paid:cash.reduce((s,x)=>s+Number(x.refill_paid||0),0),payable_to_admin:cash.reduce((s,x)=>s+Number(x.payable_to_admin||0),0)}:(cash.find(x=>x.employee_id===(window.__fieldflowUid||''))||{});
  $('cashCollected').textContent=fmtFinance(mine.collected);
  $('cashRemitted').textContent=fmtFinance(mine.remitted);
  $('cashRefillPaid').textContent=fmtFinance(mine.refill_paid);
  $('cashNetPayable').textContent=fmtFinance(mine.payable_to_admin);
- if(role==='admin')$('adminCashArea').innerHTML='<div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Delivery person</th><th>Collected</th><th>Paid to admin</th><th>Refill paid</th><th>Net payable</th></tr></thead><tbody>'+cash.map(x=>'<tr><td><strong>'+esc(x.employee_name)+'</strong></td><td>'+fmtFinance(x.collected)+'</td><td>'+fmtFinance(x.remitted)+'</td><td>'+fmtFinance(x.refill_paid)+'</td><td><strong>'+fmtFinance(x.payable_to_admin)+'</strong></td></tr>').join('')+'</tbody></table></div>';else $('adminCashArea').innerHTML='';
+ if(role==='admin')$('adminCashArea').innerHTML='<div class="finance-table-wrap"><table class="finance-table"><thead><tr><th>Delivery person</th><th>Collected</th><th>Paid to admin</th><th>Refill paid</th><th>Net payable</th></tr></thead><tbody>'+cash.map(x=>'<tr><td><strong>'+esc(x.employee_name)+'</strong></td><td>'+fmtFinance(x.collected)+'</td><td>'+fmtFinance(x.remitted)+'</td><td>'+fmtFinance(x.refill_paid)+'</td><td><strong>'+fmtFinance(x.payable_to_admin)+'</strong></td></tr>').join('')+'</tbody></table></div><div class="finance-item" style="margin-top:12px"><b>Record staff settlement / cash advance</b><div class="jar-form-grid"><label>Delivery person<select id="cashStaffSelect" class="filter" style="width:100%">'+cash.map(x=>'<option value="'+x.employee_id+'">'+esc(x.employee_name)+'</option>').join('')+'</select></label><label>Entry type<select id="cashEntryType" class="filter" style="width:100%"><option value="paid_to_admin">Staff paid to admin</option><option value="received_from_admin">Admin gave cash to staff</option></select></label><label>Amount (₹)<input id="cashEntryAmount" class="filter" type="number" min=".01" step=".01" style="width:100%" placeholder="Amount"></label><label>Payment mode<select id="cashEntryMode" class="filter" style="width:100%"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank</option></select></label></div><input id="cashEntryNotes" class="search" style="width:100%;margin-top:10px" placeholder="Reference / notes"><button class="btn primary" id="saveCashEntry" style="width:100%;margin-top:10px">Save cash entry</button><div id="cashEntryMessage" class="muted" style="margin-top:8px"></div></div>';else $('adminCashArea').innerHTML='';
  await loadCashLedger(role);
  
  if(role==='delivery_boy'){
@@ -267,6 +267,15 @@ $('completeRefill').onclick=async()=>{
  $('refillQuantity').value='';$('refillCost').value='';$('refillRemarks').value='';
  await loadVanMovement();await loadFinance(window.__fieldflowRole||'delivery_boy');toast('Refill completed');
 };
+
+document.addEventListener('click',async ev=>{
+ if(ev.target?.id!=='saveCashEntry')return;
+ const amount=Number($('cashEntryAmount').value),employee=$('cashStaffSelect').value;
+ if(!employee||!Number.isFinite(amount)||amount<=0){$('cashEntryMessage').textContent='Select staff and enter a valid amount.';return}
+ const {error}=await db.rpc('record_delivery_staff_cash_entry',{p_employee_id:employee,p_entry_type:$('cashEntryType').value,p_amount:amount,p_payment_mode:$('cashEntryMode').value,p_reference:null,p_notes:$('cashEntryNotes').value.trim()||null,p_order_id:null,p_refill_id:null});
+ if(error){$('cashEntryMessage').textContent=error.message;return}
+ $('cashEntryMessage').textContent='Cash entry recorded successfully.';toast('Staff cash ledger updated');await loadFinance('admin');
+});
 async function loadCashLedger(role){
  const {data,error}=await db.from('delivery_staff_cash_ledger').select('entry_id,employee_id,entry_date,entry_type,amount,payment_mode,reference,notes,profiles(full_name)').order('entry_date',{ascending:false}).limit(300);
  if(error){$('cashLedgerRows').innerHTML='<tr><td colspan="5">'+esc(error.message)+'</td></tr>';return}
