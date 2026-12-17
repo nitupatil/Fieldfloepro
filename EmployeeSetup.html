@@ -1,89 +1,427 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7fc">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#eef3fb">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<meta name="description" content="Manage Aquanic employee accounts in Fieldflow ERP."><title>Employees | Fieldflow ERP</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<meta name="description" content="Manage Aquanic employee accounts in Fieldflow ERP.">
+<title>Employees | Fieldflow ERP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#14213d;--blue:#4268f5;--ink:#1b2942;--muted:#8792a6;--line:#e9edf4;--bg:#f5f7fc;--white:#fff;--green:#13a77a;--red:#d94b5b;--shadow:0 8px 28px rgba(24,39,70,.055);--sidebar:256px}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer}.app{min-height:100vh}
-.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(180deg,#14213d,#17294b);color:#fff;padding:23px 15px;display:flex;flex-direction:column;z-index:30;transition:width .22s,transform .22s}
-.brand{display:flex;align-items:center;gap:11px;padding:2px 10px 27px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#7893ff,#4164ef);display:grid;place-items:center;box-shadow:0 7px 18px #4268f54d;flex:none}.brand-mark svg{width:22px;height:22px}.brand-name{font:800 17px Manrope;letter-spacing:.5px;white-space:nowrap}.brand-name span{font-weight:500;color:#aebfff}
-.workspace{margin:0 5px 23px;padding:12px;border:1px solid #ffffff1b;background:#ffffff0b;border-radius:12px;display:flex;align-items:center;gap:10px}.workspace-icon{width:30px;height:30px;border-radius:9px;background:#ffffff17;display:grid;place-items:center;font-size:13px}.workspace-copy strong{display:block;font-size:11px}.workspace-copy small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}
-.nav-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#8493b1;font-weight:700;padding:0 12px 10px}.nav{display:grid;gap:4px}.nav-link{width:100%;height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:12px;text-align:left;font-size:12px;font-weight:600;text-decoration:none;transition:.18s}.nav-link svg{width:17px;height:17px;opacity:.9;flex:none}.nav-link:hover{background:#ffffff0d;color:#fff}.nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff;box-shadow:0 7px 16px #3158df40}.nav-link .soon{margin-left:auto;font-size:8px;color:#8493b1;border:1px solid #ffffff20;border-radius:5px;padding:3px 5px}
-.sidebar-bottom{margin-top:auto}.help-card{margin:12px 5px 15px;padding:13px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff16}.help-card strong{font-size:11px}.help-card p{font-size:10px;line-height:1.55;color:#9eacc7;margin:6px 0 10px}.help-card button{border:0;background:#ffffff16;color:#fff;border-radius:7px;padding:7px 9px;font-size:9px;font-weight:700}.profile-mini{border-top:1px solid #ffffff18;padding:16px 7px 2px;display:flex;align-items:center;gap:10px}.avatar{width:33px;height:33px;border-radius:50%;background:#dce5ff;color:#3658d9;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}.profile-text{min-width:0;flex:1}.profile-text strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-text small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.logout{border:0;background:transparent;color:#aebbd1;padding:7px}.logout svg{width:17px;height:17px}
-.main{margin-left:var(--sidebar);min-height:100vh;transition:margin .22s}.topbar{height:76px;background:#ffffffd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:20}.top-left,.top-actions{display:flex;align-items:center;gap:14px}.menu-btn,.icon-btn{width:37px;height:37px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#68758c;display:grid;place-items:center}.menu-btn svg,.icon-btn svg{width:17px;height:17px}.crumb{font-size:11px;color:#9aa4b5}.crumb strong{color:#35435d}.top-actions{gap:10px}.content{max-width:1500px;margin:0 auto;padding:30px 34px 45px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:25px}.eyebrow{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:8px}.welcome h1{font:800 25px Manrope;letter-spacing:-.8px;margin:0;color:#192741}.welcome p{font-size:11px;color:var(--muted);margin:7px 0 0}.btn{height:38px;border:1px solid var(--line);border-radius:9px;padding:0 13px;background:#fff;color:#53617a;font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:8px}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 14px #4268f52b}.btn:disabled{opacity:.6;cursor:wait}
-.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);min-width:0;margin-bottom:15px}.panel-head{padding:18px 20px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #f0f2f6}.panel-title{font:700 13px Manrope;margin:0}.panel-sub{font-size:9px;color:#9aa4b5;margin-top:4px}.panel-body{padding:20px}.notice{display:none;padding:11px 13px;border-radius:9px;font-size:10px;margin:0 0 15px;line-height:1.5}.notice.show{display:block}.notice.ok{background:#ecfbf5;color:#087b55;border:1px solid #d8f3e8}.notice.err{background:#fff1f2;color:#b93445;border:1px solid #f9dadd}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}.field label{display:block;font-size:10px;font-weight:700;color:#53617a;margin-bottom:7px}.field input,.field select{width:100%;height:42px;border:1px solid #e1e7f0;border-radius:9px;padding:0 12px;font:11px 'DM Sans';color:#35435d;background:#fff;outline:none}.field input:focus,.field select:focus{border-color:#6685ff;box-shadow:0 0 0 3px #4268f51a}.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:18px}.small{font-size:9px;color:#9aa5b6}
-.table-wrap{overflow:auto;padding:0 18px 12px}table{width:100%;border-collapse:collapse;min-width:600px}th{text-align:left;color:#9aa4b5;font-size:8px;text-transform:uppercase;letter-spacing:.8px;font-weight:700;padding:13px 9px;border-bottom:1px solid #eef1f6}td{font-size:10px;color:#63718a;padding:14px 9px;border-bottom:1px solid #f0f2f6}td strong{font-size:10px;color:#40506b}.pill{background:#edf1ff;color:#3659df;border-radius:20px;padding:5px 9px;font-size:9px;font-weight:700}.status-active{color:#0c936b;font-weight:700}.status-inactive{color:#c14b5b;font-weight:700}.empty{text-align:center;padding:28px 8px;color:#a0aabc;font-size:10px}.toast{position:fixed;right:22px;bottom:22px;z-index:60;background:#1b2942;color:#fff;padding:12px 15px;border-radius:10px;box-shadow:0 12px 30px #14213d30;font-size:11px;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateY(0)}
-.mobile-overlay{display:none}.sidebar.collapsed{width:76px}.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace-copy,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .nav-link .soon,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .workspace{display:none}.sidebar.collapsed .nav-link{justify-content:center;padding:0}.sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}.sidebar.collapsed .logout{display:none}.main.expanded{margin-left:76px}
-@media(max-width:1120px){.content{padding:25px 24px}.topbar{padding:0 24px}}
-@media(max-width:820px){.sidebar{transform:translateX(-100%);width:260px}.sidebar.mobile-open{transform:translateX(0)}.sidebar.collapsed{width:260px}.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace-copy,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .nav-link .soon,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .workspace{display:initial}.sidebar.collapsed .brand{padding:2px 10px 27px}.sidebar.collapsed .workspace{display:flex}.sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 12px}.sidebar.collapsed .profile-mini{justify-content:flex-start;padding:16px 7px 2px}.main,.main.expanded{margin-left:0}.mobile-overlay.show{display:block;position:fixed;inset:0;background:#101b3566;z-index:25}.topbar{height:66px}.crumb{display:none}}
-@media(max-width:560px){.topbar{padding:0 15px}.content{padding:22px 15px 35px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:22px}.panel-body{padding:16px}.grid{grid-template-columns:1fr}.panel-head{padding:15px}.actions .btn{width:100%;justify-content:center}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
+:root{
+  --blue:#2554e8;
+  --blue-dark:#173db8;
+  --orange:#ff6b22;
+  --orange-dark:#d94a07;
+  --navy:#0b1220;
+  --ink:#0b1220;
+  --ink-soft:#1e293b;
+  --muted:#334155;
+  --line:#cbd5e1;
+  --line-soft:#dce4f0;
+  --bg:#eef3fb;
+  --card:#ffffff;
+  --green:#047857;
+  --red:#b91c1c;
+  --sidebar:264px;
+  --radius:20px;
+  --shadow-3d:0 16px 36px -10px rgba(11,18,32,0.14), 0 4px 12px -2px rgba(11,18,32,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+  --shadow-btn-orange:0 10px 22px -6px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
+  --shadow-btn-blue:0 10px 22px -6px rgba(37,84,232,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+*{box-sizing:border-box}
+html,body{max-width:100vw;overflow-x:hidden;margin:0;min-height:100%;font-size:15px}
+body{
+  font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at 0% 0%, #e1ebfc 0%, var(--bg) 45%, #e8effa 100%);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;max-width:100%}
+button{cursor:pointer}
+a{text-decoration:none}
+.app{min-height:100vh}
 
-/* Fieldflow shared navigation and visual system */
-:root{--ff-navy:#14213d;--ff-blue:#4268f5;--ff-bg:#f5f7fc;--ff-ink:#17243b;--ff-muted:#66748b;--ff-line:#e7ebf2}
-.sidebar{background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;width:256px!important}
-.sidebar .nav{display:grid;gap:4px}
-.sidebar .nav-link{min-height:43px;height:auto;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#c5d0e2;display:flex;align-items:center;gap:11px;text-decoration:none;font:600 12px 'DM Sans',sans-serif;line-height:1.25;text-align:left;width:100%}
-.sidebar .nav-link svg{width:19px;height:19px;flex:none}
-.sidebar .nav-link:hover{background:#ffffff12;color:#fff}
-.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff}
-.sidebar .nav-link .soon{margin-left:auto;font-size:8px;letter-spacing:.6px;color:#c5d0e2;background:#ffffff17;padding:3px 6px;border-radius:10px}
-.sidebar .nav-label{font-size:9px;letter-spacing:1.5px;color:#9eacc7;font-weight:700;padding:0 12px 10px}
-.sidebar .brand{color:#fff}.sidebar .brand span{color:#aebfff}
-.sidebar .workspace{color:#fff;border:1px solid #ffffff22}
-.sidebar .workspace small,.sidebar .profile small{color:#aebbd1}
-.sidebar .bottom{border-top:1px solid #ffffff22}
-</style><style>/* Identical Fieldflow navigation on every admin page */.sidebar .nav,.ff-sidebar .nav{display:grid;gap:4px}.sidebar .nav-link,.ff-sidebar .nav-link{width:100%;height:43px;min-height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:12px;text-align:left;font:600 12px 'DM Sans',sans-serif;line-height:normal;transition:.18s;text-decoration:none}.sidebar .nav-link svg,.ff-sidebar .nav-link svg{width:17px;height:17px;opacity:.9;flex:none}.sidebar .nav-link:hover,.ff-sidebar .nav-link:hover{background:#ffffff0d;color:#fff}.sidebar .nav-link.active,.ff-sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff;box-shadow:0 7px 16px #3158df40}.ff-sidebar .nav-link .soon{display:none}</style></head>
-<body><div class="app">
+/* ===== FROSTED SIDEBAR ===== */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--sidebar);min-width:var(--sidebar);
+  background:rgba(255,255,255,0.97);backdrop-filter:blur(18px);
+  border-right:1px solid var(--line);color:var(--ink);padding:20px 15px;
+  display:flex;flex-direction:column;z-index:150;
+  overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:12px 0 40px rgba(11,18,32,0.07);
+  transition:width .24s ease,transform .34s cubic-bezier(.22,1,.36,1);
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
+.brand-mark{
+  width:40px;height:40px;min-width:40px;border-radius:13px;
+  background:linear-gradient(135deg,var(--orange),#ff9452);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 8px 18px -4px rgba(255,107,34,0.45);flex:none;
+}
+.brand-mark svg{width:22px;height:22px}
+.brand-name{font:800 19px Manrope,sans-serif;color:var(--ink);letter-spacing:.4px;white-space:nowrap}
+.brand-name span{color:var(--blue);font-weight:800}
+.workspace{
+  margin:0 0 18px;padding:11px 14px;
+  border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);
+  border-radius:14px;display:flex;align-items:center;gap:10px;
+}
+.workspace-icon{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),#4b7bff);
+  color:#fff;display:grid;place-items:center;font:800 14px Manrope;flex:none;
+}
+.workspace-copy{min-width:0}
+.workspace-copy strong{display:block;font-size:13px;font-weight:800;color:var(--ink)}
+.workspace-copy small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:1px}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#475569;font-weight:800;padding:0 12px 10px}
+.nav{display:grid;gap:5px}
+.nav-link{
+  width:100%;height:48px;min-height:48px;padding:0 14px;border:0;border-radius:14px;
+  background:transparent;color:#1e293b;display:flex;align-items:center;gap:12px;
+  text-align:left;font:700 14.5px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
+  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.nav-link svg{width:19px;height:19px;flex:none}
+.nav-link:hover{background:#eaf0fc;color:var(--ink);transform:translateX(4px)}
+.nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
+.sidebar-bottom{margin-top:auto}
+.help-card{margin:12px 2px 14px;padding:14px;border-radius:16px;background:#f1f5fb;border:1px solid var(--line)}
+.help-card strong{font-size:13px;color:var(--ink)}
+.help-card p{font-size:12px;line-height:1.45;color:var(--muted);margin:5px 0 10px;font-weight:600}
+.help-card button{border:0;background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow-btn-orange)}
+.profile-mini{border-top:1px solid var(--line);padding:14px 6px 2px;display:flex;align-items:center;gap:10px}
+.avatar{
+  width:40px;height:40px;border-radius:13px;
+  background:linear-gradient(135deg,var(--orange),#ff9452);
+  color:#fff;display:grid;place-items:center;font:800 15px Manrope;
+  box-shadow:0 8px 16px -4px rgba(255,107,34,0.4);flex:none;
+}
+.profile-text{min-width:0;flex:1}
+.profile-text strong{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-text small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin-top:1px}
+.logout{border:1px solid var(--line);background:#f8fafc;color:#1e293b;padding:8px;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;transition:.2s}
+.logout:hover{background:#fee2e2;color:var(--red);border-color:#fca5a5}
+.logout svg{width:17px;height:17px}
+
+/* Desktop collapsed sidebar */
+.sidebar.collapsed{width:78px;min-width:78px;padding:20px 10px}
+.sidebar.collapsed .brand{padding-left:8px;justify-content:center}
+.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:none}
+.sidebar.collapsed .nav-link{justify-content:center;padding:0}
+.sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}
+
+/* ===== MAIN SHELL & TOPBAR (FULL WIDTH) ===== */
+.main{margin-left:var(--sidebar);min-height:100vh;transition:margin .24s ease}
+.main.expanded{margin-left:78px}
+.topbar{
+  height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;position:sticky;top:0;z-index:40;gap:12px;
+}
+.top-left,.top-actions{display:flex;align-items:center;gap:10px}
+.menu-btn,.icon-btn{
+  width:44px;height:44px;border:1.5px solid #cbd5e1;border-radius:12px;
+  background:#fff;color:var(--ink);display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(11,18,32,0.06);transition:.2s;
+}
+.menu-btn:hover,.icon-btn:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+.menu-btn svg,.icon-btn svg{width:19px;height:19px}
+.crumb{font-size:14px;color:var(--muted);font-weight:700}
+.crumb strong{color:var(--ink);font-weight:800}
+
+.content{
+  width:100%;max-width:none;margin:0;
+  padding:18px 16px 46px;
+  animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* ===== WELCOME HEADER ===== */
+.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--orange-dark);margin-bottom:5px}
+.welcome h1{font:800 32px/1.12 Manrope,sans-serif;letter-spacing:-.5px;margin:0;color:var(--ink)}
+.welcome p{font-size:14.5px;color:var(--muted);font-weight:600;margin:6px 0 0}
+
+/* ===== 3D BUTTONS ===== */
+.btn{
+  height:46px;border:1.5px solid var(--line);border-radius:13px;padding:0 18px;
+  background:#fff;color:var(--ink);font:800 14.5px 'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 12px rgba(11,18,32,0.06);transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,18,32,0.12)}
+.btn:active{transform:translateY(1px) scale(.97)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
+  color:#fff;box-shadow:var(--shadow-btn-orange);
+}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+
+/* ===== 3D PANELS ===== */
+.panel{
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
+  box-shadow:var(--shadow-3d);min-width:0;margin-bottom:18px;overflow:hidden;
+  animation:cardPop .42s cubic-bezier(.22,1,.36,1) both;
+}
+.panel-head{
+  padding:16px 20px;display:flex;justify-content:space-between;align-items:center;
+  gap:12px;border-bottom:1px solid #dce4f0;background:#f8faff;flex-wrap:wrap;
+}
+.panel-title{font:800 19px Manrope,sans-serif;margin:0;color:var(--ink)}
+.panel-sub{font-size:13.5px;color:var(--muted);font-weight:600;margin-top:3px}
+.panel-body{padding:20px}
+.count-pill{
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:999px;
+  padding:6px 14px;font:800 13.5px Manrope,sans-serif;color:var(--ink);
+}
+
+/* ===== NOTICES ===== */
+.notice{
+  display:none;padding:12px 16px;border-radius:14px;
+  font-size:14px;font-weight:700;margin:0 0 16px;line-height:1.5;
+}
+.notice.show{display:block}
+.notice.ok{background:#ecfdf5;color:#065f46;border:1.5px solid #6ee7b7}
+.notice.err{background:#fef2f2;color:#991b1b;border:1.5px solid #fca5a5}
+
+/* ===== HIGH-CONTRAST BIG FORM ===== */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.field{min-width:0}
+.field label{display:block;font-size:13.5px;font-weight:800;color:#0b1220;margin-bottom:7px}
+.field input,.field select{
+  width:100%;height:48px;border:1.5px solid #cbd5e1;border-radius:13px;
+  padding:0 14px;font:700 16px 'DM Sans',sans-serif;color:#0b1220;
+  background:#f8fafc;outline:none;transition:.2s;
+}
+.field input::placeholder{color:#475569;font-weight:600}
+.field input:focus,.field select:focus{
+  border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,84,232,0.14);
+}
+.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:20px}
+.small{font-size:13px;color:#334155;font-weight:700}
+
+/* ===== HIGH-CONTRAST BIG-FONT TABLE ===== */
+.table-wrap{overflow:auto;width:100%}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:640px;white-space:nowrap}
+th{
+  text-align:left;background:#e8eef8;color:#0b1220;
+  font:800 12.5px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.5px;
+  padding:14px 16px;border-bottom:2px solid #cbd5e1;
+}
+td{
+  font-size:15px;font-weight:600;color:#0b1220;
+  padding:15px 16px;border-bottom:1px solid #dce4f0;vertical-align:middle;
+}
+tbody tr:nth-child(even) td{background:#f8fafc}
+tbody tr:hover td{background:#edf4ff}
+tbody tr:last-child td{border-bottom:0}
+td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
+.pill{
+  display:inline-flex;align-items:center;
+  background:#e0eaff;color:var(--blue-dark);border:1px solid #bfd2ff;
+  border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:800;
+}
+.pill.admin{background:#ffedd5;color:var(--orange-dark);border-color:#fed7aa}
+.status-active{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#d1fae5;color:var(--green);border-radius:999px;
+  padding:5px 12px;font-size:12.5px;font-weight:800;
+}
+.status-inactive{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#fee2e2;color:var(--red);border-radius:999px;
+  padding:5px 12px;font-size:12.5px;font-weight:800;
+}
+.empty{text-align:center;padding:34px 12px;color:#334155;font-size:15px;font-weight:700}
+
+/* ===== MOBILE 3D EMPLOYEE CARDS ===== */
+.mobile-cards{display:none;flex-direction:column;gap:12px;padding:12px}
+.emp-card{
+  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+  border:1.5px solid #cbd5e1;border-radius:18px;padding:16px;
+  box-shadow:var(--shadow-3d);display:flex;flex-direction:column;gap:10px;
+}
+.emp-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.emp-name{font:800 17px Manrope,sans-serif;color:#0b1220;overflow-wrap:anywhere}
+.emp-email{font-size:14px;font-weight:600;color:#334155;overflow-wrap:anywhere}
+.emp-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid #dce4f0}
+
+/* ===== TOAST & OVERLAY ===== */
+.toast{
+  position:fixed;right:22px;bottom:22px;z-index:260;
+  background:var(--navy);color:#fff;padding:14px 18px;border-radius:14px;
+  box-shadow:0 18px 36px rgba(11,18,32,0.38);font-size:14px;font-weight:700;
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.mobile-overlay{display:none}
+
+@keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:860px){
+  .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
+  .sidebar.mobile-open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
+  .sidebar.collapsed{width:280px;min-width:280px;padding:20px 15px}
+  .sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:initial}
+  .sidebar.collapsed .workspace,.sidebar.collapsed .profile-mini{display:flex}
+  .sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 14px}
+  .main,.main.expanded{margin-left:0}
+  .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
+  .topbar{height:64px;padding:0 12px}
+  .crumb{display:none}
+  .content{padding:14px 10px 36px}
+}
+@media(max-width:720px){
+  .table-wrap{display:none}
+  .mobile-cards{display:flex}
+}
+@media(max-width:560px){
+  .welcome{align-items:flex-start;flex-direction:column}
+  .welcome h1{font-size:26px}
+  .welcome .btn{width:100%}
+  .panel-body{padding:16px}
+  .panel-head{padding:14px 16px}
+  .grid{grid-template-columns:1fr}
+  .actions .btn{width:100%}
+  .toast{left:12px;right:12px;bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
 <aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-name">FIELD<span>FLOW</span></div></div>
   <div class="workspace"><div class="workspace-icon">A</div><div class="workspace-copy"><strong>Aquanic</strong><small>Business workspace</small></div></div>
   <div class="nav-label">Workspace</div>
   <nav class="nav" aria-label="Main navigation">
-
-<a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
-<a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
-<a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
-<a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
-<a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
-<a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory & jars</span></a>
-<a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
-<a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
-<a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
-
-<a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
-<a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
-<a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
+    <a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
+    <a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
+    <a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
+    <a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
+    <a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
+    <a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory &amp; jars</span></a>
+    <a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
+    <a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
+    <a class="nav-link active" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
+    <a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
+    <a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
+    <a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
   </nav>
-  <div class="sidebar-bottom"><div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div><div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div></div>
-</aside><div class="mobile-overlay" id="mobileOverlay"></div>
-<main class="main" id="main"><header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="crumb">Workspace <span style="padding:0 7px;color:#c3cad6">/</span> <strong>Employees</strong></div></div><div class="top-actions"><button class="icon-btn" id="refreshBtn" title="Refresh employees" aria-label="Refresh employees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button></div></header>
-<div class="content"><section class="welcome"><div><div class="eyebrow">Team management</div><h1>Employee accounts</h1><p>Create and manage login access for your Aquanic team.</p></div><button class="btn primary" id="addEmployeeBtn">＋ Add employee</button></section>
-<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Create an employee account</h2><div class="panel-sub">Set up secure login credentials and assign a workspace role.</div></div></div><div class="panel-body"><div class="notice" id="createNotice" role="status"></div>
-<form id="createForm"><div class="grid">
-<div class="field"><label for="fullName">Employee full name</label><input id="fullName" required maxlength="100" placeholder="Full name"></div>
-<div class="field"><label for="email">Login email</label><input id="email" type="email" required maxlength="254" placeholder="employee@example.com"></div>
-<div class="field"><label for="mobile">Mobile number</label><input id="mobile" type="tel" maxlength="20" placeholder="+91 9876543210"></div>
-<div class="field"><label for="role">Role</label><select id="role"><option value="delivery_boy">Delivery staff</option><option value="admin">Administrator</option></select></div>
-<div class="field"><label for="tempPassword">Temporary password (minimum 8 characters)</label><input id="tempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Create a temporary password"></div>
-<div class="field"><label for="confirmTempPassword">Confirm temporary password</label><input id="confirmTempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password"></div>
-</div><div class="actions"><button class="btn primary" id="createBtn" type="submit">Create employee account</button><span class="small">Share credentials with the employee securely. No email is sent.</span></div></form></div></section>
-<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Existing employees</h2><div class="panel-sub">Employee accounts and current access status.</div></div><span class="small" id="employeeCount">Loading…</span></div><div class="notice" id="listNotice" role="status" style="margin:15px 18px 0"></div><div class="table-wrap"><table><thead><tr><th>Employee</th><th>Login email / ID</th><th>Role</th><th>Account status</th></tr></thead><tbody id="employeeRows"><tr><td colspan="4" class="empty">Loading employees…</td></tr></tbody></table></div></section>
-</div></main><div class="toast" id="toast" role="status" aria-live="polite"></div></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+  <div class="sidebar-bottom">
+    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div>
+    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
+  </div>
+</aside>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<main class="main" id="main">
+  <header class="topbar">
+    <div class="top-left">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <strong>Employees</strong></div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="refreshBtn" title="Refresh employees" aria-label="Refresh employees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button>
+    </div>
+  </header>
+
+  <div class="content">
+    <section class="welcome">
+      <div>
+        <div class="eyebrow">Team management</div>
+        <h1>Employee accounts</h1>
+        <p>Create and manage login access for your Aquanic team.</p>
+      </div>
+      <button type="button" class="btn primary" id="addEmployeeBtn">＋ Add employee</button>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Create an employee account</h2>
+          <div class="panel-sub">Set up secure login credentials and assign a workspace role.</div>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="notice" id="createNotice" role="status"></div>
+        <form id="createForm">
+          <div class="grid">
+            <div class="field"><label for="fullName">Employee full name</label><input id="fullName" required maxlength="100" placeholder="Full name"></div>
+            <div class="field"><label for="email">Login email</label><input id="email" type="email" required maxlength="254" placeholder="employee@example.com"></div>
+            <div class="field"><label for="mobile">Mobile number</label><input id="mobile" type="tel" maxlength="20" placeholder="+91 9876543210"></div>
+            <div class="field"><label for="role">Role</label><select id="role"><option value="delivery_boy">Delivery staff</option><option value="admin">Administrator</option></select></div>
+            <div class="field"><label for="tempPassword">Temporary password (minimum 8 characters)</label><input id="tempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Create a temporary password"></div>
+            <div class="field"><label for="confirmTempPassword">Confirm temporary password</label><input id="confirmTempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password"></div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" id="createBtn" type="submit">Create employee account</button>
+            <span class="small">Share credentials with the employee securely. No email is sent.</span>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2 class="panel-title">Existing employees</h2>
+          <div class="panel-sub">Employee accounts and current access status.</div>
+        </div>
+        <span class="count-pill" id="employeeCount">Loading…</span>
+      </div>
+      <div class="notice" id="listNotice" role="status" style="margin:15px 18px 0"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Employee</th>
+              <th>Login email / ID</th>
+              <th>Role</th>
+              <th>Account status</th>
+            </tr>
+          </thead>
+          <tbody id="employeeRows">
+            <tr><td colspan="4" class="empty">Loading employees…</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="mobile-cards" id="employeeCards">
+        <div class="empty">Loading employees…</div>
+      </div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const SUPABASE_URL='https://pldwrbjolcytodqedrqc.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
+
 function toast(message){const n=$('toast');n.textContent=message;n.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.classList.remove('show'),2600)}
 function notice(id,msg,type='ok'){const n=$(id);n.textContent=msg;n.className='notice show '+(type==='err'?'err':'ok')}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function requireAdmin(){const {data:{session},error:sessionError}=await sb.auth.getSession();if(sessionError||!session){location.replace('index.html');return false}const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();if(error||!p||p.role!=='admin'||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return false}const name=p.full_name||session.user.email?.split('@')[0]||'Administrator';$('userName').textContent=name;$('avatar').textContent=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();return true}
+
+async function requireAdmin(){
+  const {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError||!session){location.replace('index.html');return false}
+  const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+  if(error||!p||p.role!=='admin'||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return false}
+  const name=p.full_name||session.user.email?.split('@')[0]||'Administrator';
+  $('userName').textContent=name;
+  $('avatar').textContent=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+  return true;
+}
+
 async function invoke(body){
   const {data,error}=await sb.functions.invoke('admin-employee-accounts',{body});
   if(error){
@@ -101,12 +439,81 @@ async function invoke(body){
   if(data?.error)throw new Error(data.error);
   return data;
 }
-async function loadEmployees(){ $('employeeRows').innerHTML='<tr><td colspan="4" class="empty">Loading employees…</td></tr>';try{const result=await invoke({action:'list'});const data=result.employees||[];$('employeeCount').textContent=data.length+' account'+(data.length===1?'':'s');$('employeeRows').innerHTML=data.map(p=>'<tr><td><strong>'+esc(p.full_name||'Unnamed employee')+'</strong></td><td>'+esc(p.email||p.id)+'</td><td><span class="pill">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span></td><td><span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span></td></tr>').join('')||'<tr><td colspan="4" class="empty">No employee profiles found.</td></tr>'}catch(err){$('employeeCount').textContent='';notice('listNotice',err.message||'Could not load employees.','err');$('employeeRows').innerHTML='<tr><td colspan="4" class="empty">Unable to load employee accounts.</td></tr>'}}
-$('createForm').addEventListener('submit',async e=>{e.preventDefault();$('createBtn').disabled=true;try{const password=$('tempPassword').value;if(password!==$('confirmTempPassword').value)throw new Error('The passwords do not match.');await invoke({action:'create',full_name:$('fullName').value,email:$('email').value,mobile_number:$('mobile').value,role:$('role').value,temporary_password:password});notice('createNotice','Employee account created successfully. The profile was created automatically. No email was sent.');$('createForm').reset();await loadEmployees()}catch(err){notice('createNotice',err.message||'Could not create account.','err')}finally{$('createBtn').disabled=false}});
+
+async function loadEmployees(){
+  $('employeeRows').innerHTML='<tr><td colspan="4" class="empty">Loading employees…</td></tr>';
+  $('employeeCards').innerHTML='<div class="empty">Loading employees…</div>';
+  try{
+    const result=await invoke({action:'list'});
+    const data=result.employees||[];
+    $('employeeCount').textContent=data.length+' account'+(data.length===1?'':'s');
+    $('employeeRows').innerHTML=data.map(p=>
+      '<tr>'+
+        '<td><strong>'+esc(p.full_name||'Unnamed employee')+'</strong></td>'+
+        '<td>'+esc(p.email||p.id)+'</td>'+
+        '<td><span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span></td>'+
+        '<td><span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span></td>'+
+      '</tr>'
+    ).join('')||'<tr><td colspan="4" class="empty">No employee profiles found.</td></tr>';
+
+    $('employeeCards').innerHTML=data.map(p=>
+      '<article class="emp-card">'+
+        '<div class="emp-card-top">'+
+          '<div><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+'</div></div>'+
+        '</div>'+
+        '<div class="emp-card-foot">'+
+          '<span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span>'+
+          '<span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span>'+
+        '</div>'+
+      '</article>'
+    ).join('')||'<div class="empty">No employee profiles found.</div>';
+  }catch(err){
+    $('employeeCount').textContent='';
+    notice('listNotice',err.message||'Could not load employees.','err');
+    $('employeeRows').innerHTML='<tr><td colspan="4" class="empty">Unable to load employee accounts.</td></tr>';
+    $('employeeCards').innerHTML='<div class="empty">Unable to load employee accounts.</div>';
+  }
+}
+
+$('createForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  $('createBtn').disabled=true;
+  try{
+    const password=$('tempPassword').value;
+    if(password!==$('confirmTempPassword').value)throw new Error('The passwords do not match.');
+    await invoke({
+      action:'create',
+      full_name:$('fullName').value,
+      email:$('email').value,
+      mobile_number:$('mobile').value,
+      role:$('role').value,
+      temporary_password:password
+    });
+    notice('createNotice','Employee account created successfully. The profile was created automatically. No email was sent.');
+    $('createForm').reset();
+    await loadEmployees();
+  }catch(err){
+    notice('createNotice',err.message||'Could not create account.','err');
+  }finally{
+    $('createBtn').disabled=false;
+  }
+});
+
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
-const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');$('menuBtn').addEventListener('click',()=>{if(window.innerWidth<=820){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}});overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')});window.addEventListener('resize',()=>{if(window.innerWidth>820){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
-$('refreshBtn').addEventListener('click',()=>loadEmployees());$('addEmployeeBtn').addEventListener('click',()=>{$('fullName').focus();document.getElementById('createForm').scrollIntoView({behavior:'smooth',block:'center'})});$('helpBtn').addEventListener('click',()=>toast('Create employee accounts, assign roles and review account status here.'));
+const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
+$('menuBtn').addEventListener('click',()=>{
+  if(window.innerWidth<=860){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}
+  else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}
+});
+overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')});
+window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
+$('refreshBtn').addEventListener('click',()=>loadEmployees());
+$('addEmployeeBtn').addEventListener('click',()=>{$('fullName').focus();document.getElementById('createForm').scrollIntoView({behavior:'smooth',block:'center'})});
+$('helpBtn').addEventListener('click',()=>toast('Create employee accounts, assign roles and review account status here.'));
 (async()=>{if(await requireAdmin())await loadEmployees()})();
-</script><script>
-(()=>{const page=(location.pathname.split('/').pop()||'Dashboard.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
-</script></body></html>
+</script>
+<script>
+(()=>{const page=(location.pathname.split('/').pop()||'EmployeeSetup.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+</script>
+</body>
+</html>
