@@ -96,7 +96,7 @@
 
 <section class="section" data-section="security" hidden><div class="section-head"><div><strong>Security, backups & audit</strong><small>Security and data governance readiness.</small></div><span class="status-pill planned">Backend work required</span></div><div class="section-body"><div class="settings-grid">
 <div class="settings-tile"><strong>Session security</strong><p>Use Supabase Auth session expiry and re-authentication for sensitive changes.</p><span class="status-pill ready">Auth provider</span></div>
-<div class="settings-tile"><strong>Audit trail</strong><p>Record actor, before/after values, timestamp and request context.</p><span class="status-pill planned">Audit table needed</span></div>
+<div class="settings-tile"><strong>Audit trail</strong><p>Record setting key, previous value, new value, actor and timestamp using the existing database trigger.</p><span class="status-pill ready">Database audit table connected</span></div>
 <div class="settings-tile"><strong>Database backups</strong><p>Scheduled backups and tested restore procedures.</p><span class="status-pill planned">Provider setup required</span></div>
 <div class="settings-tile"><strong>Data export</strong><p>Authorized exports with activity logging.</p><span class="status-pill planned">Export workflow needed</span></div>
 </div><div class="subhead" style="margin-top:16px">Recent settings changes</div><div id="auditList" class="audit-list"><div class="audit-item">Loading audit history…</div></div><div class="placeholder-note" style="margin-top:12px">Backup scheduling and restore still require provider-side configuration. Settings changes are recorded by the existing database audit trigger.</div></div></section>
