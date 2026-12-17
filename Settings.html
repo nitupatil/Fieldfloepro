@@ -474,6 +474,7 @@ a{text-decoration:none}
         <div class="fields">
           <div class="field"><label for="jarDeposit">Mandatory deposit per new jar (₹)</label><input id="jarDeposit" type="number" min="0" step=".01"></div>
           <div class="field"><label for="jarDamage">Jar damage charge (₹)</label><input id="jarDamage" type="number" min="0" step=".01"></div>
+          <div class="field"><label for="jarReturnCredit">Credit per empty jar collected (₹)</label><input id="jarReturnCredit" type="number" min="0" step=".01" value="0"></div>
         </div>
         <div class="toggle-row">
           <div>
@@ -482,7 +483,8 @@ a{text-decoration:none}
           </div>
           <button class="switch" id="depositEnabled" type="button" aria-pressed="false"></button>
         </div>
-        <p class="hint">The per-jar deposit is applied to new jars only. Staff can manually reduce it to zero or adjust it on an individual POS quotation.</p>
+        <div class="preview" id="jarChargePreview"><b>How it works:</b> New jar deposit = new jars required × deposit per jar. Empty-jar return credit = empty jars collected × credit per jar. Both values are shown separately on the POS quotation. Existing customer jars do not attract another deposit.</div>
+        <p class="hint">Both amounts are editable here. POS starts empty-jar collection at 0 for each quotation; staff can enter the actual 20L/5L quantities. The deposit can also be manually changed to ₹0 on an individual quotation.</p>
       </div>
     </div>
 
@@ -545,7 +547,7 @@ function populate(v){
   set('baseCommission',v.base_delivery_commission);set('floorCommission',v.delivery_floor_commission_per_floor);set('startsAfter',v.commission_starts_after_floor);
   toggle('liftCommission',v.commission_when_lift_available);
   set('refill20',v.refill_cost_per_jar_20L);set('refill5',v.refill_cost_per_jar_5L);
-  set('jarDeposit',inv.jar_deposit_amount??0);set('jarDamage',inv.jar_damage_charge??0);
+  set('jarDeposit',inv.jar_deposit_amount??0);set('jarDamage',inv.jar_damage_charge??0);set('jarReturnCredit',inv.empty_jar_return_credit_per_jar??0);
   toggle('depositEnabled',v.jar_deposit_enabled);
   preview();
 }
@@ -579,6 +581,7 @@ function getValues(){
   const ext=structuredClone(extendedOriginal||{});
   writePath(ext,'inventory.jar_deposit_amount',num('jarDeposit'));
   writePath(ext,'inventory.jar_damage_charge',num('jarDamage'));
+  writePath(ext,'inventory.empty_jar_return_credit_per_jar',num('jarReturnCredit'));
   return {
     'delivery_charge_rules':{
       '20L':{ground_floor:num('p20ground'),with_lift:num('p20lift'),without_lift_base:num('p20base'),extra_per_floor:num('p20extra')},
@@ -598,7 +601,7 @@ function getValues(){
 
 async function save(){
   if(!profile)return notice('Admin session unavailable. Reload and sign in again.',false);
-  const numeric=['p20ground','p20lift','p20base','p20extra','p5base','p5extra','baseCommission','floorCommission','startsAfter','refill20','refill5','jarDeposit','jarDamage'];
+  const numeric=['p20ground','p20lift','p20base','p20extra','p5base','p5extra','baseCommission','floorCommission','startsAfter','refill20','refill5','jarDeposit','jarDamage','jarReturnCredit'];
   for(const id of numeric){
     const n=Number($(id).value);
     if(!Number.isFinite(n)||n<0)return notice('Enter a valid non-negative value for '+id+'.',false);
