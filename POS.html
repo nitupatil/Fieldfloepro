@@ -899,7 +899,7 @@ $('jarDepositCharge').addEventListener('input',()=>{
 ['empty20','empty5'].forEach(id=>$(id).addEventListener('input',()=>{
   depositManuallyEdited=false;refreshJarCharges();
   const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-  $('total').textContent=money(Math.max(0,sub+deliveryChargeValue+Number($('jarDepositCharge').value||0)-disc));
+  $('total').textContent=money(Math.max(0,sub+deliveryChargeValue+Number($('jarDepositCharge').value||0)-disc-emptyJarReturnCredit()));
 }));
 $('cartItems').addEventListener('change',e=>{
   const input=e.target.closest('[data-price-id]');
