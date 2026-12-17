@@ -440,10 +440,10 @@ a{text-decoration:none}
           <table class="rate-table">
             <thead><tr><th>Delivery condition</th><th>20L jar (₹)</th><th>5L bottle (₹)</th></tr></thead>
             <tbody>
-              <tr><th>Ground floor</th><td><input id="p20ground" type="number" min="0" step=".01" aria-label="20L ground floor charge"><input id="p5ground" type="number" min="0" step=".01" aria-label="5L ground floor charge"></td><td class="mobile-hidden"></td></tr>
-              <tr><th>1st floor, no lift</th><td><input id="p20base" type="number" min="0" step=".01" aria-label="20L first floor no lift charge"><input id="p5first" type="number" min="0" step=".01" aria-label="5L first floor no lift charge"></td><td class="mobile-hidden"></td></tr>
-              <tr><th>2nd floor, no lift</th><td><input id="p20second" type="number" min="0" step=".01" aria-label="20L second floor no lift charge"><input id="p5second" type="number" min="0" step=".01" aria-label="5L second floor no lift charge"></td><td class="mobile-hidden"></td></tr>
-              <tr><th>3rd floor, no lift</th><td><input id="p20third" type="number" min="0" step=".01" aria-label="20L third floor no lift charge"><input id="p5third" type="number" min="0" step=".01" aria-label="5L third floor no lift charge"></td><td class="mobile-hidden"></td></tr>
+              <tr><th>Ground floor</th><td><input id="p20ground" type="number" min="0" step=".01" aria-label="20L ground floor charge"></td><td><input id="p5ground" type="number" min="0" step=".01" aria-label="5L ground floor charge"></td></tr>
+              <tr><th>1st floor, no lift</th><td><input id="p20base" type="number" min="0" step=".01" aria-label="20L first floor no lift charge"></td><td><input id="p5first" type="number" min="0" step=".01" aria-label="5L first floor no lift charge"></td></tr>
+              <tr><th>2nd floor, no lift</th><td><input id="p20second" type="number" min="0" step=".01" aria-label="20L second floor no lift charge"></td><td><input id="p5second" type="number" min="0" step=".01" aria-label="5L second floor no lift charge"></td></tr>
+              <tr><th>3rd floor, no lift</th><td><input id="p20third" type="number" min="0" step=".01" aria-label="20L third floor no lift charge"></td><td><input id="p5third" type="number" min="0" step=".01" aria-label="5L third floor no lift charge"></td></tr>
               <tr><th>Lift available (any floor)</th><td><input id="p20lift" type="number" min="0" step=".01" aria-label="20L with lift charge"></td><td><input id="p5lift" type="number" min="0" step=".01" aria-label="5L with lift charge"></td></tr>
             </tbody>
           </table>
@@ -543,9 +543,10 @@ function openPanel(name){
 function closePanel(){$('overlay').classList.remove('show');activePanel=null}
 
 function preview(){
-  const g=num('p20ground'),l=num('p20lift'),b=num('p20base'),x=num('p20extra'),f=num('floorCommission'),start=num('startsAfter'),base=num('baseCommission'),lift=$('liftCommission').classList.contains('on');
-  $('preview20').innerHTML='<b>Examples:</b> Ground floor ₹'+g.toFixed(2)+' · 1st floor without lift ₹'+b.toFixed(2)+' · 3rd floor without lift ₹'+(b+2*x).toFixed(2)+' · Any floor with lift ₹'+l.toFixed(2)+'.<br><b>Formula:</b> Ground = ₹'+g.toFixed(2)+'; with lift = ₹'+l.toFixed(2)+'; no lift above 1st = ₹'+b.toFixed(2)+' + (floor − 1) × ₹'+x.toFixed(2)+'.';
-  $('preview5').innerHTML='<b>Examples:</b> Ground/1st floor ₹'+num('p5base').toFixed(2)+' · 3rd floor without lift ₹'+(num('p5base')+2*num('p5extra')).toFixed(2)+'.<br><b>Formula:</b> Base ₹'+num('p5base').toFixed(2)+' + (floors above 1st without lift × ₹'+num('p5extra').toFixed(2)+').';
+  const g=num('p20ground'),l=num('p20lift'),b=num('p20base'),x=num('p20second')-b,f=num('floorCommission'),start=num('startsAfter'),base=num('baseCommission'),lift=$('liftCommission').classList.contains('on');
+  $('preview20').innerHTML='<b>20L formula:</b> Ground ₹'+g.toFixed(2)+' · 1st floor no lift ₹'+b.toFixed(2)+' · 2nd floor ₹'+num('p20second').toFixed(2)+' · 3rd floor ₹'+num('p20third').toFixed(2)+' · Any floor with lift ₹'+l.toFixed(2)+'. Floor increment: ₹'+x.toFixed(2)+' per floor above 1st.';
+  const p5=num('p5first'),p5x=num('p5second')-p5;
+  $('preview5').innerHTML='<b>5L formula:</b> Ground/1st floor ₹'+p5.toFixed(2)+' · 2nd floor ₹'+num('p5second').toFixed(2)+' · 3rd floor ₹'+num('p5third').toFixed(2)+' · Lift available ₹'+num('p5lift').toFixed(2)+'. No-lift increment: ₹'+p5x.toFixed(2)+' per floor above 1st.';
   $('commissionPreview').innerHTML='<b>Examples per successful delivery:</b> Ground floor ₹'+base.toFixed(2)+' · 3rd floor without lift ₹'+(base+Math.max(3-start,0)*f).toFixed(2)+' · 3rd floor with lift ₹'+(base+(lift?Math.max(3-start,0)*f:0)).toFixed(2)+'.';
 }
 
