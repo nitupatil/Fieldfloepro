@@ -557,7 +557,7 @@ async function loadStatement(){
  const b=monthBounds(selected);$('dataStatus').textContent='Loading…';$('statementRows').innerHTML='<tr><td colspan="2" class="empty">Fetching income and expenses…</td></tr>';
  loadWarnings=[];
  const [orders,refunds,expenses,refills,products,otherIncome]=await Promise.all([
-  fetchRows('orders',sb.from('orders').select('order_id,order_date,delivered_at,order_status,subtotal,delivery_charge,discount,total_amount,delivery_commission_amount').eq('order_status','delivered').limit(10000)),
+  fetchRows('orders',sb.from('orders').select('order_id,order_date,delivered_at,order_status,subtotal,delivery_charge,discount,total_amount,jar_deposit_amount,delivery_commission_amount').eq('order_status','delivered').limit(10000)),
   fetchRows('order_refunds',sb.from('order_refunds').select('refund_id,amount,refunded_at').gte('refunded_at',b.start).lt('refunded_at',b.end).limit(10000)),
   fetchRows('business_expenses',sb.from('business_expenses').select('expense_id,expense_date,category,description,amount').gte('expense_date',b.start).lt('expense_date',b.end).order('expense_date').limit(10000)),
   fetchRows('jar_refills',sb.from('jar_refills').select('refill_id,refill_date,completed_at,status,total_cost').eq('status','completed').limit(10000)),
@@ -569,7 +569,7 @@ async function loadStatement(){
  let items=[];
  if(ids.length)items=await fetchRows('order_items',sb.from('order_items').select('order_id,product_id,quantity').in('order_id',ids).limit(20000));
  const productCost=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(products.find(p=>String(p.product_id)===String(i.product_id))?.cost_price||0),0);
- const sales=sum(delivered,'total_amount');
+ const sales=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.jar_deposit_amount||0)),0);
  const refundTotal=sum(refunds,'amount');
  const refillTotal=sum(refills.filter(x=>inMonth(x.completed_at||x.refill_date,b)),'total_cost');
  const commission=sum(delivered,'delivery_commission_amount');
@@ -583,7 +583,7 @@ async function loadStatement(){
  const profit=incomeTotal-expenseTotal;
  const rows=[];
  rows.push({label:'INCOME',type:'section'});
- rows.push({label:'Sales from delivered orders',amount:sales,detail:'Delivered orders · includes delivery charges and discounts'});
+ rows.push({label:'Sales from delivered orders',amount:sales,detail:'Delivered orders · excludes refundable jar deposits'});
  if(otherTotal)rows.push({label:'Other income',amount:otherTotal});
  rows.push({label:'Total income',amount:incomeTotal,type:'subtotal'});
  rows.push({label:'EXPENSES',type:'section'});
@@ -598,7 +598,7 @@ async function loadStatement(){
  $('totalIncome').textContent=money(incomeTotal);$('totalExpenses').textContent=money(expenseTotal);$('netProfit').textContent=money(profit);$('netProfit').style.color=profit>=0?'#047857':'#b91c1c';$('statementNet').textContent=money(profit);$('statementNet').style.color=profit>=0?'#047857':'#b91c1c';
  $('statementTitle').textContent='Profit & Loss Statement';$('statementPeriod').textContent=fmtMonth(selected);$('dataStatus').textContent=loadWarnings.length?'Data warnings':'Live data loaded';$('dataStatus').style.color=loadWarnings.length?'#b45309':'#047857';
  $('statementRows').innerHTML=rows.map(x=>{if(x.type==='section')return '<tr class="section-row"><th colspan="2">'+esc(x.label)+'</th></tr>';const cls=x.type==='subtotal'?'subtotal-row':x.type==='net'?'net-row':'';return '<tr class="'+cls+'"><td><span>'+esc(x.label)+'</span>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</td><td class="amount-col">'+money(x.amount)+'</td></tr>'}).join('');
- $('calculationNote').textContent='Revenue is recognised from delivered orders in this month. Cash collections, customer deposits, bank transfers and opening balances are not counted as income. Product cost uses the current product cost price; refill costs use completed refill records. Check that these two cost sources do not represent the same cost before relying on the profit figure.';
+ $('calculationNote').textContent='Revenue is recognised from delivered orders in this month. Cash collections, refundable jar deposits, bank transfers and opening balances are not counted as income. Product cost uses the current product cost price; refill costs use completed refill records. Check that these two cost sources do not represent the same cost before relying on the profit figure.';
  if(loadWarnings.length)showNotice('Some financial data could not be loaded: '+loadWarnings.join(' · '),true);else $('notice').classList.remove('show');
 }
 function exportCsv(){
