@@ -133,37 +133,44 @@ a{text-decoration:none}
 
 .wrap{
   width:100%;max-width:none;margin:0;
-  padding:16px 14px 48px;
+  padding:16px 14px 86px;
   animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
 }
 
-/* ===== HEADING & NOTICE ===== */
+/* ===== HEADING & MAIN PAGE TABS ===== */
 .heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:16px;flex-wrap:wrap}
 .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--orange-dark);margin-bottom:4px}
 .heading h1{font:800 32px/1.12 Manrope,sans-serif;margin:0;color:var(--ink);letter-spacing:-.5px}
 .heading p{font-size:14.5px;color:var(--muted);font-weight:600;margin:6px 0 0}
 
-.notice{
-  display:flex;gap:10px;align-items:flex-start;
-  background:#eff6ff;border:1.5px solid #93c5fd;border-radius:14px;
-  padding:13px 16px;color:#1e3a8a;font-size:13.5px;font-weight:600;
-  margin-bottom:16px;line-height:1.5;
-}
-.notice b{color:#0b1220}
-
 /* ===== 3D KPI STATS STRIP ===== */
-.top-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.top-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .top-stat{
   background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
-  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:16px 18px;
+  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:15px 18px;
   box-shadow:var(--shadow-3d);transition:transform .22s ease;
 }
 .top-stat:hover{transform:translateY(-3px)}
-.top-stat small{display:block;font-size:12.5px;font-weight:800;color:#334155;text-transform:uppercase;letter-spacing:.4px}
-.top-stat strong{display:block;font:800 30px Manrope,sans-serif;color:var(--ink);margin-top:6px;font-variant-numeric:tabular-nums}
+.top-stat small{display:block;font-size:12px;font-weight:800;color:#334155;text-transform:uppercase;letter-spacing:.4px}
+.top-stat strong{display:block;font:800 29px Manrope,sans-serif;color:var(--ink);margin-top:5px;font-variant-numeric:tabular-nums}
 .top-stat.blue strong{color:var(--blue-dark)}
 .top-stat.orange strong{color:var(--orange-dark)}
 .top-stat.green strong{color:var(--green)}
+
+/* ===== CLEAN PRIMARY SECTION TABS ===== */
+.page-tabs{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.tab-group{display:flex;gap:8px;flex-wrap:wrap}
+.page-tab{
+  height:46px;padding:0 20px;border:1.5px solid #cbd5e1;border-radius:14px;
+  background:#fff;color:#1e293b;font:800 14.5px 'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;gap:8px;
+  box-shadow:0 4px 10px rgba(11,18,32,0.05);transition:all .2s ease;
+}
+.page-tab:hover{border-color:var(--blue);color:var(--blue-dark);transform:translateY(-1px)}
+.page-tab.active{
+  background:linear-gradient(135deg,var(--blue),#4b7bff);border-color:transparent;
+  color:#fff;box-shadow:var(--shadow-btn-blue);
+}
 
 /* ===== 3D BUTTONS ===== */
 .btn{
@@ -180,14 +187,15 @@ a{text-decoration:none}
 }
 .btn.soft{background:#e8f0ff;border-color:#bfd2ff;color:var(--blue-dark)}
 .btn.active-tab{background:linear-gradient(135deg,var(--blue),#4b7bff);border-color:transparent;color:#fff;box-shadow:var(--shadow-btn-blue)}
-.btn.small{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn.small{height:38px;padding:0 13px;font-size:13px;border-radius:11px}
 .btn.remove{height:44px;width:44px;padding:0;font-size:22px;background:#fee2e2;border-color:#fca5a5;color:var(--red)}
 .btn:disabled{opacity:.55;cursor:wait;transform:none}
 
-/* ===== PANELS & LAYOUT ===== */
+/* ===== PANELS ===== */
 .panel{
   background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
-  box-shadow:var(--shadow-3d);min-width:0;overflow:hidden;margin-bottom:18px;
+  box-shadow:var(--shadow-3d);min-width:0;overflow:hidden;
+  animation:fadeSlide .28s ease both;
 }
 .panel-head{
   padding:16px 20px;border-bottom:1px solid #dce4f0;background:#f8faff;
@@ -197,9 +205,9 @@ a{text-decoration:none}
 .panel-sub{font-size:13.5px;color:var(--muted);font-weight:600;margin:3px 0 0}
 .panel-body{padding:18px 20px}
 
-/* ===== OVERALL & CUSTOMER CALENDAR SECTION ===== */
+/* ===== CALENDAR SECTION ===== */
 .cal-controls{display:flex;gap:10px;align-items:end;flex-wrap:wrap}
-.cal-controls .field{min-width:220px}
+.cal-controls .field{min-width:230px}
 .cal-bar{
   display:flex;justify-content:space-between;align-items:center;gap:12px;
   flex-wrap:wrap;margin-bottom:14px;
@@ -207,7 +215,6 @@ a{text-decoration:none}
 .cal-bar strong{font:800 20px Manrope,sans-serif;color:var(--ink)}
 .cal-actions{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
 
-/* Calendar Grid (Excel-bordered cells) */
 .cal-grid-wrap{overflow:auto;width:100%}
 .customer-cal-grid{
   display:grid;grid-template-columns:repeat(7,minmax(105px,1fr));
@@ -236,35 +243,63 @@ a{text-decoration:none}
 }
 .cal-badge.exp{background:#e0eaff;color:var(--blue-dark)}
 .cal-badge.del{background:#d1fae5;color:var(--green)}
-.cal-badge.pend{background:#ffedd5;color:var(--orange-dark)}
 
-/* Excel-style Tables (for Day Breakdown & Monthly Table View) */
+/* Excel-style Tables */
 .table-wrap{
   overflow:auto;width:100%;border:1.5px solid #94a3b8;border-radius:10px;background:#fff;
-  margin-top:12px;
 }
-table{width:100%;min-width:760px;border-collapse:collapse}
+table{width:100%;min-width:740px;border-collapse:collapse}
 th{
   position:sticky;top:0;z-index:2;background:#e8eef8;color:#0b1220;
   font:800 12px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.45px;
   text-align:left;padding:11px 12px;border:1px solid #94a3b8;border-bottom:2px solid #64748b;
 }
 td{
-  padding:10px 12px;font-size:14px;font-weight:600;color:#0b1220;
+  padding:10px 12px;font-size:14.5px;font-weight:600;color:#0b1220;
   border:1px solid #cbd5e1;vertical-align:middle;background:#fff;
 }
 tbody tr:nth-child(even) td{background:#f8fafc}
 tbody tr:hover td{background:#edf4ff}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
-.customer-cal-detail{border-top:1.5px solid #dce4f0;margin-top:16px;padding-top:14px}
-.day-detail-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
-.day-detail-head strong{font:800 17px Manrope,sans-serif;color:var(--ink)}
 
-/* ===== CREATE & SCHEDULE LIST GRID ===== */
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,1.05fr);gap:18px;align-items:start}
+/* ===== INDIVIDUAL SCHEDULE CARDS GRID ===== */
+.sched-toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sched-search{
+  flex:1;min-width:220px;height:46px;border:1.5px solid #cbd5e1;border-radius:14px;
+  padding:0 15px;font:700 16px 'DM Sans',sans-serif;color:#0b1220;background:#f8fafc;outline:none;
+}
+.sched-search:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.schedule{
+  border:1.5px solid #cbd5e1;border-radius:18px;padding:16px 18px;
+  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+  box-shadow:0 8px 20px rgba(11,18,32,0.06);
+  display:flex;flex-direction:column;gap:10px;transition:.2s;
+}
+.schedule:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 16px 30px -8px rgba(37,84,232,0.18)}
+.schedule-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.schedule strong{color:var(--ink);font:800 17.5px Manrope,sans-serif;display:block}
+.meta{color:#1e293b;font-size:13.5px;font-weight:600;line-height:1.55;margin-top:3px}
+.sched-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sched-metrics>div{background:#f1f5fb;border:1px solid #cbd5e1;border-radius:11px;padding:9px 10px}
+.sched-metrics small{display:block;font-size:11px;font-weight:800;color:#334155;text-transform:uppercase}
+.sched-metrics b{display:block;font:800 15.5px Manrope,sans-serif;color:var(--ink);margin-top:2px}
+.sched-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #dce4f0;margin-top:auto}
+
+.pill{
+  display:inline-flex;align-items:center;border-radius:999px;
+  background:#d1fae5;color:var(--green);font-size:11.5px;font-weight:800;
+  letter-spacing:.4px;padding:5px 11px;white-space:nowrap;
+}
+.pill.off{background:#fee2e2;color:var(--red)}
+.pill.blue{background:#e0eaff;color:var(--blue-dark)}
+.pill.amber{background:#ffedd5;color:var(--orange-dark)}
+.empty{padding:36px 16px;text-align:center;color:#334155;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:14px;font-size:14.5px;font-weight:700;grid-column:1/-1}
+
+/* ===== FORM FIELDS ===== */
 .section-label{
   font-size:11.5px;text-transform:uppercase;letter-spacing:1.1px;color:var(--orange-dark);
-  font-weight:800;margin:18px 0 11px;padding-bottom:6px;border-bottom:1.5px solid #dce4f0;
+  font-weight:800;margin:16px 0 10px;padding-bottom:6px;border-bottom:1.5px solid #dce4f0;
 }
 .section-label:first-child{margin-top:0}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:13px}
@@ -281,45 +316,51 @@ input,select,textarea{
 }
 input::placeholder,textarea::placeholder{color:#64748b;font-weight:500;font-size:14.5px}
 input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
-textarea{min-height:80px;resize:vertical}
-
+textarea{min-height:76px;resize:vertical}
 .items{border:1.5px solid #cbd5e1;border-radius:14px;padding:14px;background:#f8faff;margin-top:16px}
 .items-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}
 .items-head strong{font:800 15px Manrope,sans-serif;color:var(--ink)}
-.itemrow{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:8px;margin-top:10px;align-items:center}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.actions .primary{min-width:220px}
+.itemrow{display:grid;grid-template-columns:minmax(0,1fr) 90px 44px;gap:8px;margin-top:10px;align-items:center}
 
-/* ===== INDIVIDUAL SCHEDULE CARDS ===== */
-.list{display:grid;gap:12px;max-height:740px;overflow:auto;padding-right:2px}
-.schedule{
-  border:1.5px solid #cbd5e1;border-radius:16px;padding:15px 16px;
-  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
-  box-shadow:0 6px 16px rgba(11,18,32,0.05);
-  display:flex;flex-direction:column;gap:10px;transition:.2s;
+/* ===== POPUP MODALS (CREATE SCHEDULE & DAY DETAILS) ===== */
+.modal{
+  display:none;position:fixed;inset:0;background:rgba(11,18,32,0.62);
+  backdrop-filter:blur(5px);z-index:200;align-items:center;justify-content:center;
+  padding:14px;overflow-y:auto;
 }
-.schedule:hover{border-color:var(--blue);box-shadow:0 14px 28px -8px rgba(37,84,232,0.18)}
-.schedule-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.schedule strong{color:var(--ink);font:800 17px Manrope,sans-serif;display:block}
-.meta{color:#1e293b;font-size:13.5px;font-weight:600;line-height:1.55;margin-top:3px}
-.sched-metrics{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+.modal.show{display:flex}
+.dialog{
+  background:#fff;border-radius:24px;width:min(720px,100%);max-height:92dvh;
+  overflow-y:auto;overflow-x:hidden;box-shadow:0 28px 80px rgba(11,18,32,0.45);
+  margin:auto;animation:cardPop .24s cubic-bezier(.22,1,.36,1) both;
 }
-.sched-metrics>div{
-  background:#f1f5fb;border:1px solid #cbd5e1;border-radius:11px;padding:8px 10px;
+.dialog.wide{width:min(920px,100%)}
+.dialog-head{
+  position:sticky;top:0;background:#fff;padding:18px 22px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:5;
 }
-.sched-metrics small{display:block;font-size:11px;font-weight:800;color:#334155;text-transform:uppercase}
-.sched-metrics b{display:block;font:800 15px Manrope,sans-serif;color:var(--ink);margin-top:2px}
-.sched-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px solid #dce4f0}
-.pill{
-  display:inline-flex;align-items:center;border-radius:999px;
-  background:#d1fae5;color:var(--green);font-size:11.5px;font-weight:800;
-  letter-spacing:.4px;padding:5px 11px;
+.dialog-head h2{font:800 22px Manrope,sans-serif;margin:0;color:var(--ink)}
+.dialog-head p{font-size:13px;color:var(--muted);font-weight:600;margin:3px 0 0}
+.close-btn{
+  border:0;background:#e2e8f0;color:#0b1220;border-radius:12px;
+  width:38px;height:38px;font-size:22px;font-weight:800;display:grid;place-items:center;flex:none;
 }
-.pill.off{background:#fee2e2;color:var(--red)}
-.pill.blue{background:#e0eaff;color:var(--blue-dark)}
-.pill.amber{background:#ffedd5;color:var(--orange-dark)}
-.empty{padding:32px 16px;text-align:center;color:#334155;background:#f8fafc;border:1.5px dashed #cbd5e1;border-radius:14px;font-size:14.5px;font-weight:700}
+.dialog-body{padding:20px 22px}
+.dialog-foot{
+  display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+  margin-top:18px;padding-top:14px;border-top:1px solid #dce4f0;
+}
+
+/* ===== FLOATING ADD BUTTON ===== */
+.fab{
+  position:fixed;right:22px;bottom:22px;width:60px;height:60px;border:0;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;
+  font-size:32px;line-height:1;display:grid;place-items:center;
+  box-shadow:0 14px 30px -6px rgba(255,107,34,0.55), inset 0 2px 0 rgba(255,255,255,0.4);
+  z-index:45;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s;
+}
+.fab:hover{transform:translateY(-3px) scale(1.05)}
+.fab:active{transform:scale(.95)}
 
 #toast{
   position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;
@@ -329,12 +370,12 @@ textarea{min-height:80px;resize:vertical}
 .mobile-overlay{display:none}
 .hidden{display:none!important}
 
+@keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 
 @media(max-width:1100px){
   .top-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .grid{grid-template-columns:1fr}
-  .list{max-height:none}
+  .list{grid-template-columns:1fr}
 }
 @media(max-width:860px){
   .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
@@ -347,17 +388,19 @@ textarea{min-height:80px;resize:vertical}
   .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
   .topbar{height:64px;padding:0 12px}
   .crumb{display:none}
-  .wrap{padding:14px 10px 38px}
+  .wrap{padding:14px 10px 84px}
   .heading h1{font-size:26px}
 }
 @media(max-width:560px){
   .fields{grid-template-columns:1fr}
   .field.full{grid-column:auto}
   .itemrow{grid-template-columns:minmax(0,1fr) 76px 40px}
-  .actions .primary{width:100%}
-  .actions .btn:not(.primary){flex:1}
   .sched-metrics{grid-template-columns:1fr 1fr}
   .cal-controls .field{width:100%;min-width:0}
+  .dialog{border-radius:18px}
+  .dialog-head{padding:14px 16px}
+  .dialog-body{padding:16px}
+  .dialog-foot .btn{flex:1}
   #toast{left:12px;right:12px;bottom:16px}
 }
 </style>
@@ -395,8 +438,8 @@ textarea{min-height:80px;resize:vertical}
       <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <strong>Repeated Orders</strong></div>
     </div>
     <div class="top-actions">
-      <a class="btn" href="Orders.html">← Orders</a>
-      <button type="button" class="btn primary" id="refreshBtn">↻ Refresh</button>
+      <button type="button" class="btn" id="refreshBtn">↻ Refresh</button>
+      <button type="button" class="btn primary" id="openCreateBtn">＋ New schedule</button>
     </div>
   </header>
 
@@ -405,14 +448,9 @@ textarea{min-height:80px;resize:vertical}
       <div>
         <div class="eyebrow">Delivery planning · Automation</div>
         <h1>Repeated Orders</h1>
-        <p>Track expected vs. delivered jars across all customers on one calendar, or filter by any customer.</p>
+        <p>Click any calendar date to view expected vs. delivered jars in a popup, or add a new schedule.</p>
       </div>
     </section>
-
-    <div class="notice">
-      <span>◷</span>
-      <div><b>Automatic order creation is ON.</b> Orders are generated at the scheduled date and time (India time). Once marked delivered, actual delivered jar counts automatically appear alongside expected jars in the calendar and tables below.</div>
-    </div>
 
     <!-- LIVE SUMMARY STRIP -->
     <section class="top-stats">
@@ -422,12 +460,20 @@ textarea{min-height:80px;resize:vertical}
       <div class="top-stat green"><small>Delivered jars (month)</small><strong id="monthDeliveredJars">—</strong></div>
     </section>
 
-    <!-- OVERALL + CUSTOMER DELIVERY CALENDAR & TABLE -->
+    <!-- CLEAN 2-TAB SWITCHER (NO OVERCROWDING) -->
+    <div class="page-tabs">
+      <div class="tab-group">
+        <button type="button" class="page-tab active" data-section="calendarSection">📅 Delivery Calendar</button>
+        <button type="button" class="page-tab" data-section="schedulesSection">📋 Customer Schedules</button>
+      </div>
+    </div>
+
+    <!-- TAB 1: OVERALL + CUSTOMER DELIVERY CALENDAR -->
     <section class="panel" id="calendarSection">
       <div class="panel-head">
         <div>
           <h2>Delivery calendar &amp; jar tracker</h2>
-          <p class="panel-sub">Shows expected jars from active reorder triggers and actual delivered jars per day.</p>
+          <p class="panel-sub">Tap any date to open that day’s expected vs. delivered breakdown popup.</p>
         </div>
         <div class="cal-controls">
           <div class="field">
@@ -435,8 +481,8 @@ textarea{min-height:80px;resize:vertical}
             <select id="calendarCustomer"><option value="all">All customers (Overall)</option></select>
           </div>
           <div style="display:flex;gap:6px">
-            <button type="button" class="btn small active-tab" id="viewGridBtn">📅 Calendar grid</button>
-            <button type="button" class="btn small" id="viewTableBtn">▦ Table view</button>
+            <button type="button" class="btn small active-tab" id="viewGridBtn">📅 Grid</button>
+            <button type="button" class="btn small" id="viewTableBtn">▦ Table</button>
           </div>
         </div>
       </div>
@@ -458,7 +504,7 @@ textarea{min-height:80px;resize:vertical}
 
         <!-- MONTHLY TABLE VIEW -->
         <div id="calTableWrap" class="hidden">
-          <div class="table-wrap" style="margin-top:0">
+          <div class="table-wrap">
             <table>
               <thead>
                 <tr>
@@ -476,75 +522,90 @@ textarea{min-height:80px;resize:vertical}
             </table>
           </div>
         </div>
-
-        <!-- SELECTED DAY BREAKDOWN TABLE -->
-        <div class="customer-cal-detail" id="calDetail">
-          <div class="empty">Select any date on the calendar to see expected vs. delivered jars.</div>
-        </div>
       </div>
     </section>
 
-    <!-- CREATE SCHEDULE + INDIVIDUAL SCHEDULE CARDS -->
-    <div class="grid">
-      <section class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Create a recurring schedule</h2>
-            <p class="panel-sub">Customer, delivery cycle and products</p>
-          </div>
-          <span class="pill blue">STEP 01</span>
+    <!-- TAB 2: INDIVIDUAL CUSTOMER SCHEDULES -->
+    <section class="panel hidden" id="schedulesSection">
+      <div class="panel-head">
+        <div>
+          <h2>Individual customer schedules</h2>
+          <p class="panel-sub">Expected jars per cycle, monthly delivered count, and quick calendar view</p>
         </div>
-        <div class="panel-body">
-          <form id="scheduleForm">
-            <div class="section-label">Customer details</div>
-            <div class="fields">
-              <div class="field full"><label for="customer">Select customer *</label><select id="customer" required><option value="">Loading customers…</option></select></div>
-              <div class="field full"><label for="address">Delivery address *</label><select id="address" required><option value="">Select customer first</option></select></div>
-            </div>
-
-            <div class="section-label">Schedule settings</div>
-            <div class="fields">
-              <div class="field"><label for="startDate">First delivery date *</label><input id="startDate" type="date" required></div>
-              <div class="field"><label for="time">Delivery time *</label><input id="time" type="time" value="09:00" required></div>
-              <div class="field"><label for="frequency">Repeat frequency *</label><select id="frequency"><option value="daily">Every day</option><option value="weekly">Every 7 days</option><option value="monthly">Every month</option><option value="every_n_days">Every N days</option></select></div>
-              <div class="field" id="intervalWrap" style="display:none"><label for="interval">Repeat every (days)</label><input id="interval" type="number" min="1" max="365" value="2"></div>
-              <div class="field full"><label for="endDate">Last delivery date (optional)</label><input id="endDate" type="date"></div>
-              <div class="field full"><label for="notes">Delivery instructions (optional)</label><textarea id="notes" placeholder="E.g. Call before delivery, leave jars at security…"></textarea></div>
-            </div>
-
-            <div class="items">
-              <div class="items-head">
-                <strong>Products &amp; quantities</strong>
-                <button type="button" class="btn small soft" id="addItem">＋ Add product</button>
-              </div>
-              <div id="itemRows"></div>
-            </div>
-
-            <div class="actions">
-              <button class="btn primary" id="saveBtn" type="submit">Create recurring schedule →</button>
-              <button class="btn" type="reset">Clear form</button>
-            </div>
-          </form>
+        <button type="button" class="btn primary small" id="openCreateFromList">＋ New schedule</button>
+      </div>
+      <div class="panel-body">
+        <div class="sched-toolbar">
+          <input class="sched-search" id="schedSearch" type="search" placeholder="Search customer name, address, or product…">
         </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <div>
-            <h2>Individual customer schedules</h2>
-            <p class="panel-sub">Expected jars per cycle, monthly delivered count, and quick calendar view</p>
-          </div>
-          <span class="pill blue">STEP 02</span>
+        <div id="scheduleList" class="list">
+          <div class="empty">Loading schedules…</div>
         </div>
-        <div class="panel-body">
-          <div id="scheduleList" class="list">
-            <div class="empty">Loading schedules…</div>
-          </div>
-        </div>
-      </section>
-    </div>
+      </div>
+    </section>
   </div>
 </main>
+
+<button type="button" class="fab" id="fabCreateBtn" title="Create recurring schedule" aria-label="Create recurring schedule">＋</button>
+
+<!-- POPUP 1: CREATE RECURRING SCHEDULE MODAL -->
+<div class="modal" id="createModal" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog-head">
+      <div>
+        <h2>Create recurring schedule</h2>
+        <p>Aquanic automatically generates orders at the scheduled date &amp; time (IST).</p>
+      </div>
+      <button type="button" class="close-btn" data-close="createModal" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-body">
+      <form id="scheduleForm">
+        <div class="section-label">Customer details</div>
+        <div class="fields">
+          <div class="field full"><label for="customer">Select customer *</label><select id="customer" required><option value="">Loading customers…</option></select></div>
+          <div class="field full"><label for="address">Delivery address *</label><select id="address" required><option value="">Select customer first</option></select></div>
+        </div>
+
+        <div class="section-label">Schedule settings</div>
+        <div class="fields">
+          <div class="field"><label for="startDate">First delivery date *</label><input id="startDate" type="date" required></div>
+          <div class="field"><label for="time">Delivery time *</label><input id="time" type="time" value="09:00" required></div>
+          <div class="field"><label for="frequency">Repeat frequency *</label><select id="frequency"><option value="daily">Every day</option><option value="weekly">Every 7 days</option><option value="monthly">Every month</option><option value="every_n_days">Every N days</option></select></div>
+          <div class="field" id="intervalWrap" style="display:none"><label for="interval">Repeat every (days)</label><input id="interval" type="number" min="1" max="365" value="2"></div>
+          <div class="field full"><label for="endDate">Last delivery date (optional)</label><input id="endDate" type="date"></div>
+          <div class="field full"><label for="notes">Delivery instructions (optional)</label><textarea id="notes" placeholder="E.g. Call before delivery, leave jars at security…"></textarea></div>
+        </div>
+
+        <div class="items">
+          <div class="items-head">
+            <strong>Products &amp; quantities</strong>
+            <button type="button" class="btn small soft" id="addItem">＋ Add product</button>
+          </div>
+          <div id="itemRows"></div>
+        </div>
+
+        <div class="dialog-foot">
+          <button class="btn" type="button" data-close="createModal">Cancel</button>
+          <button class="btn primary" id="saveBtn" type="submit">Create recurring schedule →</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- POPUP 2: SELECTED DAY BREAKDOWN MODAL -->
+<div class="modal" id="dayDetailModal" role="dialog" aria-modal="true">
+  <div class="dialog wide">
+    <div class="dialog-head">
+      <div>
+        <h2 id="dayModalTitle">Daily delivery details</h2>
+        <p id="dayModalSub">Expected vs. delivered jars</p>
+      </div>
+      <button type="button" class="close-btn" data-close="dayDetailModal" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-body" id="dayModalBody"></div>
+  </div>
+</div>
 
 <div id="toast"></div>
 
@@ -564,6 +625,13 @@ function scheduleItemsText(s){
     const p=products.find(x=>x.product_id===Number(i.product_id));
     return esc(p?.product_name||p?.jar_type||'Product')+' × '+Number(i.quantity||0);
   }).join(', ')||'—';
+}
+function openModal(id){$(id).classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+
+function switchPageTab(sectionId){
+  document.querySelectorAll('.page-tab').forEach(b=>b.classList.toggle('active',b.dataset.section===sectionId));
+  ['calendarSection','schedulesSection'].forEach(id=>$(id).classList.toggle('hidden',id!==sectionId));
 }
 
 function addItemRow(){
@@ -654,7 +722,6 @@ function nextScheduleDate(date,s){
 }
 
 function occurrencesForMonth(s,first,last){
-  // Start from start_date (if available) so earlier days in the current month also show expected vs delivered
   const anchorStr=s.start_date?(s.start_date+'T'+(s.schedule_time||'09:00:00')):s.next_run_at;
   let d=new Date(anchorStr);
   if(Number.isNaN(d.getTime()))d=new Date(s.next_run_at);
@@ -675,10 +742,16 @@ function renderScheduleCards(){
   $('activeCount').textContent=schedules.filter(s=>s.is_active).length;
   $('pausedCount').textContent=schedules.filter(s=>!s.is_active).length;
 
+  const q=($('schedSearch').value||'').trim().toLowerCase();
+  const list=schedules.filter(s=>{
+    const hay=[s.customers?.customer_name,s.customer_addresses?.full_address,s.recurrence_type,s.notes,scheduleItemsText(s)].join(' ').toLowerCase();
+    return !q||hay.includes(q);
+  });
+
   const first=new Date(calMonth.getFullYear(),calMonth.getMonth(),1);
   const last=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0,23,59,59,999);
 
-  $('scheduleList').innerHTML=schedules.length?schedules.map(s=>{
+  $('scheduleList').innerHTML=list.length?list.map(s=>{
     const perDelivery=scheduleJarQty(s);
     const monthOcc=s.is_active?occurrencesForMonth(s,first,last):[];
     const monthExp=monthOcc.reduce((sum,e)=>sum+e.expectedJars,0);
@@ -699,37 +772,62 @@ function renderScheduleCards(){
         '<button type="button" class="btn small toggle" data-id="'+s.schedule_id+'" data-active="'+s.is_active+'">'+(s.is_active?'Pause':'Resume')+'</button>'+
       '</div>'+
     '</article>';
-  }).join(''):'<div class="empty">No recurring schedules yet.</div>';
+  }).join(''):'<div class="empty">No recurring schedules match your search.</div>';
 }
 
-$('scheduleList').addEventListener('click',async e=>{
-  const focusBtn=e.target.closest('.focus-cal');
-  if(focusBtn){
-    $('calendarCustomer').value=focusBtn.dataset.cid;
-    renderCustomerCalendar();
-    $('calendarSection').scrollIntoView({behavior:'smooth',block:'start'});
-    return;
-  }
-  const toggleBtn=e.target.closest('.toggle');
-  if(toggleBtn){
-    toggleBtn.disabled=true;
-    const {error}=await db.from('recurring_order_schedules').update({is_active:toggleBtn.dataset.active!=='true',updated_at:new Date().toISOString()}).eq('schedule_id',toggleBtn.dataset.id);
-    if(error){toast(error.message);toggleBtn.disabled=false;return}
-    toast('Schedule updated');
-    await loadSchedulesAndOrders();
-  }
-});
-
-function renderCustomerCalendar(){
+function getMonthCalendarContext(){
   const filterCid=$('calendarCustomer').value||'all';
   const first=new Date(calMonth.getFullYear(),calMonth.getMonth(),1);
   const last=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0,23,59,59,999);
-  const todayStr=dayKey(new Date());
-  $('calMonthLabel').textContent=calMonth.toLocaleDateString('en-IN',{month:'long',year:'numeric'})+(filterCid==='all'?' · All Customers':' · '+(customers.find(x=>String(x.customer_id)===String(filterCid))?.customer_name||'Customer'));
-
   const activeScheds=schedules.filter(s=>s.is_active&&(filterCid==='all'||String(s.customer_id)===String(filterCid)));
   const events=activeScheds.flatMap(s=>occurrencesForMonth(s,first,last));
   const filteredOrders=monthOrders.filter(o=>filterCid==='all'||String(o.customer_id)===String(filterCid));
+  return {filterCid,first,last,events,filteredOrders};
+}
+
+function openDayDetailModal(dateObj){
+  calSelected=dateObj;
+  const selKey=dayKey(dateObj);
+  const todayStr=dayKey(new Date());
+  const {events,filteredOrders}=getMonthCalendarContext();
+  const selEv=events.filter(e=>e.key===selKey);
+  const selOrds=filteredOrders.filter(o=>o._day===selKey&&o.order_status==='delivered');
+  const selCids=[...new Set([...selEv.map(e=>String(e.schedule.customer_id)),...selOrds.map(o=>String(o.customer_id))])];
+  const dayTotalExp=selEv.reduce((s,e)=>s+e.expectedJars,0);
+  const dayTotalDel=selOrds.reduce((s,o)=>s+o._deliveredQty,0);
+
+  $('dayModalTitle').textContent=dateObj.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  $('dayModalSub').textContent='Expected: '+dayTotalExp+' jars  ·  Delivered: '+dayTotalDel+' jars';
+
+  const dayRows=selCids.map(cid=>{
+    const custEv=selEv.filter(e=>String(e.schedule.customer_id)===cid);
+    const custOrds=selOrds.filter(o=>String(o.customer_id)===cid);
+    const custName=custEv[0]?.schedule?.customers?.customer_name||customers.find(x=>String(x.customer_id)===cid)?.customer_name||('Customer #'+cid);
+    const addr=custEv[0]?.schedule?.customer_addresses?.full_address||'—';
+    const time=custEv[0]?.schedule?.schedule_time||'—';
+    const expQty=custEv.reduce((s,e)=>s+e.expectedJars,0);
+    const delQty=custOrds.reduce((s,o)=>s+o._deliveredQty,0);
+    const itemsDesc=custEv.length?custEv.map(e=>scheduleItemsText(e.schedule)).join(' · '):'Direct / extra delivered order';
+    const st=delQty>=expQty&&delQty>0?'<span class="pill">Delivered</span>':delQty>0?'<span class="pill amber">Partial</span>':selKey<todayStr?'<span class="pill off">Pending</span>':'<span class="pill blue">Scheduled</span>';
+    return '<tr><td><b>'+esc(custName)+'</b></td><td>'+esc(addr)+'</td><td>'+itemsDesc+'<br><small style="color:#475569">Time: '+esc(time)+'</small></td><td class="num"><b>'+expQty+'</b></td><td class="num" style="color:var(--green)"><b>'+delQty+'</b></td><td>'+st+'</td></tr>';
+  });
+
+  $('dayModalBody').innerHTML=
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'+
+      '<span class="pill blue">Expected: '+dayTotalExp+' jars</span>'+
+      '<span class="pill">Delivered: '+dayTotalDel+' jars</span>'+
+    '</div>'+
+    (dayRows.length
+      ?'<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Address</th><th>Products / Time</th><th class="num">Expected jars</th><th class="num">Delivered jars</th><th>Status</th></tr></thead><tbody>'+dayRows.join('')+'</tbody></table></div>'
+      :'<div class="empty">No scheduled or delivered jars for this date.</div>');
+
+  openModal('dayDetailModal');
+}
+
+function renderCustomerCalendar(){
+  const {filterCid,first,events,filteredOrders}=getMonthCalendarContext();
+  const todayStr=dayKey(new Date());
+  $('calMonthLabel').textContent=calMonth.toLocaleDateString('en-IN',{month:'long',year:'numeric'})+(filterCid==='all'?' · All Customers':' · '+(customers.find(x=>String(x.customer_id)===String(filterCid))?.customer_name||'Customer'));
 
   const expByDay=new Map(),delByDay=new Map();
   events.forEach(e=>expByDay.set(e.key,(expByDay.get(e.key)||0)+e.expectedJars));
@@ -776,53 +874,54 @@ function renderCustomerCalendar(){
       const delQty=custOrds.reduce((s,o)=>s+o._deliveredQty,0);
       const itemsDesc=custEv.length?custEv.map(e=>scheduleItemsText(e.schedule)).join(' · '):'Direct / extra order';
       const statusPill=delQty>=expQty&&delQty>0?'<span class="pill">Delivered</span>':delQty>0?'<span class="pill amber">Partial ('+delQty+'/'+expQty+')</span>':k<todayStr?'<span class="pill off">Missed / Pending</span>':'<span class="pill blue">Scheduled</span>';
-      allMonthRows.push('<tr><td><b>'+k+'</b></td><td><b>'+esc(custName)+'</b></td><td>'+itemsDesc+'</td><td class="num"><b>'+expQty+'</b></td><td class="num" style="color:var(--green)"><b>'+delQty+'</b></td><td>'+statusPill+'</td></tr>');
+      allMonthRows.push('<tr data-row-day="'+k+'" style="cursor:pointer"><td><b>'+k+'</b></td><td><b>'+esc(custName)+'</b></td><td>'+itemsDesc+'</td><td class="num"><b>'+expQty+'</b></td><td class="num" style="color:var(--green)"><b>'+delQty+'</b></td><td>'+statusPill+'</td></tr>');
     });
   });
   $('calMonthlyTableBody').innerHTML=allMonthRows.length?allMonthRows.join(''):'<tr><td colspan="6" class="empty">No scheduled or delivered jars in this month.</td></tr>';
-
-  // Render Selected Day Detail Table
-  const selKey=dayKey(calSelected);
-  const selEv=events.filter(e=>e.key===selKey);
-  const selOrds=filteredOrders.filter(o=>o._day===selKey&&o.order_status==='delivered');
-  const selCids=[...new Set([...selEv.map(e=>String(e.schedule.customer_id)),...selOrds.map(o=>String(o.customer_id))])];
-  const dayTotalExp=selEv.reduce((s,e)=>s+e.expectedJars,0);
-  const dayTotalDel=selOrds.reduce((s,o)=>s+o._deliveredQty,0);
-
-  const dayRows=selCids.map(cid=>{
-    const custEv=selEv.filter(e=>String(e.schedule.customer_id)===cid);
-    const custOrds=selOrds.filter(o=>String(o.customer_id)===cid);
-    const custName=custEv[0]?.schedule?.customers?.customer_name||customers.find(x=>String(x.customer_id)===cid)?.customer_name||('Customer #'+cid);
-    const addr=custEv[0]?.schedule?.customer_addresses?.full_address||'—';
-    const time=custEv[0]?.schedule?.schedule_time||'—';
-    const expQty=custEv.reduce((s,e)=>s+e.expectedJars,0);
-    const delQty=custOrds.reduce((s,o)=>s+o._deliveredQty,0);
-    const itemsDesc=custEv.length?custEv.map(e=>scheduleItemsText(e.schedule)).join(' · '):'Direct / extra delivered order';
-    const st=delQty>=expQty&&delQty>0?'<span class="pill">Delivered</span>':delQty>0?'<span class="pill amber">Partial</span>':selKey<todayStr?'<span class="pill off">Pending</span>':'<span class="pill blue">Scheduled</span>';
-    return '<tr><td><b>'+esc(custName)+'</b></td><td>'+esc(addr)+'</td><td>'+itemsDesc+'<br><small style="color:#475569">Time: '+esc(time)+'</small></td><td class="num"><b>'+expQty+'</b></td><td class="num" style="color:var(--green)"><b>'+delQty+'</b></td><td>'+st+'</td></tr>';
-  });
-
-  $('calDetail').innerHTML=
-    '<div class="day-detail-head">'+
-      '<strong>'+calSelected.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'</strong>'+
-      '<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill blue">Expected: '+dayTotalExp+' jars</span><span class="pill">Delivered: '+dayTotalDel+' jars</span></div>'+
-    '</div>'+
-    (dayRows.length
-      ?'<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Address</th><th>Products / Time</th><th class="num">Expected jars</th><th class="num">Delivered jars</th><th>Status</th></tr></thead><tbody>'+dayRows.join('')+'</tbody></table></div>'
-      :'<div class="empty">No scheduled or delivered jars for this date.</div>');
 }
 
-$('calGrid').addEventListener('click',e=>{
+// Click date on Calendar Grid -> open Popup Modal
+$('calGrid').addEventListener('click',async e=>{
   const b=e.target.closest('[data-cal-day]');
   if(!b)return;
   const [y,m,d]=b.dataset.calDay.split('-').map(Number);
+  const clickedDate=new Date(y,m-1,d);
   const changedMonth=(y!==calMonth.getFullYear()||m-1!==calMonth.getMonth());
-  calSelected=new Date(y,m-1,d);
+  calSelected=clickedDate;
   calMonth=new Date(y,m-1,1);
-  if(changedMonth){loadMonthOrders().then(()=>{renderScheduleCards();renderCustomerCalendar()})}
-  else renderCustomerCalendar();
+  if(changedMonth){await loadMonthOrders();renderScheduleCards()}
+  renderCustomerCalendar();
+  openDayDetailModal(clickedDate);
 });
 
+// Click row on Monthly Table -> open Popup Modal
+$('calMonthlyTableBody').addEventListener('click',e=>{
+  const row=e.target.closest('[data-row-day]');
+  if(!row)return;
+  const [y,m,d]=row.dataset.rowDay.split('-').map(Number);
+  openDayDetailModal(new Date(y,m-1,d));
+});
+
+$('scheduleList').addEventListener('click',async e=>{
+  const focusBtn=e.target.closest('.focus-cal');
+  if(focusBtn){
+    $('calendarCustomer').value=focusBtn.dataset.cid;
+    switchPageTab('calendarSection');
+    renderCustomerCalendar();
+    return;
+  }
+  const toggleBtn=e.target.closest('.toggle');
+  if(toggleBtn){
+    toggleBtn.disabled=true;
+    const {error}=await db.from('recurring_order_schedules').update({is_active:toggleBtn.dataset.active!=='true',updated_at:new Date().toISOString()}).eq('schedule_id',toggleBtn.dataset.id);
+    if(error){toast(error.message);toggleBtn.disabled=false;return}
+    toast('Schedule updated');
+    await loadSchedulesAndOrders();
+  }
+});
+
+document.querySelectorAll('.page-tab').forEach(b=>b.addEventListener('click',()=>switchPageTab(b.dataset.section)));
+$('schedSearch').addEventListener('input',renderScheduleCards);
 $('calendarCustomer').onchange=renderCustomerCalendar;
 $('calPrev').onclick=async()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);await loadMonthOrders();renderScheduleCards();renderCustomerCalendar()};
 $('calNext').onclick=async()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);await loadMonthOrders();renderScheduleCards();renderCustomerCalendar()};
@@ -842,6 +941,17 @@ $('viewTableBtn').onclick=()=>{
   $('calTableWrap').classList.remove('hidden');
   $('calGridWrap').classList.add('hidden');
 };
+
+function openCreateScheduleModal(){
+  openModal('createModal');
+}
+$('openCreateBtn').onclick=openCreateScheduleModal;
+$('openCreateFromList').onclick=openCreateScheduleModal;
+$('fabCreateBtn').onclick=openCreateScheduleModal;
+
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('createModal');closeModal('dayDetailModal')}});
 
 $('customer').onchange=()=>loadAddresses().catch(e=>toast(e.message));
 $('addItem').onclick=addItemRow;
@@ -872,6 +982,7 @@ $('scheduleForm').onsubmit=async e=>{
     };
     const {error}=await db.from('recurring_order_schedules').insert(payload);
     if(error)throw error;
+    closeModal('createModal');
     toast('Recurring schedule created');
     $('scheduleForm').reset();
     $('startDate').value=new Date().toLocaleDateString('en-CA');
@@ -894,7 +1005,7 @@ $('menuBtn').onclick=()=>{
 overlay.onclick=()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')};
 window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
 $('refreshBtn').onclick=()=>loadSchedulesAndOrders().catch(e=>toast(e.message));
-$('helpBtn').onclick=()=>toast('View overall expected vs. delivered jars on the calendar, or pick a specific customer.');
+$('helpBtn').onclick=()=>toast('Click any date on the calendar for details, or click + New schedule to add a recurring order.');
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('index.html')};
 
 $('startDate').value=new Date().toLocaleDateString('en-CA');
