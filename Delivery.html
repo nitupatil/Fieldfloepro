@@ -202,7 +202,7 @@ async function loadFinance(role){
 }
 
 
-let posProducts=[],posCart=[],posCharge=0,posCalcToken=0;
+let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null;
 function showDeliveryView(id){
  document.querySelectorAll('.delivery-view').forEach(x=>x.classList.toggle('active',x.id===id));
  document.querySelectorAll('.delivery-tab').forEach(x=>x.classList.toggle('active',x.dataset.view===id));
@@ -221,7 +221,7 @@ function renderPosProducts(){
  const list=posProducts.filter(p=>(p.product_name||p.jar_type||'').toLowerCase().includes(q));
  $('posProducts').innerHTML=list.map(p=>'<button type="button" class="pos-product" data-pos-add="'+p.product_id+'">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.product_name)+'">':'<div class="placeholder">💧</div>')+'<b>'+esc(p.product_name||p.jar_type)+'</b><small>'+esc(p.jar_type||'Product')+'</small><strong>'+money(p.selling_price)+'</strong></button>').join('')||'<div class="finance-empty">No products found.</div>';
 }
-function addPosProduct(id){const p=posProducts.find(x=>String(x.product_id)===String(id));if(!p)return;const x=posCart.find(x=>x.product_id===p.product_id);if(x)x.quantity++;else posCart.push({...p,quantity:1,unit_price:Number(p.selling_price||0)});renderPosCart()}
+function addPosProduct(id){const p=posProducts.find(x=>String(x.product_id)===String(id));if(!p)return;const x=posCart.find(x=>x.product_id===p.product_id);if(x)x.quantity++;else posCart.push({...p,quantity:1,unit_price:Number(posCustomerPrices[p.product_id]??p.selling_price??0)});renderPosCart()}
 function changePosQty(id,delta){const x=posCart.find(x=>String(x.product_id)===String(id));if(!x)return;x.quantity+=delta;if(x.quantity<=0)posCart=posCart.filter(y=>y!==x);renderPosCart()}
 function renderPosCart(){
  $('posCartCount').textContent=posCart.reduce((n,x)=>n+x.quantity,0)+' items';
@@ -236,6 +236,19 @@ async function updatePosCharges(){
  }catch(e){if(token===posCalcToken){posCharge=0;$('posDeliveryCharge').textContent='—';$('posChargeHint').textContent='Could not calculate delivery charge: '+e.message}}
  const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0),discount=Math.max(0,Number($('posDiscount').value||0));$('posTotal').textContent=money(Math.max(0,sub+posCharge-discount));
 }
+
+let posPriceLookupTimer;
+$('posMobile').addEventListener('blur',async()=>{
+ const mobile=$('posMobile').value.replace(/\D/g,'');if(mobile.length!==10)return;
+ const {data:c,error}=await db.from('customers').select('customer_id,customer_name').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();
+ if(error||!c)return;
+ posCustomerId=c.customer_id;if(!$('posCustomerName').value.trim())$('posCustomerName').value=c.customer_name||'';
+ const {data:prices}=await db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',c.customer_id).eq('is_active',true);
+ posCustomerPrices=Object.fromEntries((prices||[]).map(x=>[x.product_id,Number(x.unit_price)]));
+ posCart.forEach(x=>{x.unit_price=Number(posCustomerPrices[x.product_id]??x.selling_price??x.unit_price)});
+ renderPosCart();
+});
+
 $('posProducts').addEventListener('click',e=>{const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
 $('posCartItems').addEventListener('click',e=>{const b=e.target.closest('[data-pos-qty]');if(b)changePosQty(b.dataset.id,Number(b.dataset.posQty))});
 $('posProductSearch').addEventListener('input',renderPosProducts);
@@ -248,7 +261,8 @@ $('posSubmit').onclick=async()=>{
   const items=posCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
   const {data,error}=await db.rpc('create_delivery_order',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount});
   if(error)throw error;
-  toast('Order #'+data+' created');posCart=[];renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');$('posFloor').value='0';$('posDiscount').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
+  const newOrderId=data?.order_id;if(!newOrderId)throw new Error('Order was created but no order number was returned.');
+  toast('Order #'+newOrderId+' created');posCart=[];posCustomerPrices={};posCustomerId=null;renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');$('posFloor').value='0';$('posDiscount').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
  }catch(e){$('posError').textContent=e.message||'Unable to create order'}
  finally{btn.disabled=false;btn.textContent='Create order'}
 };
@@ -275,8 +289,14 @@ async function loadDeliveryProfile(){
  const mine=commissions.find(x=>x.employee_id===window.__fieldflowUid)||{},ledger=cash.find(x=>x.employee_id===window.__fieldflowUid)||{};
  const cards=[['Total deliveries',Number(mine.commission_orders||0),'Successfully completed'],['Commission earned',money(mine.earned),'Delivery incentive'],['Commission paid',money(mine.paid),'Settled by admin'],['Commission pending',money(mine.pending),'Yet to be paid'],['Customer collections',money(ledger.collected),'Collected by you'],['Payable to admin',money(ledger.payable_to_admin),'Cash to hand over'],['Refill paid by you',money(ledger.refill_paid),'Receivable from admin'],['Cash received from admin',money(ledger.received_from_admin),'Advance / settlement']];
  $('profileKpis').innerHTML=cards.map((c,i)=>'<div class="profile-kpi"><small>'+c[0]+'</small><strong>'+c[1]+'</strong><span>'+c[2]+'</span></div>').join('');
- $('commissionHistory').innerHTML='<div class="finance-empty">Commission totals are shown above. Individual commission settlement rows can be added when the commission history source is exposed.</div>';
- $('cashHistory').innerHTML='<div class="finance-empty">Collected: '+money(ledger.collected)+' · Paid to admin: '+money(ledger.remitted)+' · Refill paid: '+money(ledger.refill_paid)+' · Net payable: '+money(ledger.payable_to_admin)+'</div>';
+ 
+ const {data:earnedOrders, error:ordersError}=await db.from('orders').select('order_id,delivered_at,delivery_commission_amount,commission_status,commission_paid_at,total_amount,amount_received').eq('assigned_delivery_person',window.__fieldflowUid).eq('order_status','delivered').order('delivered_at',{ascending:false}).limit(100);
+ if(ordersError){$('commissionHistory').innerHTML='<div class="order-error">'+esc(ordersError.message)+'</div>'}
+ else $('commissionHistory').innerHTML=(earnedOrders||[]).length?'<div class="history-scroll"><table class="history-table"><thead><tr><th>Order</th><th>Delivered</th><th>Order value</th><th>Commission</th><th>Status</th></tr></thead><tbody>'+(earnedOrders||[]).map(x=>'<tr><td>#'+x.order_id+'</td><td>'+dateText(x.delivered_at)+'</td><td>'+money(x.total_amount)+'</td><td>'+money(x.delivery_commission_amount)+'</td><td>'+esc(x.commission_status||'pending')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="finance-empty">No completed deliveries yet.</div>';
+ const {data:cashRows,cashError}=await db.from('delivery_staff_cash_ledger').select('entry_date,entry_type,amount,payment_mode,reference,notes').eq('employee_id',window.__fieldflowUid).order('entry_date',{ascending:false}).limit(100);
+ if(cashError){$('cashHistory').innerHTML='<div class="order-error">'+esc(cashError.message)+'</div>'}
+ else $('cashHistory').innerHTML=(cashRows||[]).length?'<div class="history-scroll"><table class="history-table"><thead><tr><th>Date</th><th>Type</th><th>Reference / Notes</th><th>Mode</th><th>Amount</th></tr></thead><tbody>'+(cashRows||[]).map(x=>'<tr><td>'+dateText(x.entry_date)+'</td><td>'+esc(x.entry_type.replaceAll('_',' '))+'</td><td>'+esc(x.reference||x.notes||'—')+'</td><td>'+esc(x.payment_mode||'—')+'</td><td>'+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="finance-empty">No cash or refill entries yet.</div>';
+
 }
 
 $('search').addEventListener('input',render);
