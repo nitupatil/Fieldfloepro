@@ -198,12 +198,33 @@ a{text-decoration:none}
 }
 .customer-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .customer-row>label{position:relative;min-width:0}
-.field-label{font-size:12.5px;font-weight:800;color:#0b1220;margin-bottom:5px;display:block}
-.field{
-  width:100%;height:44px;border:1.5px solid #cbd5e1;border-radius:12px;
-  padding:0 12px;background:#fff;color:#0b1220;font:700 16px 'DM Sans',sans-serif;outline:none;transition:.2s;
+.field-label{
+  font-size:11.5px;font-weight:800;color:#1d4ed8;
+  text-transform:uppercase;letter-spacing:.6px;
+  margin-bottom:5px;display:block;
 }
-.field::placeholder{color:#475569;font-weight:600}
+.field{
+  width:100%;height:46px;border:1.5px solid #cbd5e1;border-radius:12px;
+  padding:0 13px;background:#fff;color:#0b1220;
+  font:700 16.5px 'DM Sans',sans-serif;outline:none;transition:.2s;
+}
+.field::placeholder{color:#64748b;font-weight:500;font-size:14.5px}
+/* Hide up/down spinner arrows on editable jar price, discount, and delivery charge */
+input[type="number"].price-edit,
+input[type="number"].discount,
+input[type="number"].charge-edit{
+  -moz-appearance:textfield;
+  appearance:textfield;
+}
+input[type="number"].price-edit::-webkit-outer-spin-button,
+input[type="number"].price-edit::-webkit-inner-spin-button,
+input[type="number"].discount::-webkit-outer-spin-button,
+input[type="number"].discount::-webkit-inner-spin-button,
+input[type="number"].charge-edit::-webkit-outer-spin-button,
+input[type="number"].charge-edit::-webkit-inner-spin-button{
+  -webkit-appearance:none;
+  margin:0;
+}
 .field:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
 .address-grid{display:grid;grid-template-columns:1fr 86px 114px;gap:9px;align-items:end}
 #savedAddress{margin-bottom:6px}
@@ -253,6 +274,16 @@ a{text-decoration:none}
 }
 .submit-order:hover{transform:translateY(-2px)}
 .submit-order:disabled{opacity:.55;cursor:wait;transform:none}
+.bill-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.bill-btn{
+  height:44px;border:1.5px solid #bfd2ff;border-radius:12px;
+  background:#e8f0ff;color:#173db8;font:800 14px 'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .2s ease;
+}
+.bill-btn:hover{background:#d7e5ff;transform:translateY(-1px)}
+.bill-btn.pdf{background:linear-gradient(135deg,#2554e8,#4b7bff);border-color:transparent;color:#fff;box-shadow:var(--shadow-btn-blue)}
+.bill-btn:disabled{opacity:.55;cursor:wait;transform:none}
 
 /* ===== RIGHT CATALOGUE PANEL ===== */
 .catalog-panel{display:flex;flex-direction:column;overflow:hidden}
@@ -435,8 +466,8 @@ a{text-decoration:none}
 
         <div class="summary">
           <div class="sumrow"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
-          <div class="sumrow"><label for="deliveryCharge">Delivery charge (editable)</label><input class="charge-edit" id="deliveryCharge" type="number" min="0" step="0.01" value="0" aria-label="Delivery charge"></div>
-          <div class="sumrow"><span>Discount (₹)</span><input class="discount" id="discount" type="number" min="0" step="0.01" value="0"></div>
+          <div class="sumrow"><label for="deliveryCharge">Delivery charge (editable)</label><input class="charge-edit" id="deliveryCharge" type="number" inputmode="decimal" min="0" step="0.01" value="0" aria-label="Delivery charge"></div>
+          <div class="sumrow"><span>Discount (₹)</span><input class="discount" id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
           <div class="sumrow"><span>Collect now</span><strong id="collectNow">Full amount (Cash)</strong></div>
           <div class="sumrow total"><span>Estimated total</span><strong id="total">₹0.00</strong></div>
         </div>
@@ -445,6 +476,10 @@ a{text-decoration:none}
           <button type="button" class="paybtn cash selected" id="cashBtn">CASH</button>
           <button type="button" class="paybtn credit" id="creditBtn">CREDIT</button>
           <button type="button" class="submit-order" id="placeOrder">PLACE ORDER</button>
+          <div class="bill-actions">
+            <button type="button" class="bill-btn pdf" id="downloadPdfBtn">⬇ Download PDF Bill</button>
+            <button type="button" class="bill-btn" id="printBillBtn">⎙ Print Bill</button>
+          </div>
         </div>
 
         <div class="muted" style="font-size:12px">Final delivery charge and customer-specific prices are recalculated securely by the database when the order is saved. Payment collection can be recorded from the Accounts workflow.</div>
@@ -472,11 +507,12 @@ a{text-decoration:none}
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
 const SUPABASE_KEY="sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let products=[],cart=[],category='all',busy=false,profile=null,chosenPayment='cash',customerMatches=[],selectedCustomer=null,deliveryChargeValue=0,deliveryManuallyEdited=false;
+let products=[],cart=[],category='all',busy=false,profile=null,chosenPayment='cash',customerMatches=[],selectedCustomer=null,deliveryChargeValue=0,deliveryManuallyEdited=false,lastOrderInfo=null,aquanicLogoSvgCache=null;
 const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),4200)}
@@ -537,7 +573,7 @@ function renderCart(){
   $('cartCount').textContent=count+' units · '+cart.length+' products';
   $('cartItems').innerHTML=cart.length?cart.map(x=>
     '<div class="cart-row">'+
-      '<div><strong>'+esc(x.product_name)+'</strong><div class="cart-price-line"><small>Unit price ₹</small><input class="price-edit" type="number" min="0" step="0.01" value="'+Number(x.unit_price).toFixed(2)+'" data-price-id="'+x.product_id+'" aria-label="Unit price for '+esc(x.product_name)+'"><small>× '+x.quantity+' = <b>'+money(x.unit_price*x.quantity)+'</b></small></div></div>'+
+      '<div><strong>'+esc(x.product_name)+'</strong><div class="cart-price-line"><small>Unit price ₹</small><input class="price-edit" type="number" inputmode="decimal" min="0" step="0.01" value="'+Number(x.unit_price).toFixed(2)+'" data-price-id="'+x.product_id+'" aria-label="Unit price for '+esc(x.product_name)+'"><small>× '+x.quantity+' = <b>'+money(x.unit_price*x.quantity)+'</b></small></div></div>'+
       '<div class="line-controls"><button type="button" class="qtybtn" data-change="-1" data-id="'+x.product_id+'">−</button><span class="qty">'+x.quantity+'</span><button type="button" class="qtybtn" data-change="1" data-id="'+x.product_id+'">+</button><button type="button" class="remove" data-remove="'+x.product_id+'">×</button></div>'+
     '</div>'
   ).join(''):'<div class="empty">Add products from the catalogue to begin</div>';
@@ -577,11 +613,160 @@ async function updateDeliveryTotal(){
   }
 }
 
-function openAquanicBill(win,info){
-  if(!win||win.closed)return;
-  const itemRows=info.items.map(x=>'<tr><td>'+esc(x.product_name)+'</td><td class="right">'+x.quantity+'</td><td class="right">'+money(x.unit_price)+'</td><td class="right">'+money(x.unit_price*x.quantity)+'</td></tr>').join('');
-  const html='<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Bill #'+info.orderId+'</title><style>*{box-sizing:border-box}body{font:14px Arial,sans-serif;color:#222;margin:0;background:#f3f4f7}.sheet{max-width:780px;margin:24px auto;background:#fff;padding:34px 40px;box-shadow:0 4px 25px #0001}.head{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #4a0758;padding-bottom:18px}.logo{width:210px;height:70px;object-fit:contain;object-position:left center}.meta{text-align:right;font-size:12px;line-height:1.7}.tag{font-size:20px;font-weight:800;color:#3c0849;letter-spacing:1px}.customer{display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:20px 0}.customer b{display:block;margin-bottom:7px;color:#3c0849}.muted{color:#697386;font-size:12px;line-height:1.6}table{width:100%;border-collapse:collapse;margin:14px 0}th{background:#f3eff5;color:#4a0758;text-align:left;font-size:11px;text-transform:uppercase;padding:11px 9px}td{padding:12px 9px;border-bottom:1px solid #e9e9ed;font-size:13px}.right{text-align:right}.totals{width:300px;margin:16px 0 0 auto}.totals td{padding:7px 8px;border:0}.grand td{border-top:2px solid #4a0758;font-size:17px;font-weight:800;color:#3c0849;padding-top:12px}.footer{border-top:1px solid #ddd;margin-top:28px;padding-top:14px;text-align:center;font-size:11px;color:#657084;line-height:1.7}.actions{text-align:center;margin:18px}.actions button{background:#4a0758;color:white;border:0;border-radius:7px;padding:11px 22px;font-weight:700;cursor:pointer}@media print{@page{size:A4;margin:14mm}body{background:white}.sheet{margin:0;max-width:none;padding:0;box-shadow:none}.actions{display:none!important}.head,.customer,table,.totals,.footer{break-inside:avoid}}@media(max-width:600px){.sheet{margin:0;padding:20px}.logo{width:150px}.customer{grid-template-columns:1fr}}</style></head><body><div class="sheet"><div class="head"><img class="logo" src="https://nitupatil.github.io/Fieldfloepro/assets/aquanic-logo.svg" alt="Aquanic"><div class="meta"><div class="tag">TAX / SALES BILL</div><b>Bill No: AQ-'+info.orderId+'</b><br>Date: '+info.date+'<br>Payment: '+(info.received>0?'Cash':'Credit')+'</div></div><div class="customer"><div><b>Bill To</b>'+esc(info.name)+'<br>'+esc(info.mobile)+'<br><span class="muted">'+esc(info.address)+'<br>Floor: '+info.floor+' · Lift: '+(info.lift?'Available':'Not available')+'</span></div><div><b>Business</b>Aquanic<br><span class="muted">Freshness in Every Drop.<br>Thank you for choosing Aquanic.</span></div></div><table><thead><tr><th>Product</th><th class="right">Qty</th><th class="right">Rate</th><th class="right">Amount</th></tr></thead><tbody>'+itemRows+'</tbody></table><table class="totals"><tr><td>Subtotal</td><td class="right">'+money(info.subtotal)+'</td></tr><tr><td>Delivery charge</td><td class="right">'+money(info.delivery)+'</td></tr><tr><td>Discount</td><td class="right">− '+money(info.discount)+'</td></tr><tr class="grand"><td>Grand Total</td><td class="right">'+money(info.total)+'</td></tr><tr><td>Received</td><td class="right">'+money(info.received)+'</td></tr><tr><td>Balance Due</td><td class="right">'+money(Math.max(0,info.total-info.received))+'</td></tr></table><div class="footer">Aquanic · Freshness in Every Drop.<br>Thank you for your order. Please retain this bill for your records.</div></div><div class="actions"><button onclick="window.print()">Print / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),450)<\/script></body></html>';
-  win.document.open();win.document.write(html);win.document.close();
+const AQUANIC_LOGO_URLS=[
+  'https://raw.githubusercontent.com/nitupatil/Fieldfloepro/main/assets/aquanic-logo.svg',
+  'assets/aquanic-logo.svg',
+  'https://nitupatil.github.io/Fieldfloepro/assets/aquanic-logo.svg'
+];
+
+async function getAquanicLogoMarkup(){
+  if(aquanicLogoSvgCache)return aquanicLogoSvgCache;
+  for(const url of AQUANIC_LOGO_URLS){
+    try{
+      const res=await fetch(url,{mode:'cors'});
+      if(res.ok){
+        const text=await res.text();
+        if(text.includes('<svg')){
+          aquanicLogoSvgCache=text.replace(/<svg\b/i,'<svg style="width:190px;height:62px;display:block"');
+          return aquanicLogoSvgCache;
+        }
+      }
+    }catch(_){}
+  }
+  return '<img src="https://raw.githubusercontent.com/nitupatil/Fieldfloepro/main/assets/aquanic-logo.svg" crossorigin="anonymous" alt="Aquanic" style="width:190px;height:62px;object-fit:contain;object-position:left center">';
+}
+
+function buildBillMarkup(info,logoMarkup){
+  const itemRows=info.items.map((x,i)=>
+    '<tr>'+
+      '<td style="padding:10px 9px;border:1px solid #cbd5e1;text-align:center;color:#334155">'+(i+1)+'</td>'+
+      '<td style="padding:10px 9px;border:1px solid #cbd5e1;font-weight:700;color:#0b1220">'+esc(x.product_name)+'</td>'+
+      '<td style="padding:10px 9px;border:1px solid #cbd5e1;text-align:right;font-weight:700;color:#0b1220">'+x.quantity+'</td>'+
+      '<td style="padding:10px 9px;border:1px solid #cbd5e1;text-align:right;color:#1e293b">'+money(x.unit_price)+'</td>'+
+      '<td style="padding:10px 9px;border:1px solid #cbd5e1;text-align:right;font-weight:800;color:#0b1220">'+money(x.unit_price*x.quantity)+'</td>'+
+    '</tr>'
+  ).join('');
+  const balance=Math.max(0,info.total-info.received);
+  return '<div style="font-family:Arial,Helvetica,sans-serif;color:#0b1220;background:#ffffff;padding:28px 32px;width:740px;max-width:100%;margin:0 auto;box-sizing:border-box">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2554e8;padding-bottom:16px;margin-bottom:18px;gap:16px">'+
+      '<div style="min-width:160px">'+logoMarkup+'</div>'+
+      '<div style="text-align:right;font-size:12.5px;line-height:1.65;color:#1e293b">'+
+        '<div style="font-size:20px;font-weight:800;color:#173db8;letter-spacing:.8px;margin-bottom:2px">TAX / SALES BILL</div>'+
+        '<div><b>Bill No:</b> AQ-'+esc(info.orderId)+'</div>'+
+        '<div><b>Date:</b> '+esc(info.date)+'</div>'+
+        '<div><b>Payment Mode:</b> '+(info.received>0?'Cash (Paid)':'Credit (Pending)')+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:18px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px">'+
+      '<div>'+
+        '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#173db8;margin-bottom:5px">Bill To</div>'+
+        '<div style="font-size:15px;font-weight:800;color:#0b1220">'+esc(info.name)+'</div>'+
+        '<div style="font-size:13px;font-weight:700;color:#1e293b;margin-top:2px">'+esc(info.mobile)+'</div>'+
+        '<div style="font-size:12.5px;color:#334155;line-height:1.5;margin-top:4px">'+esc(info.address)+'<br>Floor: '+esc(info.floor)+' · Lift: '+(info.lift?'Available':'Not available')+'</div>'+
+      '</div>'+
+      '<div style="text-align:right">'+
+        '<div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.7px;color:#173db8;margin-bottom:5px">From</div>'+
+        '<div style="font-size:15px;font-weight:800;color:#0b1220">Aquanic</div>'+
+        '<div style="font-size:12.5px;color:#334155;line-height:1.55;margin-top:4px">Freshness in Every Drop.<br>Fieldflow Billing &amp; Delivery</div>'+
+      '</div>'+
+    '</div>'+
+    '<table style="width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13px">'+
+      '<thead>'+
+        '<tr style="background:#e8eef8;color:#0b1220">'+
+          '<th style="padding:10px 9px;border:1px solid #94a3b8;text-align:center;width:44px">#</th>'+
+          '<th style="padding:10px 9px;border:1px solid #94a3b8;text-align:left">Product</th>'+
+          '<th style="padding:10px 9px;border:1px solid #94a3b8;text-align:right;width:72px">Qty</th>'+
+          '<th style="padding:10px 9px;border:1px solid #94a3b8;text-align:right;width:110px">Rate</th>'+
+          '<th style="padding:10px 9px;border:1px solid #94a3b8;text-align:right;width:120px">Amount</th>'+
+        '</tr>'+
+      '</thead>'+
+      '<tbody>'+itemRows+'</tbody>'+
+    '</table>'+
+    '<table style="width:310px;margin:8px 0 0 auto;border-collapse:collapse;font-size:13.5px">'+
+      '<tr><td style="padding:6px 8px;color:#334155;font-weight:700">Subtotal</td><td style="padding:6px 8px;text-align:right;font-weight:700;color:#0b1220">'+money(info.subtotal)+'</td></tr>'+
+      '<tr><td style="padding:6px 8px;color:#334155;font-weight:700">Delivery charge</td><td style="padding:6px 8px;text-align:right;font-weight:700;color:#0b1220">'+money(info.delivery)+'</td></tr>'+
+      '<tr><td style="padding:6px 8px;color:#334155;font-weight:700">Discount</td><td style="padding:6px 8px;text-align:right;font-weight:700;color:#047857">− '+money(info.discount)+'</td></tr>'+
+      '<tr><td style="padding:10px 8px;border-top:2px solid #2554e8;font-size:17px;font-weight:800;color:#173db8">Grand Total</td><td style="padding:10px 8px;border-top:2px solid #2554e8;text-align:right;font-size:17px;font-weight:800;color:#173db8">'+money(info.total)+'</td></tr>'+
+      '<tr><td style="padding:6px 8px;color:#334155;font-weight:700">Amount Received</td><td style="padding:6px 8px;text-align:right;font-weight:700;color:#047857">'+money(info.received)+'</td></tr>'+
+      '<tr><td style="padding:6px 8px;color:#334155;font-weight:700">Balance Due</td><td style="padding:6px 8px;text-align:right;font-weight:800;color:'+(balance>0?'#b91c1c':'#047857')+'">'+money(balance)+'</td></tr>'+
+    '</table>'+
+    '<div style="border-top:1px solid #cbd5e1;margin-top:26px;padding-top:12px;text-align:center;font-size:11.5px;color:#475569;line-height:1.6">'+
+      '<b>Aquanic · Freshness in Every Drop.</b><br>Thank you for your order. Please retain this bill for your records.'+
+    '</div>'+
+  '</div>';
+}
+
+function getCurrentDraftBillInfo(){
+  if(cart.length){
+    const sub=cart.reduce((s,x)=>s+x.unit_price*x.quantity,0);
+    const del=Math.max(0,Number($('deliveryCharge').value||0));
+    const disc=Math.max(0,Number($('discount').value||0));
+    const total=Math.max(0,sub+del-disc);
+    const received=chosenPayment==='cash'?total:0;
+    return {
+      orderId:'DRAFT',
+      date:new Date().toLocaleDateString('en-IN'),
+      name:$('customerName').value.trim()||'Walk-in Customer',
+      mobile:$('mobile').value.replace(/\D/g,'')||'—',
+      address:$('address').value.trim()||'Counter / Direct Sale',
+      floor:Number($('floor').value||0),
+      lift:$('lift').value==='true',
+      items:cart.map(x=>({...x})),
+      subtotal:sub,
+      delivery:del,
+      discount:disc,
+      total,
+      received
+    };
+  }
+  return lastOrderInfo;
+}
+
+async function downloadAquanicPdf(info){
+  if(!info){toast('Add items to the cart or place an order first.');return}
+  const btn=$('downloadPdfBtn');
+  if(btn){btn.disabled=true;btn.textContent='Generating PDF…'}
+  try{
+    const logoMarkup=await getAquanicLogoMarkup();
+    const html=buildBillMarkup(info,logoMarkup);
+    if(typeof window.html2pdf==='function'){
+      const host=document.createElement('div');
+      host.style.position='fixed';
+      host.style.left='-99999px';
+      host.style.top='0';
+      host.style.width='740px';
+      host.style.background='#ffffff';
+      host.innerHTML=html;
+      document.body.appendChild(host);
+      await window.html2pdf().set({
+        margin:[8,8,8,8],
+        filename:'Aquanic-Bill-AQ-'+info.orderId+'.pdf',
+        image:{type:'jpeg',quality:0.98},
+        html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+        jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+      }).from(host).save();
+      host.remove();
+      toast('PDF bill downloaded: Aquanic-Bill-AQ-'+info.orderId+'.pdf');
+    }else{
+      await openAquanicPrintBill(info);
+    }
+  }catch(err){
+    console.error('PDF generation failed:',err);
+    toast('Opening print dialog as fallback…');
+    await openAquanicPrintBill(info);
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent='⬇ Download PDF Bill'}
+  }
+}
+
+async function openAquanicPrintBill(info){
+  if(!info){toast('Add items to the cart or place an order first.');return}
+  const win=window.open('','_blank');
+  if(!win){toast('Please allow pop-ups to print the bill.');return}
+  const logoMarkup=await getAquanicLogoMarkup();
+  const bodyHtml=buildBillMarkup(info,logoMarkup);
+  const fullHtml='<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Bill #'+esc(info.orderId)+'</title><style>body{margin:0;background:#eef3fb;padding:20px}@media print{@page{size:A4;margin:10mm}body{background:#fff;padding:0}.no-print{display:none!important}}</style></head><body>'+bodyHtml+'<div class="no-print" style="text-align:center;margin:18px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:12px 24px;font:800 14px Arial,sans-serif;cursor:pointer">Print / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>';
+  win.document.open();win.document.write(fullHtml);win.document.close();
 }
 
 async function placeOrder(){
@@ -596,7 +781,6 @@ async function placeOrder(){
   const unpriced=cart.filter(x=>x.unit_price<=0);
   if(unpriced.length){toast('Set selling prices for: '+unpriced.map(x=>x.product_name).join(', ')+' before placing the order.');return}
 
-  const billWindow=window.open('','_blank');
   busy=true;$('placeOrder').disabled=true;$('placeOrder').textContent='SAVING ORDER…';
   try{
     const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,filled_jars_delivered:x.quantity,empty_jars_received:0}));
@@ -617,7 +801,8 @@ async function placeOrder(){
     const {error:payError}=await db.from('orders').update({subtotal:finalSubtotal,delivery_charge:deliveryCharge,discount,total_amount:finalTotal,amount_received:received,payment_status:paymentStatus,payment_mode:chosenPayment==='cash'?'cash':'other',payment_received_by:received>0?profile?.id:null,payment_received_at:received>0?new Date().toISOString():null}).eq('order_id',orderId);
     if(payError)throw payError;
     toast('Order #'+orderId+' saved · Total '+money(finalTotal)+' · '+(received>0?'Cash collected':'Credit / payment pending')+' · Status '+order.order_status);
-    openAquanicBill(billWindow,{orderId,date:new Date().toLocaleDateString('en-IN'),name,mobile,address,floor,lift,items:cart.map(x=>({...x})),subtotal:finalSubtotal,delivery:deliveryCharge,discount,total:finalTotal,received});
+    lastOrderInfo={orderId,date:new Date().toLocaleDateString('en-IN'),name,mobile,address,floor,lift,items:cart.map(x=>({...x})),subtotal:finalSubtotal,delivery:deliveryCharge,discount,total:finalTotal,received};
+    downloadAquanicPdf(lastOrderInfo);
     cart=[];$('discount').value='0';$('notes').value='';deliveryManuallyEdited=false;deliveryChargeValue=0;$('deliveryCharge').value='0';renderCart();
   }catch(e){
     toast(e.message||'Could not save order.');
@@ -720,6 +905,8 @@ $('floor').addEventListener('input',updateDeliveryTotal);
 $('lift').addEventListener('change',updateDeliveryTotal);
 $('clearCart').onclick=()=>{cart=[];renderCart()};
 $('placeOrder').onclick=placeOrder;
+$('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
+$('printBillBtn').onclick=()=>openAquanicPrintBill(getCurrentDraftBillInfo());
 $('cashBtn').onclick=()=>{chosenPayment='cash';$('cashBtn').classList.add('selected');$('creditBtn').classList.remove('selected');$('collectNow').textContent='Full amount (Cash)'};
 $('creditBtn').onclick=()=>{chosenPayment='credit';$('creditBtn').classList.add('selected');$('cashBtn').classList.remove('selected');$('collectNow').textContent='₹0.00 (Credit)'};
 $('refreshBtn').onclick=()=>loadProducts().catch(e=>toast(e.message));
