@@ -76,6 +76,7 @@ async function boot(){
  if(error||!p||!p.is_active){await db.auth.signOut();location.replace('index.html');return}
  if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
  window.__fieldflowRole=p.role;window.__fieldflowUid=session.user.id;
+ if(p.role==='admin'){document.querySelectorAll('.delivery-tab[data-view="refillView"],.delivery-tab[data-view="profileView"]').forEach(x=>x.style.display='none');}
  if(p.role==='delivery_boy'){
   $('workspaceNav').innerHTML='<a class="nav-link active" href="#ordersView" data-go-view="ordersView">🚚　My orders</a><a class="nav-link" href="#posView" data-go-view="posView">＋　Create order</a><a class="nav-link" href="#refillView" data-go-view="refillView">♻　Refill jars</a><a class="nav-link" href="#profileView" data-go-view="profileView">₹　My profile</a>';
   $('userName').textContent=p.full_name||'Delivery partner';
@@ -293,7 +294,7 @@ async function loadDeliveryProfile(){
  const {data:earnedOrders, error:ordersError}=await db.from('orders').select('order_id,delivered_at,delivery_commission_amount,commission_status,commission_paid_at,total_amount,amount_received').eq('assigned_delivery_person',window.__fieldflowUid).eq('order_status','delivered').order('delivered_at',{ascending:false}).limit(100);
  if(ordersError){$('commissionHistory').innerHTML='<div class="order-error">'+esc(ordersError.message)+'</div>'}
  else $('commissionHistory').innerHTML=(earnedOrders||[]).length?'<div class="history-scroll"><table class="history-table"><thead><tr><th>Order</th><th>Delivered</th><th>Order value</th><th>Commission</th><th>Status</th></tr></thead><tbody>'+(earnedOrders||[]).map(x=>'<tr><td>#'+x.order_id+'</td><td>'+dateText(x.delivered_at)+'</td><td>'+money(x.total_amount)+'</td><td>'+money(x.delivery_commission_amount)+'</td><td>'+esc(x.commission_status||'pending')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="finance-empty">No completed deliveries yet.</div>';
- const {data:cashRows,cashError}=await db.from('delivery_staff_cash_ledger').select('entry_date,entry_type,amount,payment_mode,reference,notes').eq('employee_id',window.__fieldflowUid).order('entry_date',{ascending:false}).limit(100);
+ const {data:cashRows,error:cashError}=await db.from('delivery_staff_cash_ledger').select('entry_date,entry_type,amount,payment_mode,reference,notes').eq('employee_id',window.__fieldflowUid).order('entry_date',{ascending:false}).limit(100);
  if(cashError){$('cashHistory').innerHTML='<div class="order-error">'+esc(cashError.message)+'</div>'}
  else $('cashHistory').innerHTML=(cashRows||[]).length?'<div class="history-scroll"><table class="history-table"><thead><tr><th>Date</th><th>Type</th><th>Reference / Notes</th><th>Mode</th><th>Amount</th></tr></thead><tbody>'+(cashRows||[]).map(x=>'<tr><td>'+dateText(x.entry_date)+'</td><td>'+esc(x.entry_type.replaceAll('_',' '))+'</td><td>'+esc(x.reference||x.notes||'—')+'</td><td>'+esc(x.payment_mode||'—')+'</td><td>'+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="finance-empty">No cash or refill entries yet.</div>';
 
