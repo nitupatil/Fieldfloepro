@@ -97,7 +97,7 @@
  <div class="finance-list" id="customerSearchResults" style="margin-top:12px"><div class="finance-empty">Search a customer to view their balance.</div></div>
 </div>
 </section>
-<div class="panel"><table><thead><tr><th style="width:9%">Order / Date</th><th style="width:16%">Customer / Contact</th><th style="width:19%">Delivery address</th><th style="width:17%">Items</th><th style="width:10%">Amount</th><th style="width:11%">Status</th><th style="width:18%">Delivery notes</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="empty">Loading your deliveries…</td></tr></tbody></table></div></section></main><div class="toast" id="toast"></div>
+<div class="panel"><table><thead><tr><th style="width:9%">Order / Date</th><th style="width:16%">Customer / Contact</th><th style="width:19%">Delivery address</th><th style="width:17%">Items</th><th style="width:10%">Amount</th><th style="width:11%">Status</th><th style="width:18%">Delivery notes</th></tr></thead><tbody id="ordersBody"><tr><td colspan="7" class="empty">Loading your deliveries…</td></tr></tbody></table></div></section></main><div id="orderActionModal" class="overlay" style="display:none;align-items:center;justify-content:center;padding:16px;z-index:100"><div class="finance-item" style="width:min(100%,460px);box-shadow:0 24px 80px #0b183866"><div class="finance-head"><div><div class="eyebrow">ORDER ACTIONS</div><h2 id="actionOrderTitle">Order</h2><p id="actionOrderDue">Outstanding balance</p></div><button class="btn" onclick="closeOrderActions()">✕</button></div><div class="finance-actions" style="flex-wrap:wrap"><button class="btn" id="startDeliveryAction">Start delivery</button><button class="btn" id="markDeliveredAction">Mark delivered</button></div><label style="display:block;font-size:11px;font-weight:700;color:#718099;margin-top:14px">Collect payment amount (₹)<input id="collectAmount" class="search" type="number" min=".01" step=".01" style="width:100%;margin-top:6px"></label><label style="display:block;font-size:11px;font-weight:700;color:#718099;margin-top:10px">Payment mode<select id="collectMode" class="filter" style="width:100%;margin-top:6px"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label><button class="btn primary" id="saveCollection" style="width:100%;margin-top:12px">Record customer collection</button><div id="orderActionMessage" class="muted" style="margin-top:9px"></div></div></div><div class="toast" id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');const $=id=>document.getElementById(id);let orders=[],currentLocation=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -146,10 +146,44 @@ function render(){
  const filtered=orders.filter(o=>{const c=o.customer,a=o.address,hay=[o.order_id,c.customer_name,c.contact_number,c.whatsapp_number,a.full_address,o.order_description,o.basic_requirements].join(' ').toLowerCase();return (!q||hay.includes(q))&&(!st||o.order_status===st)});
  if(currentLocation)filtered.sort((a,b)=>(distanceKm(a.address,b.address)??Infinity)-(distanceKm(b.address,a.address)??Infinity));
  $('resultCount').textContent=filtered.length+' orders';
- $('mobileOrders').innerHTML=filtered.length?filtered.map(o=>{const c=o.customer,a=o.address,items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join(' · ')||'—',dist=distanceKm(a);const phone=(c.contact_number||c.whatsapp_number||'').replace(/[^0-9+]/g,'');return '<article class="mobile-order"><div class="mobile-order-top"><div><div class="mobile-order-name">'+esc(c.customer_name||'Customer #'+o.customer_id)+'</div><div class="muted">Order #'+o.order_id+' · '+dateText(o.order_date)+'</div></div><span class="status '+esc(o.order_status)+'">'+esc((o.order_status||'').replaceAll('_',' '))+'</span></div><div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'<br><span class="muted">'+(a.floor_number!=null?'Floor '+esc(a.floor_number):'')+(a.lift_available?' · Lift available':'')+'</span></div><div class="muted">'+items+'</div><div class="mobile-order-meta"><div><small>Order amount</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Distance</small><strong class="distance">'+(dist==null?'Location unavailable':dist.toFixed(1)+' km away')+'</strong></div><div><small>Customer mobile</small><strong>'+esc(c.contact_number||'—')+'</strong></div><div><small>Payment status</small><strong>'+esc(o.payment_status||'Pending')+'</strong></div></div><div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a><button class="primary" onclick="toast(\'Delivery actions will be enabled in the next workflow update\')">Open order</button></div></article>'}).join(''):'<div class="empty">No assigned deliveries match these filters.</div>';
+ $('mobileOrders').innerHTML=filtered.length?filtered.map(o=>{const c=o.customer,a=o.address,items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join(' · ')||'—',dist=distanceKm(a);const phone=(c.contact_number||c.whatsapp_number||'').replace(/[^0-9+]/g,'');return '<article class="mobile-order"><div class="mobile-order-top"><div><div class="mobile-order-name">'+esc(c.customer_name||'Customer #'+o.customer_id)+'</div><div class="muted">Order #'+o.order_id+' · '+dateText(o.order_date)+'</div></div><span class="status '+esc(o.order_status)+'">'+esc((o.order_status||'').replaceAll('_',' '))+'</span></div><div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'<br><span class="muted">'+(a.floor_number!=null?'Floor '+esc(a.floor_number):'')+(a.lift_available?' · Lift available':'')+'</span></div><div class="muted">'+items+'</div><div class="mobile-order-meta"><div><small>Order amount</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Distance</small><strong class="distance">'+(dist==null?'Location unavailable':dist.toFixed(1)+' km away')+'</strong></div><div><small>Customer mobile</small><strong>'+esc(c.contact_number||'—')+'</strong></div><div><small>Payment status</small><strong>'+esc(o.payment_status||'Pending')+'</strong></div></div><div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a><button class="primary" onclick="openOrderActions('${o.order_id}')">Actions</button></div></article>'}).join(''):'<div class="empty">No assigned deliveries match these filters.</div>';
  $('ordersBody').innerHTML=filtered.length?filtered.map(o=>{const c=o.customer,a=o.address,items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join('<br>')||'—';return '<tr><td><b>#'+o.order_id+'</b><br><span class="muted">'+dateText(o.order_date)+'</span></td><td><b>'+esc(c.customer_name||'Customer #'+o.customer_id)+'</b><br><span class="muted">'+esc(c.contact_number||'—')+'</span></td><td>'+esc(a.full_address||'Address not available')+'<br><span class="muted">'+(a.floor_number?'Floor '+esc(a.floor_number):'')+(a.lift_available?' · Lift available':'')+'</span></td><td>'+items+'</td><td class="num"><b>'+money(o.total_amount)+'</b></td><td><span class="status '+esc(o.order_status)+'">'+esc((o.order_status||'').replaceAll('_',' '))+'</span></td><td>'+esc([o.order_description,o.basic_requirements,a.delivery_instructions].filter(Boolean).join(' · ')||'—')+'</td></tr>'}).join(''):'<tr><td colspan="7" class="empty">No assigned deliveries match these filters.</td></tr>';
 }
 
+
+let activeActionOrder=null;
+function openOrderActions(id){
+ activeActionOrder=orders.find(x=>String(x.order_id)===String(id));if(!activeActionOrder)return;
+ const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
+ $('actionOrderTitle').textContent='Order #'+id;
+ $('actionOrderDue').textContent='Outstanding: '+money(due)+' · '+(activeActionOrder.customer?.customer_name||'Customer');
+ $('collectAmount').value=due>0?due:'';
+ $('collectAmount').max=due;
+ $('orderActionMessage').textContent='';
+ $('startDeliveryAction').style.display=activeActionOrder.order_status==='assigned'?'inline-flex':'none';
+ $('markDeliveredAction').style.display=['assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none';
+ $('orderActionModal').style.display='flex';
+}
+function closeOrderActions(){$('orderActionModal').style.display='none';activeActionOrder=null}
+$('startDeliveryAction').onclick=async()=>{
+ if(!activeActionOrder)return;const {error}=await db.rpc('start_order_delivery',{p_order_id:activeActionOrder.order_id});
+ if(error){$('orderActionMessage').textContent=error.message;return}
+ toast('Delivery started');closeOrderActions();await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
+};
+$('markDeliveredAction').onclick=async()=>{
+ if(!activeActionOrder)return;const {error}=await db.rpc('mark_order_delivered',{p_order_id:activeActionOrder.order_id});
+ if(error){$('orderActionMessage').textContent=error.message;return}
+ toast('Order marked delivered');closeOrderActions();await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));await loadVanMovement();await loadFinance(window.__fieldflowRole||'delivery_boy');
+};
+$('saveCollection').onclick=async()=>{
+ if(!activeActionOrder)return;const amount=Number($('collectAmount').value);
+ const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
+ if(!Number.isFinite(amount)||amount<=0||amount>due){$('orderActionMessage').textContent='Enter an amount within the outstanding balance.';return}
+ const {error}=await db.rpc('record_order_payment',{p_order_id:activeActionOrder.order_id,p_amount:amount,p_payment_mode:$('collectMode').value,p_reference:null,p_notes:'Collected by delivery staff'});
+ if(error){$('orderActionMessage').textContent=error.message;return}
+ toast('Payment recorded and added to your cash ledger');closeOrderActions();
+ await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));await loadFinance(window.__fieldflowRole||'delivery_boy');
+};
 function fmtFinance(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function safePhone(s){return String(s||'').replace(/[^0-9]/g,'')}
 async function loadFinance(role){
