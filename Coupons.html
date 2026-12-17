@@ -1,85 +1,633 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Coupons | Aquanic</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#f2f5fb">
+<title>Coupons | Aquanic Fieldflow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#172d46;--muted:#71839a;--blue:#286fd6;--bg:#f3f6fb;--line:#e4eaf2;--green:#14845c;--red:#bd4c55}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.45 Inter,system-ui,Segoe UI,sans-serif;color:#24374d}.shell{max-width:1380px;margin:auto;padding:22px}.top{display:flex;align-items:center;justify-content:space-between;background:#fff;border-bottom:1px solid var(--line);padding:16px max(22px,calc((100vw - 1380px)/2));margin-bottom:24px}.brand{font-weight:900;color:var(--ink);letter-spacing:.3px}.brand span{color:var(--blue)}a{color:var(--blue);text-decoration:none;font-weight:700}.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px}.eyebrow{font-size:10px;font-weight:850;letter-spacing:1.5px;color:var(--blue);text-transform:uppercase}h1{margin:5px 0 4px;font-size:28px;color:var(--ink)}.sub{margin:0;color:var(--muted)}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}.stat{background:#fff;border:1px solid var(--line);border-radius:13px;padding:15px 17px;box-shadow:0 5px 20px #1a35520a}.stat small{display:block;color:var(--muted);font-size:11px;font-weight:750;text-transform:uppercase;letter-spacing:.6px}.stat strong{display:block;font-size:25px;color:var(--ink);margin-top:4px}.layout{display:block}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 7px 24px #183b5b0a;overflow:hidden}.panel-head{padding:17px 19px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}.panel-head h2{font-size:16px;margin:0;color:var(--ink)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;padding:13px 16px;border-bottom:1px solid var(--line)}input,select{height:39px;border:1px solid #dbe3ed;border-radius:8px;padding:0 10px;font:inherit;color:#25384d;background:#fff;min-width:0}.search{flex:1;min-width:160px}.filter{width:145px}.table-wrap{overflow:auto}table{border-collapse:separate;border-spacing:0;width:100%;min-width:850px}thead th{position:sticky;top:0;background:#f7f9fc;color:#64768c;text-align:left;font-size:10px;letter-spacing:.7px;text-transform:uppercase;padding:12px 14px;border-bottom:1px solid var(--line);white-space:nowrap}tbody td{padding:13px 14px;border-bottom:1px solid #edf1f6;vertical-align:middle;font-size:12px}tbody tr:hover{background:#fafcff}tbody tr:last-child td{border-bottom:0}.code{font-weight:900;color:#173e70;letter-spacing:.6px;font-size:13px}.muted{display:block;color:var(--muted);font-size:11px;margin-top:3px}.badge{display:inline-block;padding:4px 8px;border-radius:20px;font-size:10px;font-weight:850;white-space:nowrap}.active{background:#e9f7f0;color:#147b56}.expired{background:#fff0f0;color:#b64c53}.scheduled{background:#eef4ff;color:#3869b8}.paused{background:#f1f3f6;color:#697789}.btn{height:37px;border:1px solid #dbe4ef;background:#fff;border-radius:8px;padding:0 12px;font-weight:800;color:var(--ink);cursor:pointer}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn:disabled{opacity:.5;cursor:wait}.form{padding:18px;display:grid;gap:12px}.field{display:grid;gap:5px}.field label{font-size:11px;font-weight:800;color:#53677e}.field input,.field select{width:100%}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.hint{font-size:11px;color:var(--muted);line-height:1.5}.empty{text-align:center;padding:35px;color:var(--muted)}.modal{position:fixed;inset:0;background:#14263d88;display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.modal.show{display:flex}.dialog{width:min(480px,100%);background:#fff;border-radius:15px;padding:20px;box-shadow:0 20px 60px #0003;max-height:90vh;overflow:auto}.create-dialog{width:min(680px,100%)}.create-dialog .form{padding:8px 0 0}.dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid var(--line);padding-bottom:13px}.close-x{width:34px;height:34px;border:0;border-radius:9px;background:#f0f3f8;color:#53677e;font-size:21px;cursor:pointer}.floating-add{position:fixed;right:30px;bottom:28px;width:60px;height:60px;border:0;border-radius:50%;background:var(--blue);color:#fff;font-size:34px;line-height:1;box-shadow:0 9px 25px #286fd655;cursor:pointer;z-index:8}.floating-add:hover{transform:translateY(-2px);box-shadow:0 12px 28px #286fd666}.dialog h3{margin:0 0 5px;color:var(--ink)}.dialog p{font-size:12px;color:var(--muted);margin:0 0 15px}.dialog .field{margin:12px 0}.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:17px}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#172d46;color:#fff;border-radius:9px;padding:11px 16px;display:none;z-index:20;max-width:90%}
-@media(max-width:980px){.stats{grid-template-columns:repeat(2,1fr)}}@media(max-width:560px){.shell{padding:13px}.top{padding:14px;margin-bottom:16px}.heading{align-items:flex-start;flex-direction:column}h1{font-size:24px}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.two{grid-template-columns:1fr}.filter{flex:1}}
+:root{
+  --navy:#10192d;
+  --blue:#2e62f7;
+  --blue-dark:#1d4ed8;
+  --orange:#ff6b22;
+  --orange-dark:#e0520d;
+  --ink:#141e33;
+  --muted:#72819b;
+  --line:#e6ecf5;
+  --bg:#f2f5fb;
+  --card:#ffffff;
+  --green:#10b981;
+  --red:#ef4444;
+  --side:264px;
+  --radius:20px;
+  --shadow-3d:0 16px 36px -10px rgba(20,30,51,0.12), 0 4px 12px -2px rgba(20,30,51,0.05), inset 0 1px 0 rgba(255,255,255,0.9);
+  --shadow-btn-orange:0 10px 22px -6px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
+  --shadow-btn-blue:0 10px 22px -6px rgba(46,98,247,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+*{box-sizing:border-box}
+html,body{max-width:100vw;overflow-x:hidden;min-height:100%;font-size:14px}
+body{
+  margin:0;
+  background:radial-gradient(circle at 0% 0%, #e7eefc 0%, var(--bg) 42%, #eef2f9 100%);
+  font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+}
+button,input,select,textarea{font:inherit;max-width:100%}
+button{cursor:pointer}
+a{text-decoration:none}
 
-.ff-sidebar{position:fixed;inset:0 auto 0 0;width:256px;background:linear-gradient(180deg,#14213d,#17294b);color:#fff;padding:22px 15px;display:flex;flex-direction:column;z-index:100;overflow:auto;font-family:'DM Sans',sans-serif}
-.ff-sidebar .brand{display:flex;align-items:center;gap:11px;padding:2px 10px 25px;font:800 17px Manrope;color:#fff}.ff-sidebar .brand span{color:#aebfff;font-weight:500}
-.ff-sidebar .workspace{margin:0 5px 22px;padding:12px;border:1px solid #ffffff22;border-radius:12px;display:flex;gap:10px;align-items:center;color:#fff;font-size:12px}.ff-sidebar .workspace small{display:block;color:#aebbd1;font-size:10px;margin-top:3px}
-.ff-sidebar .nav-label{font-size:9px;letter-spacing:1.5px;color:#9eacc7;font-weight:700;padding:0 12px 10px}
-.ff-sidebar .nav{display:grid;gap:4px}
-.ff-sidebar .ff-nav-link{min-height:43px;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#c5d0e2;display:flex;align-items:center;gap:11px;text-decoration:none;font-size:12px;font-weight:600;line-height:1.25}
-.ff-sidebar .ff-nav-link svg{width:19px;height:19px;flex:none}.ff-sidebar .ff-nav-link:hover{background:#ffffff12;color:#fff}.ff-sidebar .ff-nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff}
-.ff-sidebar .soon{margin-left:auto;font-size:8px;letter-spacing:.6px;color:#c5d0e2;background:#ffffff17;padding:3px 6px;border-radius:10px}
-.ff-menu-toggle{display:none}
-body.ff-has-sidebar{padding-left:256px}
-@media(max-width:820px){body.ff-has-sidebar{padding-left:0}.ff-sidebar{transform:translateX(-100%);transition:transform .2s}.ff-sidebar.open{transform:translateX(0)}.ff-menu-toggle{display:block;position:fixed;z-index:110;top:12px;left:12px;width:40px;height:40px;border:1px solid #dce2ec;border-radius:9px;background:#fff;color:#14213d;font-size:20px}.ff-menu-shade{display:none;position:fixed;inset:0;background:#14213d77;z-index:90}.ff-menu-shade.show{display:block}body.ff-has-sidebar header.top{padding-left:62px!important}}
-body.ff-has-sidebar{font-family:'DM Sans',sans-serif!important;background:#f5f7fc!important;color:#1b2942!important}body.ff-has-sidebar h1,body.ff-has-sidebar h2,body.ff-has-sidebar h3{font-family:Manrope,'DM Sans',sans-serif}body.ff-has-sidebar header.top{background:#fff;border-bottom:1px solid #e7ebf2}</style><style>/* Identical Fieldflow navigation on every admin page */.sidebar .nav,.ff-sidebar .nav{display:grid;gap:4px}.sidebar .nav-link,.ff-sidebar .nav-link{width:100%;height:43px;min-height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:12px;text-align:left;font:600 12px 'DM Sans',sans-serif;line-height:normal;transition:.18s;text-decoration:none}.sidebar .nav-link svg,.ff-sidebar .nav-link svg{width:17px;height:17px;opacity:.9;flex:none}.sidebar .nav-link:hover,.ff-sidebar .nav-link:hover{background:#ffffff0d;color:#fff}.sidebar .nav-link.active,.ff-sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff;box-shadow:0 7px 16px #3158df40}.ff-sidebar .nav-link .soon{display:none}</style><style id="fieldflow-identical-sidebar">.sidebar,.ff-sidebar{position:fixed!important;inset:0 auto 0 0!important;width:256px!important;min-width:256px!important;background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;padding:23px 15px!important;display:flex!important;flex-direction:column!important;z-index:100!important;overflow-y:auto!important}.sidebar .brand,.ff-sidebar .brand{display:flex!important;align-items:center!important;gap:11px!important;padding:2px 10px 27px!important;color:#fff!important;font:800 17px Manrope,sans-serif!important}.sidebar .brand-mark,.ff-sidebar .brand-mark{width:38px!important;height:38px!important;min-width:38px!important;border-radius:12px!important;background:linear-gradient(145deg,#7893ff,#4164ef)!important;display:grid!important;place-items:center!important;color:#fff!important}.sidebar .brand-name,.ff-sidebar .brand-name{font:800 17px Manrope,sans-serif!important;color:#fff!important}.sidebar .brand-name span,.ff-sidebar .brand-name span,.sidebar .brand span,.ff-sidebar .brand span{color:#aebfff!important;font-weight:500!important}.sidebar .workspace,.ff-sidebar .workspace{margin:0 5px 23px!important;padding:12px!important;border:1px solid #ffffff1b!important;background:#ffffff0b!important;border-radius:12px!important;display:flex!important;align-items:center!important;gap:10px!important;color:#fff!important}.sidebar .workspace-icon,.ff-sidebar .workspace-icon{width:30px;height:30px;border-radius:9px;background:#ffffff17;display:grid;place-items:center}.sidebar .workspace-copy,.ff-sidebar .workspace-copy{min-width:0}.sidebar .workspace-copy strong,.ff-sidebar .workspace-copy strong{display:block;font-size:11px;color:#fff}.sidebar .workspace-copy small,.ff-sidebar .workspace-copy small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.sidebar .nav-label,.ff-sidebar .nav-label{font-size:9px!important;letter-spacing:1.5px!important;color:#8493b1!important;font-weight:700!important;padding:0 12px 10px!important}.sidebar .nav,.ff-sidebar .nav{display:grid!important;gap:4px!important}.sidebar .nav-link,.ff-sidebar .nav-link{width:100%!important;height:43px!important;min-height:43px!important;padding:0 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#b5c1d7!important;display:flex!important;align-items:center!important;gap:12px!important;text-align:left!important;font:600 12px 'DM Sans',sans-serif!important;text-decoration:none!important}.sidebar .nav-link svg,.ff-sidebar .nav-link svg{width:17px!important;height:17px!important;flex:none!important}.sidebar .nav-link:hover,.ff-sidebar .nav-link:hover{background:#ffffff0d!important;color:#fff!important}.sidebar .nav-link.active,.ff-sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5)!important;color:#fff!important;box-shadow:0 7px 16px #3158df40!important}.sidebar .sidebar-bottom,.ff-sidebar .sidebar-bottom{margin-top:auto!important}.sidebar .help-card,.ff-sidebar .help-card{margin:12px 5px 15px!important;padding:13px!important;border-radius:12px!important;background:#ffffff0d!important;border:1px solid #ffffff16!important}.sidebar .help-card strong,.ff-sidebar .help-card strong{font-size:11px;color:#fff}.sidebar .help-card p,.ff-sidebar .help-card p{font-size:10px;line-height:1.55;color:#9eacc7;margin:6px 0 10px}.sidebar .profile-mini,.ff-sidebar .profile-mini{border-top:1px solid #ffffff18!important;padding:16px 7px 2px!important;display:flex!important;align-items:center!important;gap:10px!important}.sidebar .avatar,.ff-sidebar .avatar{width:33px!important;height:33px!important;border-radius:50%!important;background:#dce5ff!important;color:#3658d9!important;display:grid!important;place-items:center!important;font-size:11px!important;font-weight:800!important}.sidebar .profile-text,.ff-sidebar .profile-text{min-width:0;flex:1}.sidebar .profile-text strong,.ff-sidebar .profile-text strong{display:block;font-size:11px;color:#fff}.sidebar .profile-text small,.ff-sidebar .profile-text small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.sidebar .logout,.ff-sidebar .logout{border:0!important;background:transparent!important;color:#aebbd1!important;padding:7px!important}@media(max-width:820px){.sidebar.open,.ff-sidebar.open{transform:translateX(0)!important}.sidebar,.ff-sidebar{transform:translateX(-100%)!important;width:260px!important;min-width:260px!important}.sidebar.mobile-open,.ff-sidebar.mobile-open{transform:translateX(0)!important}}</style></head><body class="ff-has-sidebar"><aside class="sidebar ff-sidebar" id="ffSidebar">
+/* ===== SIDEBAR ===== */
+.sidebar,.ff-sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--side);min-width:var(--side);
+  background:rgba(255,255,255,0.96);backdrop-filter:blur(18px);
+  border-right:1px solid var(--line);color:var(--ink);padding:22px 15px;
+  display:flex;flex-direction:column;z-index:150;
+  overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:12px 0 40px rgba(16,25,45,0.06);
+  transition:transform .34s cubic-bezier(.22,1,.36,1);
+}
+.sidebar .brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px;color:var(--ink);font:800 18px Manrope,sans-serif}
+.sidebar .brand-mark{width:40px;height:40px;min-width:40px;border-radius:13px;background:linear-gradient(135deg,var(--orange),#ff9452);display:grid;place-items:center;color:#fff;box-shadow:0 8px 18px -4px rgba(255,107,34,0.45)}
+.sidebar .brand-name{font:800 18px Manrope,sans-serif;color:var(--ink);letter-spacing:.4px}
+.sidebar .brand-name span{color:var(--blue);font-weight:800}
+.sidebar .workspace{
+  margin:0 4px 20px;padding:11px 14px;
+  border:1px solid #e4e9f7;background:linear-gradient(135deg,#fff5ef,#edf2ff);
+  border-radius:14px;display:flex;align-items:center;gap:10px;color:var(--blue);font-size:11px;
+}
+.sidebar .workspace-icon{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--blue),#4b7bff);display:grid;place-items:center;color:#fff;font-weight:800;flex:none}
+.sidebar .workspace-copy{min-width:0}
+.sidebar .workspace-copy strong{display:block;font-size:12px;color:var(--ink)}
+.sidebar .workspace-copy small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.sidebar .nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#93a1b8;font-weight:800;padding:0 12px 10px}
+.sidebar .nav{display:grid;gap:5px}
+.sidebar .nav-link{
+  width:100%;height:46px;min-height:46px;padding:0 14px;border:0;border-radius:14px;
+  background:transparent;color:#52627c;display:flex;align-items:center;gap:12px;
+  text-align:left;font:700 13px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
+  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.sidebar .nav-link svg{width:18px;height:18px;opacity:.9;flex:none}
+.sidebar .nav-link:hover{background:#f0f4fc;color:var(--ink);transform:translateX(4px)}
+.sidebar .nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
+.sidebar .sidebar-bottom{margin-top:auto}
+.sidebar .help-card{margin:12px 4px 14px;padding:14px;border-radius:16px;background:#f5f8fd;border:1px solid var(--line)}
+.sidebar .help-card strong{font-size:12px;color:var(--ink)}
+.sidebar .help-card p{font-size:11px;line-height:1.5;color:var(--muted);margin:5px 0 10px}
+.sidebar .help-card button{border:0;background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;border-radius:10px;padding:8px 11px;font-size:11px;font-weight:800;box-shadow:var(--shadow-btn-orange)}
+.sidebar .profile-mini{border-top:1px solid var(--line);padding:14px 6px 2px;display:flex;align-items:center;gap:10px}
+.sidebar .avatar{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--orange),#ff9452);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800;flex:none}
+.sidebar .profile-text{min-width:0;flex:1}
+.sidebar .profile-text strong{display:block;font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar .profile-text small{display:block;color:var(--muted);font-size:10px;margin-top:2px}
+.sidebar .logout{border:1px solid var(--line);background:#f7f9fd;color:#52627c;padding:8px;border-radius:10px;width:34px;height:34px;display:grid;place-items:center;transition:.2s}
+.sidebar .logout:hover{background:#fee2e2;color:var(--red);border-color:#fecaca}
+
+/* ===== MAIN SHELL & TOPBAR ===== */
+.main-wrap{margin-left:var(--side);min-height:100vh;transition:margin .3s ease}
+.top{
+  height:70px;background:rgba(255,255,255,0.86);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
+  padding:0 28px;position:sticky;top:0;z-index:30;gap:12px;
+}
+.top-left{display:flex;align-items:center;gap:12px}
+.ff-menu-toggle{
+  display:none;border:1px solid var(--line);background:#fff;border-radius:12px;
+  width:42px;height:42px;font-size:19px;align-items:center;justify-content:center;
+  color:var(--ink);box-shadow:0 4px 10px rgba(16,25,45,0.06);
+}
+.top-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.shell{max-width:1600px;margin:auto;padding:24px 28px 80px;animation:fadeSlide .35s ease both}
+
+/* ===== HEADING ===== */
+.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.3px;color:var(--orange);text-transform:uppercase}
+h1{margin:5px 0 4px;font:800 32px/1.12 Manrope,sans-serif;color:var(--ink);letter-spacing:-.4px}
+.sub{margin:0;color:var(--muted);font-size:13.5px}
+
+/* ===== 3D STAT CARDS ===== */
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.stat{
+  background:linear-gradient(180deg,#ffffff 0%,#f9fbff 100%);
+  border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;
+  box-shadow:var(--shadow-3d);
+  transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s ease;
+  animation:cardPop .45s cubic-bezier(.22,1,.36,1) both;
+}
+.stat:hover{transform:translateY(-4px) perspective(900px) rotateX(1deg);box-shadow:0 22px 42px -12px rgba(20,30,51,0.14)}
+.stat small{display:block;color:var(--muted);font-size:12px;font-weight:700}
+.stat strong{display:block;font:800 28px Manrope,sans-serif;color:var(--ink);margin-top:8px;font-variant-numeric:tabular-nums}
+.stat.accent-green strong{color:var(--green)}
+.stat.accent-red strong{color:var(--red)}
+.stat.accent-blue strong{color:var(--blue)}
+
+/* ===== PANEL & TABLE ===== */
+.panel{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow-3d);overflow:hidden;
+}
+.panel-head{
+  padding:18px 22px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.panel-head h2{font:800 20px Manrope,sans-serif;margin:0;color:var(--ink)}
+.toolbar{
+  display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px;
+  border-bottom:1px solid var(--line);background:#fafcff;
+}
+input,select{
+  height:44px;border:1px solid #dfe6f2;border-radius:13px;padding:0 14px;
+  font:600 15px 'DM Sans',sans-serif;color:var(--ink);background:#fff;min-width:0;
+  box-shadow:0 4px 12px rgba(16,25,45,0.03);outline:none;transition:.2s;
+}
+input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(46,98,247,0.12)}
+.search{flex:1;min-width:200px}
+.filter{width:175px}
+.table-wrap{overflow:auto}
+table{border-collapse:separate;border-spacing:0;width:100%;min-width:860px}
+thead th{
+  position:sticky;top:0;z-index:2;background:#f5f8fd;color:#64748b;
+  text-align:left;font-size:10.5px;font-weight:800;letter-spacing:.65px;
+  text-transform:uppercase;padding:14px 16px;border-bottom:1px solid #e5eaf2;white-space:nowrap;
+}
+tbody td{
+  padding:14px 16px;border-bottom:1px solid #edf0f5;vertical-align:middle;
+  font-size:13px;color:#334155;
+}
+tbody tr:hover td{background:#f8faff}
+tbody tr:last-child td{border-bottom:0}
+.code{
+  display:inline-flex;align-items:center;padding:5px 10px;border-radius:10px;
+  background:#eef3ff;border:1px dashed #b9ceff;font:800 13px Manrope,sans-serif;
+  color:var(--blue-dark);letter-spacing:.7px;
+}
+.muted{display:block;color:var(--muted);font-size:11.5px;margin-top:4px;font-weight:500}
+
+/* ===== BADGES ===== */
+.badge{
+  display:inline-flex;align-items:center;gap:5px;padding:5px 11px;
+  border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;
+}
+.badge.active{background:#e7f9f2;color:#059669}
+.badge.expired,.badge.exhausted{background:#fee2e2;color:var(--red)}
+.badge.scheduled{background:#edf2ff;color:var(--blue)}
+.badge.paused{background:#f1f5f9;color:#64748b}
+
+/* ===== 3D BUTTONS ===== */
+.btn{
+  height:42px;border:1px solid var(--line);background:#fff;border-radius:12px;
+  padding:0 15px;font:800 13px 'DM Sans',sans-serif;color:#334155;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  box-shadow:0 4px 12px rgba(16,25,45,0.05);transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(16,25,45,0.1)}
+.btn:active{transform:translateY(1px) scale(.97)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
+  color:#fff;box-shadow:var(--shadow-btn-orange);
+}
+.btn.soft{background:#eef3ff;border-color:#d8e3ff;color:var(--blue)}
+.btn.small{height:36px;padding:0 12px;font-size:12px;border-radius:10px}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* ===== FLOATING 3D CREATE BUTTON ===== */
+.floating-add{
+  position:fixed;right:28px;bottom:26px;width:62px;height:62px;border:0;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;
+  font-size:32px;line-height:1;display:grid;place-items:center;
+  box-shadow:0 14px 30px -6px rgba(255,107,34,0.55), inset 0 2px 0 rgba(255,255,255,0.4);
+  z-index:40;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s;
+}
+.floating-add:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 18px 36px -6px rgba(255,107,34,0.65)}
+.floating-add:active{transform:scale(.95)}
+
+/* ===== MODALS ===== */
+.modal{
+  position:fixed;inset:0;background:rgba(16,25,45,0.58);backdrop-filter:blur(5px);
+  display:none;align-items:center;justify-content:center;padding:14px;z-index:200;overflow-y:auto;
+}
+.modal.show{display:flex}
+.dialog{
+  width:min(480px,100%);background:#fff;border-radius:24px;padding:22px;
+  box-shadow:0 28px 80px rgba(16,25,45,0.4);max-height:90dvh;overflow-y:auto;margin:auto;
+  animation:cardPop .26s cubic-bezier(.22,1,.36,1) both;
+}
+.create-dialog{width:min(660px,100%)}
+.dialog-head{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+  border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:14px;
+}
+.dialog h3{margin:0;font:800 21px Manrope,sans-serif;color:var(--ink)}
+.dialog p{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.close-x{
+  width:36px;height:36px;border:0;border-radius:11px;background:#eef2f8;
+  color:#475569;font-size:20px;display:grid;place-items:center;flex:none;
+}
+.form{display:grid;gap:13px}
+.field{display:grid;gap:5px;min-width:0}
+.field label{font-size:11.5px;font-weight:800;color:#52627c;letter-spacing:.3px}
+.field input,.field select{width:100%;height:46px;font-size:16px;background:#f9fbff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.hint{
+  font-size:12px;color:#7a5820;background:#fff9ec;border:1px solid #f2dfc0;
+  border-radius:12px;padding:10px 13px;margin:2px 0;line-height:1.45;font-weight:600;
+}
+.dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.empty{text-align:center;padding:40px;color:var(--muted);font-weight:600}
+
+/* ===== TOAST & SHADE ===== */
+#toast{
+  position:fixed;bottom:22px;right:22px;background:var(--navy);color:#fff;
+  border-radius:14px;padding:14px 18px;font-size:13px;font-weight:700;
+  display:none;z-index:260;max-width:380px;box-shadow:0 18px 36px rgba(16,25,45,0.35);
+}
+.ff-menu-shade{display:none}
+
+@keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1050px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){
+  .main-wrap{margin-left:0}
+  .sidebar,.ff-sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
+  .sidebar.open,.ff-sidebar.open{transform:translateX(0);box-shadow:24px 0 70px rgba(16,25,45,0.35)}
+  .ff-menu-toggle{display:inline-flex}
+  .ff-menu-shade.show{display:block;position:fixed;inset:0;background:rgba(16,25,45,0.48);backdrop-filter:blur(4px);z-index:170}
+  .top{height:64px;padding:0 14px}
+  .shell{padding:16px 12px 84px}
+  h1{font-size:26px}
+}
+@media(max-width:560px){
+  .heading{align-items:flex-start;flex-direction:column}
+  .stats{gap:10px}
+  .stat{padding:14px}
+  .stat strong{font-size:22px}
+  .two{grid-template-columns:1fr}
+  .filter{width:100%;flex:1}
+  .toolbar{padding:12px}
+  .panel-head{padding:14px 16px}
+  .dialog{padding:18px;border-radius:18px}
+  #toast{left:14px;right:14px;bottom:16px;max-width:none}
+}
+</style>
+</head>
+<body>
+<aside class="sidebar ff-sidebar" id="ffSidebar">
   <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-name">FIELD<span>FLOW</span></div></div>
   <div class="workspace"><div class="workspace-icon">A</div><div class="workspace-copy"><strong>Aquanic</strong><small>Business workspace</small></div></div>
   <div class="nav-label">Workspace</div>
   <nav class="nav" aria-label="Main navigation">
-
-<a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
-<a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
-<a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
-<a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
-<a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
-<a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory & jars</span></a>
-<a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
-<a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
-<a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
-
-<a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
-<a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
-<a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
+    <a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
+    <a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
+    <a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
+    <a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
+    <a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
+    <a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory &amp; jars</span></a>
+    <a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
+    <a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
+    <a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
+    <a class="nav-link active" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
+    <a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
+    <a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
   </nav>
-  <div class="sidebar-bottom"><div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div><div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div></div>
-</aside><button class="ff-menu-toggle" id="ffMenuToggle" aria-label="Open menu">☰</button><div class="ff-menu-shade" id="ffMenuShade"></div>
-<header class="top"><div class="brand">AQUANIC <span>•</span> COUPONS</div><a href="Dashboard.html">← Overview</a></header>
-<main class="shell"><div class="heading"><div><div class="eyebrow">Promotions management</div><h1>Coupons</h1><p class="sub">Create order-wide or product-specific offers and manage their expiry dates.</p></div><a class="btn" href="POS.html" style="display:grid;place-items:center">Open POS</a></div>
-<div class="stats"><div class="stat"><small>Total coupons</small><strong id="totalCount">—</strong></div><div class="stat"><small>Currently active</small><strong id="activeCount">—</strong></div><div class="stat"><small>Expired</small><strong id="expiredCount">—</strong></div><div class="stat"><small>Total redemptions</small><strong id="redeemedCount">—</strong></div></div>
-<div class="layout"><section class="panel"><div class="panel-head"><div><h2>Coupon register</h2><span class="muted">All created coupons in a structured register</span></div><button class="btn" id="refresh">↻ Refresh</button></div>
-<div class="toolbar"><input class="search" id="search" placeholder="Search coupon code or description…"><select class="filter" id="statusFilter"><option value="all">All statuses</option><option value="active">Active</option><option value="scheduled">Scheduled</option><option value="expired">Expired</option><option value="exhausted">Usage limit reached</option></select><select class="filter" id="scopeFilter"><option value="all">All coupon types</option><option value="order">Whole order</option><option value="product">Specific product</option></select></div>
-<div class="table-wrap"><table><thead><tr><th>Coupon code</th><th>Applies to</th><th>Discount</th><th>Minimum order</th><th>Validity</th><th>Usage</th><th>Status</th><th>Action</th></tr></thead><tbody id="couponRows"><tr><td colspan="8" class="empty">Loading coupons…</td></tr></tbody></table></div></section>
-</div><div class="modal" id="createModal"><div class="dialog create-dialog"><div class="dialog-head"><div><h3 style="margin:0;color:var(--ink)">Create coupon</h3><p style="margin:4px 0 0">Enter the offer details below.</p></div><button type="button" class="close-x" id="closeCreate" aria-label="Close">×</button></div><form class="form" id="couponForm">
-<div class="field"><label>COUPON CODE</label><input id="code" maxlength="32" placeholder="e.g. AQUA100" required pattern="[A-Za-z0-9_-]+" style="text-transform:uppercase"></div>
-<div class="field"><label>DESCRIPTION (OPTIONAL)</label><input id="description" maxlength="120" placeholder="Summer customer offer"></div>
-<div class="field"><label>COUPON APPLIES TO</label><select id="scope"><option value="order">Whole order value</option><option value="product">Specific product</option></select></div>
-<div class="field" id="productWrap" style="display:none"><label>SELECT PRODUCT</label><select id="product"><option value="">Choose product</option></select></div>
-<div class="two"><div class="field"><label>DISCOUNT TYPE</label><select id="discountType"><option value="flat">Flat amount (₹)</option><option value="percentage">Percentage (%)</option></select></div><div class="field"><label>DISCOUNT VALUE</label><input id="discountValue" type="number" min="0.01" step="0.01" placeholder="100" required></div></div>
-<div class="field" id="maxWrap" style="display:none"><label>MAXIMUM DISCOUNT (₹)</label><input id="maxDiscount" type="number" min="0.01" step="0.01" placeholder="Optional"></div>
-<div class="field"><label>MINIMUM ORDER VALUE (₹)</label><input id="minimum" type="number" min="0" step="0.01" value="0"></div>
-<div class="field"><label>USAGE LIMIT (OPTIONAL)</label><input id="usageLimit" type="number" min="1" step="1" placeholder="Unlimited"></div>
-<div class="two"><div class="field"><label>STARTS AT</label><input id="startsAt" type="datetime-local" required></div><div class="field"><label>EXPIRES AT</label><input id="expiresAt" type="datetime-local" required></div></div>
-<p class="hint">Coupons cannot be deleted. Once created, only the expiry date can be changed. Use a unique code for every offer.</p>
-<button class="btn primary" id="createBtn" type="submit">＋ Create coupon</button>
-</form></div></div><button class="floating-add" id="openCreate" aria-label="Create coupon" title="Create coupon">+</button></div></main>
-<div class="modal" id="expiryModal"><div class="dialog"><h3>Change coupon expiry</h3><p id="expiryCode"></p><div class="field"><label>NEW EXPIRY DATE & TIME</label><input type="datetime-local" id="newExpiry" required></div><div class="dialog-actions"><button class="btn" id="closeExpiry">Cancel</button><button class="btn primary" id="saveExpiry">Save expiry</button></div></div></div><div id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+  <div class="sidebar-bottom">
+    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div>
+    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
+  </div>
+</aside>
+<div class="ff-menu-shade" id="ffMenuShade"></div>
+
+<div class="main-wrap">
+  <header class="top">
+    <div class="top-left">
+      <button type="button" class="ff-menu-toggle" id="ffMenuToggle" aria-label="Open menu">☰</button>
+    </div>
+    <div class="top-actions">
+      <a class="btn" href="POS.html">Open POS</a>
+      <button type="button" class="btn primary" id="topCreateBtn">＋ Create coupon</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="heading">
+      <div>
+        <div class="eyebrow">Promotions management</div>
+        <h1>Coupons</h1>
+        <p class="sub">Create order-wide or product-specific offers and manage their expiry dates.</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><small>Total coupons</small><strong id="totalCount">—</strong></div>
+      <div class="stat accent-green"><small>Currently active</small><strong id="activeCount">—</strong></div>
+      <div class="stat accent-red"><small>Expired</small><strong id="expiredCount">—</strong></div>
+      <div class="stat accent-blue"><small>Total redemptions</small><strong id="redeemedCount">—</strong></div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Coupon register</h2>
+          <span class="muted">All created coupons in a structured register</span>
+        </div>
+        <button type="button" class="btn" id="refresh">↻ Refresh</button>
+      </div>
+
+      <div class="toolbar">
+        <input class="search" id="search" type="search" placeholder="Search coupon code or description…">
+        <select class="filter" id="statusFilter">
+          <option value="all">All statuses</option>
+          <option value="active">Active</option>
+          <option value="scheduled">Scheduled</option>
+          <option value="expired">Expired</option>
+          <option value="exhausted">Usage limit reached</option>
+        </select>
+        <select class="filter" id="scopeFilter">
+          <option value="all">All coupon types</option>
+          <option value="order">Whole order</option>
+          <option value="product">Specific product</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Coupon code</th>
+              <th>Applies to</th>
+              <th>Discount</th>
+              <th>Minimum order</th>
+              <th>Validity</th>
+              <th>Usage</th>
+              <th>Status</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="couponRows">
+            <tr><td colspan="8" class="empty">Loading coupons…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+</div>
+
+<button type="button" class="floating-add" id="openCreate" aria-label="Create coupon" title="Create coupon">+</button>
+
+<!-- CREATE COUPON MODAL -->
+<div class="modal" id="createModal" role="dialog" aria-modal="true">
+  <div class="dialog create-dialog">
+    <div class="dialog-head">
+      <div>
+        <h3>Create coupon</h3>
+        <p>Enter the offer details below.</p>
+      </div>
+      <button type="button" class="close-x" id="closeCreate" aria-label="Close">×</button>
+    </div>
+    <form class="form" id="couponForm">
+      <div class="field"><label>COUPON CODE</label><input id="code" maxlength="32" placeholder="e.g. AQUA100" required pattern="[A-Za-z0-9_-]+" style="text-transform:uppercase"></div>
+      <div class="field"><label>DESCRIPTION (OPTIONAL)</label><input id="description" maxlength="120" placeholder="Summer customer offer"></div>
+      <div class="field"><label>COUPON APPLIES TO</label><select id="scope"><option value="order">Whole order value</option><option value="product">Specific product</option></select></div>
+      <div class="field" id="productWrap" style="display:none"><label>SELECT PRODUCT</label><select id="product"><option value="">Choose product</option></select></div>
+      <div class="two">
+        <div class="field"><label>DISCOUNT TYPE</label><select id="discountType"><option value="flat">Flat amount (₹)</option><option value="percentage">Percentage (%)</option></select></div>
+        <div class="field"><label>DISCOUNT VALUE</label><input id="discountValue" type="number" min="0.01" step="0.01" placeholder="100" required></div>
+      </div>
+      <div class="field" id="maxWrap" style="display:none"><label>MAXIMUM DISCOUNT (₹)</label><input id="maxDiscount" type="number" min="0.01" step="0.01" placeholder="Optional"></div>
+      <div class="two">
+        <div class="field"><label>MINIMUM ORDER VALUE (₹)</label><input id="minimum" type="number" min="0" step="0.01" value="0"></div>
+        <div class="field"><label>USAGE LIMIT (OPTIONAL)</label><input id="usageLimit" type="number" min="1" step="1" placeholder="Unlimited"></div>
+      </div>
+      <div class="two">
+        <div class="field"><label>STARTS AT</label><input id="startsAt" type="datetime-local" required></div>
+        <div class="field"><label>EXPIRES AT</label><input id="expiresAt" type="datetime-local" required></div>
+      </div>
+      <p class="hint">Coupons cannot be deleted. Once created, only the expiry date can be changed. Use a unique code for every offer.</p>
+      <button class="btn primary" id="createBtn" type="submit" style="height:48px;font-size:15px">＋ Create coupon</button>
+    </form>
+  </div>
+</div>
+
+<!-- CHANGE EXPIRY MODAL -->
+<div class="modal" id="expiryModal" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog-head">
+      <div>
+        <h3>Change coupon expiry</h3>
+        <p id="expiryCode"></p>
+      </div>
+      <button type="button" class="close-x" id="closeExpiryX" aria-label="Close">×</button>
+    </div>
+    <div class="field">
+      <label>NEW EXPIRY DATE &amp; TIME</label>
+      <input type="datetime-local" id="newExpiry" required>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn" id="closeExpiry">Cancel</button>
+      <button type="button" class="btn primary" id="saveExpiry">Save expiry</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77",{auth:{persistSession:true,autoRefreshToken:true}});
-const $=id=>document.getElementById(id);let coupons=[],products=[],editingCoupon=null;
+const $=id=>document.getElementById(id);
+let coupons=[],products=[],editingCoupon=null;
+
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3200)}
 function dt(v){return v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—'}
 function localInputDate(d){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,16)}
-function status(c){const now=Date.now();if(!c.is_active)return ['Paused','paused'];if(c.expires_at&&new Date(c.expires_at).getTime()<now)return ['Expired','expired'];if(c.starts_at&&new Date(c.starts_at).getTime()>now)return ['Scheduled','scheduled'];if(c.usage_limit&&c.used_count>=c.usage_limit)return ['Limit reached','expired'];return ['Active','active']}
-async function boot(){const {data:{session}}=await db.auth.getSession();if(!session){location.replace('index.html');return}const {data:p,error}=await db.from('profiles').select('role,is_active').eq('id',session.user.id).maybeSingle();if(error||!p?.is_active||p.role!=='admin'){location.replace('Dashboard.html');return}
-const {data,error:pe}=await db.from('products').select('product_id,product_name,jar_type').eq('is_active',true).order('display_order');if(pe)throw pe;products=data||[];$('product').innerHTML='<option value="">Choose product</option>'+products.map(x=>'<option value="'+x.product_id+'">'+esc(x.product_name)+' · '+esc(x.jar_type||'')+'</option>').join('');
-const now=new Date();$('startsAt').value=localInputDate(now);const later=new Date(now);later.setDate(later.getDate()+30);$('expiresAt').value=localInputDate(later);await loadCoupons()}
-async function loadCoupons(){const {data,error}=await db.from('coupons').select('coupon_id,coupon_code,description,scope,product_id,discount_type,discount_value,max_discount,minimum_order_value,usage_limit,used_count,starts_at,expires_at,is_active,created_at,products(product_name)').order('created_at',{ascending:false});if(error)throw error;coupons=data||[];render()}
-function render(){const now=Date.now(),active=coupons.filter(c=>status(c)[1]==='active').length,expired=coupons.filter(c=>status(c)[1]==='expired').length;$('totalCount').textContent=coupons.length;$('activeCount').textContent=active;$('expiredCount').textContent=expired;$('redeemedCount').textContent=coupons.reduce((s,c)=>s+Number(c.used_count||0),0);
-const q=$('search').value.toLowerCase(),sf=$('statusFilter').value,scope=$('scopeFilter').value;const rows=coupons.filter(c=>(!q||c.coupon_code.toLowerCase().includes(q)||(c.description||'').toLowerCase().includes(q))&&(sf==='all'||status(c)[1]===sf)&&(scope==='all'||c.scope===scope));
-$('couponRows').innerHTML=rows.length?rows.map(c=>{const st=status(c),disc=c.discount_type==='percentage'?Number(c.discount_value)+'%':'₹'+Number(c.discount_value).toFixed(2);return '<tr><td><span class="code">'+esc(c.coupon_code)+'</span><span class="muted">'+esc(c.description||'—')+'</span></td><td><b>'+(c.scope==='order'?'Whole order':'Product')+'</b><span class="muted">'+esc(c.scope==='product'?(c.products?.product_name||'Product #'+c.product_id):'All eligible items')+'</span></td><td><b>'+disc+'</b>'+(c.max_discount?'<span class="muted">Max ₹'+Number(c.max_discount).toFixed(2)+'</span>':'')+'</td><td>₹'+Number(c.minimum_order_value||0).toFixed(2)+'</td><td>'+dt(c.starts_at)+'<span class="muted">Until '+dt(c.expires_at)+'</span></td><td>'+Number(c.used_count||0)+' / '+(c.usage_limit||'∞')+'</td><td><span class="badge '+st[1]+'">'+st[0]+'</span></td><td><button class="btn small expiry" data-id="'+c.coupon_id+'" '+(!c.is_active?'disabled':'')+'>Change expiry</button></td></tr>'}).join(''):'<tr><td colspan="8" class="empty">No coupons match your filters.</td></tr>';
-document.querySelectorAll('.expiry').forEach(b=>b.onclick=()=>openExpiry(Number(b.dataset.id)))}
-function openExpiry(id){const c=coupons.find(x=>x.coupon_id===id);if(!c)return;editingCoupon=id;$('expiryCode').textContent='Coupon: '+c.coupon_code;$('newExpiry').value=localInputDate(new Date(c.expires_at));$('newExpiry').min=localInputDate(new Date(c.starts_at));$('expiryModal').classList.add('show')}
-$('openCreate').onclick=()=>{$('createModal').classList.add('show')};$('closeCreate').onclick=()=>{$('createModal').classList.remove('show')};$('createModal').addEventListener('click',e=>{if(e.target===$('createModal'))$('createModal').classList.remove('show')});$('closeExpiry').onclick=()=>{$('expiryModal').classList.remove('show');editingCoupon=null};
-$('saveExpiry').onclick=async()=>{const v=$('newExpiry').value,c=coupons.find(x=>x.coupon_id===editingCoupon);if(!c||!v)return;const expiry=new Date(v).toISOString();if(expiry<=c.starts_at){toast('Expiry must be after the start date');return}$('saveExpiry').disabled=true;const {error}=await db.from('coupons').update({expires_at:expiry,updated_at:new Date().toISOString()}).eq('coupon_id',editingCoupon);$('saveExpiry').disabled=false;if(error){toast(error.message);return}$('expiryModal').classList.remove('show');editingCoupon=null;toast('Coupon expiry updated');await loadCoupons()};
+
+function status(c){
+  const now=Date.now();
+  if(!c.is_active)return ['Paused','paused'];
+  if(c.expires_at&&new Date(c.expires_at).getTime()<now)return ['Expired','expired'];
+  if(c.starts_at&&new Date(c.starts_at).getTime()>now)return ['Scheduled','scheduled'];
+  if(c.usage_limit&&c.used_count>=c.usage_limit)return ['Limit reached','exhausted'];
+  return ['Active','active'];
+}
+
+async function boot(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){location.replace('index.html');return}
+  const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+  if(error||!p?.is_active||p.role!=='admin'){location.replace('Dashboard.html');return}
+  if(p.full_name){
+    $('userName').textContent=p.full_name;
+    $('avatar').textContent=p.full_name.trim()[0].toUpperCase();
+  }
+  const {data,error:pe}=await db.from('products').select('product_id,product_name,jar_type').eq('is_active',true).order('display_order');
+  if(pe)throw pe;
+  products=data||[];
+  $('product').innerHTML='<option value="">Choose product</option>'+products.map(x=>'<option value="'+x.product_id+'">'+esc(x.product_name)+' · '+esc(x.jar_type||'')+'</option>').join('');
+  const now=new Date();
+  $('startsAt').value=localInputDate(now);
+  const later=new Date(now);
+  later.setDate(later.getDate()+30);
+  $('expiresAt').value=localInputDate(later);
+  await loadCoupons();
+}
+
+async function loadCoupons(){
+  const {data,error}=await db.from('coupons').select('coupon_id,coupon_code,description,scope,product_id,discount_type,discount_value,max_discount,minimum_order_value,usage_limit,used_count,starts_at,expires_at,is_active,created_at,products(product_name)').order('created_at',{ascending:false});
+  if(error)throw error;
+  coupons=data||[];
+  render();
+}
+
+function render(){
+  const active=coupons.filter(c=>status(c)[1]==='active').length;
+  const expired=coupons.filter(c=>['expired','exhausted'].includes(status(c)[1])).length;
+  $('totalCount').textContent=coupons.length;
+  $('activeCount').textContent=active;
+  $('expiredCount').textContent=expired;
+  $('redeemedCount').textContent=coupons.reduce((s,c)=>s+Number(c.used_count||0),0);
+
+  const q=$('search').value.trim().toLowerCase();
+  const sf=$('statusFilter').value;
+  const scope=$('scopeFilter').value;
+  const rows=coupons.filter(c=>{
+    const stKey=status(c)[1];
+    const matchText=!q||c.coupon_code.toLowerCase().includes(q)||(c.description||'').toLowerCase().includes(q);
+    const matchStatus=sf==='all'||stKey===sf;
+    const matchScope=scope==='all'||c.scope===scope;
+    return matchText&&matchStatus&&matchScope;
+  });
+
+  $('couponRows').innerHTML=rows.length?rows.map(c=>{
+    const st=status(c);
+    const disc=c.discount_type==='percentage'?Number(c.discount_value)+'%':'₹'+Number(c.discount_value).toFixed(2);
+    return '<tr>'+
+      '<td><span class="code">'+esc(c.coupon_code)+'</span><span class="muted">'+esc(c.description||'—')+'</span></td>'+
+      '<td><b>'+(c.scope==='order'?'Whole order':'Product')+'</b><span class="muted">'+esc(c.scope==='product'?(c.products?.product_name||'Product #'+c.product_id):'All eligible items')+'</span></td>'+
+      '<td><b>'+disc+'</b>'+(c.max_discount?'<span class="muted">Max ₹'+Number(c.max_discount).toFixed(2)+'</span>':'')+'</td>'+
+      '<td>₹'+Number(c.minimum_order_value||0).toFixed(2)+'</td>'+
+      '<td>'+dt(c.starts_at)+'<span class="muted">Until '+dt(c.expires_at)+'</span></td>'+
+      '<td><b>'+Number(c.used_count||0)+'</b> / '+(c.usage_limit||'∞')+'</td>'+
+      '<td><span class="badge '+st[1]+'">'+st[0]+'</span></td>'+
+      '<td><button type="button" class="btn soft small expiry" data-id="'+c.coupon_id+'" '+(!c.is_active?'disabled':'')+'>Change expiry</button></td>'+
+      '</tr>';
+  }).join(''):'<tr><td colspan="8" class="empty">No coupons match your filters.</td></tr>';
+}
+
+$('couponRows').addEventListener('click',e=>{
+  const btn=e.target.closest('.expiry');
+  if(btn&&!btn.disabled)openExpiry(Number(btn.dataset.id));
+});
+
+function openExpiry(id){
+  const c=coupons.find(x=>x.coupon_id===id);
+  if(!c)return;
+  editingCoupon=id;
+  $('expiryCode').textContent='Coupon: '+c.coupon_code;
+  $('newExpiry').value=localInputDate(new Date(c.expires_at));
+  $('newExpiry').min=localInputDate(new Date(c.starts_at));
+  $('expiryModal').classList.add('show');
+}
+function closeExpiryModal(){$('expiryModal').classList.remove('show');editingCoupon=null}
+function openCreateModal(){$('createModal').classList.add('show')}
+function closeCreateModal(){$('createModal').classList.remove('show')}
+
+$('openCreate').onclick=openCreateModal;
+$('topCreateBtn').onclick=openCreateModal;
+$('closeCreate').onclick=closeCreateModal;
+$('createModal').addEventListener('click',e=>{if(e.target===$('createModal'))closeCreateModal()});
+$('closeExpiry').onclick=closeExpiryModal;
+$('closeExpiryX').onclick=closeExpiryModal;
+$('expiryModal').addEventListener('click',e=>{if(e.target===$('expiryModal'))closeExpiryModal()});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){closeCreateModal();closeExpiryModal();}
+});
+
+$('saveExpiry').onclick=async()=>{
+  const v=$('newExpiry').value,c=coupons.find(x=>x.coupon_id===editingCoupon);
+  if(!c||!v)return;
+  const expiry=new Date(v).toISOString();
+  if(expiry<=c.starts_at){toast('Expiry must be after the start date');return}
+  $('saveExpiry').disabled=true;
+  const {error}=await db.from('coupons').update({expires_at:expiry,updated_at:new Date().toISOString()}).eq('coupon_id',editingCoupon);
+  $('saveExpiry').disabled=false;
+  if(error){toast(error.message);return}
+  closeExpiryModal();
+  toast('Coupon expiry updated');
+  await loadCoupons();
+};
+
 $('scope').onchange=()=>{$('productWrap').style.display=$('scope').value==='product'?'grid':'none'};
 $('discountType').onchange=()=>{$('maxWrap').style.display=$('discountType').value==='percentage'?'grid':'none'};
-$('couponForm').onsubmit=async e=>{e.preventDefault();const scope=$('scope').value,type=$('discountType').value,value=Number($('discountValue').value),min=Number($('minimum').value||0),start=new Date($('startsAt').value),end=new Date($('expiresAt').value),limit=$('usageLimit').value?Number($('usageLimit').value):null,max=$('maxDiscount').value?Number($('maxDiscount').value):null;
-if(!/^[A-Za-z0-9_-]{3,32}$/.test($('code').value.trim())){toast('Use 3–32 letters, numbers, hyphens or underscores');return}if(scope==='product'&&!$('product').value){toast('Choose a product');return}if(!Number.isFinite(value)||value<=0||min<0||end<=start){toast('Check discount and validity dates');return}if(type==='percentage'&&value>100){toast('Percentage cannot exceed 100');return}if(max!==null&&max<=0){toast('Maximum discount must be positive');return}
-$('createBtn').disabled=true;try{const {data:{user}}=await db.auth.getUser();const payload={coupon_code:$('code').value.trim().toUpperCase(),description:$('description').value.trim()||null,scope,product_id:scope==='product'?Number($('product').value):null,discount_type:type,discount_value:value,max_discount:max,minimum_order_value:min,usage_limit:limit,starts_at:start.toISOString(),expires_at:end.toISOString(),created_by:user.id,is_active:true};const {error}=await db.from('coupons').insert(payload);if(error)throw error;toast('Coupon created successfully');$('createModal').classList.remove('show');$('couponForm').reset();$('scope').value='order';$('productWrap').style.display='none';$('maxWrap').style.display='none';const now=new Date(),later=new Date(now);later.setDate(later.getDate()+30);$('startsAt').value=localInputDate(now);$('expiresAt').value=localInputDate(later);await loadCoupons()}catch(err){toast(err.message||'Could not create coupon')}finally{$('createBtn').disabled=false}};
-$('search').oninput=render;$('statusFilter').onchange=render;$('scopeFilter').onchange=render;$('refresh').onclick=()=>loadCoupons().catch(e=>toast(e.message));boot().catch(e=>toast(e.message));
-</script><script>(()=>{const page=(location.pathname.split('/').pop()||'Dashboard.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));const side=document.getElementById('ffSidebar'),shade=document.getElementById('ffMenuShade'),btn=document.getElementById('ffMenuToggle');if(btn)btn.addEventListener('click',()=>{side.classList.toggle('open');shade.classList.toggle('show')});if(shade)shade.addEventListener('click',()=>{side.classList.remove('open');shade.classList.remove('show')});})();</script></body></html>
+
+$('couponForm').onsubmit=async e=>{
+  e.preventDefault();
+  const scope=$('scope').value,type=$('discountType').value,value=Number($('discountValue').value),min=Number($('minimum').value||0),start=new Date($('startsAt').value),end=new Date($('expiresAt').value),limit=$('usageLimit').value?Number($('usageLimit').value):null,max=$('maxDiscount').value?Number($('maxDiscount').value):null;
+  if(!/^[A-Za-z0-9_-]{3,32}$/.test($('code').value.trim())){toast('Use 3–32 letters, numbers, hyphens or underscores');return}
+  if(scope==='product'&&!$('product').value){toast('Choose a product');return}
+  if(!Number.isFinite(value)||value<=0||min<0||end<=start){toast('Check discount and validity dates');return}
+  if(type==='percentage'&&value>100){toast('Percentage cannot exceed 100');return}
+  if(max!==null&&max<=0){toast('Maximum discount must be positive');return}
+
+  $('createBtn').disabled=true;
+  try{
+    const {data:{user}}=await db.auth.getUser();
+    const payload={
+      coupon_code:$('code').value.trim().toUpperCase(),
+      description:$('description').value.trim()||null,
+      scope,
+      product_id:scope==='product'?Number($('product').value):null,
+      discount_type:type,
+      discount_value:value,
+      max_discount:max,
+      minimum_order_value:min,
+      usage_limit:limit,
+      starts_at:start.toISOString(),
+      expires_at:end.toISOString(),
+      created_by:user.id,
+      is_active:true
+    };
+    const {error}=await db.from('coupons').insert(payload);
+    if(error)throw error;
+    toast('Coupon created successfully');
+    closeCreateModal();
+    $('couponForm').reset();
+    $('scope').value='order';
+    $('productWrap').style.display='none';
+    $('maxWrap').style.display='none';
+    const now=new Date(),later=new Date(now);
+    later.setDate(later.getDate()+30);
+    $('startsAt').value=localInputDate(now);
+    $('expiresAt').value=localInputDate(later);
+    await loadCoupons();
+  }catch(err){
+    toast(err.message||'Could not create coupon');
+  }finally{
+    $('createBtn').disabled=false;
+  }
+};
+
+$('search').oninput=render;
+$('statusFilter').onchange=render;
+$('scopeFilter').onchange=render;
+$('refresh').onclick=()=>loadCoupons().catch(e=>toast(e.message));
+$('helpBtn').onclick=()=>toast('Create order or product coupons and update expiry dates anytime.');
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('index.html')};
+boot().catch(e=>toast(e.message));
+</script>
+<script>
+(()=>{
+  const page=(location.pathname.split('/').pop()||'Coupons.html').toLowerCase();
+  document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));
+  const side=document.getElementById('ffSidebar'),shade=document.getElementById('ffMenuShade'),btn=document.getElementById('ffMenuToggle');
+  if(btn)btn.addEventListener('click',()=>{side.classList.toggle('open');shade.classList.toggle('show')});
+  if(shade)shade.addEventListener('click',()=>{side.classList.remove('open');shade.classList.remove('show')});
+})();
+</script>
+</body>
+</html>
