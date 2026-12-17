@@ -644,7 +644,7 @@ function refreshJarCharges(){
   $('jarDepositRule').textContent=!jarDepositEnabled
     ?'Jar deposits are disabled in Settings.'
     :$('addJarDeposit').checked
-      ?'Calculation: '+depositQuantity+' new jar(s) × '+money(Number($('jarDepositRateInput').value||0))+' = '+money(deposit)+'. Only new jars are counted; existing customer jars are excluded. The rate can be edited for this bill.'
+      ?'Calculation: '+depositQuantity+' new jar(s) × '+money(Number($('jarDepositRateInput').value||0))+' = '+money(deposit)+'. Only new jars are counted; existing customer jars are excluded. The rate can be edited for this bill. On placing the order, this is recorded as deposit due in Accounts → Jar Deposits, separately from sales; record the receipt there when collected.'
       :'Deposit not added. Select the option above to include it in this bill.';
 }
 function renderCart(){
