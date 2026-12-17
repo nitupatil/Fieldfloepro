@@ -136,21 +136,21 @@ a{text-decoration:none}
 
 .content{
   width:100%;max-width:none;margin:0;
-  padding:18px 16px 46px;
+  padding:18px 16px 86px;
   animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
 }
 
 /* ===== WELCOME HEADER ===== */
-.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px;flex-wrap:wrap}
 .eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--orange-dark);margin-bottom:5px}
 .welcome h1{font:800 32px/1.12 Manrope,sans-serif;letter-spacing:-.5px;margin:0;color:var(--ink)}
 .welcome p{font-size:14.5px;color:var(--muted);font-weight:600;margin:6px 0 0}
 
 /* ===== 3D BUTTONS ===== */
 .btn{
-  height:46px;border:1.5px solid var(--line);border-radius:13px;padding:0 18px;
-  background:#fff;color:var(--ink);font:800 14.5px 'DM Sans',sans-serif;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  height:44px;border:1.5px solid var(--line);border-radius:13px;padding:0 16px;
+  background:#fff;color:var(--ink);font:800 14px 'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
   box-shadow:0 4px 12px rgba(11,18,32,0.06);transition:all .2s cubic-bezier(.22,1,.36,1);
 }
 .btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,18,32,0.12)}
@@ -159,9 +159,13 @@ a{text-decoration:none}
   background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
   color:#fff;box-shadow:var(--shadow-btn-orange);
 }
+.btn.soft{background:#e8f0ff;border-color:#bfd2ff;color:var(--blue-dark)}
+.btn.danger-soft{background:#fee2e2;border-color:#fca5a5;color:var(--red)}
+.btn.green-soft{background:#d1fae5;border-color:#6ee7b7;color:var(--green)}
+.btn.small{height:36px;padding:0 12px;font-size:13px;border-radius:10px}
 .btn:disabled{opacity:.55;cursor:wait;transform:none}
 
-/* ===== 3D PANELS ===== */
+/* ===== 3D PANEL & TOOLBAR ===== */
 .panel{
   background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
   box-shadow:var(--shadow-3d);min-width:0;margin-bottom:18px;overflow:hidden;
@@ -173,40 +177,34 @@ a{text-decoration:none}
 }
 .panel-title{font:800 19px Manrope,sans-serif;margin:0;color:var(--ink)}
 .panel-sub{font-size:13.5px;color:var(--muted);font-weight:600;margin-top:3px}
-.panel-body{padding:20px}
 .count-pill{
   background:#fff;border:1.5px solid #cbd5e1;border-radius:999px;
   padding:6px 14px;font:800 13.5px Manrope,sans-serif;color:var(--ink);
 }
+.toolbar{
+  display:flex;gap:10px;padding:12px 16px;border-bottom:1px solid #dce4f0;
+  background:#fff;flex-wrap:wrap;align-items:center;
+}
+.search{
+  height:46px;border:1.5px solid #cbd5e1;border-radius:14px;padding:0 15px;
+  flex:1;min-width:200px;font:700 16px 'DM Sans',sans-serif;color:var(--ink);
+  background:#f8fafc;outline:none;transition:.2s;
+}
+.search::placeholder{color:#475569;font-weight:600}
+.search:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
 
 /* ===== NOTICES ===== */
 .notice{
   display:none;padding:12px 16px;border-radius:14px;
-  font-size:14px;font-weight:700;margin:0 0 16px;line-height:1.5;
+  font-size:14px;font-weight:700;margin:0 0 14px;line-height:1.5;
 }
 .notice.show{display:block}
 .notice.ok{background:#ecfdf5;color:#065f46;border:1.5px solid #6ee7b7}
 .notice.err{background:#fef2f2;color:#991b1b;border:1.5px solid #fca5a5}
 
-/* ===== HIGH-CONTRAST BIG FORM ===== */
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.field{min-width:0}
-.field label{display:block;font-size:13.5px;font-weight:800;color:#0b1220;margin-bottom:7px}
-.field input,.field select{
-  width:100%;height:48px;border:1.5px solid #cbd5e1;border-radius:13px;
-  padding:0 14px;font:700 16px 'DM Sans',sans-serif;color:#0b1220;
-  background:#f8fafc;outline:none;transition:.2s;
-}
-.field input::placeholder{color:#475569;font-weight:600}
-.field input:focus,.field select:focus{
-  border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,84,232,0.14);
-}
-.actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:20px}
-.small{font-size:13px;color:#334155;font-weight:700}
-
 /* ===== HIGH-CONTRAST BIG-FONT TABLE ===== */
 .table-wrap{overflow:auto;width:100%}
-table{width:100%;border-collapse:separate;border-spacing:0;min-width:640px;white-space:nowrap}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:740px;white-space:nowrap}
 th{
   text-align:left;background:#e8eef8;color:#0b1220;
   font:800 12.5px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.5px;
@@ -220,6 +218,7 @@ tbody tr:nth-child(even) td{background:#f8fafc}
 tbody tr:hover td{background:#edf4ff}
 tbody tr:last-child td{border-bottom:0}
 td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
+.sub{display:block;font-size:13px;color:#334155;font-weight:600;margin-top:2px}
 .pill{
   display:inline-flex;align-items:center;
   background:#e0eaff;color:var(--blue-dark);border:1px solid #bfd2ff;
@@ -236,6 +235,7 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
   background:#fee2e2;color:var(--red);border-radius:999px;
   padding:5px 12px;font-size:12.5px;font-weight:800;
 }
+.row-actions{display:flex;gap:8px;align-items:center}
 .empty{text-align:center;padding:34px 12px;color:#334155;font-size:15px;font-weight:700}
 
 /* ===== MOBILE 3D EMPLOYEE CARDS ===== */
@@ -243,12 +243,65 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
 .emp-card{
   background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
   border:1.5px solid #cbd5e1;border-radius:18px;padding:16px;
-  box-shadow:var(--shadow-3d);display:flex;flex-direction:column;gap:10px;
+  box-shadow:var(--shadow-3d);display:flex;flex-direction:column;gap:11px;
 }
 .emp-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.emp-name{font:800 17px Manrope,sans-serif;color:#0b1220;overflow-wrap:anywhere}
-.emp-email{font-size:14px;font-weight:600;color:#334155;overflow-wrap:anywhere}
-.emp-card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding-top:4px;border-top:1px solid #dce4f0}
+.emp-name{font:800 17.5px Manrope,sans-serif;color:#0b1220;overflow-wrap:anywhere}
+.emp-email{font-size:14px;font-weight:600;color:#334155;overflow-wrap:anywhere;margin-top:2px}
+.emp-card-badges{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.emp-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding-top:6px;border-top:1px solid #dce4f0}
+
+/* ===== FLOATING ADD BUTTON ===== */
+.fab{
+  position:fixed;right:22px;bottom:22px;width:60px;height:60px;border:0;border-radius:50%;
+  background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;
+  font-size:32px;line-height:1;display:grid;place-items:center;
+  box-shadow:0 14px 30px -6px rgba(255,107,34,0.55), inset 0 2px 0 rgba(255,255,255,0.4);
+  z-index:45;transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s;
+}
+.fab:hover{transform:translateY(-3px) scale(1.05)}
+.fab:active{transform:scale(.95)}
+
+/* ===== MODALS (CREATE & EDIT POPUPS) ===== */
+.modal{
+  display:none;position:fixed;inset:0;background:rgba(11,18,32,0.62);
+  backdrop-filter:blur(5px);z-index:200;align-items:center;justify-content:center;
+  padding:14px;overflow-y:auto;
+}
+.modal.show{display:flex}
+.dialog{
+  background:#fff;border-radius:24px;width:min(680px,100%);max-height:92dvh;
+  overflow-y:auto;overflow-x:hidden;box-shadow:0 28px 80px rgba(11,18,32,0.42);
+  margin:auto;animation:cardPop .26s cubic-bezier(.22,1,.36,1) both;
+}
+.dialog-head{
+  position:sticky;top:0;background:#fff;padding:18px 22px;border-bottom:1px solid var(--line);
+  display:flex;justify-content:space-between;align-items:center;z-index:5;
+}
+.dialog-head h2{font:800 22px Manrope,sans-serif;margin:0;color:var(--ink)}
+.dialog-head p{font-size:13px;color:var(--muted);font-weight:600;margin:3px 0 0}
+.close{
+  border:0;background:#e2e8f0;color:#0b1220;border-radius:12px;
+  width:38px;height:38px;font-size:22px;font-weight:800;display:grid;place-items:center;flex:none;
+}
+.modal-body{padding:20px 22px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{min-width:0}
+.field label{display:block;font-size:13.5px;font-weight:800;color:#0b1220;margin-bottom:7px}
+.field input,.field select{
+  width:100%;height:48px;border:1.5px solid #cbd5e1;border-radius:13px;
+  padding:0 14px;font:700 16px 'DM Sans',sans-serif;color:#0b1220;
+  background:#f8fafc;outline:none;transition:.2s;
+}
+.field input::placeholder{color:#475569;font-weight:600}
+.field input:focus,.field select:focus{
+  border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,84,232,0.14);
+}
+.modal-foot{
+  display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+  margin-top:20px;padding-top:16px;border-top:1px solid #dce4f0;
+}
+.small{font-size:13px;color:#334155;font-weight:700;margin-top:10px;display:block}
 
 /* ===== TOAST & OVERLAY ===== */
 .toast{
@@ -274,9 +327,9 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
   .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
   .topbar{height:64px;padding:0 12px}
   .crumb{display:none}
-  .content{padding:14px 10px 36px}
+  .content{padding:14px 10px 84px}
 }
-@media(max-width:720px){
+@media(max-width:740px){
   .table-wrap{display:none}
   .mobile-cards{display:flex}
 }
@@ -284,10 +337,12 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
   .welcome{align-items:flex-start;flex-direction:column}
   .welcome h1{font-size:26px}
   .welcome .btn{width:100%}
-  .panel-body{padding:16px}
   .panel-head{padding:14px 16px}
   .grid{grid-template-columns:1fr}
-  .actions .btn{width:100%}
+  .dialog{border-radius:18px}
+  .dialog-head{padding:14px 16px}
+  .modal-body{padding:16px}
+  .modal-foot .btn{flex:1}
   .toast{left:12px;right:12px;bottom:16px}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
@@ -328,6 +383,7 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
     </div>
     <div class="top-actions">
       <button type="button" class="icon-btn" id="refreshBtn" title="Refresh employees" aria-label="Refresh employees"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button>
+      <button type="button" class="btn primary" id="addEmployeeBtn">＋ Add employee</button>
     </div>
   </header>
 
@@ -336,46 +392,22 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
       <div>
         <div class="eyebrow">Team management</div>
         <h1>Employee accounts</h1>
-        <p>Create and manage login access for your Aquanic team.</p>
+        <p>View your team, add new accounts, edit details, or activate / deactivate access.</p>
       </div>
-      <button type="button" class="btn primary" id="addEmployeeBtn">＋ Add employee</button>
-    </section>
-
-    <section class="panel">
-      <div class="panel-head">
-        <div>
-          <h2 class="panel-title">Create an employee account</h2>
-          <div class="panel-sub">Set up secure login credentials and assign a workspace role.</div>
-        </div>
-      </div>
-      <div class="panel-body">
-        <div class="notice" id="createNotice" role="status"></div>
-        <form id="createForm">
-          <div class="grid">
-            <div class="field"><label for="fullName">Employee full name</label><input id="fullName" required maxlength="100" placeholder="Full name"></div>
-            <div class="field"><label for="email">Login email</label><input id="email" type="email" required maxlength="254" placeholder="employee@example.com"></div>
-            <div class="field"><label for="mobile">Mobile number</label><input id="mobile" type="tel" maxlength="20" placeholder="+91 9876543210"></div>
-            <div class="field"><label for="role">Role</label><select id="role"><option value="delivery_boy">Delivery staff</option><option value="admin">Administrator</option></select></div>
-            <div class="field"><label for="tempPassword">Temporary password (minimum 8 characters)</label><input id="tempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Create a temporary password"></div>
-            <div class="field"><label for="confirmTempPassword">Confirm temporary password</label><input id="confirmTempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password"></div>
-          </div>
-          <div class="actions">
-            <button class="btn primary" id="createBtn" type="submit">Create employee account</button>
-            <span class="small">Share credentials with the employee securely. No email is sent.</span>
-          </div>
-        </form>
-      </div>
+      <span class="count-pill" id="employeeCount">Loading…</span>
     </section>
 
     <section class="panel">
       <div class="panel-head">
         <div>
           <h2 class="panel-title">Existing employees</h2>
-          <div class="panel-sub">Employee accounts and current access status.</div>
+          <div class="panel-sub">Click Edit to update name, email, role, or account status.</div>
         </div>
-        <span class="count-pill" id="employeeCount">Loading…</span>
       </div>
-      <div class="notice" id="listNotice" role="status" style="margin:15px 18px 0"></div>
+      <div class="toolbar">
+        <input class="search" id="searchInput" type="search" placeholder="Search employee name, email or role…">
+      </div>
+      <div class="notice" id="listNotice" role="status" style="margin:14px 16px 0"></div>
       <div class="table-wrap">
         <table>
           <thead>
@@ -384,10 +416,11 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
               <th>Login email / ID</th>
               <th>Role</th>
               <th>Account status</th>
+              <th>Actions</th>
             </tr>
           </thead>
           <tbody id="employeeRows">
-            <tr><td colspan="4" class="empty">Loading employees…</td></tr>
+            <tr><td colspan="5" class="empty">Loading employees…</td></tr>
           </tbody>
         </table>
       </div>
@@ -397,6 +430,76 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
     </section>
   </div>
 </main>
+
+<button type="button" class="fab" id="fabAddBtn" title="Add employee" aria-label="Add employee">＋</button>
+
+<!-- ADD EMPLOYEE POPUP MODAL -->
+<div class="modal" id="createModal" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog-head">
+      <div>
+        <h2>Create employee account</h2>
+        <p>Set up secure login credentials and assign a workspace role.</p>
+      </div>
+      <button type="button" class="close" data-close="createModal" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="notice" id="createNotice" role="status"></div>
+      <form id="createForm">
+        <div class="grid">
+          <div class="field"><label for="fullName">Employee full name *</label><input id="fullName" required maxlength="100" placeholder="Full name"></div>
+          <div class="field"><label for="email">Login email *</label><input id="email" type="email" required maxlength="254" placeholder="employee@example.com"></div>
+          <div class="field"><label for="mobile">Mobile number</label><input id="mobile" type="tel" maxlength="20" placeholder="+91 9876543210"></div>
+          <div class="field"><label for="role">Role *</label><select id="role"><option value="delivery_boy">Delivery staff</option><option value="admin">Administrator</option></select></div>
+          <div class="field"><label for="tempPassword">Temporary password (min 8 chars) *</label><input id="tempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Create a temporary password"></div>
+          <div class="field"><label for="confirmTempPassword">Confirm temporary password *</label><input id="confirmTempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password"></div>
+        </div>
+        <span class="small">Share credentials with the employee securely. No email is sent.</span>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close="createModal">Cancel</button>
+          <button class="btn primary" id="createBtn" type="submit">Create employee account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- EDIT EMPLOYEE POPUP MODAL -->
+<div class="modal" id="editModal" role="dialog" aria-modal="true">
+  <div class="dialog">
+    <div class="dialog-head">
+      <div>
+        <h2>Edit employee details</h2>
+        <p id="editSubtitle">Update name, login email, role, or account status.</p>
+      </div>
+      <button type="button" class="close" data-close="editModal" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="notice" id="editNotice" role="status"></div>
+      <form id="editForm">
+        <input type="hidden" id="editId">
+        <div class="grid">
+          <div class="field"><label for="editName">Employee full name *</label><input id="editName" required maxlength="100" placeholder="Full name"></div>
+          <div class="field"><label for="editEmail">Login email *</label><input id="editEmail" type="email" required maxlength="254" placeholder="employee@example.com"></div>
+          <div class="field"><label for="editMobile">Mobile number</label><input id="editMobile" type="tel" maxlength="20" placeholder="+91 9876543210"></div>
+          <div class="field"><label for="editRole">Role *</label><select id="editRole"><option value="delivery_boy">Delivery staff</option><option value="admin">Administrator</option></select></div>
+          <div class="field" style="grid-column:1/-1">
+            <label for="editStatus">Account status *</label>
+            <select id="editStatus">
+              <option value="true">Active (Can log in)</option>
+              <option value="false">Inactive (Access blocked)</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close="editModal">Cancel</button>
+          <button class="btn primary" id="saveEditBtn" type="submit">Save changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -406,14 +509,19 @@ const SUPABASE_URL='https://pldwrbjolcytodqedrqc.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
+let employeesList=[],currentUserId=null;
 
-function toast(message){const n=$('toast');n.textContent=message;n.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.classList.remove('show'),2600)}
+function toast(message){const n=$('toast');n.textContent=message;n.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.classList.remove('show'),3000)}
 function notice(id,msg,type='ok'){const n=$(id);n.textContent=msg;n.className='notice show '+(type==='err'?'err':'ok')}
+function clearNotice(id){const n=$(id);n.textContent='';n.className='notice'}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function openModal(id){$(id).classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
 
 async function requireAdmin(){
   const {data:{session},error:sessionError}=await sb.auth.getSession();
   if(sessionError||!session){location.replace('index.html');return false}
+  currentUserId=session.user.id;
   const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
   if(error||!p||p.role!=='admin'||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return false}
   const name=p.full_name||session.user.email?.split('@')[0]||'Administrator';
@@ -440,57 +548,124 @@ async function invoke(body){
   return data;
 }
 
+function renderEmployees(){
+  const q=($('searchInput').value||'').trim().toLowerCase();
+  const data=employeesList.filter(p=>{
+    const hay=[p.full_name,p.email,p.mobile_number,p.role,p.is_active?'active':'inactive'].join(' ').toLowerCase();
+    return !q||hay.includes(q);
+  });
+  $('employeeCount').textContent=employeesList.length+' account'+(employeesList.length===1?'':'s');
+
+  $('employeeRows').innerHTML=data.map(p=>{
+    const isSelf=p.id===currentUserId;
+    return '<tr>'+
+      '<td><strong>'+esc(p.full_name||'Unnamed employee')+'</strong>'+(p.mobile_number?'<span class="sub">'+esc(p.mobile_number)+'</span>':'')+'</td>'+
+      '<td>'+esc(p.email||p.id)+'</td>'+
+      '<td><span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span></td>'+
+      '<td><span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span></td>'+
+      '<td><div class="row-actions">'+
+        '<button type="button" class="btn soft small" data-edit-emp="'+esc(p.id)+'">✎ Edit</button>'+
+        '<button type="button" class="btn small '+(p.is_active?'danger-soft':'green-soft')+'" data-toggle-emp="'+esc(p.id)+'" '+(isSelf?'disabled title="Cannot deactivate your own account"':'')+'>'+(p.is_active?'Deactivate':'Activate')+'</button>'+
+      '</div></td>'+
+    '</tr>';
+  }).join('')||'<tr><td colspan="5" class="empty">No employee accounts match your search.</td></tr>';
+
+  $('employeeCards').innerHTML=data.map(p=>{
+    const isSelf=p.id===currentUserId;
+    return '<article class="emp-card">'+
+      '<div class="emp-card-top">'+
+        '<div><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+(p.mobile_number?' · '+esc(p.mobile_number):'')+'</div></div>'+
+      '</div>'+
+      '<div class="emp-card-badges">'+
+        '<span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span>'+
+        '<span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span>'+
+      '</div>'+
+      '<div class="emp-card-actions">'+
+        '<button type="button" class="btn soft small" data-edit-emp="'+esc(p.id)+'">✎ Edit</button>'+
+        '<button type="button" class="btn small '+(p.is_active?'danger-soft':'green-soft')+'" data-toggle-emp="'+esc(p.id)+'" '+(isSelf?'disabled':'')+'>'+(p.is_active?'Deactivate':'Activate')+'</button>'+
+      '</div>'+
+    '</article>';
+  }).join('')||'<div class="empty">No employee accounts match your search.</div>';
+}
+
 async function loadEmployees(){
-  $('employeeRows').innerHTML='<tr><td colspan="4" class="empty">Loading employees…</td></tr>';
+  clearNotice('listNotice');
+  $('employeeRows').innerHTML='<tr><td colspan="5" class="empty">Loading employees…</td></tr>';
   $('employeeCards').innerHTML='<div class="empty">Loading employees…</div>';
   try{
     const result=await invoke({action:'list'});
-    const data=result.employees||[];
-    $('employeeCount').textContent=data.length+' account'+(data.length===1?'':'s');
-    $('employeeRows').innerHTML=data.map(p=>
-      '<tr>'+
-        '<td><strong>'+esc(p.full_name||'Unnamed employee')+'</strong></td>'+
-        '<td>'+esc(p.email||p.id)+'</td>'+
-        '<td><span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span></td>'+
-        '<td><span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span></td>'+
-      '</tr>'
-    ).join('')||'<tr><td colspan="4" class="empty">No employee profiles found.</td></tr>';
-
-    $('employeeCards').innerHTML=data.map(p=>
-      '<article class="emp-card">'+
-        '<div class="emp-card-top">'+
-          '<div><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+'</div></div>'+
-        '</div>'+
-        '<div class="emp-card-foot">'+
-          '<span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span>'+
-          '<span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span>'+
-        '</div>'+
-      '</article>'
-    ).join('')||'<div class="empty">No employee profiles found.</div>';
+    employeesList=result.employees||[];
+    renderEmployees();
   }catch(err){
     $('employeeCount').textContent='';
     notice('listNotice',err.message||'Could not load employees.','err');
-    $('employeeRows').innerHTML='<tr><td colspan="4" class="empty">Unable to load employee accounts.</td></tr>';
+    $('employeeRows').innerHTML='<tr><td colspan="5" class="empty">Unable to load employee accounts.</td></tr>';
     $('employeeCards').innerHTML='<div class="empty">Unable to load employee accounts.</div>';
+  }
+}
+
+function openCreateModal(){
+  clearNotice('createNotice');
+  $('createForm').reset();
+  openModal('createModal');
+  setTimeout(()=>$('fullName').focus(),80);
+}
+
+function openEditModal(id){
+  const p=employeesList.find(x=>String(x.id)===String(id));
+  if(!p)return;
+  clearNotice('editNotice');
+  $('editId').value=p.id;
+  $('editName').value=p.full_name||'';
+  $('editEmail').value=p.email||'';
+  $('editMobile').value=p.mobile_number||'';
+  $('editRole').value=p.role||'delivery_boy';
+  $('editStatus').value=String(Boolean(p.is_active));
+  $('editSubtitle').textContent='Updating '+(p.full_name||p.email||'employee');
+  openModal('editModal');
+}
+
+async function updateEmployeeRecord(payload){
+  // Try edge function update first (handles auth email + profile updates); fall back to direct profile update if edge function doesn't support 'update'
+  try{
+    await invoke({
+      action:'update',
+      id:payload.id,
+      employee_id:payload.id,
+      user_id:payload.id,
+      full_name:payload.full_name,
+      email:payload.email,
+      mobile_number:payload.mobile_number,
+      role:payload.role,
+      is_active:payload.is_active
+    });
+    return {via:'function'};
+  }catch(fnErr){
+    const profilePatch={full_name:payload.full_name,role:payload.role,is_active:payload.is_active};
+    const {error}=await sb.from('profiles').update(profilePatch).eq('id',payload.id);
+    if(error)throw new Error(fnErr.message||error.message);
+    return {via:'profile',emailChanged:payload.emailChanged};
   }
 }
 
 $('createForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  clearNotice('createNotice');
   $('createBtn').disabled=true;
   try{
     const password=$('tempPassword').value;
     if(password!==$('confirmTempPassword').value)throw new Error('The passwords do not match.');
     await invoke({
       action:'create',
-      full_name:$('fullName').value,
-      email:$('email').value,
-      mobile_number:$('mobile').value,
+      full_name:$('fullName').value.trim(),
+      email:$('email').value.trim(),
+      mobile_number:$('mobile').value.trim(),
       role:$('role').value,
       temporary_password:password
     });
-    notice('createNotice','Employee account created successfully. The profile was created automatically. No email was sent.');
+    closeModal('createModal');
     $('createForm').reset();
+    toast('Employee account created successfully.');
     await loadEmployees();
   }catch(err){
     notice('createNotice',err.message||'Could not create account.','err');
@@ -498,6 +673,80 @@ $('createForm').addEventListener('submit',async e=>{
     $('createBtn').disabled=false;
   }
 });
+
+$('editForm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  clearNotice('editNotice');
+  const id=$('editId').value;
+  const orig=employeesList.find(x=>String(x.id)===String(id));
+  const newName=$('editName').value.trim();
+  const newEmail=$('editEmail').value.trim();
+  const newMobile=$('editMobile').value.trim();
+  const newRole=$('editRole').value;
+  const newActive=$('editStatus').value==='true';
+  if(id===currentUserId&&!newActive){
+    notice('editNotice','You cannot set your own admin account to inactive.','err');
+    return;
+  }
+  $('saveEditBtn').disabled=true;
+  try{
+    const res=await updateEmployeeRecord({
+      id,
+      full_name:newName,
+      email:newEmail,
+      mobile_number:newMobile,
+      role:newRole,
+      is_active:newActive,
+      emailChanged:orig&&(orig.email||'')!==newEmail
+    });
+    closeModal('editModal');
+    toast(res.via==='profile'&&res.emailChanged
+      ?'Profile & status updated (login email requires edge-function update support).'
+      :'Employee details updated successfully.');
+    await loadEmployees();
+  }catch(err){
+    notice('editNotice',err.message||'Could not update employee details.','err');
+  }finally{
+    $('saveEditBtn').disabled=false;
+  }
+});
+
+document.addEventListener('click',async e=>{
+  const editBtn=e.target.closest('[data-edit-emp]');
+  if(editBtn){openEditModal(editBtn.dataset.editEmp);return}
+
+  const toggleBtn=e.target.closest('[data-toggle-emp]');
+  if(toggleBtn&&!toggleBtn.disabled){
+    const id=toggleBtn.dataset.toggleEmp;
+    const p=employeesList.find(x=>String(x.id)===String(id));
+    if(!p)return;
+    const nextActive=!p.is_active;
+    toggleBtn.disabled=true;
+    try{
+      await updateEmployeeRecord({
+        id:p.id,
+        full_name:p.full_name||'',
+        email:p.email||'',
+        mobile_number:p.mobile_number||'',
+        role:p.role||'delivery_boy',
+        is_active:nextActive,
+        emailChanged:false
+      });
+      toast((p.full_name||'Employee')+' marked '+(nextActive?'Active':'Inactive')+'.');
+      await loadEmployees();
+    }catch(err){
+      toast(err.message||'Could not update status.');
+      toggleBtn.disabled=false;
+    }
+  }
+});
+
+$('searchInput').addEventListener('input',renderEmployees);
+$('addEmployeeBtn').addEventListener('click',openCreateModal);
+$('fabAddBtn').addEventListener('click',openCreateModal);
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
+document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click',e=>{if(e.target===m)closeModal(m.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeModal('createModal');closeModal('editModal')}});
 
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
 const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
@@ -508,8 +757,7 @@ $('menuBtn').addEventListener('click',()=>{
 overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')});
 window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
 $('refreshBtn').addEventListener('click',()=>loadEmployees());
-$('addEmployeeBtn').addEventListener('click',()=>{$('fullName').focus();document.getElementById('createForm').scrollIntoView({behavior:'smooth',block:'center'})});
-$('helpBtn').addEventListener('click',()=>toast('Create employee accounts, assign roles and review account status here.'));
+$('helpBtn').addEventListener('click',()=>toast('Use Add employee to create accounts, or Edit / Deactivate on any row.'));
 (async()=>{if(await requireAdmin())await loadEmployees()})();
 </script>
 <script>
