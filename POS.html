@@ -595,10 +595,10 @@ function change(id,delta){
 }
 
 function filledJarCount(type){return cart.filter(x=>x.jar_type===type).reduce((s,x)=>s+Number(x.quantity||0),0)}
-function emptyJarCount(type){return Math.max(0,Math.floor(Number($('empty'+(type==='20L'?'20':'5')).value||0)))}
+function emptyJarCount(type){return Number($('empty'+(type==='20L'?'20':'5')).value||0)}
 function refreshJarCharges(){
   const details=['20L','5L'].map(type=>{
-    const filled=filledJarCount(type),held=Number(customerJarBalances[type]||0),returned=emptyJarCount(type);
+    const filled=filledJarCount(type),held=Number(customerJarBalances[type]||0),returned=Math.max(0,emptyJarCount(type));
     return {newJars:Math.max(0,filled-Math.max(held,returned))};
   });
   depositQuantity=details.reduce((s,x)=>s+x.newJars,0);
@@ -698,8 +698,9 @@ function buildBillMarkup(info,logoMarkup){
 
 function getCurrentDraftBillInfo(){
   if(!cart.length)return null;
-  const sub=cart.reduce((s,x)=>s+x.unit_price*x.quantity,0),del=Math.max(0,Number($('deliveryCharge').value||0)),disc=Math.max(0,Number($('discount').value||0)),deposit=Math.max(0,Number($('jarDepositCharge').value||0));
-  return {orderId:'QUOTE',date:new Date().toLocaleString('en-IN'),name:$('customerName').value.trim()||'Walk-in Customer',mobile:$('mobile').value.replace(/\D/g,'')||'—',address:$('address').value.trim()||'Counter / Direct Sale',floor:Number($('floor').value||0),lift:$('lift').value==='true',items:cart.map(x=>({...x})),subtotal:sub,delivery:del,deposit,depositQuantity,empty20:emptyJarCount('20L'),empty5:emptyJarCount('5L'),held20:Number(customerJarBalances['20L']||0),held5:Number(customerJarBalances['5L']||0),discount:disc,total:Math.max(0,sub+del+deposit-disc)};
+  const sub=cart.reduce((s,x)=>s+x.unit_price*x.quantity,0),del=Math.max(0,Number($('deliveryCharge').value||0)),disc=Math.max(0,Number($('discount').value||0)),deposit=Math.max(0,Number($('jarDepositCharge').value||0)),empty20=emptyJarCount('20L'),empty5=emptyJarCount('5L');
+  if(!Number.isInteger(empty20)||empty20<0||!Number.isInteger(empty5)||empty5<0){toast('Enter whole-number empty jar quantities.');return null}
+  return {orderId:'QUOTE',date:new Date().toLocaleString('en-IN'),name:$('customerName').value.trim()||'Walk-in Customer',mobile:$('mobile').value.replace(/\D/g,'')||'—',address:$('address').value.trim()||'Counter / Direct Sale',floor:Number($('floor').value||0),lift:$('lift').value==='true',items:cart.map(x=>({...x})),subtotal:sub,delivery:del,deposit,depositQuantity,empty20,empty5,held20:Number(customerJarBalances['20L']||0),held5:Number(customerJarBalances['5L']||0),discount:disc,total:Math.max(0,sub+del+deposit-disc)};
 }
 
 async function downloadAquanicPdf(info){
@@ -752,12 +753,13 @@ async function openAquanicPrintBill(info){
 async function placeOrder(){
   if(busy)return;
   if(!cart.length){toast('Add at least one product.');return}
-  const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=Number($('floor').value||0),lift=$('lift').value==='true',discount=Number($('discount').value||0),deliveryCharge=Math.max(0,Number($('deliveryCharge').value||0)),deposit=Math.max(0,Number($('jarDepositCharge').value||0)),empty20=emptyJarCount('20L'),empty5=emptyJarCount('5L');
+  const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=Number($('floor').value||0),lift=$('lift').value==='true',discount=Number($('discount').value||0),deliveryCharge=Math.max(0,Number($('deliveryCharge').value||0)),depositRaw=Number($('jarDepositCharge').value||0),deposit=Math.max(0,depositRaw),empty20=emptyJarCount('20L'),empty5=emptyJarCount('5L');
   if(name.length<2){toast('Enter customer name.');$('customerName').focus();return}
   if(mobile.length!==10){toast('Enter a valid 10-digit mobile number.');$('mobile').focus();return}
   if(address.length<5){toast('Enter a complete delivery address.');$('address').focus();return}
   if(floor<0||!Number.isFinite(floor)){toast('Enter a valid floor number.');return}
-  if(discount<0||deliveryCharge<0||!Number.isFinite(deliveryCharge)){toast('Enter valid discount and delivery charge.');return}
+  if(discount<0||deliveryCharge<0||!Number.isFinite(deliveryCharge)||depositRaw<0||!Number.isFinite(depositRaw)){toast('Enter valid discount, delivery charge and jar deposit.');return}
+  if(!Number.isInteger(empty20)||empty20<0||!Number.isInteger(empty5)||empty5<0){toast('Enter whole-number empty jar quantities.');return}
   if(!jarBalanceLoaded){toast('Customer jar balance could not be verified. Refresh the customer selection before placing the order.');return}
   const unpriced=cart.filter(x=>x.unit_price<=0);
   if(unpriced.length){toast('Set selling prices for: '+unpriced.map(x=>x.product_name).join(', ')+' before placing the order.');return}
