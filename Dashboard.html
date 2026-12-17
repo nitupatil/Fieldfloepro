@@ -2,38 +2,334 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f5f7fc">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#eef3fb">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <meta name="description" content="Fieldflow business operations dashboard for Aquanic.">
 <title>Overview | Fieldflow ERP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <style>
-:root{--navy:#14213d;--navy2:#1b2d50;--blue:#4268f5;--blue2:#6685ff;--ink:#1b2942;--muted:#8792a6;--line:#e9edf4;--bg:#f5f7fc;--white:#fff;--green:#13a77a;--amber:#d58a25;--red:#d94b5b;--shadow:0 8px 28px rgba(24,39,70,.055);--sidebar:256px}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--bg)}button,select{font:inherit}button{cursor:pointer}.app{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(180deg,#14213d,#17294b);color:#fff;padding:23px 15px;display:flex;flex-direction:column;z-index:30;transition:width .22s ease,transform .22s ease}.brand{display:flex;align-items:center;gap:11px;padding:2px 10px 27px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#7893ff,#4164ef);display:grid;place-items:center;box-shadow:0 7px 18px #4268f54d;flex:none}.brand-mark svg{width:22px;height:22px}.brand-name{font:800 17px Manrope;letter-spacing:.5px;white-space:nowrap}.brand-name span{font-weight:500;color:#aebfff}.workspace{margin:0 5px 23px;padding:12px;border:1px solid #ffffff1b;background:#ffffff0b;border-radius:12px;display:flex;align-items:center;gap:10px}.workspace-icon{width:30px;height:30px;border-radius:9px;background:#ffffff17;display:grid;place-items:center;font-size:13px}.workspace-copy{min-width:0}.workspace-copy strong{display:block;font-size:11px}.workspace-copy small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.nav-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#8493b1;font-weight:700;padding:0 12px 10px}.nav{display:grid;gap:4px}.nav-link{width:100%;height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:12px;text-align:left;font-size:12px;font-weight:600;transition:.18s}.nav-link svg{width:17px;height:17px;opacity:.9;flex:none}.nav-link:hover{background:#ffffff0d;color:#fff}.nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff;box-shadow:0 7px 16px #3158df40}.nav-link .soon{margin-left:auto;font-size:8px;color:#8493b1;border:1px solid #ffffff20;border-radius:5px;padding:3px 5px}.sidebar-bottom{margin-top:auto}.help-card{margin:12px 5px 15px;padding:13px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff16}.help-card strong{font-size:11px}.help-card p{font-size:10px;line-height:1.55;color:#9eacc7;margin:6px 0 10px}.help-card button{border:0;background:#ffffff16;color:#fff;border-radius:7px;padding:7px 9px;font-size:9px;font-weight:700}.profile-mini{border-top:1px solid #ffffff18;padding:16px 7px 2px;display:flex;align-items:center;gap:10px}.avatar{width:33px;height:33px;border-radius:50%;background:#dce5ff;color:#3658d9;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}.profile-text{min-width:0;flex:1}.profile-text strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-text small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.logout{border:0;background:transparent;color:#aebbd1;padding:7px}.logout svg{width:17px;height:17px}.main{margin-left:var(--sidebar);min-height:100vh;transition:margin .22s ease}.topbar{height:76px;background:#ffffffd9;backdrop-filter:blur(14px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;position:sticky;top:0;z-index:20}.top-left,.top-actions{display:flex;align-items:center;gap:14px}.menu-btn{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#64718a;display:grid;place-items:center}.menu-btn svg{width:17px;height:17px}.crumb{font-size:11px;color:#9aa4b5}.crumb strong{color:#35435d;font-weight:700}.top-actions{gap:10px}.date-select{height:37px;border:1px solid var(--line);border-radius:9px;padding:0 30px 0 11px;background:#fff;color:#526078;font-size:10px;outline:none}.icon-btn{height:37px;width:37px;border:1px solid var(--line);border-radius:9px;background:#fff;color:#68758c;display:grid;place-items:center;position:relative}.icon-btn svg{width:16px;height:16px}.content{max-width:1500px;margin:0 auto;padding:30px 34px 45px}.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-bottom:25px}.eyebrow{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--blue);margin-bottom:8px}.welcome h1{font:800 25px Manrope;letter-spacing:-.8px;margin:0;color:#192741}.welcome p{font-size:11px;color:var(--muted);margin:7px 0 0}.welcome-actions{display:flex;gap:9px}.btn{height:38px;border:1px solid var(--line);border-radius:9px;padding:0 13px;background:#fff;color:#53617a;font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:8px}.btn svg{width:14px;height:14px}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 6px 14px #4268f52b}.btn:hover{filter:brightness(.98);transform:translateY(-1px)}.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px}.section-head h2{font:700 13px Manrope;margin:0}.section-head span{font-size:9px;color:#9aa4b5}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:25px}.kpi{background:#fff;border:1px solid var(--line);border-radius:13px;padding:16px 16px 14px;box-shadow:var(--shadow);min-width:0}.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.kpi-label{font-size:10px;color:#7f8ba0;font-weight:600}.kpi-icon{width:31px;height:31px;border-radius:9px;display:grid;place-items:center}.kpi-icon svg{width:15px;height:15px}.ic-blue{background:#edf1ff;color:#4c6df0}.ic-green{background:#e8f8f2;color:#13a77a}.ic-orange{background:#fff4e7;color:#d58a25}.ic-purple{background:#f3edff;color:#8b65d8}.kpi-value{font:800 24px Manrope;letter-spacing:-.8px;margin:12px 0 4px;color:#1b2942}.kpi-foot{font-size:9px;color:#a0aabc}.kpi-foot em{font-style:normal;color:#a0aabc}.kpi-foot .live{color:var(--green);font-weight:700}.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(270px,.9fr);gap:14px;margin-bottom:15px}.panel{background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow);min-width:0}.panel-head{padding:17px 18px 13px;display:flex;justify-content:space-between;align-items:center;gap:12px}.panel-title{font:700 12px Manrope;margin:0}.panel-sub{font-size:9px;color:#9aa4b5;margin-top:4px}.panel-action{border:0;background:transparent;color:var(--blue);font-size:9px;font-weight:700}.chart-empty{height:205px;margin:0 17px 16px;border:1px dashed #e1e7f1;border-radius:10px;background:linear-gradient(180deg,#fbfcff,#fff);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}.empty-icon{width:39px;height:39px;border-radius:12px;background:#f0f3ff;color:#7188ed;display:grid;place-items:center;margin-bottom:10px}.empty-icon svg{width:19px;height:19px}.chart-empty strong{font-size:10px;color:#53617a}.chart-empty p{font-size:9px;color:#9aa4b5;line-height:1.5;max-width:240px;margin:5px 0 0}.status-list{padding:0 18px 16px;display:grid;gap:13px}.status-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.status-name{font-size:10px;color:#627089}.status-value{font-size:10px;color:#9aa4b5;font-weight:700}.status-track{grid-column:1/-1;height:6px;border-radius:10px;background:#f0f2f7;overflow:hidden}.status-track span{display:block;width:0;height:100%;border-radius:10px;background:#9eadd0}.bottom-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(260px,1fr);gap:14px}.table-wrap{overflow:auto;padding:0 17px 12px}table{width:100%;border-collapse:collapse;min-width:480px}th{text-align:left;color:#9aa4b5;font-size:8px;text-transform:uppercase;letter-spacing:.8px;font-weight:700;padding:10px 8px;border-bottom:1px solid #eef1f6}td{font-size:9px;color:#63718a;padding:13px 8px;border-bottom:1px solid #f0f2f6}td strong{font-size:9px;color:#40506b}.table-empty{text-align:center;padding:27px 8px;color:#a0aabc;font-size:10px}.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 16px 16px}.quick{border:1px solid #edf0f6;background:#fff;border-radius:10px;padding:12px;text-align:left;display:flex;align-items:center;gap:10px;color:#56647c;transition:.15s}.quick:hover{border-color:#cbd5ff;background:#fbfcff}.quick-icon{width:30px;height:30px;border-radius:9px;background:#eff2ff;color:#5575ef;display:grid;place-items:center;flex:none}.quick-icon svg{width:15px;height:15px}.quick strong{display:block;font-size:9px}.quick small{display:block;font-size:8px;color:#9aa4b5;margin-top:3px}.notice{display:none;margin:0 0 15px;padding:11px 13px;border:1px solid #f4dfb9;background:#fff9ef;color:#9a671e;border-radius:9px;font-size:10px;line-height:1.5}.notice.show{display:block}.toast{position:fixed;right:22px;bottom:22px;z-index:60;background:#1b2942;color:#fff;padding:12px 15px;border-radius:10px;box-shadow:0 12px 30px #14213d30;font-size:11px;opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateY(0)}.sidebar.collapsed{width:76px}.sidebar.collapsed .brand{padding-left:4px}.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace-copy,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .nav-link .soon,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .workspace{display:none}.sidebar.collapsed .nav-link{justify-content:center;padding:0}.sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}.sidebar.collapsed .logout{display:none}.main.expanded{margin-left:76px}.mobile-overlay{display:none}
-@media(max-width:1120px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:25px 24px}.topbar{padding:0 24px}}
-@media(max-width:820px){.sidebar{transform:translateX(-100%);width:260px}.sidebar.mobile-open{transform:translateX(0)}.sidebar.collapsed{width:260px}.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace-copy,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .nav-link .soon,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .workspace{display:initial}.sidebar.collapsed .brand{padding:2px 10px 27px}.sidebar.collapsed .workspace{display:flex}.sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 12px}.sidebar.collapsed .profile-mini{justify-content:flex-start;padding:16px 7px 2px}.main,.main.expanded{margin-left:0}.mobile-overlay.show{display:block;position:fixed;inset:0;background:#101b3566;z-index:25}.dashboard-grid,.bottom-grid{grid-template-columns:1fr}.topbar{height:66px}.crumb{display:none}}
-@media(max-width:560px){.topbar{padding:0 15px}.content{padding:22px 15px 35px}.welcome{align-items:flex-start;flex-direction:column}.welcome h1{font-size:22px}.welcome-actions{width:100%}.welcome-actions .btn{flex:1;justify-content:center}.kpis{gap:9px}.kpi{padding:13px}.kpi-value{font-size:21px}.kpi-label{font-size:9px}.top-actions{gap:6px}.date-select{max-width:128px;font-size:9px}.icon-btn{width:34px;height:34px}.panel-head{padding:15px}.quick-grid{padding:0 13px 13px}.section-head h2{font-size:12px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+:root{
+  --blue:#2554e8;
+  --blue-dark:#173db8;
+  --orange:#ff6b22;
+  --orange-dark:#d94a07;
+  --navy:#0b1220;
+  --ink:#0b1220;
+  --ink-soft:#1e293b;
+  --muted:#334155;
+  --line:#cbd5e1;
+  --line-soft:#dce4f0;
+  --bg:#eef3fb;
+  --card:#ffffff;
+  --green:#047857;
+  --amber:#b45309;
+  --red:#b91c1c;
+  --purple:#6d28d9;
+  --sidebar:264px;
+  --radius:20px;
+  --shadow-3d:0 16px 36px -10px rgba(11,18,32,0.14), 0 4px 12px -2px rgba(11,18,32,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+  --shadow-btn-orange:0 10px 22px -6px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
+  --shadow-btn-blue:0 10px 22px -6px rgba(37,84,232,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+*{box-sizing:border-box}
+html,body{max-width:100vw;overflow-x:hidden;margin:0;min-height:100%;font-size:15px}
+body{
+  font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at 0% 0%, #e1ebfc 0%, var(--bg) 45%, #e8effa 100%);
+  -webkit-font-smoothing:antialiased;
+}
+button,select,input{font:inherit;max-width:100%}
+button{cursor:pointer}
+a{text-decoration:none}
+.app{min-height:100vh}
 
-/* Fieldflow shared navigation and visual system */
-:root{--ff-navy:#14213d;--ff-blue:#4268f5;--ff-bg:#f5f7fc;--ff-ink:#17243b;--ff-muted:#66748b;--ff-line:#e7ebf2}
-.sidebar{background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;width:256px!important}
-.sidebar .nav{display:grid;gap:4px}
-.sidebar .nav-link{min-height:43px;height:auto;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#c5d0e2;display:flex;align-items:center;gap:11px;text-decoration:none;font:600 12px 'DM Sans',sans-serif;line-height:1.25;text-align:left;width:100%}
-.sidebar .nav-link svg{width:19px;height:19px;flex:none}
-.sidebar .nav-link:hover{background:#ffffff12;color:#fff}
-.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff}
-.sidebar .nav-link .soon{margin-left:auto;font-size:8px;letter-spacing:.6px;color:#c5d0e2;background:#ffffff17;padding:3px 6px;border-radius:10px}
-.sidebar .nav-label{font-size:9px;letter-spacing:1.5px;color:#9eacc7;font-weight:700;padding:0 12px 10px}
-.sidebar .brand{color:#fff}.sidebar .brand span{color:#aebfff}
-.sidebar .workspace{color:#fff;border:1px solid #ffffff22}
-.sidebar .workspace small,.sidebar .profile small{color:#aebbd1}
-.sidebar .bottom{border-top:1px solid #ffffff22}
+/* ===== FROSTED SIDEBAR ===== */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--sidebar);min-width:var(--sidebar);
+  background:rgba(255,255,255,0.97);backdrop-filter:blur(18px);
+  border-right:1px solid var(--line);color:var(--ink);padding:20px 15px;
+  display:flex;flex-direction:column;z-index:150;
+  overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:12px 0 40px rgba(11,18,32,0.07);
+  transition:width .24s ease,transform .34s cubic-bezier(.22,1,.36,1);
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
+.brand-mark{
+  width:40px;height:40px;min-width:40px;border-radius:13px;
+  background:linear-gradient(135deg,var(--orange),#ff9452);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 8px 18px -4px rgba(255,107,34,0.45);flex:none;
+}
+.brand-mark svg{width:22px;height:22px}
+.brand-name{font:800 19px Manrope,sans-serif;color:var(--ink);letter-spacing:.4px;white-space:nowrap}
+.brand-name span{color:var(--blue);font-weight:800}
+.workspace{
+  margin:0 0 18px;padding:11px 14px;
+  border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);
+  border-radius:14px;display:flex;align-items:center;gap:10px;
+}
+.workspace-icon{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),#4b7bff);
+  color:#fff;display:grid;place-items:center;font:800 14px Manrope;flex:none;
+}
+.workspace-copy{min-width:0}
+.workspace-copy strong{display:block;font-size:13px;font-weight:800;color:var(--ink)}
+.workspace-copy small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:1px}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#475569;font-weight:800;padding:0 12px 10px}
+.nav{display:grid;gap:5px}
+.nav-link{
+  width:100%;height:48px;min-height:48px;padding:0 14px;border:0;border-radius:14px;
+  background:transparent;color:#1e293b;display:flex;align-items:center;gap:12px;
+  text-align:left;font:700 14.5px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
+  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.nav-link svg{width:19px;height:19px;flex:none}
+.nav-link:hover{background:#eaf0fc;color:var(--ink);transform:translateX(4px)}
+.nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
+.sidebar-bottom{margin-top:auto}
+.help-card{margin:12px 2px 14px;padding:14px;border-radius:16px;background:#f1f5fb;border:1px solid var(--line)}
+.help-card strong{font-size:13px;color:var(--ink)}
+.help-card p{font-size:12px;line-height:1.45;color:var(--muted);margin:5px 0 10px;font-weight:600}
+.help-card button{border:0;background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow-btn-orange)}
+.profile-mini{border-top:1px solid var(--line);padding:14px 6px 2px;display:flex;align-items:center;gap:10px}
+.avatar{
+  width:40px;height:40px;border-radius:13px;
+  background:linear-gradient(135deg,var(--orange),#ff9452);
+  color:#fff;display:grid;place-items:center;font:800 15px Manrope;
+  box-shadow:0 8px 16px -4px rgba(255,107,34,0.4);flex:none;
+}
+.profile-text{min-width:0;flex:1}
+.profile-text strong{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-text small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin-top:1px}
+.logout{border:1px solid var(--line);background:#f8fafc;color:#1e293b;padding:8px;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;transition:.2s}
+.logout:hover{background:#fee2e2;color:var(--red);border-color:#fca5a5}
+.logout svg{width:17px;height:17px}
+
+/* Desktop collapsed sidebar */
+.sidebar.collapsed{width:78px;min-width:78px;padding:20px 10px}
+.sidebar.collapsed .brand{padding-left:8px;justify-content:center}
+.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:none}
+.sidebar.collapsed .nav-link{justify-content:center;padding:0}
+.sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}
+
+/* ===== MAIN SHELL & TOPBAR (FULL WIDTH) ===== */
+.main{margin-left:var(--sidebar);min-height:100vh;transition:margin .24s ease}
+.main.expanded{margin-left:78px}
+.topbar{
+  height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;position:sticky;top:0;z-index:40;gap:12px;
+}
+.top-left,.top-actions{display:flex;align-items:center;gap:10px}
+.menu-btn{
+  width:44px;height:44px;border:1.5px solid var(--line);border-radius:12px;
+  background:#fff;color:var(--ink);display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(11,18,32,0.06);
+}
+.menu-btn svg{width:20px;height:20px}
+.crumb{font-size:14px;color:var(--muted);font-weight:700}
+.crumb strong{color:var(--ink);font-weight:800}
+.date-select{
+  height:44px;border:1.5px solid #cbd5e1;border-radius:13px;padding:0 14px;
+  background:#fff;color:var(--ink);font-size:14.5px;font-weight:800;outline:none;
+  box-shadow:0 4px 10px rgba(11,18,32,0.05);
+}
+.date-select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
+.icon-btn{
+  height:44px;width:44px;border:1.5px solid #cbd5e1;border-radius:13px;
+  background:#fff;color:var(--ink);display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(11,18,32,0.05);transition:.2s;
+}
+.icon-btn:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
+.icon-btn:disabled{opacity:.55;cursor:wait}
+.icon-btn svg{width:19px;height:19px}
+
+.content{
+  width:100%;max-width:none;margin:0;
+  padding:18px 16px 42px;
+  animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* ===== NOTICE BANNER ===== */
+.notice{
+  display:none;margin:0 0 16px;padding:12px 16px;
+  border:1.5px solid #f59e0b;background:#fffbeb;color:#78350f;
+  border-radius:14px;font-size:13.5px;font-weight:700;line-height:1.45;
+}
+.notice.show{display:block}
+
+/* ===== WELCOME HEADER ===== */
+.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--orange-dark);margin-bottom:5px}
+.welcome h1{font:800 32px/1.12 Manrope,sans-serif;letter-spacing:-.5px;margin:0;color:var(--ink)}
+.welcome p{font-size:14.5px;color:var(--muted);font-weight:600;margin:6px 0 0}
+.welcome-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+/* ===== 3D BUTTONS ===== */
+.btn{
+  height:44px;border:1.5px solid var(--line);border-radius:13px;padding:0 16px;
+  background:#fff;color:var(--ink);font:800 14px 'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 12px rgba(11,18,32,0.06);transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.btn svg{width:16px;height:16px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,18,32,0.12)}
+.btn:active{transform:translateY(1px) scale(.97)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
+  color:#fff;box-shadow:var(--shadow-btn-orange);
+}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+
+/* ===== SECTION HEAD ===== */
+.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;gap:10px;flex-wrap:wrap}
+.section-head h2{font:800 19px Manrope,sans-serif;margin:0;color:var(--ink)}
+.section-head span{font-size:13.5px;color:var(--muted);font-weight:700}
+
+/* ===== 3D HIGH-CONTRAST KPI CARDS ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.kpi{
+  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:18px 20px;
+  box-shadow:var(--shadow-3d);min-width:0;
+  transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .26s ease;
+  animation:cardPop .45s cubic-bezier(.22,1,.36,1) both;
+}
+.kpi:hover{transform:translateY(-4px) perspective(900px) rotateX(1.2deg);box-shadow:0 24px 48px -12px rgba(11,18,32,0.16)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi-label{font-size:13.5px;color:#1e293b;font-weight:800}
+.kpi-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
+.kpi-icon svg{width:19px;height:19px}
+.ic-blue{background:#e0eaff;color:var(--blue-dark)}
+.ic-green{background:#d1fae5;color:var(--green)}
+.ic-orange{background:#ffedd5;color:var(--orange-dark)}
+.ic-purple{background:#ede9fe;color:var(--purple)}
+.kpi-value{font:800 30px/1.15 Manrope,sans-serif;letter-spacing:-.6px;margin:12px 0 6px;color:var(--ink);font-variant-numeric:tabular-nums}
+.kpi-foot{font-size:12.5px;color:#334155;font-weight:600}
+.kpi-foot em{font-style:normal;color:#1e293b;font-weight:700}
+.kpi-foot .live{color:var(--green);font-weight:800}
+
+/* ===== PANELS, CHARTS, STATUSES, TABLE & QUICK ACTIONS ===== */
+.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.9fr);gap:14px;margin-bottom:16px}
+.bottom-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.95fr);gap:14px}
+.panel{
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
+  box-shadow:var(--shadow-3d);min-width:0;overflow:hidden;
+}
+.panel-head{
+  padding:16px 20px;border-bottom:1px solid #dce4f0;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f8faff;
+}
+.panel-title{font:800 18px Manrope,sans-serif;margin:0;color:var(--ink)}
+.panel-sub{font-size:13px;color:var(--muted);font-weight:600;margin-top:3px}
+.panel-action{
+  border:1px solid #bfd2ff;background:#e8f0ff;color:var(--blue-dark);
+  border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap;
+}
+.panel-action:hover{background:#dbe7ff}
+
+.chart-empty{
+  height:230px;margin:16px;border:1.5px dashed #cbd5e1;border-radius:14px;
+  background:linear-gradient(180deg,#f8fbff,#fff);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:20px;
+}
+.empty-icon{width:44px;height:44px;border-radius:13px;background:#e0eaff;color:var(--blue-dark);display:grid;place-items:center;font-size:20px;font-weight:800;margin-bottom:10px}
+.chart-empty strong{font-size:15px;color:var(--ink);font-weight:800}
+.chart-empty p{font-size:13px;color:var(--muted);font-weight:600;line-height:1.5;max-width:280px;margin:5px 0 0}
+
+.status-list{padding:16px 20px;display:grid;gap:15px}
+.status-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.status-name{font-size:14.5px;color:var(--ink);font-weight:700}
+.status-value{font:800 15.5px Manrope,sans-serif;color:var(--ink)}
+.status-track{grid-column:1/-1;height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden}
+.status-track span{display:block;width:0;height:100%;border-radius:999px;transition:width .5s ease}
+
+.table-wrap{overflow:auto;width:100%}
+table{width:100%;border-collapse:separate;border-spacing:0;min-width:520px}
+th{
+  text-align:left;background:#e8eef8;color:#0b1220;
+  font:800 12px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.5px;
+  padding:13px 14px;border-bottom:2px solid #cbd5e1;white-space:nowrap;
+}
+td{
+  font-size:14.5px;font-weight:600;color:#0b1220;
+  padding:13px 14px;border-bottom:1px solid #dce4f0;white-space:nowrap;
+}
+tbody tr:nth-child(even) td{background:#f8fafc}
+tbody tr:hover td{background:#edf4ff}
+tbody tr:last-child td{border-bottom:0}
+td strong{font:800 15px Manrope,sans-serif;color:#0b1220}
+.table-empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:14.5px;font-weight:700}
+
+.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:16px}
+.quick{
+  border:1.5px solid #cbd5e1;background:linear-gradient(180deg,#fff,#f8fbff);
+  border-radius:16px;padding:15px;text-align:left;display:flex;align-items:center;gap:12px;
+  color:var(--ink);box-shadow:0 6px 16px rgba(11,18,32,0.05);transition:.2s;
+}
+.quick:hover{border-color:var(--blue);background:#edf4ff;transform:translateY(-3px)}
+.quick-icon{
+  width:42px;height:42px;border-radius:12px;
+  background:linear-gradient(135deg,#e0eaff,#cddcff);color:var(--blue-dark);
+  display:grid;place-items:center;font-size:19px;font-weight:800;flex:none;
+}
+.quick:nth-child(odd) .quick-icon{
+  background:linear-gradient(135deg,#ffedd5,#fed7aa);color:var(--orange-dark);
+}
+.quick strong{display:block;font:800 15px Manrope,sans-serif;color:var(--ink)}
+.quick small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:3px}
+
+/* ===== TOAST & OVERLAY ===== */
+.toast{
+  position:fixed;right:22px;bottom:22px;z-index:260;
+  background:var(--navy);color:#fff;padding:14px 18px;border-radius:14px;
+  box-shadow:0 18px 36px rgba(11,18,32,0.38);font-size:14px;font-weight:700;
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;
+}
+.toast.show{opacity:1;transform:translateY(0)}
+.mobile-overlay{display:none}
+
+@keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:1180px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard-grid,.bottom-grid{grid-template-columns:1fr}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
+  .sidebar.mobile-open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
+  .sidebar.collapsed{width:280px;min-width:280px;padding:20px 15px}
+  .sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:initial}
+  .sidebar.collapsed .workspace,.sidebar.collapsed .profile-mini{display:flex}
+  .sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 14px}
+  .main,.main.expanded{margin-left:0}
+  .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
+  .topbar{height:64px;padding:0 12px}
+  .crumb{display:none}
+  .content{padding:14px 10px 36px}
+}
+@media(max-width:560px){
+  .welcome{align-items:flex-start;flex-direction:column}
+  .welcome h1{font-size:26px}
+  .welcome-actions{width:100%}
+  .welcome-actions .btn{flex:1}
+  .kpis{gap:10px}
+  .kpi{padding:14px;border-radius:16px}
+  .kpi-value{font-size:23px}
+  .kpi-label{font-size:12.5px}
+  .quick-grid{grid-template-columns:1fr}
+  .date-select{max-width:155px;font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
-<style>/* Identical Fieldflow navigation on every admin page */.sidebar .nav{display:grid;gap:4px}.sidebar .nav-link{width:100%;height:43px;min-height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:12px;text-align:left;font-size:12px;font-weight:600;transition:.18s;text-decoration:none}.sidebar .nav-link svg{width:17px;height:17px;opacity:.9;flex:none}.sidebar .nav-link:hover{background:#ffffff0d;color:#fff}.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff;box-shadow:0 7px 16px #3158df40}</style></head>
+</head>
 <body>
 <div class="app">
 <aside class="sidebar" id="sidebar">
@@ -41,52 +337,124 @@
   <div class="workspace"><div class="workspace-icon">A</div><div class="workspace-copy"><strong>Aquanic</strong><small>Business workspace</small></div></div>
   <div class="nav-label">Workspace</div>
   <nav class="nav" aria-label="Main navigation">
-
-<a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
-<a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
-<a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
-<a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
-<a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
-<a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory & jars</span></a>
-<a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
-<a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
-<a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
-
-<a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
-<a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
-<a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
+    <a class="nav-link active" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
+    <a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
+    <a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
+    <a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
+    <a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
+    <a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory &amp; jars</span></a>
+    <a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
+    <a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
+    <a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
+    <a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
+    <a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
+    <a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
   </nav>
-  <div class="sidebar-bottom"><div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div><div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div></div>
+  <div class="sidebar-bottom">
+    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div>
+    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
+  </div>
 </aside>
 <div class="mobile-overlay" id="mobileOverlay"></div>
+
 <main class="main" id="main">
-<header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><div class="crumb">Workspace <span style="padding:0 7px;color:#c3cad6">/</span> <strong>Overview</strong></div></div><div class="top-actions"><select class="date-select" id="dateRange" aria-label="Dashboard date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="month" selected>This month</option><option value="custom">Custom range</option></select><button class="icon-btn" id="refreshBtn" title="Refresh dashboard" aria-label="Refresh dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button></div></header>
-<div class="content">
-<div class="notice" id="dataNotice" role="status">Connecting to live Aquanic data…</div>
-<section class="welcome"><div><div class="eyebrow">Business overview</div><h1>Good day, <span id="greetingName">Administrator</span></h1><p>Here’s what’s happening across your Aquanic workspace.</p></div><div class="welcome-actions"><button class="btn" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>Export overview</button><a class="btn primary" href="Orders.html" style="text-decoration:none;display:inline-flex;align-items:center"><span style="font-size:15px">＋</span> New order</a></div></section>
-<div class="section-head"><h2>Performance snapshot</h2><span id="rangeLabel">For this month</span></div>
-<section class="kpis" aria-label="Business performance indicators">
-<article class="kpi"><div class="kpi-top"><span class="kpi-label">Total sales</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V6m0 12h16M8 15v-4m4 4V6m4 9V9m4 6V4"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Order value · <em>Awaiting data</em></div></article>
-<article class="kpi"><div class="kpi-top"><span class="kpi-label">Total orders</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l2 4v14H4V7l2-4Z"/><path d="M4 7h16M9 12h6"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Orders placed · <em>Awaiting data</em></div></article>
-<article class="kpi"><div class="kpi-top"><span class="kpi-label">Total customers</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M17 5a3.5 3.5 0 0 1 0 6.5"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">All customer accounts · <em>Awaiting data</em></div></article>
-<article class="kpi"><div class="kpi-top"><span class="kpi-label">Active customers</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.4 2.9-5.1 7-5.1s6.4 1.7 7 5.1"/><path d="m16.5 5.5 1.5 1.5 3-3"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Customers with recent activity · <em>Awaiting data</em></div></article>
-<article class="kpi"><div class="kpi-top"><span class="kpi-label">Pending deliveries</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting delivery · <em>Awaiting data</em></div></article>
-<article class="kpi"><div class="kpi-top"><span class="kpi-label">Total collections</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-9 4h3"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Payments received · <em>Awaiting data</em></div></article>
-<article class="kpi"><div class="kpi-top"><span class="kpi-label">Outstanding payments</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m3-7c-.5-1-1.4-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 2 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.5-.5-3-1.5"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Receivables · <em>Awaiting data</em></div></article>
-<article class="kpi"><div class="kpi-top"><span class="kpi-label">Total expenses</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v14H4zM8 9h8m-8 4h5"/><path d="m16 16 2 2 3-4"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Recorded expenses · <em>Awaiting data</em></div></article>
-</section>
-<div class="dashboard-grid">
-<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Sales overview</h2><div class="panel-sub">Revenue trend for the selected period</div></div><a class="panel-action" href="Reports.html" style="text-decoration:none">View report ↗</a></div><div id="salesChart" class="chart-empty"><div class="empty-icon">↗</div><strong>Loading sales data…</strong><p>Sales trend will appear here.</p></div></section>
-<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Orders by status</h2><div class="panel-sub">Current order pipeline</div></div><a class="panel-action" href="Orders.html" style="text-decoration:none">All orders ↗</a></div><div class="status-list" id="statusList"><div class="table-empty">Loading order pipeline…</div></div></section>
-</div>
-<div class="bottom-grid">
-<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recent orders</h2><div class="panel-sub">Latest customer orders across Aquanic</div></div><a class="panel-action" href="Orders.html" style="text-decoration:none">View all ↗</a></div><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody id="recentOrders"><tr><td colspan="5" class="table-empty">Loading recent orders…</td></tr></tbody></table></div></section>
-<section class="panel"><div class="panel-head"><div><h2 class="panel-title">Quick actions</h2><div class="panel-sub">Common workspace tasks</div></div></div><div class="quick-grid"><button class="quick" data-module="Create order"><span class="quick-icon">＋</span><span><strong>Create an order</strong><small>Record a customer order</small></span></button><button class="quick" data-module="Point of sale"><span class="quick-icon">▣</span><span><strong>Open POS</strong><small>Create a walk-in sale</small></span></button><button class="quick" data-module="Add customer"><span class="quick-icon">＋</span><span><strong>Add customer</strong><small>Save a new customer</small></span></button><button class="quick" data-module="Record expense"><span class="quick-icon">₹</span><span><strong>Record expense</strong><small>Track business spending</small></span></button></div></section>
-</div>
-</div>
+  <header class="topbar">
+    <div class="top-left">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <strong>Overview</strong></div>
+    </div>
+    <div class="top-actions">
+      <select class="date-select" id="dateRange" aria-label="Dashboard date range">
+        <option value="today">Today</option>
+        <option value="yesterday">Yesterday</option>
+        <option value="week">This week</option>
+        <option value="month" selected>This month</option>
+        <option value="custom">Custom range</option>
+      </select>
+      <button type="button" class="icon-btn" id="refreshBtn" title="Refresh dashboard" aria-label="Refresh dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="notice" id="dataNotice" role="status">Connecting to live Aquanic data…</div>
+
+    <section class="welcome">
+      <div>
+        <div class="eyebrow">Business overview</div>
+        <h1>Good day, <span id="greetingName">Administrator</span></h1>
+        <p>Here’s what’s happening across your Aquanic workspace.</p>
+      </div>
+      <div class="welcome-actions">
+        <button type="button" class="btn" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>Export overview</button>
+        <a class="btn primary" href="Orders.html"><span style="font-size:17px">＋</span> New order</a>
+      </div>
+    </section>
+
+    <div class="section-head">
+      <h2>Performance snapshot</h2>
+      <span id="rangeLabel">For this month</span>
+    </div>
+
+    <section class="kpis" aria-label="Business performance indicators">
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total sales</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V6m0 12h16M8 15v-4m4 4V6m4 9V9m4 6V4"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Order value · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total orders</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l2 4v14H4V7l2-4Z"/><path d="M4 7h16M9 12h6"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Orders placed · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total customers</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M17 5a3.5 3.5 0 0 1 0 6.5"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">All customer accounts · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Active customers</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.4 2.9-5.1 7-5.1s6.4 1.7 7 5.1"/><path d="m16.5 5.5 1.5 1.5 3-3"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Customers with recent activity · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Pending deliveries</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting delivery · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total collections</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-9 4h3"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Payments received · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Outstanding payments</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m3-7c-.5-1-1.4-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 2 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.5-.5-3-1.5"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Receivables · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total expenses</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM8 9h8m-8 4h5"/><path d="m16 16 2 2 3-4"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Recorded expenses · <em>Awaiting data</em></div></article>
+    </section>
+
+    <div class="dashboard-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Sales overview</h2><div class="panel-sub">Revenue trend for the selected period</div></div>
+          <a class="panel-action" href="Reports.html">View report ↗</a>
+        </div>
+        <div id="salesChart" class="chart-empty"><div class="empty-icon">↗</div><strong>Loading sales data…</strong><p>Sales trend will appear here.</p></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Orders by status</h2><div class="panel-sub">Current order pipeline</div></div>
+          <a class="panel-action" href="Orders.html">All orders ↗</a>
+        </div>
+        <div class="status-list" id="statusList"><div class="table-empty">Loading order pipeline…</div></div>
+      </section>
+    </div>
+
+    <div class="bottom-grid">
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Recent orders</h2><div class="panel-sub">Latest customer orders across Aquanic</div></div>
+          <a class="panel-action" href="Orders.html">View all ↗</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
+            <tbody id="recentOrders"><tr><td colspan="5" class="table-empty">Loading recent orders…</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <div><h2 class="panel-title">Quick actions</h2><div class="panel-sub">Common workspace tasks</div></div>
+        </div>
+        <div class="quick-grid">
+          <button type="button" class="quick" data-module="Create order"><span class="quick-icon">＋</span><span><strong>Create an order</strong><small>Record a customer order</small></span></button>
+          <button type="button" class="quick" data-module="Point of sale"><span class="quick-icon">▣</span><span><strong>Open POS</strong><small>Create a walk-in sale</small></span></button>
+          <button type="button" class="quick" data-module="Add customer"><span class="quick-icon">＋</span><span><strong>Add customer</strong><small>Save a new customer</small></span></button>
+          <button type="button" class="quick" data-module="Record expense"><span class="quick-icon">₹</span><span><strong>Record expense</strong><small>Track business spending</small></span></button>
+        </div>
+      </section>
+    </div>
+  </div>
 </main>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://pldwrbjolcytodqedrqc.supabase.co';
@@ -99,95 +467,95 @@ function initials(name){return String(name||'Admin').trim().split(/\s+/).slice(0
 function money(value){return '₹'+Number(value||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
 function periodBounds(){
- const now=new Date(),today=localDate(now),key=$('dateRange').value;let from,to=today;
- if(key==='today')from=today;
- else if(key==='yesterday'){const d=new Date(now);d.setDate(d.getDate()-1);from=to=localDate(d)}
- else if(key==='week'){const d=new Date(now);d.setDate(d.getDate()-((d.getDay()+6)%7));from=localDate(d)}
- else if(key==='month')from=today.slice(0,7)+'-01';
- else if(key==='custom'&&customDates){from=customDates.from;to=customDates.to}
- else if(key==='custom')return null;
- return {from,to};
+  const now=new Date(),today=localDate(now),key=$('dateRange').value;let from,to=today;
+  if(key==='today')from=today;
+  else if(key==='yesterday'){const d=new Date(now);d.setDate(d.getDate()-1);from=to=localDate(d)}
+  else if(key==='week'){const d=new Date(now);d.setDate(d.getDate()-((d.getDay()+6)%7));from=localDate(d)}
+  else if(key==='month')from=today.slice(0,7)+'-01';
+  else if(key==='custom'&&customDates){from=customDates.from;to=customDates.to}
+  else if(key==='custom')return null;
+  return {from,to};
 }
 function dateLabel(b){return b.from===b.to?'For '+b.from:'For '+b.from+' to '+b.to}
 async function boot(){
- const {data:{session},error:sessionError}=await sb.auth.getSession();
- if(sessionError||!session){location.replace('index.html');return}
- const {data:profile,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
- if(error||!profile||profile.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}
- const role=String(profile.role||'').toLowerCase();
- if(role==='delivery_boy'||role==='delivery_staff'){location.replace('Delivery.html');return}
- if(role!=='admin'){await sb.auth.signOut();location.replace('index.html');return}
- currentProfile=profile;
- const name=profile.full_name||session.user.email?.split('@')[0]||'Administrator';
- $('userName').textContent=name;$('greetingName').textContent=name.split(/\s+/)[0];$('avatar').textContent=initials(name);
- await loadDashboard();
+  const {data:{session},error:sessionError}=await sb.auth.getSession();
+  if(sessionError||!session){location.replace('index.html');return}
+  const {data:profile,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+  if(error||!profile||profile.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}
+  const role=String(profile.role||'').toLowerCase();
+  if(role==='delivery_boy'||role==='delivery_staff'){location.replace('Delivery.html');return}
+  if(role!=='admin'){await sb.auth.signOut();location.replace('index.html');return}
+  currentProfile=profile;
+  const name=profile.full_name||session.user.email?.split('@')[0]||'Administrator';
+  $('userName').textContent=name;$('greetingName').textContent=name.split(/\s+/)[0];$('avatar').textContent=initials(name);
+  await loadDashboard();
 }
 function setKpi(index,value,foot){const card=document.querySelectorAll('.kpi')[index];if(!card)return;card.querySelector('.kpi-value').textContent=value;const f=card.querySelector('.kpi-foot');if(f&&foot)f.innerHTML=foot}
-function showNotice(message,isError=false){const n=$('dataNotice');n.textContent=message;n.classList.add('show');n.style.borderColor=isError?'#f0c6cc':'';n.style.background=isError?'#fff3f4':'';n.style.color=isError?'#a63748':''}
+function showNotice(message,isError=false){const n=$('dataNotice');n.textContent=message;n.classList.add('show');n.style.borderColor=isError?'#dc2626':'';n.style.background=isError?'#fef2f2':'';n.style.color=isError?'#991b1b':''}
 function statusKey(s){return String(s||'').toLowerCase().replace(/[ -]+/g,'_')}
 function renderStatuses(rows){
- const labels=[['pending','New / pending'],['confirmed','Confirmed'],['assigned','Assigned'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
- const counts={};rows.forEach(o=>{const k=statusKey(o.order_status);counts[k]=(counts[k]||0)+1});
- const max=Math.max(1,...labels.map(([k])=>counts[k]||0));
- $('statusList').innerHTML=labels.map(([k,label])=>'<div class="status-row"><span class="status-name">'+label+'</span><strong class="status-value">'+(counts[k]||0)+'</strong><div class="status-track"><span style="width:'+Math.round((counts[k]||0)/max*100)+'%;background:'+(k==='delivered'?'#13a77a':k==='out_for_delivery'?'#4268f5':'#9eadd0')+'"></span></div></div>').join('');
+  const labels=[['pending','New / pending'],['confirmed','Confirmed'],['assigned','Assigned'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
+  const counts={};rows.forEach(o=>{const k=statusKey(o.order_status);counts[k]=(counts[k]||0)+1});
+  const max=Math.max(1,...labels.map(([k])=>counts[k]||0));
+  $('statusList').innerHTML=labels.map(([k,label])=>'<div class="status-row"><span class="status-name">'+label+'</span><strong class="status-value">'+(counts[k]||0)+'</strong><div class="status-track"><span style="width:'+Math.round((counts[k]||0)/max*100)+'%;background:'+(k==='delivered'?'#047857':k==='out_for_delivery'?'#ff6b22':k==='assigned'?'#2554e8':'#475569')+'"></span></div></div>').join('');
 }
 function renderChart(rows,bounds){
- const node=$('salesChart');const days={};rows.forEach(o=>{const d=String(o.order_date||'').slice(0,10);if(d)days[d]=(days[d]||0)+Number(o.total_amount||0)});
- let keys=Object.keys(days).sort();
- if(!keys.length){node.innerHTML='<div class="empty-icon">↗</div><strong>No sales in this period</strong><p>Orders recorded in the selected date range will appear here.</p>';return}
- if(keys.length>14){const buckets={};keys.forEach(k=>{const wk=k.slice(0,7);buckets[wk]=(buckets[wk]||0)+days[k]});keys=Object.keys(buckets).sort();Object.keys(days).forEach(k=>delete days[k]);Object.assign(days,buckets)}
- const max=Math.max(1,...keys.map(k=>days[k]||0));
- node.className='chart-empty';node.style.height='205px';node.style.display='flex';node.style.flexDirection='row';node.style.alignItems='end';node.style.justifyContent='space-around';node.style.gap='7px';node.style.padding='20px 18px 26px';
- node.innerHTML=keys.map(k=>'<div title="'+k+': '+money(days[k])+'" style="flex:1;max-width:48px;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px"><div style="width:100%;height:'+Math.max(4,days[k]/max*100)+'%;background:linear-gradient(180deg,#6685ff,#4268f5);border-radius:6px 6px 2px 2px;min-height:4px"></div><small style="font-size:8px;color:#8995a9;white-space:nowrap">'+(k.length===7?k.slice(5):k.slice(5))+'</small></div>').join('');
+  const node=$('salesChart');const days={};rows.forEach(o=>{const d=String(o.order_date||'').slice(0,10);if(d)days[d]=(days[d]||0)+Number(o.total_amount||0)});
+  let keys=Object.keys(days).sort();
+  if(!keys.length){node.style='';node.className='chart-empty';node.innerHTML='<div class="empty-icon">↗</div><strong>No sales in this period</strong><p>Orders recorded in the selected date range will appear here.</p>';return}
+  if(keys.length>14){const buckets={};keys.forEach(k=>{const wk=k.slice(0,7);buckets[wk]=(buckets[wk]||0)+days[k]});keys=Object.keys(buckets).sort();Object.keys(days).forEach(k=>delete days[k]);Object.assign(days,buckets)}
+  const max=Math.max(1,...keys.map(k=>days[k]||0));
+  node.className='chart-empty';node.style.height='230px';node.style.display='flex';node.style.flexDirection='row';node.style.alignItems='end';node.style.justifyContent='space-around';node.style.gap='8px';node.style.padding='20px 18px 26px';
+  node.innerHTML=keys.map(k=>'<div title="'+k+': '+money(days[k])+'" style="flex:1;max-width:52px;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px"><div style="width:100%;height:'+Math.max(6,days[k]/max*100)+'%;background:linear-gradient(180deg,#ff6b22,#2554e8);border-radius:8px 8px 3px 3px;min-height:6px;box-shadow:0 4px 10px rgba(37,84,232,0.25)"></div><small style="font-size:11.5px;font-weight:800;color:#0b1220;white-space:nowrap">'+(k.length===7?k.slice(5):k.slice(5))+'</small></div>').join('');
 }
 async function loadDashboard(){
- if(loading)return;loading=true;$('refreshBtn').disabled=true;
- try{
-  const bounds=periodBounds();if(!bounds){showNotice('Choose a custom date range to load the dashboard.');return}
-  const fromIso=bounds.from+'T00:00:00+05:30',toDate=new Date(bounds.to+'T00:00:00+05:30');toDate.setDate(toDate.getDate()+1);const toIso=toDate.toISOString();
-  $('rangeLabel').textContent=dateLabel(bounds);
-  const [ordersRes,customersRes,activeRes,allOrdersRes]=await Promise.all([
-   sb.from('orders').select('order_id,customer_id,order_date,total_amount,amount_received,order_status,payment_status').gte('order_date',fromIso).lt('order_date',toIso).order('order_date',{ascending:false}).limit(5000),
-   sb.from('customers').select('customer_id',{count:'exact',head:true}),
-   sb.from('customers').select('customer_id',{count:'exact',head:true}).eq('status','active'),
-   sb.from('orders').select('total_amount,amount_received').limit(10000)
-  ]);
-  for(const [name,res] of [['orders',ordersRes],['customers',customersRes],['active customers',activeRes],['outstanding balances',allOrdersRes]])if(res.error)throw new Error(name+': '+res.error.message);
-  const orders=ordersRes.data||[],allOrders=allOrdersRes.data||[];
-  const sales=orders.reduce((s,o)=>s+Number(o.total_amount||0),0),collections=orders.reduce((s,o)=>s+Number(o.amount_received||0),0);
-  const outstanding=allOrders.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
-  const pending=orders.filter(o=>['pending','confirmed','assigned','out_for_delivery'].includes(statusKey(o.order_status))).length;
-  setKpi(0,money(sales),'Order value · <em>'+orders.length+' orders in period</em>');
-  setKpi(1,orders.length.toLocaleString('en-IN'),'Orders placed · <em>Selected period</em>');
-  setKpi(2,Number(customersRes.count||0).toLocaleString('en-IN'),'All customer accounts · <em>Live count</em>');
-  setKpi(3,Number(activeRes.count||0).toLocaleString('en-IN'),'Active customer accounts · <em>Live count</em>');
-  setKpi(4,pending.toLocaleString('en-IN'),'Awaiting delivery · <em>Selected period</em>');
-  setKpi(5,money(collections),'Payments received · <em>Selected period</em>');
-  setKpi(6,money(outstanding),'Receivables · <em>All outstanding orders</em>');
-  setKpi(7,'—','Expense ledger · <em>Not configured yet</em>');
-  renderStatuses(orders);renderChart(orders,bounds);
-  const recent=orders.slice(0,8),ids=[...new Set(recent.map(o=>o.customer_id).filter(Boolean))];let customerMap={};
-  if(ids.length){const {data,error}=await sb.from('customers').select('customer_id,customer_name').in('customer_id',ids);if(error)throw new Error('Recent order customers: '+error.message);(data||[]).forEach(x=>customerMap[x.customer_id]=x.customer_name)}
-  $('recentOrders').innerHTML=recent.length?recent.map(o=>'<tr><td><strong>#'+o.order_id+'</strong></td><td>'+String(customerMap[o.customer_id]||'Customer').replace(/[&<>"]/g,'')+'</td><td>'+new Date(o.order_date).toLocaleDateString('en-IN')+'</td><td><strong>'+money(o.total_amount)+'</strong></td><td>'+String(o.order_status||'—').replace(/_/g,' ')+'</td></tr>').join(''):'<tr><td colspan="5" class="table-empty">No orders found for this period.</td></tr>';
-  lastDashboardData={bounds,orders,customers:Number(customersRes.count||0),active:Number(activeRes.count||0),sales,collections,outstanding};
-  $('exportBtn').disabled=false;showNotice('Live data connected · Updated '+new Date().toLocaleTimeString('en-IN')+'. Expense tracking is not yet available because no expenses table is configured.');
- }catch(e){console.error('Dashboard load failed:',e);showNotice('Could not load dashboard data: '+e.message,true);toast('Dashboard data could not be refreshed.')}
- finally{loading=false;$('refreshBtn').disabled=false}
+  if(loading)return;loading=true;$('refreshBtn').disabled=true;
+  try{
+    const bounds=periodBounds();if(!bounds){showNotice('Choose a custom date range to load the dashboard.');return}
+    const fromIso=bounds.from+'T00:00:00+05:30',toDate=new Date(bounds.to+'T00:00:00+05:30');toDate.setDate(toDate.getDate()+1);const toIso=toDate.toISOString();
+    $('rangeLabel').textContent=dateLabel(bounds);
+    const [ordersRes,customersRes,activeRes,allOrdersRes]=await Promise.all([
+      sb.from('orders').select('order_id,customer_id,order_date,total_amount,amount_received,order_status,payment_status').gte('order_date',fromIso).lt('order_date',toIso).order('order_date',{ascending:false}).limit(5000),
+      sb.from('customers').select('customer_id',{count:'exact',head:true}),
+      sb.from('customers').select('customer_id',{count:'exact',head:true}).eq('status','active'),
+      sb.from('orders').select('total_amount,amount_received').limit(10000)
+    ]);
+    for(const [name,res] of [['orders',ordersRes],['customers',customersRes],['active customers',activeRes],['outstanding balances',allOrdersRes]])if(res.error)throw new Error(name+': '+res.error.message);
+    const orders=ordersRes.data||[],allOrders=allOrdersRes.data||[];
+    const sales=orders.reduce((s,o)=>s+Number(o.total_amount||0),0),collections=orders.reduce((s,o)=>s+Number(o.amount_received||0),0);
+    const outstanding=allOrders.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
+    const pending=orders.filter(o=>['pending','confirmed','assigned','out_for_delivery'].includes(statusKey(o.order_status))).length;
+    setKpi(0,money(sales),'Order value · <em>'+orders.length+' orders in period</em>');
+    setKpi(1,orders.length.toLocaleString('en-IN'),'Orders placed · <em>Selected period</em>');
+    setKpi(2,Number(customersRes.count||0).toLocaleString('en-IN'),'All customer accounts · <em>Live count</em>');
+    setKpi(3,Number(activeRes.count||0).toLocaleString('en-IN'),'Active customer accounts · <em>Live count</em>');
+    setKpi(4,pending.toLocaleString('en-IN'),'Awaiting delivery · <em>Selected period</em>');
+    setKpi(5,money(collections),'Payments received · <em>Selected period</em>');
+    setKpi(6,money(outstanding),'Receivables · <em>All outstanding orders</em>');
+    setKpi(7,'—','Expense ledger · <em>Not configured yet</em>');
+    renderStatuses(orders);renderChart(orders,bounds);
+    const recent=orders.slice(0,8),ids=[...new Set(recent.map(o=>o.customer_id).filter(Boolean))];let customerMap={};
+    if(ids.length){const {data,error}=await sb.from('customers').select('customer_id,customer_name').in('customer_id',ids);if(error)throw new Error('Recent order customers: '+error.message);(data||[]).forEach(x=>customerMap[x.customer_id]=x.customer_name)}
+    $('recentOrders').innerHTML=recent.length?recent.map(o=>'<tr><td><strong style="color:#173db8">#'+o.order_id+'</strong></td><td><strong>'+String(customerMap[o.customer_id]||'Customer').replace(/[&<>"]/g,'')+'</strong></td><td>'+new Date(o.order_date).toLocaleDateString('en-IN')+'</td><td><strong>'+money(o.total_amount)+'</strong></td><td style="text-transform:capitalize;font-weight:800">'+String(o.order_status||'—').replace(/_/g,' ')+'</td></tr>').join(''):'<tr><td colspan="5" class="table-empty">No orders found for this period.</td></tr>';
+    lastDashboardData={bounds,orders,customers:Number(customersRes.count||0),active:Number(activeRes.count||0),sales,collections,outstanding};
+    $('exportBtn').disabled=false;showNotice('Live data connected · Updated '+new Date().toLocaleTimeString('en-IN')+'. Expense tracking is not yet available because no expenses table is configured.');
+  }catch(e){console.error('Dashboard load failed:',e);showNotice('Could not load dashboard data: '+e.message,true);toast('Dashboard data could not be refreshed.')}
+  finally{loading=false;$('refreshBtn').disabled=false}
 }
 const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
-$('menuBtn').addEventListener('click',()=>{if(window.innerWidth<=820){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}});
+$('menuBtn').addEventListener('click',()=>{if(window.innerWidth<=860){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}});
 overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
 $('dateRange').addEventListener('change',async e=>{if(e.target.value==='custom'){const from=prompt('Start date (YYYY-MM-DD)');if(!from||!/^\d{4}-\d{2}-\d{2}$/.test(from)){e.target.value='month';return}const to=prompt('End date (YYYY-MM-DD)',localDate(new Date()));if(!to||!/^\d{4}-\d{2}-\d{2}$/.test(to)||to<from){toast('Please enter a valid date range.');e.target.value='month';return}customDates={from,to}}await loadDashboard()});
 $('refreshBtn').addEventListener('click',loadDashboard);
-$('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Total sales',d.sales],['Total orders',d.orders.length],['Total customers',d.customers],['Active customers',d.active],['Total collections',d.collections],['Outstanding payments',d.outstanding],['Total expenses','Not configured']];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r
-');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
+$('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Total sales',d.sales],['Total orders',d.orders.length],['Total customers',d.customers],['Active customers',d.active],['Total collections',d.collections],['Outstanding payments',d.outstanding],['Total expenses','Not configured']];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
 $('helpBtn').addEventListener('click',()=>toast('Overview is now reading live orders and customer records from Supabase.'));
 document.querySelectorAll('[data-module]').forEach(node=>node.addEventListener('click',()=>{const module=node.dataset.module;if(module==='Point of sale'){location.href='POS.html';return}if(module==='Create order'){location.href='POS.html';return}if(module==='Add customer'){location.href='Customers.html';return}if(module==='Record expense'){location.href='Accounts.html#expense';return}toast(module+' module is not connected yet.')}));
-window.addEventListener('resize',()=>{if(window.innerWidth>820){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
+window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
 boot();
 </script>
 <script>
 (()=>{const page=(location.pathname.split('/').pop()||'Dashboard.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
-</script></body>
+</script>
+</body>
 </html>
