@@ -343,6 +343,39 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
   .r-card-grid{grid-template-columns:1fr 1fr}
   .toast{left:12px;right:12px;bottom:16px}
 }
+
+.report-nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:thin}
+.report-nav a{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:var(--ink);font-size:12px;font-weight:800;box-shadow:0 3px 8px #0b12200b}
+.report-nav a:hover{border-color:var(--blue);color:var(--blue-dark)}
+.report-section{scroll-margin-top:82px;margin-bottom:18px}
+.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 14px}
+.section-title h2{margin:0;font:800 22px Manrope,sans-serif}.section-title p{margin:5px 0 0;color:var(--muted);font-size:13px}
+.report-kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}
+.report-kpis .kpi{min-width:0}.report-kpis .kpi strong{font-size:25px}
+.report-panel{overflow:hidden}
+.report-panel .panel-head{padding:17px 20px;border-bottom:1px solid var(--line-soft)}
+.report-panel .panel-head strong{display:block;font:800 16px Manrope,sans-serif}
+.report-panel .panel-head small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.report-panel .table-scroll{overflow:auto}
+.report-panel table{width:100%;border-collapse:collapse;min-width:760px}
+.report-panel th{position:sticky;top:0;background:#f3f6fc;color:#334155;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.45px;padding:12px 13px;white-space:nowrap}
+.report-panel td{padding:12px 13px;border-top:1px solid var(--line-soft);font-size:12.5px;vertical-align:middle}
+.report-panel .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.report-panel .neg{color:var(--red)}.report-panel .pos{color:var(--green)}
+.pnl-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:16px 20px}
+.pnl-line{display:flex;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line-soft);font-size:13px}
+.pnl-line strong{font-variant-numeric:tabular-nums;white-space:nowrap}
+.pnl-line.pnl-total{font-weight:900;border-top:2px solid #94a3b8;border-bottom:2px solid #94a3b8}
+.pnl-note{margin:0 18px 18px;font-size:12px}
+.jar-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 18px}
+.jar-stat{background:#f5f8ff;border:1px solid var(--line);border-radius:13px;padding:12px}
+.jar-stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.jar-stat strong{display:block;font:800 22px Manrope;margin:4px 0}
+.report-footnote{padding:14px 4px 24px;color:var(--muted);font-size:12px;line-height:1.6}
+@media(max-width:860px){.report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.report-nav{margin-right:-4px}.pnl-grid{grid-template-columns:1fr}}
+@media(max-width:520px){.report-kpis .kpi strong{font-size:19px}.report-kpis .kpi{padding:13px}.section-title h2{font-size:19px}.jar-summary{grid-template-columns:1fr 1fr}.report-panel .panel-head{padding:14px}}
+@media print{.report-nav{display:none!important}.report-section{break-inside:avoid;margin-bottom:10px}.report-panel .table-scroll{display:block!important}.report-panel table{min-width:0!important}.report-panel th,.report-panel td{font-size:8.5px!important;padding:5px!important}.pnl-note{display:block!important}.report-kpis{grid-template-columns:repeat(3,1fr)!important}}
+
 </style>
 </head>
 <body>
@@ -386,83 +419,67 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
 
   <div class="content">
     <div class="notice" id="notice"></div>
-
-    <section class="filters">
+    <section class="filters report-filters">
       <label>From date<input type="date" id="from"></label>
       <label>To date<input type="date" id="to"></label>
-      <label>Order status
-        <select id="status">
-          <option value="">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="confirmed">Confirmed</option>
-          <option value="assigned">Assigned</option>
-          <option value="out_for_delivery">Out for delivery</option>
-          <option value="delivered">Delivered</option>
-          <option value="cancelled">Cancelled</option>
-        </select>
-      </label>
-      <label>Payment status
-        <select id="payment">
-          <option value="">All payments</option>
-          <option value="paid">Paid</option>
-          <option value="partially_paid">Partially paid</option>
-          <option value="unpaid">Unpaid</option>
-        </select>
-      </label>
-      <label class="search-wrap">Search order / customer<input class="search" id="search" type="search" placeholder="Search ID, name or mobile…"></label>
+      <label>Order status<select id="status"><option value="">All statuses</option><option value="delivered">Delivered only</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="assigned">Assigned</option><option value="out_for_delivery">Out for delivery</option><option value="cancelled">Cancelled</option></select></label>
+      <label>Payment status<select id="payment"><option value="">All payments</option><option value="paid">Paid</option><option value="partially_paid">Partially paid</option><option value="partial">Partial</option><option value="unpaid">Unpaid</option></select></label>
+      <label class="search-wrap">Search all reports<input class="search" id="search" type="search" placeholder="Customer, product, order, expense…"></label>
       <button type="button" class="btn" id="clear">Clear filters</button>
     </section>
-
-    <section class="kpis">
-      <article class="kpi"><div class="kpi-top"><small>Sales value</small><span class="kpi-icon">₹</span></div><strong id="sales">₹0.00</strong><em>Sum of filtered order totals</em></article>
-      <article class="kpi kpi-orange"><div class="kpi-top"><small>Orders</small><span class="kpi-icon">▤</span></div><strong id="count">0</strong><em id="countHint">Matching records</em></article>
-      <article class="kpi kpi-green"><div class="kpi-top"><small>Collected</small><span class="kpi-icon">↙</span></div><strong id="collected">₹0.00</strong><em>Payments received</em></article>
-      <article class="kpi kpi-red"><div class="kpi-top"><small>Outstanding</small><span class="kpi-icon">◷</span></div><strong id="outstanding">₹0.00</strong><em>Remaining customer balance</em></article>
-    </section>
-
-    <section class="report-panel">
-      <div class="panel-head">
-        <div>
-          <strong>Order &amp; collection register</strong>
-          <small id="rangeText">All available orders</small>
-        </div>
-        <span class="record-pill" id="recordCount">0 records</span>
-      </div>
-
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Order ID</th>
-              <th>Order date</th>
-              <th>Customer</th>
-              <th>Mobile</th>
-              <th>Order status</th>
-              <th>Payment status</th>
-              <th class="num">Total amount</th>
-              <th class="num">Received</th>
-              <th class="num">Balance</th>
-            </tr>
-          </thead>
-          <tbody id="rows">
-            <tr><td colspan="9" class="empty">Loading report data…</td></tr>
-          </tbody>
-        </table>
-      </div>
-
-      <div class="mobile-cards" id="mobileRows">
-        <div class="empty">Loading report data…</div>
-      </div>
-
-      <div class="table-foot">
-        <span id="pageInfo">Showing 0 records</span>
-        <div class="pager">
-          <button type="button" id="prev" disabled>← Prev</button>
-          <span id="pageNum">1 / 1</span>
-          <button type="button" id="next" disabled>Next →</button>
-        </div>
+    <div class="report-nav" id="reportNav">
+      <a href="#financialSummary">Financial summary</a><a href="#salesReport">Sales &amp; orders</a><a href="#profitReport">Profit &amp; loss</a><a href="#expenseReport">Expenses</a><a href="#productReport">Products</a><a href="#jarReport">Jar statement</a><a href="#customerReport">Customers</a><a href="#collectionReport">Collections</a><a href="#staffReport">Staff</a><a href="#supplierReport">Suppliers</a>
+    </div>
+    <section id="financialSummary" class="report-section">
+      <div class="section-title"><div><h2>Business performance</h2><p id="rangeText">Loading your business figures…</p></div><span class="record-pill" id="dataStatus">Connecting</span></div>
+      <div class="kpis report-kpis">
+        <article class="kpi"><div class="kpi-top"><small>Delivered sales</small><span class="kpi-icon">₹</span></div><strong id="sales">₹0</strong><em>Completed orders</em></article>
+        <article class="kpi kpi-orange"><div class="kpi-top"><small>Orders</small><span class="kpi-icon">▤</span></div><strong id="orderCount">0</strong><em>Orders in selected period</em></article>
+        <article class="kpi kpi-green"><div class="kpi-top"><small>Collections</small><span class="kpi-icon">↙</span></div><strong id="collected">₹0</strong><em>Recorded payments</em></article>
+        <article class="kpi kpi-red"><div class="kpi-top"><small>Customer receivable</small><span class="kpi-icon">◷</span></div><strong id="outstanding">₹0</strong><em>Unpaid delivered order value</em></article>
+        <article class="kpi"><div class="kpi-top"><small>Business expenses</small><span class="kpi-icon">↗</span></div><strong id="expenses">₹0</strong><em>Recorded operating costs</em></article>
+        <article class="kpi kpi-green"><div class="kpi-top"><small>Estimated result</small><span class="kpi-icon">∑</span></div><strong id="profit">₹0</strong><em>Management P&amp;L estimate</em></article>
       </div>
     </section>
+    <section id="salesReport" class="report-section report-panel">
+      <div class="panel-head"><div><strong>Sales &amp; order register</strong><small>Order totals, received amount, balance and status</small></div><span class="record-pill" id="salesCount">0 records</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items / qty</th><th>Status</th><th>Payment</th><th class="num">Sales</th><th class="num">Received</th><th class="num">Balance</th></tr></thead><tbody id="salesRows"><tr><td colspan="9" class="empty">Loading…</td></tr></tbody></table></div><div class="mobile-cards" id="salesCards"></div>
+    </section>
+    <section id="profitReport" class="report-section report-panel">
+      <div class="panel-head"><div><strong>Profit &amp; loss statement</strong><small>Estimated operating result for the selected period</small></div><span class="record-pill">Management view</span></div>
+      <div class="pnl-grid" id="pnlRows"></div>
+      <div class="notice pnl-note">This is a management estimate, not an audited financial statement. Product cost is calculated using the current products.cost_price because historical cost snapshots are not available in the order item records. Confirm whether refill costs are already included in business expenses before relying on the profit figure, to avoid double counting.</div>
+    </section>
+    <section id="expenseReport" class="report-section report-panel">
+      <div class="panel-head"><div><strong>Expense statement</strong><small>Every recorded business cost by category, payee and payment mode</small></div><span class="record-pill" id="expenseCount">0 expenses</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Paid to</th><th>Mode</th><th class="num">Amount</th></tr></thead><tbody id="expenseRows"></tbody></table></div><div class="mobile-cards" id="expenseCards"></div>
+    </section>
+    <section id="productReport" class="report-section report-panel">
+      <div class="panel-head"><div><strong>Product-wise sales &amp; cost</strong><small>Quantity sold, sales value, estimated product cost and margin</small></div><span class="record-pill" id="productCount">0 products</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Product</th><th>Jar / unit</th><th class="num">Qty sold</th><th class="num">Sales</th><th class="num">Unit cost</th><th class="num">Est. cost</th><th class="num">Margin</th></tr></thead><tbody id="productRows"></tbody></table></div><div class="mobile-cards" id="productCards"></div>
+    </section>
+    <section id="jarReport" class="report-section report-panel">
+      <div class="panel-head"><div><strong>Jar movement statement</strong><small>Filled, empty, delivered, returned, purchased, damaged and transferred jars</small></div><span class="record-pill" id="jarCount">0 movements</span></div>
+      <div class="jar-summary" id="jarSummary"></div>
+      <div class="table-scroll"><table><thead><tr><th>Date</th><th>Movement</th><th>Jar</th><th>Condition</th><th class="num">Qty</th><th>From</th><th>To</th><th>Reference / notes</th></tr></thead><tbody id="jarRows"></tbody></table></div><div class="mobile-cards" id="jarCards"></div>
+    </section>
+    <section id="customerReport" class="report-section report-panel">
+      <div class="panel-head"><div><strong>Customer master &amp; balance list</strong><small>Customer contact, order activity, jar custody and outstanding account balance</small></div><span class="record-pill" id="customerCount">0 customers</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Customer</th><th>Mobile</th><th class="num">Orders</th><th class="num">Sales / debit</th><th class="num">Payments / credit</th><th class="num">Balance</th><th class="num">Filled jars</th><th class="num">Empty jars</th></tr></thead><tbody id="customerRows"></tbody></table></div><div class="mobile-cards" id="customerCards"></div>
+    </section>
+    <section id="collectionReport" class="report-section report-panel">
+      <div class="panel-head"><div><strong>Collection &amp; refund statement</strong><small>Payment receipts, mode, references and refunds</small></div><span class="record-pill" id="collectionCount">0 receipts</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Date</th><th>Receipt / ref</th><th>Order / customer</th><th>Mode</th><th>Reference</th><th class="num">Amount</th><th>Type</th></tr></thead><tbody id="collectionRows"></tbody></table></div><div class="mobile-cards" id="collectionCards"></div>
+    </section>
+    <section id="staffReport" class="report-section report-panel">
+      <div class="panel-head"><div><strong>Delivery staff &amp; commission statement</strong><small>Delivered orders, earned, pending and paid commission, cash collection</small></div><span class="record-pill" id="staffCount">0 staff</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Employee</th><th class="num">Deliveries</th><th class="num">Earned</th><th class="num">Pending</th><th class="num">Paid</th><th class="num">Customer cash collected</th></tr></thead><tbody id="staffRows"></tbody></table></div><div class="mobile-cards" id="staffCards"></div>
+    </section>
+    <section id="supplierReport" class="report-section report-panel">
+      <div class="panel-head"><div><strong>Supplier payable statement</strong><small>Supplier purchases, payments and outstanding payable</small></div><span class="record-pill" id="supplierCount">0 suppliers</span></div>
+      <div class="table-scroll"><table><thead><tr><th>Supplier</th><th>Contact</th><th class="num">Purchases / debit</th><th class="num">Payments / credit</th><th class="num">Payable</th></tr></thead><tbody id="supplierRows"></tbody></table></div><div class="mobile-cards" id="supplierCards"></div>
+    </section>
+    <div class="report-footnote">Reports are calculated from the transactions currently stored in your Aquanic Fieldflow database. Sections with unavailable database tables will be marked, not filled with assumed values.</div>
   </div>
 </main>
 <div class="toast" id="toast"></div>
@@ -472,159 +489,80 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
 const SUPABASE_URL='https://pldwrbjolcytodqedrqc.supabase.co',SUPABASE_PUBLISHABLE_KEY='sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-let allRows=[],filtered=[],page=1;
-const pageSize=25;
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
-const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const dateOnly=v=>v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
-
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
-function notice(s,error=false){
-  $('notice').textContent=s;
-  $('notice').classList.add('show');
-  if(error){$('notice').style.background='#fef2f2';$('notice').style.color='#991b1b';$('notice').style.borderColor='#fca5a5'}
-  else{$('notice').style.background='';$('notice').style.color='';$('notice').style.borderColor=''}
-}
-
+const num=n=>Number(n||0).toLocaleString('en-IN');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=v=>v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
+let raw={},view={},errors=[];
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
+function notice(s,error=false){$('notice').textContent=s;$('notice').classList.add('show');$('notice').style.background=error?'#fef2f2':'';$('notice').style.color=error?'#991b1b':'';$('notice').style.borderColor=error?'#fca5a5':''}
+function sum(a,k){return(a||[]).reduce((n,x)=>n+Number(x[k]||0),0)}
+function dateKey(v){return String(v||'').slice(0,10)}
+function within(v){const d=dateKey(v),f=$('from').value,t=$('to').value;return(!f||!d||d>=f)&&(!t||!d||d<=t)}
+function tableEmpty(cols,msg='No records in this period.'){return '<tr><td colspan="'+cols+'" class="empty">'+msg+'</td></tr>'}
+function locName(type,id){if(!type)return 'External';if(type==='company')return 'Company';if(type==='customer')return(raw.customers||[]).find(x=>String(x.customer_id)===String(id))?.customer_name||'Customer #'+id;if(type==='employee'||type==='delivery_staff')return(raw.employee_commission_summary||[]).find(x=>String(x.employee_id)===String(id))?.full_name||'Staff';return String(type).replaceAll('_',' ')+' '+(id||'')}
 async function boot(){
-  const {data:{session}}=await sb.auth.getSession();
-  if(!session){location.replace('index.html');return}
-  const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
-  if(error||!p||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}
-  const role=String(p.role||'').toLowerCase();
-  if(role==='delivery_boy'||role==='delivery_staff'){location.replace('Delivery.html');return}
-  if(role!=='admin'){await sb.auth.signOut();location.replace('index.html');return}
-  $('userName').textContent=p.full_name||'Administrator';
-  $('avatar').textContent=(p.full_name||'A').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
-  const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
-  $('from').value=first.toISOString().slice(0,10);
-  $('to').value=today.toISOString().slice(0,10);
-  await load();
+ const {data:{session}}=await sb.auth.getSession();if(!session){location.replace('index.html');return}
+ const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+ if(error||!p||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}
+ if(!['admin'].includes(String(p.role||'').toLowerCase())){location.replace('Delivery.html');return}
+ $('userName').textContent=p.full_name||'Administrator';$('avatar').textContent=(p.full_name||'A').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+ const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);$('from').value=first.getFullYear()+'-'+String(first.getMonth()+1).padStart(2,'0')+'-01';$('to').value=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0')+'-'+String(today.getDate()).padStart(2,'0');
+ await load();
 }
-
 async function load(){
-  $('rows').innerHTML='<tr><td colspan="9" class="empty">Loading report data…</td></tr>';
-  $('mobileRows').innerHTML='<div class="empty">Loading report data…</div>';
-  try{
-    const {data,error}=await sb.from('orders').select('order_id,customer_id,order_date,order_status,total_amount,amount_received,payment_status').order('order_date',{ascending:false}).limit(10000);
-    if(error)throw error;
-    const orders=data||[],ids=[...new Set(orders.map(x=>x.customer_id).filter(Boolean))],map={};
-    for(let i=0;i<ids.length;i+=400){
-      const {data:cs,error:ce}=await sb.from('customers').select('customer_id,customer_name,whatsapp_number,contact_number').in('customer_id',ids.slice(i,i+400));
-      if(ce)throw ce;
-      (cs||[]).forEach(c=>map[c.customer_id]=c);
-    }
-    allRows=orders.map(o=>({...o,customer:map[o.customer_id]||{}}));
-    $('notice').classList.remove('show');
-    apply();
-  }catch(e){
-    console.error(e);
-    notice('Unable to load reports: '+(e.message||'Unknown error'),true);
-    $('rows').innerHTML='<tr><td colspan="9" class="empty">Report data could not be loaded. Check your connection and access permissions.</td></tr>';
-    $('mobileRows').innerHTML='<div class="empty">Report data could not be loaded.</div>';
-  }
+ $('dataStatus').textContent='Loading…';$('dataStatus').style.color='';
+ const specs=[['orders','order_date'],['order_payments','received_at'],['order_refunds','refunded_at'],['business_expenses','expense_date'],['order_items',null],['products',null],['employee_commission_summary',null],['delivery_commission_report',null],['customers',null],['customer_account_entries','entry_date'],['business_suppliers',null],['supplier_account_entries','entry_date'],['business_cash_entries','entry_date'],['jar_refills',null],['delivery_staff_cash_ledger',null],['jar_movements','movement_date'],['jar_location_balances',null]];
+ const results=await Promise.all(specs.map(async([name,col])=>{try{let q=sb.from(name).select('*').limit(10000);if(col)q=q.order(col,{ascending:false});return [name,await q]}catch(e){return[name,{data:[],error:e}]}}));
+ raw={};errors=[];for(const[name,res]of results){if(res.error){raw[name]=[];errors.push(name+': '+res.error.message)}else raw[name]=res.data||[]}
+ $('dataStatus').textContent=errors.length?'Loaded with '+errors.length+' data warning(s)':'Live data connected';$('dataStatus').style.color=errors.length?'#b45309':'#047857';
+ if(errors.length)notice('Some report sources are unavailable: '+errors.join(' · '),true);else $('notice').classList.remove('show');
+ apply();
 }
-
 function apply(){
-  const from=$('from').value,to=$('to').value,status=$('status').value,pay=$('payment').value,q=$('search').value.trim().toLowerCase();
-  filtered=allRows.filter(o=>{
-    const d=String(o.order_date||'').slice(0,10),c=o.customer||{},hay=[o.order_id,c.customer_name,c.whatsapp_number,c.contact_number].join(' ').toLowerCase();
-    return(!from||d>=from)&&(!to||d<=to)&&(!status||String(o.order_status||'').toLowerCase()===status)&&(!pay||String(o.payment_status||'').toLowerCase()===pay)&&(!q||hay.includes(q));
-  });
-  const sales=filtered.reduce((s,o)=>s+Number(o.total_amount||0),0);
-  const received=filtered.reduce((s,o)=>s+Number(o.amount_received||0),0);
-  const balance=filtered.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
-  $('sales').textContent=money(sales);
-  $('count').textContent=filtered.length.toLocaleString('en-IN');
-  $('collected').textContent=money(received);
-  $('outstanding').textContent=money(balance);
-  $('countHint').textContent=filtered.length+' matching records';
-  $('rangeText').textContent=(from||'Beginning')+' to '+(to||'Today')+' · filtered register';
-  $('recordCount').textContent=filtered.length.toLocaleString('en-IN')+' records';
-  page=1;
-  render();
+ const q=$('search').value.trim().toLowerCase();
+ const pick=(name,dateField)=> (raw[name]||[]).filter(x=>within(x[dateField])&&(!q||JSON.stringify(x).toLowerCase().includes(q)));
+ view.orders=pick('orders','order_date').filter(o=>!$('status').value||String(o.order_status||'').toLowerCase()===$('status').value).filter(o=>!$('payment').value||String(o.payment_status||'').toLowerCase()===$('payment').value);
+ const orderIds=new Set(view.orders.map(x=>String(x.order_id)));
+ view.delivered=view.orders.filter(x=>x.order_status==='delivered');
+ view.items=(raw.order_items||[]).filter(x=>orderIds.has(String(x.order_id)));
+ view.expenses=pick('business_expenses','expense_date');
+ view.payments=pick('order_payments','received_at');
+ view.refunds=pick('order_refunds','refunded_at');
+ view.jarMoves=pick('jar_movements','movement_date');
+ view.refills=(raw.jar_refills||[]).filter(x=>String(x.status||'').toLowerCase()==='completed');
+ view.customerEntries=pick('customer_account_entries','entry_date');
+ view.supplierEntries=pick('supplier_account_entries','entry_date');
+ view.staffCash=pick('delivery_staff_cash_ledger','entry_date');
+ render();
 }
-
 function render(){
-  const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
-  page=Math.min(page,pages);
-  const start=(page-1)*pageSize,items=filtered.slice(start,start+pageSize);
-
-  $('rows').innerHTML=items.length?items.map(o=>{
-    const c=o.customer||{},total=Number(o.total_amount||0),received=Number(o.amount_received||0),balance=Math.max(0,total-received);
-    const os=String(o.order_status||'—').toLowerCase().replace(/_/g,' '),ps=String(o.payment_status||'—').toLowerCase().replace(/_/g,' ');
-    return '<tr>'+
-      '<td class="id">#'+safe(o.order_id)+'</td>'+
-      '<td>'+dateOnly(o.order_date)+'</td>'+
-      '<td class="customer">'+safe(c.customer_name||'Customer')+'</td>'+
-      '<td>'+safe(c.whatsapp_number||c.contact_number||'—')+'</td>'+
-      '<td><span class="status '+safe(String(o.order_status||'').toLowerCase())+'">'+safe(os)+'</span></td>'+
-      '<td><span class="status '+safe(String(o.payment_status||'').toLowerCase())+'">'+safe(ps)+'</span></td>'+
-      '<td class="num amount">'+money(total)+'</td>'+
-      '<td class="num amount green">'+money(received)+'</td>'+
-      '<td class="num amount '+(balance>0?'red':'green')+'">'+money(balance)+'</td>'+
-    '</tr>';
-  }).join(''):'<tr><td colspan="9" class="empty">No orders match the selected filters.</td></tr>';
-
-  $('mobileRows').innerHTML=items.length?items.map(o=>{
-    const c=o.customer||{},total=Number(o.total_amount||0),received=Number(o.amount_received||0),balance=Math.max(0,total-received);
-    const os=String(o.order_status||'—').toLowerCase().replace(/_/g,' '),ps=String(o.payment_status||'—').toLowerCase().replace(/_/g,' ');
-    return '<article class="r-card">'+
-      '<div class="r-card-top">'+
-        '<div><div class="customer">#'+safe(o.order_id)+' · '+safe(c.customer_name||'Customer')+'</div><div style="font-size:13px;color:#334155;font-weight:600;margin-top:2px">'+dateOnly(o.order_date)+' · '+safe(c.whatsapp_number||c.contact_number||'No mobile')+'</div></div>'+
-        '<span class="status '+safe(String(o.order_status||'').toLowerCase())+'">'+safe(os)+'</span>'+
-      '</div>'+
-      '<div class="r-card-grid">'+
-        '<div><small>Total</small><strong>'+money(total)+'</strong></div>'+
-        '<div><small>Received</small><strong style="color:var(--green)">'+money(received)+'</strong></div>'+
-        '<div><small>Balance</small><strong style="color:'+(balance>0?'var(--red)':'var(--green)')+'">'+money(balance)+'</strong></div>'+
-      '</div>'+
-      '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12.5px;font-weight:700;color:#334155">Payment status</span><span class="status '+safe(String(o.payment_status||'').toLowerCase())+'">'+safe(ps)+'</span></div>'+
-    '</article>';
-  }).join(''):'<div class="empty">No orders match the selected filters.</div>';
-
-  $('pageInfo').textContent=filtered.length?('Showing '+(start+1)+'–'+Math.min(start+pageSize,filtered.length)+' of '+filtered.length):'Showing 0 records';
-  $('pageNum').textContent=page+' / '+pages;
-  $('prev').disabled=page<=1;
-  $('next').disabled=page>=pages;
+ const sales=sum(view.delivered,'total_amount'),refund=sum(view.refunds,'amount'),cost=view.items.filter(i=>view.delivered.some(o=>String(o.order_id)===String(i.order_id))).reduce((n,i)=>n+Number(i.quantity||0)*Number((raw.products||[]).find(p=>String(p.product_id)===String(i.product_id))?.cost_price||0),0);
+ const refill=sum(view.refills,'total_cost'),expenses=sum(view.expenses,'amount'),commission=sum(view.delivered,'delivery_commission_amount'),profit=sales-refund-cost-refill-expenses-commission;
+ const received=sum(view.payments,'amount'),due=view.delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
+ $('sales').textContent=money(sales);$('orderCount').textContent=num(view.orders.length);$('collected').textContent=money(received);$('outstanding').textContent=money(due);$('expenses').textContent=money(expenses+refill+commission);$('profit').textContent=money(profit);$('profit').style.color=profit>=0?'#047857':'#b91c1c';
+ $('rangeText').textContent=($('from').value||'All dates')+' to '+($('to').value||'Today')+' · figures update with filters';
+ $('salesCount').textContent=view.orders.length+' records';
+ const orderItems={};view.items.forEach(i=>(orderItems[i.order_id]??=[]).push(i));
+ const salesRows=view.orders.map(o=>{const c=(raw.customers||[]).find(x=>String(x.customer_id)===String(o.customer_id))||{},it=orderItems[o.order_id]||[],qty=it.reduce((n,x)=>n+Number(x.quantity||0),0),items=it.map(x=>{const p=(raw.products||[]).find(z=>String(z.product_id)===String(x.product_id));return(p?.product_name||p?.jar_type||'Product')+' × '+num(x.quantity)}).join(', ')||'—',bal=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0));return '<tr><td><b>#'+esc(o.order_id)+'</b></td><td>'+fmt(o.order_date)+'</td><td>'+esc(c.customer_name||'Customer #'+o.customer_id)+'</td><td>'+esc(items)+' <small>('+qty+')</small></td><td>'+esc(o.order_status)+'</td><td>'+esc(o.payment_status)+'</td><td class="num">'+money(o.total_amount)+'</td><td class="num">'+money(o.amount_received)+'</td><td class="num">'+money(bal)+'</td></tr>'});
+ $('salesRows').innerHTML=salesRows.join('')||tableEmpty(9);$('salesCards').innerHTML=view.orders.map(o=>{const c=(raw.customers||[]).find(x=>String(x.customer_id)===String(o.customer_id))||{};return '<article class="r-card"><div class="r-card-top"><b>#'+esc(o.order_id)+' · '+esc(c.customer_name||'Customer')+'</b><b>'+money(o.total_amount)+'</b></div><div>'+fmt(o.order_date)+' · '+esc(o.order_status||'—')+'</div><div class="r-card-grid"><div><small>Received</small><strong>'+money(o.amount_received)+'</strong></div><div><small>Balance</small><strong>'+money(Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)))+'</strong></div></div></article>'}).join('');
+ const pnl=[['Delivered sales',sales],['Less: refunds',-refund],['Net sales',sales-refund],['Less: estimated product cost',-cost],['Less: completed jar refill cost',-refill],['Less: business operating expenses',-expenses],['Less: delivery commission earned',-commission],['Estimated operating result',profit]];
+ $('pnlRows').innerHTML=pnl.map((x,i)=>'<div class="pnl-line '+([2,7].includes(i)?'pnl-total':'')+'"><span>'+x[0]+'</span><strong class="'+(x[1]<0?'neg':'')+'">'+money(x[1])+'</strong></div>').join('');
+ $('expenseCount').textContent=view.expenses.length+' expenses';$('expenseRows').innerHTML=view.expenses.map(x=>'<tr><td>'+fmt(x.expense_date)+'</td><td>'+esc(x.category||'Other')+'</td><td>'+esc(x.description||'—')+'</td><td>'+esc(x.paid_to||'—')+'</td><td>'+esc(x.payment_mode||'—')+'</td><td class="num">'+money(x.amount)+'</td></tr>').join('')||tableEmpty(6);$('expenseCards').innerHTML=view.expenses.map(x=>'<article class="r-card"><b>'+esc(x.category||'Expense')+' · '+money(x.amount)+'</b><span>'+fmt(x.expense_date)+' · '+esc(x.paid_to||'—')+'</span><span>'+esc(x.description||'—')+'</span></article>').join('');
+ const prod={};view.items.filter(i=>view.delivered.some(o=>String(o.order_id)===String(i.order_id))).forEach(i=>{const p=(raw.products||[]).find(z=>String(z.product_id)===String(i.product_id))||{},k=String(i.product_id);const z=prod[k]||(prod[k]={name:p.product_name||p.jar_type||'Product #'+k,jar:p.jar_type||'—',qty:0,sales:0,cost:Number(p.cost_price||0)});z.qty+=Number(i.quantity||0);z.sales+=Number(i.quantity||0)*Number(i.unit_price||p.selling_price||0)});
+ const products=Object.values(prod);$('productCount').textContent=products.length+' products';$('productRows').innerHTML=products.map(p=>'<tr><td><b>'+esc(p.name)+'</b></td><td>'+esc(p.jar)+'</td><td class="num">'+num(p.qty)+'</td><td class="num">'+money(p.sales)+'</td><td class="num">'+money(p.cost)+'</td><td class="num">'+money(p.qty*p.cost)+'</td><td class="num">'+money(p.sales-p.qty*p.cost)+'</td></tr>').join('')||tableEmpty(7);$('productCards').innerHTML=products.map(p=>'<article class="r-card"><b>'+esc(p.name)+'</b><div class="r-card-grid"><div><small>Quantity</small><strong>'+num(p.qty)+'</strong></div><div><small>Sales</small><strong>'+money(p.sales)+'</strong></div><div><small>Margin</small><strong>'+money(p.sales-p.qty*p.cost)+'</strong></div></div></article>').join('');
+ const jars=['20L','5L','other'];$('jarSummary').innerHTML=jars.map(j=>{const filled=(raw.jar_location_balances||[]).filter(x=>x.jar_type===j&&x.jar_condition==='filled').reduce((n,x)=>n+Number(x.balance||0),0),empty=(raw.jar_location_balances||[]).filter(x=>x.jar_type===j&&x.jar_condition==='empty').reduce((n,x)=>n+Number(x.balance||0),0);return '<div class="jar-stat"><small>'+j+' · Filled</small><strong>'+num(filled)+'</strong><small>Empty: '+num(empty)+'</small></div>'}).join('');
+ $('jarCount').textContent=view.jarMoves.length+' movements';const jarRows=view.jarMoves.map(x=>'<tr><td>'+fmt(x.movement_date)+'</td><td>'+esc(String(x.movement_type||'').replaceAll('_',' '))+'</td><td>'+esc(x.jar_type||'—')+'</td><td>'+esc(x.jar_condition||'—')+'</td><td class="num">'+num(x.quantity)+'</td><td>'+esc(locName(x.from_location_type,x.from_location_id))+'</td><td>'+esc(locName(x.to_location_type,x.to_location_id))+'</td><td>'+esc([x.related_movement_id?'Against #'+x.related_movement_id:'',x.external_party||'',x.external_reference||'',x.remarks||''].filter(Boolean).join(' · ')||'—')+'</td></tr>');$('jarRows').innerHTML=jarRows.join('')||tableEmpty(8);
+ const custRows=(raw.customers||[]).filter(c=>!$('search').value||JSON.stringify(c).toLowerCase().includes($('search').value.toLowerCase())).map(c=>{const os=(raw.orders||[]).filter(o=>String(o.customer_id)===String(c.customer_id)&&within(o.order_date)),es=view.customerEntries.filter(e=>String(e.customer_id)===String(c.customer_id)),debit=os.filter(o=>o.order_status==='delivered').reduce((n,o)=>n+Number(o.total_amount||0),0)+sum(es,'debit'),credit=os.reduce((n,o)=>n+Number(o.amount_received||0),0)+sum(es,'credit'),bal=debit-credit,jars=(raw.jar_location_balances||[]).filter(x=>x.location_type==='customer'&&String(x.location_id)===String(c.customer_id));return{c,orders:os.length,debit,credit,bal,filled:jars.filter(x=>x.jar_condition==='filled').reduce((n,x)=>n+Number(x.balance||0),0),empty:jars.filter(x=>x.jar_condition==='empty').reduce((n,x)=>n+Number(x.balance||0),0)}});$('customerCount').textContent=custRows.length+' customers';$('customerRows').innerHTML=custRows.map(x=>'<tr><td><b>#'+esc(x.c.customer_id)+' '+esc(x.c.customer_name)+'</b></td><td>'+esc(x.c.contact_number||x.c.whatsapp_number||'—')+'</td><td class="num">'+num(x.orders)+'</td><td class="num">'+money(x.debit)+'</td><td class="num">'+money(x.credit)+'</td><td class="num '+(x.bal>0?'neg':'pos')+'">'+money(x.bal)+'</td><td class="num">'+num(x.filled)+'</td><td class="num">'+num(x.empty)+'</td></tr>').join('')||tableEmpty(8);$('customerCards').innerHTML=custRows.map(x=>'<article class="r-card"><b>'+esc(x.c.customer_name)+'</b><span>'+esc(x.c.contact_number||x.c.whatsapp_number||'—')+'</span><div class="r-card-grid"><div><small>Orders</small><strong>'+num(x.orders)+'</strong></div><div><small>Balance</small><strong>'+money(x.bal)+'</strong></div><div><small>Filled jars</small><strong>'+num(x.filled)+'</strong></div><div><small>Empty jars</small><strong>'+num(x.empty)+'</strong></div></div></article>').join('');
+ const receipts=view.payments.map(x=>({date:x.received_at,ref:'Receipt #'+x.payment_id,party:'Order #'+x.order_id,mode:x.payment_mode,reference:x.payment_reference,amount:Number(x.amount||0),type:'Collection'})).concat(view.refunds.map(x=>({date:x.refunded_at,ref:'Refund #'+x.refund_id,party:'Order #'+x.order_id,mode:x.refund_mode,reference:x.reference,amount:Number(x.amount||0),type:'Refund'}))).concat(view.customerEntries.filter(x=>x.entry_type==='water_charge').map(x=>({date:x.entry_date,ref:'Customer entry #'+x.entry_id,party:'Customer #'+x.customer_id,mode:(x.notes||'').match(/Mode: ([^.]+)/)?.[1]||'—',reference:x.reference||x.notes,amount:Number(x.credit||0),type:'Water charge'}))).sort((a,b)=>new Date(b.date||0)-new Date(a.date||0));$('collectionCount').textContent=receipts.length+' receipts';$('collectionRows').innerHTML=receipts.map(x=>'<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.ref)+'</td><td>'+esc(x.party)+'</td><td>'+esc(x.mode||'—')+'</td><td>'+esc(x.reference||'—')+'</td><td class="num">'+money(x.amount)+'</td><td>'+x.type+'</td></tr>').join('')||tableEmpty(7);
+ const staff=(raw.employee_commission_summary||[]).map(x=>{const cash=view.staffCash.filter(e=>String(e.employee_id)===String(x.employee_id)&&e.entry_type==='customer_collection').reduce((n,e)=>n+Number(e.amount||0),0);return {...x,cash}});$('staffCount').textContent=staff.length+' staff';$('staffRows').innerHTML=staff.map(x=>'<tr><td><b>'+esc(x.full_name)+'</b></td><td class="num">'+num(x.delivered_orders)+'</td><td class="num">'+money(x.total_earned)+'</td><td class="num">'+money(x.pending_commission)+'</td><td class="num">'+money(x.paid_commission)+'</td><td class="num">'+money(x.cash)+'</td></tr>').join('')||tableEmpty(6);
+ const suppliers=(raw.business_suppliers||[]).map(s=>{const es=view.supplierEntries.filter(e=>String(e.supplier_id)===String(s.supplier_id)),debit=sum(es,'debit'),credit=sum(es,'credit');return{...s,debit,credit,payable:debit-credit}});$('supplierCount').textContent=suppliers.length+' suppliers';$('supplierRows').innerHTML=suppliers.map(x=>'<tr><td><b>'+esc(x.supplier_name)+'</b></td><td>'+esc(x.contact_number||'—')+'</td><td class="num">'+money(x.debit)+'</td><td class="num">'+money(x.credit)+'</td><td class="num">'+money(x.payable)+'</td></tr>').join('')||tableEmpty(5);
 }
-
-function csv(){
-  const headers=['Order ID','Order date','Customer','Mobile','Order status','Payment status','Total amount','Received','Balance'];
-  const rows=filtered.map(o=>{
-    const c=o.customer||{},t=Number(o.total_amount||0),r=Number(o.amount_received||0);
-    return[o.order_id,o.order_date,c.customer_name,c.whatsapp_number||c.contact_number,o.order_status,o.payment_status,t,r,Math.max(0,t-r)];
-  });
-  const content=[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
-  const url=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
-  a.href=url;a.download='aquanic-order-report-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
-}
-
-['from','to','status','payment'].forEach(id=>$(id).addEventListener('change',apply));
-$('search').addEventListener('input',apply);
-$('clear').addEventListener('click',()=>{
-  $('status').value='';$('payment').value='';$('search').value='';
-  const d=new Date();
-  $('from').value=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10);
-  $('to').value=d.toISOString().slice(0,10);
-  apply();
-});
-$('refresh').addEventListener('click',load);
-$('export').addEventListener('click',csv);
-$('print').addEventListener('click',()=>window.print());
-$('prev').addEventListener('click',()=>{page--;render()});
-$('next').addEventListener('click',()=>{page++;render()});
-$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
-$('helpBtn').addEventListener('click',()=>toast('Filter by date, order status, or payment status, then export CSV or print.'));
-
-const sidebar=$('sidebar'),main=$('main'),overlay=$('overlay');
-$('menu').addEventListener('click',()=>{
-  if(window.innerWidth<=860){sidebar.classList.toggle('open');overlay.classList.toggle('show')}
-  else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}
-});
-overlay.addEventListener('click',()=>{sidebar.classList.remove('open');overlay.classList.remove('show')});
-window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('open');overlay.classList.remove('show')}});
-
+function csvDownload(name,rows){if(!rows.length){toast('No rows to export.');return}const headers=[...new Set(rows.flatMap(x=>Object.keys(x)))],csv=[headers,...rows.map(x=>headers.map(h=>x[h]??''))].map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n'),blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+function exportAll(){const rows=[];view.orders.forEach(o=>rows.push({report:'Orders',date:o.order_date,reference:o.order_id,customer:o.customer_id,status:o.order_status,sales:o.total_amount,received:o.amount_received,balance:Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))}));view.expenses.forEach(x=>rows.push({report:'Expenses',date:x.expense_date,category:x.category,description:x.description,party:x.paid_to,amount:x.amount}));view.jarMoves.forEach(x=>rows.push({report:'Jar movements',date:x.movement_date,movement:x.movement_type,jar:x.jar_type,condition:x.jar_condition,quantity:x.quantity,from:locName(x.from_location_type,x.from_location_id),to:locName(x.to_location_type,x.to_location_id)}));(raw.customers||[]).forEach(c=>rows.push({report:'Customer list',customer_id:c.customer_id,customer:c.customer_name,mobile:c.contact_number||c.whatsapp_number}));csvDownload('Aquanic-complete-reports.csv',rows)}
+$('refresh').addEventListener('click',load);$('export').addEventListener('click',exportAll);$('print').addEventListener('click',()=>window.print());$('clear').addEventListener('click',()=>{$('status').value='';$('payment').value='';$('search').value='';const t=new Date();$('from').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-01';$('to').value=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');apply()});['from','to','status','payment'].forEach(id=>$(id).addEventListener('change',apply));$('search').addEventListener('input',apply);
+$('menu').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')});$('overlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')});$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
+(()=>{const page=(location.pathname.split('/').pop()||'Reports.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
 boot();
 </script>
 <script>
