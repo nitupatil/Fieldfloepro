@@ -1,199 +1,832 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inventory & Jar Management | Fieldflow</title><link rel="icon" href="favicon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><style>
-:root{--navy:#14213d;--blue:#4268f5;--ink:#1b2942;--muted:#77849a;--line:#e5eaf2;--bg:#f3f5fa;--green:#13a77a;--red:#dc4658;--sidebar:256px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',sans-serif}button,input,select{font:inherit}.main{margin-left:var(--sidebar);min-height:100vh}.topbar{height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px}.crumb{font-size:12px;color:#9aa4b5}.crumb strong{color:#35435d}.content{padding:22px;max-width:1500px;margin:auto}.heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:18px}.heading h1{font:800 23px Manrope;margin:0 0 5px}.heading p{margin:0;color:var(--muted);font-size:13px}.btn{border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:#fff;color:#46546d;font-size:12px;font-weight:700}.btn.primary{background:var(--blue);border-color:var(--blue);color:white}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}.tab{padding:10px 15px;border:1px solid var(--line);border-radius:9px;background:white;color:#64718a;font-size:12px;font-weight:700}.tab.active{background:#edf1ff;border-color:#aebeff;color:#3458dc}.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:15px}.card,.panel{background:white;border:1px solid var(--line);border-radius:12px;box-shadow:0 6px 22px #1b29420a}.card{padding:16px}.card small{display:block;color:var(--muted);font-size:11px}.card strong{display:block;font:800 25px Manrope;margin:8px 0 3px}.card span{color:#8b96a9;font-size:11px}.panel{padding:17px;margin-bottom:14px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}.panel-head h2{font:800 15px Manrope;margin:0}.muted{font-size:12px;color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}.field label{display:block;font-size:11px;color:#718098;font-weight:700;margin-bottom:5px}.field input,.field select{height:41px;width:100%;border:1px solid #dfe5ef;border-radius:8px;padding:0 10px;background:white;color:#26354e;outline:none}.field input:focus,.field select:focus{border-color:#8aa0ff}.form-actions{display:flex;align-items:end;gap:8px}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th{text-align:left;background:#f7f9fc;color:#78859a;font-size:10px;text-transform:uppercase;letter-spacing:.5px;padding:11px 12px;border-bottom:1px solid var(--line)}td{padding:12px;border-bottom:1px solid #edf0f5;font-size:12px;color:#45536b}td strong{color:#26354e}.pill{display:inline-block;border-radius:20px;background:#edf1ff;color:#3659d9;padding:4px 8px;font-size:10px;font-weight:700}.empty{padding:28px;text-align:center;color:#9aa4b5;font-size:13px}.status{font-size:12px;color:#6b7890}.notice{padding:11px 13px;background:#fff5e9;color:#96651e;border-radius:8px;font-size:12px;margin-bottom:13px}.toast{position:fixed;right:18px;bottom:18px;background:#172640;color:#fff;border-radius:9px;padding:13px 16px;font-size:12px;display:none;z-index:100;max-width:90vw}.toast.show{display:block}.hidden{display:none!important}
-@media(max-width:1000px){:root{--sidebar:220px}.cards{grid-template-columns:repeat(2,1fr)}}@media(max-width:760px){.sidebar{transform:translateX(-100%);width:260px;z-index:50}.sidebar.mobile-open{transform:translateX(0)}.main{margin-left:0}.content{padding:13px}.grid2{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr 1fr}.heading{align-items:center}.topbar{padding:0 13px}.cards{gap:8px}.card{padding:12px}.card strong{font-size:21px}}@media(max-width:430px){.formgrid{grid-template-columns:1fr}.cards{grid-template-columns:1fr 1fr}}
-
-/* Shared Fieldflow sidebar styles */
-.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sidebar);background:linear-gradient(180deg,#14213d,#17294b);color:#fff;padding:23px 15px;display:flex;flex-direction:column;z-index:30;transition:width .22s ease,transform .22s ease}.brand{display:flex;align-items:center;gap:11px;padding:2px 10px 27px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#7893ff,#4164ef);display:grid;place-items:center;box-shadow:0 7px 18px #4268f54d;flex:none}.brand-mark svg{width:22px;height:22px}.brand-name{font:800 17px Manrope;letter-spacing:.5px;white-space:nowrap}.brand-name span{font-weight:500;color:#aebfff}.workspace{margin:0 5px 23px;padding:12px;border:1px solid #ffffff1b;background:#ffffff0b;border-radius:12px;display:flex;align-items:center;gap:10px}.workspace-icon{width:30px;height:30px;border-radius:9px;background:#ffffff17;display:grid;place-items:center;font-size:13px}.workspace-copy{min-width:0}.workspace-copy strong{display:block;font-size:11px}.workspace-copy small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.nav-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#8493b1;font-weight:700;padding:0 12px 10px}.nav{display:grid;gap:4px}.nav-link{width:100%;height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:12px;text-align:left;font-size:12px;font-weight:600;transition:.18s}.nav-link svg{width:17px;height:17px;opacity:.9;flex:none}.nav-link:hover{background:#ffffff0d;color:#fff}.nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff;box-shadow:0 7px 16px #3158df40}.nav-link .soon{margin-left:auto;font-size:8px;color:#8493b1;border:1px solid #ffffff20;border-radius:5px;padding:3px 5px}.sidebar-bottom{margin-top:auto}.help-card{margin:12px 5px 15px;padding:13px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff16}.help-card strong{font-size:11px}.help-card p{font-size:10px;line-height:1.55;color:#9eacc7;margin:6px 0 10px}.help-card button{border:0;background:#ffffff16;color:#fff;border-radius:7px;padding:7px 9px;font-size:9px;font-weight:700}.profile-mini{border-top:1px solid #ffffff18;padding:16px 7px 2px;display:flex;align-items:center;gap:10px}.avatar{width:33px;height:33px;border-radius:50%;background:#dce5ff;color:#3658d9;display:grid;place-items:center;font-size:11px;font-weight:800;flex:none}.profile-text{min-width:0;flex:1}.profile-text strong{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.profile-text small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.logout{border:0;background:transparent;color:#aebbd1;padding:7px}.logout svg{width:17px;height:17px}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#eef3fb">
+<title>Inventory &amp; Jar Management | Aquanic Fieldflow</title>
+<link rel="icon" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2554e8;
+  --blue-dark:#173db8;
+  --orange:#ff6b22;
+  --orange-dark:#d94a07;
+  --navy:#0b1220;
+  --ink:#0b1220;
+  --ink-soft:#1e293b;
+  --muted:#334155;
+  --line:#cbd5e1;
+  --line-soft:#dce4f0;
+  --bg:#eef3fb;
+  --card:#ffffff;
+  --green:#047857;
+  --red:#b91c1c;
+  --sidebar:264px;
+  --radius:20px;
+  --shadow-3d:0 16px 36px -10px rgba(11,18,32,0.14), 0 4px 12px -2px rgba(11,18,32,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+  --shadow-btn-orange:0 10px 22px -6px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
+  --shadow-btn-blue:0 10px 22px -6px rgba(37,84,232,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+*{box-sizing:border-box}
+html,body{max-width:100vw;overflow-x:hidden;margin:0;min-height:100%;font-size:15px}
+body{
+  font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at 0% 0%, #e1ebfc 0%, var(--bg) 45%, #e8effa 100%);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;max-width:100%}
 button{cursor:pointer}
-.sidebar.mobile-open{transform:translateX(0)}
-@media(max-width:760px){.sidebar{transform:translateX(-100%);width:260px;z-index:50}.sidebar.mobile-open{transform:translateX(0)}.main{margin-left:0}.content{padding:13px}.topbar{padding:0 13px}}
+a{text-decoration:none}
 
-/* Inventory workspace: larger, spreadsheet-first presentation */
-:root{--inv-font:16px}
-body{font-size:var(--inv-font)}
-.content{max-width:none;width:100%;padding:28px 30px}
-.heading{margin-bottom:24px}
-.heading h1{font-size:32px;letter-spacing:-.7px}
-.heading p{font-size:16px;line-height:1.55}
-.topbar{height:68px}
-.crumb{font-size:14px}
-.btn{font-size:15px;padding:12px 17px;min-height:44px}
-.tabs{gap:10px;margin:0 0 22px}
-.tab{font-size:15px;padding:14px 19px;min-height:48px;transition:background .2s,border-color .2s,transform .2s}
-.tab:hover{transform:translateY(-2px)}
-.tab.active{box-shadow:0 5px 14px #4268f51f}
-.cards{gap:16px;margin-bottom:20px}
-.card{padding:21px;min-height:126px}
-.card small{font-size:14px}
-.card strong{font-size:34px;margin:12px 0 5px}
-.card span{font-size:14px}
-.panel{padding:22px;margin-bottom:20px;border-radius:15px}
-.panel-head{margin-bottom:18px}
-.panel-head h2{font-size:20px}
-.muted,.status{font-size:14px;line-height:1.55}
-.notice{font-size:15px;line-height:1.6;padding:15px 18px;margin-bottom:18px}
-.formgrid{gap:16px}
-.field label{font-size:14px;margin-bottom:8px}
-.field input,.field select{height:50px;font-size:16px;padding:0 14px;border-radius:9px}
-.form-actions .btn{min-height:50px}
-.tablewrap{border:1px solid #d8e0ec;border-radius:10px;background:#fff;max-height:calc(100vh - 310px);overflow:auto;scrollbar-gutter:stable}
-table{width:100%;min-width:1050px;border-collapse:separate;border-spacing:0;white-space:nowrap;font-size:15px}
-th{position:sticky;top:0;z-index:3;background:#eaf0fb;color:#33435e;font-size:13px;letter-spacing:.55px;font-weight:800;padding:16px 17px;border-right:1px solid #d4ddeb;border-bottom:2px solid #c8d3e4}
-td{font-size:15px;padding:15px 17px;line-height:1.5;color:#293952;border-right:1px solid #e1e7f0;border-bottom:1px solid #e1e7f0;min-height:52px}
-td:last-child,th:last-child{border-right:0}
-tbody tr:nth-child(even){background:#f7f9fd}
-tbody tr:hover{background:#edf3ff}
-td strong{font-size:16px;font-weight:800}
-.pill{font-size:13px;padding:6px 10px;border-radius:7px}
-.empty{padding:40px 20px;font-size:16px}
-#register .panel{animation:invSlideIn .38s ease both}
-#register .panel:nth-child(2){animation-delay:.08s}
-#overview,#locations,#opening,#transfer,#register,#ledger{animation:invFadeIn .28s ease both}
-@keyframes invFadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-@keyframes invSlideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #9bb0ff;outline-offset:2px}
-#saveRegisterEntry,#saveOpening,#saveTransfer{font-size:16px;font-weight:800;padding:14px 22px;box-shadow:0 7px 18px #4268f52b}
-@media(min-width:1500px){.content{padding:32px 38px}.tablewrap{max-height:calc(100vh - 330px)}}
-@media(max-width:760px){.content{padding:15px}.heading h1{font-size:27px}.heading p{font-size:14px}.tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}.tab{flex:none;font-size:14px;padding:12px 15px}.panel{padding:14px}.tablewrap{max-height:65vh}th{font-size:12px;padding:13px}td{font-size:14px;padding:13px}.card strong{font-size:28px}}
+/* ===== FROSTED SIDEBAR ===== */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--sidebar);min-width:var(--sidebar);
+  background:rgba(255,255,255,0.97);backdrop-filter:blur(18px);
+  border-right:1px solid var(--line);color:var(--ink);padding:20px 15px;
+  display:flex;flex-direction:column;z-index:150;
+  overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:12px 0 40px rgba(11,18,32,0.07);
+  transition:width .24s ease,transform .34s cubic-bezier(.22,1,.36,1);
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
+.brand-mark{
+  width:40px;height:40px;min-width:40px;border-radius:13px;
+  background:linear-gradient(135deg,var(--orange),#ff9452);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 8px 18px -4px rgba(255,107,34,0.45);flex:none;
+}
+.brand-mark svg{width:22px;height:22px}
+.brand-name{font:800 19px Manrope,sans-serif;color:var(--ink);letter-spacing:.4px;white-space:nowrap}
+.brand-name span{color:var(--blue);font-weight:800}
+.workspace{
+  margin:0 0 18px;padding:11px 14px;
+  border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);
+  border-radius:14px;display:flex;align-items:center;gap:10px;
+}
+.workspace-icon{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),#4b7bff);
+  color:#fff;display:grid;place-items:center;font:800 14px Manrope;flex:none;
+}
+.workspace-copy{min-width:0}
+.workspace-copy strong{display:block;font-size:13px;font-weight:800;color:var(--ink)}
+.workspace-copy small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:1px}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#475569;font-weight:800;padding:0 12px 10px}
+.nav{display:grid;gap:5px}
+.nav-link{
+  width:100%;height:48px;min-height:48px;padding:0 14px;border:0;border-radius:14px;
+  background:transparent;color:#1e293b;display:flex;align-items:center;gap:12px;
+  text-align:left;font:700 14.5px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
+  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.nav-link svg{width:19px;height:19px;flex:none}
+.nav-link:hover{background:#eaf0fc;color:var(--ink);transform:translateX(4px)}
+.nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
+.sidebar-bottom{margin-top:auto}
+.help-card{margin:12px 2px 14px;padding:14px;border-radius:16px;background:#f1f5fb;border:1px solid var(--line)}
+.help-card strong{font-size:13px;color:var(--ink)}
+.help-card p{font-size:12px;line-height:1.45;color:var(--muted);margin:5px 0 10px;font-weight:600}
+.help-card button{border:0;background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow-btn-orange)}
+.profile-mini{border-top:1px solid var(--line);padding:14px 6px 2px;display:flex;align-items:center;gap:10px}
+.avatar{
+  width:40px;height:40px;border-radius:13px;
+  background:linear-gradient(135deg,var(--orange),#ff9452);
+  color:#fff;display:grid;place-items:center;font:800 15px Manrope;
+  box-shadow:0 8px 16px -4px rgba(255,107,34,0.4);flex:none;
+}
+.profile-text{min-width:0;flex:1}
+.profile-text strong{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-text small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin-top:1px}
+.logout{border:1px solid var(--line);background:#f8fafc;color:#1e293b;padding:8px;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;transition:.2s}
+.logout:hover{background:#fee2e2;color:var(--red);border-color:#fca5a5}
+.logout svg{width:17px;height:17px}
 
-/* Fieldflow shared navigation and visual system */
-:root{--ff-navy:#14213d;--ff-blue:#4268f5;--ff-bg:#f5f7fc;--ff-ink:#17243b;--ff-muted:#66748b;--ff-line:#e7ebf2}
-.sidebar{background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;width:256px!important}
-.sidebar .nav{display:grid;gap:4px}
-.sidebar .nav-link{min-height:43px;height:auto;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#c5d0e2;display:flex;align-items:center;gap:11px;text-decoration:none;font:600 12px 'DM Sans',sans-serif;line-height:1.25;text-align:left;width:100%}
-.sidebar .nav-link svg{width:19px;height:19px;flex:none}
-.sidebar .nav-link:hover{background:#ffffff12;color:#fff}
-.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff}
-.sidebar .nav-link .soon{margin-left:auto;font-size:8px;letter-spacing:.6px;color:#c5d0e2;background:#ffffff17;padding:3px 6px;border-radius:10px}
-.sidebar .nav-label{font-size:9px;letter-spacing:1.5px;color:#9eacc7;font-weight:700;padding:0 12px 10px}
-.sidebar .brand{color:#fff}.sidebar .brand span{color:#aebfff}
-.sidebar .workspace{color:#fff;border:1px solid #ffffff22}
-.sidebar .workspace small,.sidebar .profile small{color:#aebbd1}
-.sidebar .bottom{border-top:1px solid #ffffff22}
-</style><style>/* Identical Fieldflow navigation on every admin page */.sidebar .nav{display:grid;gap:4px}.sidebar .nav-link{width:100%;height:43px;min-height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:12px;text-align:left;font-size:12px;font-weight:600;transition:.18s;text-decoration:none}.sidebar .nav-link svg{width:17px;height:17px;opacity:.9;flex:none}.sidebar .nav-link:hover{background:#ffffff0d;color:#fff}.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff;box-shadow:0 7px 16px #3158df40}</style>
-<style id="fieldflow-identical-sidebar">
-.sidebar,.ff-sidebar{position:fixed!important;inset:0 auto 0 0!important;width:256px!important;min-width:256px!important;background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;padding:23px 15px!important;display:flex!important;flex-direction:column!important;z-index:50!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#526486 transparent}
-.sidebar .brand,.ff-sidebar .brand{display:flex!important;align-items:center!important;gap:11px!important;padding:2px 10px 27px!important;color:#fff!important;font:800 17px Manrope,sans-serif!important;letter-spacing:.5px!important}
-.sidebar .brand-mark,.ff-sidebar .brand-mark{width:38px!important;height:38px!important;min-width:38px!important;border-radius:12px!important;background:linear-gradient(145deg,#7893ff,#4164ef)!important;display:grid!important;place-items:center!important;color:#fff!important;box-shadow:0 7px 18px #4268f54d!important}
-.sidebar .brand-name,.ff-sidebar .brand-name{font:800 17px Manrope,sans-serif!important;color:#fff!important;letter-spacing:.5px!important}.sidebar .brand-name span,.ff-sidebar .brand-name span,.sidebar .brand span,.ff-sidebar .brand span{color:#aebfff!important;font-weight:500!important}
-.sidebar .workspace,.ff-sidebar .workspace{margin:0 5px 23px!important;padding:12px!important;border:1px solid #ffffff1b!important;background:#ffffff0b!important;border-radius:12px!important;display:flex!important;align-items:center!important;gap:10px!important;color:#fff!important;font-size:11px!important}
-.sidebar .workspace-icon,.ff-sidebar .workspace-icon{width:30px;height:30px;border-radius:9px;background:#ffffff17;display:grid;place-items:center;color:#fff;flex:none}
-.sidebar .workspace-copy,.ff-sidebar .workspace-copy{min-width:0}.sidebar .workspace-copy strong,.ff-sidebar .workspace-copy strong{display:block;font-size:11px;color:#fff}.sidebar .workspace-copy small,.ff-sidebar .workspace-copy small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}
-.sidebar .nav-label,.ff-sidebar .nav-label{font-size:9px!important;text-transform:uppercase!important;letter-spacing:1.5px!important;color:#8493b1!important;font-weight:700!important;padding:0 12px 10px!important}
-.sidebar .nav,.ff-sidebar .nav{display:grid!important;gap:4px!important}.sidebar .nav-link,.ff-sidebar .nav-link{width:100%!important;height:43px!important;min-height:43px!important;padding:0 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#b5c1d7!important;display:flex!important;align-items:center!important;gap:12px!important;text-align:left!important;font:600 12px 'DM Sans',sans-serif!important;line-height:1.25!important;text-decoration:none!important;white-space:nowrap!important;transition:.18s!important}.sidebar .nav-link svg,.ff-sidebar .nav-link svg{width:17px!important;height:17px!important;opacity:.9!important;flex:none!important}.sidebar .nav-link:hover,.ff-sidebar .nav-link:hover{background:#ffffff0d!important;color:#fff!important}.sidebar .nav-link.active,.ff-sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5)!important;color:#fff!important;box-shadow:0 7px 16px #3158df40!important}
-.sidebar .sidebar-bottom,.ff-sidebar .sidebar-bottom{margin-top:auto!important}.sidebar .help-card,.ff-sidebar .help-card{margin:12px 5px 15px!important;padding:13px!important;border-radius:12px!important;background:#ffffff0d!important;border:1px solid #ffffff16!important}.sidebar .help-card strong,.ff-sidebar .help-card strong{font-size:11px;color:#fff}.sidebar .help-card p,.ff-sidebar .help-card p{font-size:10px;line-height:1.55;color:#9eacc7;margin:6px 0 10px}.sidebar .help-card button,.ff-sidebar .help-card button{border:0;background:#ffffff16;color:#fff;border-radius:7px;padding:7px 9px;font-size:9px;font-weight:700}
-.sidebar .profile-mini,.ff-sidebar .profile-mini{border-top:1px solid #ffffff18!important;padding:16px 7px 2px!important;display:flex!important;align-items:center!important;gap:10px!important}.sidebar .avatar,.ff-sidebar .avatar{width:33px!important;height:33px!important;border-radius:50%!important;background:#dce5ff!important;color:#3658d9!important;display:grid!important;place-items:center!important;font-size:11px!important;font-weight:800!important;flex:none!important}.sidebar .profile-text,.ff-sidebar .profile-text{min-width:0;flex:1}.sidebar .profile-text strong,.ff-sidebar .profile-text strong{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebar .profile-text small,.ff-sidebar .profile-text small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.sidebar .logout,.ff-sidebar .logout{border:0!important;background:transparent!important;color:#aebbd1!important;padding:7px!important}
-@media(max-width:820px){.sidebar,.ff-sidebar{transform:translateX(-100%)!important;width:260px!important;min-width:260px!important}.sidebar.mobile-open,.ff-sidebar.mobile-open{transform:translateX(0)!important}}
+/* Desktop collapsed sidebar */
+.sidebar.collapsed{width:78px;min-width:78px;padding:20px 10px}
+.sidebar.collapsed .brand{padding-left:8px;justify-content:center}
+.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:none}
+.sidebar.collapsed .nav-link{justify-content:center;padding:0}
+.sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}
+
+/* ===== MAIN SHELL & TOPBAR (FULL WIDTH) ===== */
+.main{margin-left:var(--sidebar);min-height:100vh;transition:margin .24s ease}
+.main.expanded{margin-left:78px}
+.topbar{
+  height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;position:sticky;top:0;z-index:40;gap:12px;
+}
+.top-left{display:flex;align-items:center;gap:12px}
+.menu-btn{
+  width:44px;height:44px;border:1.5px solid #cbd5e1;border-radius:12px;
+  background:#fff;color:var(--ink);font-size:20px;display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(11,18,32,0.06);
+}
+.crumb{font-size:14px;color:var(--muted);font-weight:700}
+.crumb strong{color:var(--ink);font-weight:800}
+
+.content{
+  width:100%;max-width:none;margin:0;
+  padding:18px 16px 48px;
+  animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* ===== HEADING ===== */
+.heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--orange-dark);margin-bottom:4px}
+.heading h1{font:800 32px/1.12 Manrope,sans-serif;letter-spacing:-.5px;margin:0;color:var(--ink)}
+.heading p{margin:6px 0 0;color:var(--muted);font-size:14.5px;font-weight:600;line-height:1.45}
+
+/* ===== 3D BUTTONS ===== */
+.btn{
+  height:46px;border:1.5px solid var(--line);border-radius:13px;padding:0 18px;
+  background:#fff;color:var(--ink);font:800 14.5px 'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 4px 12px rgba(11,18,32,0.06);transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,18,32,0.12)}
+.btn:active{transform:translateY(1px) scale(.97)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
+  color:#fff;box-shadow:var(--shadow-btn-orange);
+}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
+
+/* ===== 3D TABS ===== */
+.tabs{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px}
+.tab{
+  padding:12px 18px;min-height:46px;border:1.5px solid #cbd5e1;border-radius:14px;
+  background:#fff;color:#1e293b;font:800 14.5px 'DM Sans',sans-serif;
+  box-shadow:0 4px 10px rgba(11,18,32,0.05);transition:all .2s cubic-bezier(.22,1,.36,1);
+  white-space:nowrap;
+}
+.tab:hover{border-color:var(--blue);color:var(--blue-dark);transform:translateY(-2px)}
+.tab.active{
+  background:linear-gradient(135deg,var(--blue),#4b7bff);border-color:transparent;
+  color:#fff;box-shadow:var(--shadow-btn-blue);
+}
+
+/* ===== 3D SUMMARY CARDS ===== */
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.card{
+  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:18px 20px;
+  box-shadow:var(--shadow-3d);min-width:0;
+  transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .26s ease;
+  animation:cardPop .42s cubic-bezier(.22,1,.36,1) both;
+}
+.card:hover{transform:translateY(-4px) perspective(900px) rotateX(1.2deg);box-shadow:0 24px 48px -12px rgba(11,18,32,0.16)}
+.card small{display:block;color:#1e293b;font-size:13.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+.card strong{display:block;font:800 34px/1.15 Manrope,sans-serif;color:var(--ink);margin:10px 0 5px;font-variant-numeric:tabular-nums}
+.card span{display:block;color:#334155;font-size:13px;font-weight:600}
+
+/* ===== 3D PANELS ===== */
+.panel{
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
+  box-shadow:var(--shadow-3d);margin-bottom:18px;overflow:hidden;
+  animation:cardPop .38s cubic-bezier(.22,1,.36,1) both;
+}
+.panel-head{
+  padding:16px 20px;border-bottom:1px solid #dce4f0;background:#f8faff;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+}
+.panel-head h2{font:800 19px Manrope,sans-serif;margin:0;color:var(--ink)}
+.panel-body{padding:20px}
+.muted,.status{font-size:13.5px;color:#334155;font-weight:600;line-height:1.5}
+
+.notice{
+  padding:13px 16px;background:#fffbeb;border:1.5px solid #f59e0b;
+  color:#78350f;border-radius:14px;font-size:14px;font-weight:700;
+  line-height:1.5;margin-bottom:16px;
+}
+
+/* ===== HIGH-CONTRAST BIG FORMS ===== */
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.field{min-width:0}
+.field label{display:block;font-size:13.5px;color:#0b1220;font-weight:800;margin-bottom:7px}
+.field input,.field select{
+  height:48px;width:100%;border:1.5px solid #cbd5e1;border-radius:13px;
+  padding:0 14px;background:#f8fafc;color:#0b1220;font:700 16px 'DM Sans',sans-serif;
+  outline:none;transition:.2s;
+}
+.field input[type="file"]{padding:9px 10px;font-size:14px}
+.field input::placeholder{color:#475569;font-weight:600}
+.field input:focus,.field select:focus{
+  border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,84,232,0.14);
+}
+.field select:disabled{background:#e2e8f0;color:#475569;cursor:not-allowed}
+.form-actions{display:flex;align-items:end;gap:10px}
+.form-actions .btn{height:48px;width:100%}
+
+/* ===== HIGH-CONTRAST EXCEL-STYLE SPREADSHEET TABLES ===== */
+.tablewrap{
+  overflow:auto;width:100%;max-height:calc(100vh - 290px);
+  border-top:1px solid #cbd5e1;scrollbar-gutter:stable;
+}
+table{width:100%;min-width:920px;border-collapse:collapse;white-space:nowrap}
+th{
+  position:sticky;top:0;z-index:3;text-align:left;
+  background:#e8eef8;color:#0b1220;
+  font:800 12.5px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.5px;
+  padding:14px 15px;border:1px solid #94a3b8;border-bottom:2px solid #64748b;
+}
+td{
+  padding:13px 15px;font-size:15px;font-weight:600;color:#0b1220;
+  border:1px solid #cbd5e1;vertical-align:middle;background:#fff;
+}
+tbody tr:nth-child(even) td{background:#f8fafc}
+tbody tr:hover td{background:#edf4ff}
+td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
+
+.pill{
+  display:inline-flex;align-items:center;border-radius:999px;
+  background:#e0eaff;border:1px solid #bfd2ff;color:var(--blue-dark);
+  padding:5px 12px;font-size:12.5px;font-weight:800;text-transform:capitalize;
+}
+.empty{padding:36px 16px;text-align:center;color:#334155;font-size:15px;font-weight:700}
+
+/* Product inline inputs */
+.prod-input{
+  height:42px;border:1.5px solid #cbd5e1;border-radius:10px;
+  padding:0 10px;font:700 15px 'DM Sans',sans-serif;color:#0b1220;background:#f8fafc;
+}
+.prod-input:focus{border-color:var(--blue);background:#fff;outline:none}
+
+.toast{
+  position:fixed;right:20px;bottom:20px;background:var(--navy);color:#fff;
+  border-radius:14px;padding:14px 18px;font-size:14px;font-weight:700;
+  display:none;z-index:260;max-width:90vw;box-shadow:0 18px 36px rgba(11,18,32,0.38);
+}
+.toast.show{display:block;animation:cardPop .25s ease both}
+.hidden{display:none!important}
+.mobile-overlay{display:none}
+
+@keyframes cardPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:1100px){
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .formgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
+  .sidebar.mobile-open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
+  .sidebar.collapsed{width:280px;min-width:280px;padding:20px 15px}
+  .sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:initial}
+  .sidebar.collapsed .workspace,.sidebar.collapsed .profile-mini{display:flex}
+  .sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 14px}
+  .main,.main.expanded{margin-left:0}
+  .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
+  .topbar{height:64px;padding:0 12px}
+  .crumb{display:none}
+  .content{padding:14px 10px 38px}
+  .heading h1{font-size:26px}
+  .tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:6px}
+  .tab{flex:none}
+}
+@media(max-width:600px){
+  .formgrid{grid-template-columns:1fr}
+  .field[style*="grid-column:span 2"]{grid-column:auto!important}
+  .cards{gap:10px}
+  .card{padding:14px;border-radius:16px}
+  .card strong{font-size:26px}
+  .panel-body{padding:14px}
+  .panel-head{padding:14px 16px}
+  .tablewrap{max-height:66vh}
+  th{font-size:11.5px;padding:11px 10px}
+  td{font-size:14px;padding:11px 10px}
+}
 </style>
-</head><body><aside class="sidebar" id="sidebar">
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-name">FIELD<span>FLOW</span></div></div>
   <div class="workspace"><div class="workspace-icon">A</div><div class="workspace-copy"><strong>Aquanic</strong><small>Business workspace</small></div></div>
   <div class="nav-label">Workspace</div>
   <nav class="nav" aria-label="Main navigation">
-
-<a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
-<a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
-<a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
-<a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
-<a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
-<a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory & jars</span></a>
-<a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
-<a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
-<a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
-
-<a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
-<a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
-<a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
+    <a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
+    <a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
+    <a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
+    <a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
+    <a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
+    <a class="nav-link active" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory &amp; jars</span></a>
+    <a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
+    <a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
+    <a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
+    <a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
+    <a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
+    <a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
   </nav>
-  <div class="sidebar-bottom"><div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div><div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div></div>
-</aside><main class="main"><header class="topbar"><div style="display:flex;gap:12px;align-items:center"><button class="btn" id="menuBtn">☰</button><div class="crumb">Workspace　/　<strong>Inventory & jars</strong></div></div><button class="btn" id="refresh">↻ Refresh</button></header><div class="content">
-<div class="heading"><div><h1>Inventory & Jar Management</h1><p>Track filled and empty jars by location. Opening balances plus recorded movements determine current stock.</p></div><span class="pill">Live balances</span></div>
-<div id="notice" class="notice hidden"></div>
-<div class="tabs"><button class="tab active" data-tab="overview">Stock overview</button><button class="tab" data-tab="locations">Who holds jars</button><button class="tab" data-tab="opening">Opening stock</button><button class="tab" data-tab="transfer">Transfer</button><button class="tab" data-tab="register">Jar register entries</button><button class="tab" data-tab="ledger">Movement ledger</button><button class="tab" data-tab="products">Products & pricing</button></div>
-<section id="overview">
-<div class="cards" id="summaryCards"><div class="card"><small>20L filled</small><strong>—</strong><span>Loading</span></div><div class="card"><small>20L empty</small><strong>—</strong><span>Loading</span></div><div class="card"><small>5L filled</small><strong>—</strong><span>Loading</span></div><div class="card"><small>5L empty</small><strong>—</strong><span>Loading</span></div></div>
-<div class="panel"><div class="panel-head"><h2>Stock by jar type and condition</h2><span class="muted">Company + staff + customers</span></div><div class="tablewrap"><table><thead><tr><th>Jar type</th><th>Opening company filled</th><th>Opening company empty</th><th>Company filled</th><th>Company empty</th><th>All holders filled</th><th>All holders empty</th><th>All holders total</th></tr></thead><tbody id="stockTable"><tr><td colspan="8" class="empty">Loading stock…</td></tr></tbody></table></div></div>
-</section>
-<section id="locations" class="hidden"><div class="panel"><div class="panel-head"><h2>Jar custody by location</h2><span class="muted">Balances include opening stock and movements</span></div><div class="tablewrap"><table><thead><tr><th>Holder</th><th>Location type</th><th>Jar type</th><th>Filled</th><th>Empty</th><th>Total</th></tr></thead><tbody id="locationTable"><tr><td colspan="6" class="empty">Loading locations…</td></tr></tbody></table></div></div></section>
-<section id="opening" class="hidden"><div class="panel"><div class="panel-head"><h2>Set opening balance</h2><span class="muted">Initial physical count / reconciliation</span></div><div class="notice">Set the actual opening count for each holder, jar type and condition. Updating an opening balance changes the baseline; it does not erase the movement ledger.</div><div class="formgrid"><div class="field"><label>Holder type</label><select id="openType"><option value="company">Company / warehouse</option><option value="employee">Delivery staff</option><option value="customer">Customer</option></select></div><div class="field"><label>Holder</label><select id="openHolder"><option value="">Company stock</option></select></div><div class="field"><label>Jar type</label><select id="openJar"><option>20L</option><option>5L</option><option>other</option></select></div><div class="field"><label>Condition</label><select id="openCondition"><option value="filled">Filled</option><option value="empty">Empty</option></select></div><div class="field"><label>Actual opening quantity</label><input type="number" id="openQty" min="0" step="1" value="0"></div><div class="form-actions"><button class="btn primary" id="saveOpening">Save opening balance</button></div></div></div></section>
-<section id="transfer" class="hidden"><div class="panel"><div class="panel-head"><h2>Move jars between holders</h2><span class="muted">Company ⇄ staff ⇄ customer</span></div><div class="formgrid"><div class="field"><label>Jar type</label><select id="moveJar"><option>20L</option><option>5L</option><option>other</option></select></div><div class="field"><label>Condition</label><select id="moveCondition"><option value="filled">Filled</option><option value="empty">Empty</option></select></div><div class="field"><label>Quantity</label><input type="number" id="moveQty" min="1" step="1" value="1"></div><div class="field"><label>From</label><select id="fromType"><option value="company">Company</option><option value="employee">Delivery staff</option><option value="customer">Customer</option></select></div><div class="field"><label>Source holder</label><select id="fromHolder"><option value="">Company / warehouse</option></select></div><div class="field"><label>To</label><select id="toType"><option value="employee">Delivery staff</option><option value="company">Company</option><option value="customer">Customer</option></select></div><div class="field"><label>Destination holder</label><select id="toHolder"><option value="">Select holder</option></select></div><div class="field"><label>Remarks</label><input id="moveRemarks" placeholder="e.g. issued for delivery route"></div><div class="form-actions"><button class="btn primary" id="saveTransfer">Record transfer</button></div></div></div></section>
-<section id="register" class="hidden"><div class="panel"><div class="panel-head"><h2>Record a jar register entry</h2><span class="muted">Append-only audit trail with linked counter-entries</span></div><div class="notice">Record purchases, damage, loss, customer non-returns, recovered jars and corrections. Never delete an earlier movement; link a new counter-entry to it.</div><div class="formgrid">
-<div class="field"><label>Entry type</label><select id="entryType"><option value="purchase">Purchase jars / add stock</option><option value="damaged">Damaged / broken</option><option value="lost">Lost / missing</option><option value="customer_not_returned">Customer did not return jar</option><option value="recovered">Recovered / returned</option><option value="correction">Reverse / correct earlier entry</option></select></div>
-<div class="field" id="entryHolderWrap"><label>Holder type</label><select id="entryHolderType"><option value="company">Company / warehouse</option><option value="employee">Delivery staff</option><option value="customer">Customer</option></select></div>
-<div class="field" id="entryHolderPersonWrap"><label>Holder</label><select id="entryHolder"><option value="">Company / warehouse</option></select></div>
-<div class="field"><label>Jar type</label><select id="entryJar"><option>20L</option><option>5L</option><option>other</option></select></div>
-<div class="field"><label>Condition</label><select id="entryCondition"><option value="empty">Empty</option><option value="filled">Filled</option></select></div>
-<div class="field"><label>Quantity</label><input id="entryQty" type="number" min="1" step="1" value="1"></div>
-<div class="field" id="entryLinkWrap"><label id="entryLinkLabel">Link original entry</label><select id="entryLink"><option value="">Choose original entry</option></select></div>
-<div class="field" id="entryAmountWrap"><label id="entryAmountLabel">Deposit set-off / value (₹)</label><input id="entryAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
-<div class="field" id="entryPartyWrap"><label>Supplier / party</label><input id="entryParty" placeholder="Supplier name"></div>
-<div class="field"><label>Invoice / reference</label><input id="entryReference" placeholder="Optional reference"></div>
-<div class="field" style="grid-column:span 2"><label>Reason / remarks *</label><input id="entryRemarks" placeholder="Explain why this entry is being recorded"></div>
-<div class="form-actions"><button class="btn primary" id="saveRegisterEntry">Save register entry</button></div></div></div>
-<div class="panel"><div class="panel-head"><h2>Linked entry example</h2></div><p class="muted">If a customer received 3 jars, keep the delivery entry. If 1 is later not returned, add a customer non-return entry for 1 and link it to that delivery. If the jar is returned later, add a recovery entry. If the original entry was wrong, create a correction linked to it. This preserves the audit trail.</p></div></section><section id="ledger" class="hidden"><div class="panel"><div class="panel-head"><h2>Jar movement history</h2><span class="muted">Opening balance + transfer / delivery / return events</span></div><div class="tablewrap"><table><thead><tr><th>Date</th><th>Movement</th><th>Jar</th><th>Condition</th><th>Qty</th><th>From</th><th>To</th><th>Remarks</th></tr></thead><tbody id="ledgerTable"><tr><td colspan="8" class="empty">Loading movement history…</td></tr></tbody></table></div></div></section>
-<section id="products" class="hidden"><div class="panel"><div class="panel-head"><h2>Product catalogue & pricing</h2><span class="muted">Price updates apply to new orders only; existing order prices stay unchanged.</span></div><div class="formgrid" style="padding:18px"><div class="field"><label>Product name</label><input id="newProductName" placeholder="e.g. Aquanic 20L Water Jar"></div><div class="field"><label>Jar / product type</label><input id="newProductJar" placeholder="20L / 5L"></div><div class="field"><label>Unit</label><select id="newProductUnit"><option value="jar">Jar</option><option value="bottle">Bottle</option><option value="piece">Piece</option></select></div><div class="field"><label>Selling price (₹)</label><input id="newProductPrice" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Cost price (₹)</label><input id="newProductCost" type="number" min="0" step=".01" value="0"></div><div class="field"><label>Product image</label><input id="newProductImage" type="file" accept="image/png,image/jpeg,image/webp"></div><div class="form-actions"><button class="btn primary" id="addProduct">＋ Add product</button></div></div></div><div class="panel"><div class="panel-head"><h2>Existing products</h2><span class="muted">Edit price and image then save</span></div><div class="tablewrap"><table><thead><tr><th>Image</th><th>Product</th><th>Type</th><th>Selling price ₹</th><th>Cost ₹</th><th>Update image</th><th>Action</th></tr></thead><tbody id="productTable"><tr><td colspan="7" class="empty">Loading products…</td></tr></tbody></table></div></div></section></div></main><div class="toast" id="toast"></div><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
-const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77");let me=null,staff=[],customers=[],balances=[],products=[],openingStock=[],registerEntries=[],catalogue=[];
+  <div class="sidebar-bottom">
+    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div>
+    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
+  </div>
+</aside>
+<div class="mobile-overlay" id="mobileOverlay"></div>
+
+<main class="main" id="main">
+  <header class="topbar">
+    <div class="top-left">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+      <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <strong>Inventory &amp; jars</strong></div>
+    </div>
+    <button type="button" class="btn primary" id="refresh">↻ Refresh</button>
+  </header>
+
+  <div class="content">
+    <div class="heading">
+      <div>
+        <div class="eyebrow">STOCK &amp; JAR TRACKING</div>
+        <h1>Inventory &amp; Jar Management</h1>
+        <p>Track filled and empty jars by location. Opening balances plus recorded movements determine current stock.</p>
+      </div>
+      <span class="pill">Live balances</span>
+    </div>
+
+    <div id="notice" class="notice hidden"></div>
+
+    <div class="tabs">
+      <button type="button" class="tab active" data-tab="overview">Stock overview</button>
+      <button type="button" class="tab" data-tab="locations">Who holds jars</button>
+      <button type="button" class="tab" data-tab="opening">Opening stock</button>
+      <button type="button" class="tab" data-tab="transfer">Transfer</button>
+      <button type="button" class="tab" data-tab="register">Jar register entries</button>
+      <button type="button" class="tab" data-tab="ledger">Movement ledger</button>
+      <button type="button" class="tab" data-tab="products">Products &amp; pricing</button>
+    </div>
+
+    <!-- STOCK OVERVIEW -->
+    <section id="overview">
+      <div class="cards" id="summaryCards">
+        <div class="card"><small>20L filled</small><strong>—</strong><span>Loading</span></div>
+        <div class="card"><small>20L empty</small><strong>—</strong><span>Loading</span></div>
+        <div class="card"><small>5L filled</small><strong>—</strong><span>Loading</span></div>
+        <div class="card"><small>5L empty</small><strong>—</strong><span>Loading</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Stock by jar type and condition</h2>
+          <span class="muted">Company + staff + customers</span>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Jar type</th>
+                <th>Opening company filled</th>
+                <th>Opening company empty</th>
+                <th>Company filled</th>
+                <th>Company empty</th>
+                <th>All holders filled</th>
+                <th>All holders empty</th>
+                <th>All holders total</th>
+              </tr>
+            </thead>
+            <tbody id="stockTable">
+              <tr><td colspan="8" class="empty">Loading stock…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOCATIONS -->
+    <section id="locations" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Jar custody by location</h2>
+          <span class="muted">Balances include opening stock and movements</span>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Holder</th>
+                <th>Location type</th>
+                <th>Jar type</th>
+                <th>Filled</th>
+                <th>Empty</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="locationTable">
+              <tr><td colspan="6" class="empty">Loading locations…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPENING STOCK -->
+    <section id="opening" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Set opening balance</h2>
+          <span class="muted">Initial physical count / reconciliation</span>
+        </div>
+        <div class="panel-body">
+          <div class="notice">Set the actual opening count for each holder, jar type and condition. Updating an opening balance changes the baseline; it does not erase the movement ledger.</div>
+          <div class="formgrid">
+            <div class="field"><label>Holder type</label><select id="openType"><option value="company">Company / warehouse</option><option value="employee">Delivery staff</option><option value="customer">Customer</option></select></div>
+            <div class="field"><label>Holder</label><select id="openHolder"><option value="">Company stock</option></select></div>
+            <div class="field"><label>Jar type</label><select id="openJar"><option>20L</option><option>5L</option><option>other</option></select></div>
+            <div class="field"><label>Condition</label><select id="openCondition"><option value="filled">Filled</option><option value="empty">Empty</option></select></div>
+            <div class="field"><label>Actual opening quantity</label><input type="number" id="openQty" min="0" step="1" value="0"></div>
+            <div class="form-actions"><button type="button" class="btn primary" id="saveOpening">Save opening balance</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRANSFER -->
+    <section id="transfer" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Move jars between holders</h2>
+          <span class="muted">Company ⇄ staff ⇄ customer</span>
+        </div>
+        <div class="panel-body">
+          <div class="formgrid">
+            <div class="field"><label>Jar type</label><select id="moveJar"><option>20L</option><option>5L</option><option>other</option></select></div>
+            <div class="field"><label>Condition</label><select id="moveCondition"><option value="filled">Filled</option><option value="empty">Empty</option></select></div>
+            <div class="field"><label>Quantity</label><input type="number" id="moveQty" min="1" step="1" value="1"></div>
+            <div class="field"><label>From</label><select id="fromType"><option value="company">Company</option><option value="employee">Delivery staff</option><option value="customer">Customer</option></select></div>
+            <div class="field"><label>Source holder</label><select id="fromHolder"><option value="">Company / warehouse</option></select></div>
+            <div class="field"><label>To</label><select id="toType"><option value="employee">Delivery staff</option><option value="company">Company</option><option value="customer">Customer</option></select></div>
+            <div class="field"><label>Destination holder</label><select id="toHolder"><option value="">Select holder</option></select></div>
+            <div class="field"><label>Remarks</label><input id="moveRemarks" placeholder="e.g. issued for delivery route"></div>
+            <div class="form-actions"><button type="button" class="btn primary" id="saveTransfer">Record transfer</button></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JAR REGISTER ENTRIES -->
+    <section id="register" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Record a jar register entry</h2>
+          <span class="muted">Append-only audit trail with linked counter-entries</span>
+        </div>
+        <div class="panel-body">
+          <div class="notice">Record purchases, damage, loss, customer non-returns, recovered jars and corrections. Never delete an earlier movement; link a new counter-entry to it.</div>
+          <div class="formgrid">
+            <div class="field"><label>Entry type</label><select id="entryType"><option value="purchase">Purchase jars / add stock</option><option value="damaged">Damaged / broken</option><option value="lost">Lost / missing</option><option value="customer_not_returned">Customer did not return jar</option><option value="recovered">Recovered / returned</option><option value="correction">Reverse / correct earlier entry</option></select></div>
+            <div class="field" id="entryHolderWrap"><label>Holder type</label><select id="entryHolderType"><option value="company">Company / warehouse</option><option value="employee">Delivery staff</option><option value="customer">Customer</option></select></div>
+            <div class="field" id="entryHolderPersonWrap"><label>Holder</label><select id="entryHolder"><option value="">Company / warehouse</option></select></div>
+            <div class="field"><label>Jar type</label><select id="entryJar"><option>20L</option><option>5L</option><option>other</option></select></div>
+            <div class="field"><label>Condition</label><select id="entryCondition"><option value="empty">Empty</option><option value="filled">Filled</option></select></div>
+            <div class="field"><label>Quantity</label><input id="entryQty" type="number" min="1" step="1" value="1"></div>
+            <div class="field" id="entryLinkWrap"><label id="entryLinkLabel">Link original entry</label><select id="entryLink"><option value="">Choose original entry</option></select></div>
+            <div class="field" id="entryAmountWrap"><label id="entryAmountLabel">Deposit set-off / value (₹)</label><input id="entryAmount" type="number" min="0" step="0.01" placeholder="0.00"></div>
+            <div class="field" id="entryPartyWrap"><label>Supplier / party</label><input id="entryParty" placeholder="Supplier name"></div>
+            <div class="field"><label>Invoice / reference</label><input id="entryReference" placeholder="Optional reference"></div>
+            <div class="field" style="grid-column:span 2"><label>Reason / remarks *</label><input id="entryRemarks" placeholder="Explain why this entry is being recorded"></div>
+            <div class="form-actions"><button type="button" class="btn primary" id="saveRegisterEntry">Save register entry</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h2>Linked entry example</h2></div>
+        <div class="panel-body">
+          <p class="muted" style="margin:0">If a customer received 3 jars, keep the delivery entry. If 1 is later not returned, add a customer non-return entry for 1 and link it to that delivery. If the jar is returned later, add a recovery entry. If the original entry was wrong, create a correction linked to it. This preserves the audit trail.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MOVEMENT LEDGER -->
+    <section id="ledger" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Jar movement history</h2>
+          <span class="muted">Opening balance + transfer / delivery / return events</span>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Movement</th>
+                <th>Jar</th>
+                <th>Condition</th>
+                <th>Qty</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerTable">
+              <tr><td colspan="8" class="empty">Loading movement history…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRODUCTS & PRICING -->
+    <section id="products" class="hidden">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Product catalogue &amp; pricing</h2>
+          <span class="muted">Price updates apply to new orders only; existing order prices stay unchanged.</span>
+        </div>
+        <div class="panel-body">
+          <div class="formgrid">
+            <div class="field"><label>Product name</label><input id="newProductName" placeholder="e.g. Aquanic 20L Water Jar"></div>
+            <div class="field"><label>Jar / product type</label><input id="newProductJar" placeholder="20L / 5L"></div>
+            <div class="field"><label>Unit</label><select id="newProductUnit"><option value="jar">Jar</option><option value="bottle">Bottle</option><option value="piece">Piece</option></select></div>
+            <div class="field"><label>Selling price (₹)</label><input id="newProductPrice" type="number" min="0" step=".01" value="0"></div>
+            <div class="field"><label>Cost price (₹)</label><input id="newProductCost" type="number" min="0" step=".01" value="0"></div>
+            <div class="field"><label>Product image</label><input id="newProductImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
+            <div class="form-actions"><button type="button" class="btn primary" id="addProduct">＋ Add product</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Existing products</h2>
+          <span class="muted">Edit price and image then save</span>
+        </div>
+        <div class="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Product</th>
+                <th>Type</th>
+                <th>Selling price ₹</th>
+                <th>Cost ₹</th>
+                <th>Update image</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="productTable">
+              <tr><td colspan="7" class="empty">Loading products…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77");
+let me=null,staff=[],customers=[],balances=[],products=[],openingStock=[],registerEntries=[],catalogue=[];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=n=>Number(n||0).toLocaleString('en-IN');
+
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),4500)}
 function holderName(type,id){if(type==='company')return 'Company / warehouse';if(type==='employee')return staff.find(x=>x.id===id)?.full_name||'Unknown staff';return customers.find(x=>String(x.customer_id)===String(id))?.customer_name||'Unknown customer'}
 function holderOptions(type,el,includeCompany=true){let opts=includeCompany?'<option value="">Company / warehouse</option>':'';if(type==='employee')opts+=staff.map(x=>'<option value="'+x.id+'">'+esc(x.full_name)+'</option>').join('');if(type==='customer')opts+=customers.map(x=>'<option value="'+x.customer_id+'">'+esc(x.customer_name)+' · '+esc(x.contact_number||x.whatsapp_number||'')+'</option>').join('');el.innerHTML=opts||'<option value="">No holders found</option>';el.disabled=type==='company'}
 function syncHolder(typeId,holderId){const type=$(typeId).value;holderOptions(type,$(holderId));}
-async function guard(){const {data:{session}}=await db.auth.getSession();if(!session){location.href='index.html';return false}const {data,error}=await db.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).single();if(error||!data?.is_active||data.role!=='admin'){await db.auth.signOut();location.href='index.html';return false}me=data;$('userName').textContent=data.full_name||session.user.email||'Administrator';$('userRole').textContent='Workspace admin';$('avatar').textContent=(data.full_name||'A')[0].toUpperCase();return true}
-async function loadLists(){const [s,c,p]=await Promise.all([db.from('profiles').select('id,full_name').eq('is_active',true).eq('role','delivery_boy').order('full_name'),db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').order('customer_name'),db.from('products').select('jar_type,product_name').eq('is_active',true)]);if(s.error)throw s.error;if(c.error)throw c.error;staff=s.data||[];customers=c.data||[];products=p.data||[];syncHolder('openType','openHolder');syncHolder('fromType','fromHolder');syncHolder('toType','toHolder')}
-async function loadBalances(){const [b,o]=await Promise.all([db.from('jar_location_balances').select('location_type,location_id,jar_type,jar_condition,balance').order('jar_type'),db.from('jar_inventory').select('jar_type,opening_empty_jars,opening_filled_jars')]);if(b.error)throw b.error;if(o.error)throw o.error;balances=b.data||[];openingStock=o.data||[];renderBalances()}
+
+async function guard(){
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){location.href='index.html';return false}
+  const {data,error}=await db.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).single();
+  if(error||!data?.is_active||data.role!=='admin'){await db.auth.signOut();location.href='index.html';return false}
+  me=data;
+  $('userName').textContent=data.full_name||session.user.email||'Administrator';
+  $('userRole').textContent='Workspace admin';
+  $('avatar').textContent=(data.full_name||'A')[0].toUpperCase();
+  return true;
+}
+
+async function loadLists(){
+  const [s,c,p]=await Promise.all([
+    db.from('profiles').select('id,full_name').eq('is_active',true).eq('role','delivery_boy').order('full_name'),
+    db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').order('customer_name'),
+    db.from('products').select('jar_type,product_name').eq('is_active',true)
+  ]);
+  if(s.error)throw s.error;
+  if(c.error)throw c.error;
+  staff=s.data||[];
+  customers=c.data||[];
+  products=p.data||[];
+  syncHolder('openType','openHolder');
+  syncHolder('fromType','fromHolder');
+  syncHolder('toType','toHolder');
+  syncRegisterFields();
+}
+
+async function loadBalances(){
+  const [b,o]=await Promise.all([
+    db.from('jar_location_balances').select('location_type,location_id,jar_type,jar_condition,balance').order('jar_type'),
+    db.from('jar_inventory').select('jar_type,opening_empty_jars,opening_filled_jars')
+  ]);
+  if(b.error)throw b.error;
+  if(o.error)throw o.error;
+  balances=b.data||[];
+  openingStock=o.data||[];
+  renderBalances();
+}
+
 function bal(jar,cond){return balances.filter(x=>x.jar_type===jar&&x.jar_condition===cond).reduce((a,x)=>a+Number(x.balance||0),0)}
 function locbal(loc,id,jar,cond){return balances.find(x=>x.location_type===loc&&String(x.location_id||'')===String(id||'')&&x.jar_type===jar&&x.jar_condition===cond)?.balance||0}
-function renderBalances(){const jars=['20L','5L','other'];$('summaryCards').innerHTML=[['20L filled',bal('20L','filled')],['20L empty',bal('20L','empty')],['5L filled',bal('5L','filled')],['5L empty',bal('5L','empty')]].map(([t,v])=>'<div class="card"><small>'+t+'</small><strong>'+num(v)+'</strong><span>Current total across all holders</span></div>').join('');$('stockTable').innerHTML=jars.map(j=>{const op=openingStock.find(x=>x.jar_type===j)||{},of=Number(op.opening_filled_jars||0),oe=Number(op.opening_empty_jars||0),cf=Number(locbal('company','',j,'filled')),ce=Number(locbal('company','',j,'empty')),af=bal(j,'filled'),ae=bal(j,'empty');return '<tr><td><strong>'+j+'</strong></td><td>'+num(of)+'</td><td>'+num(oe)+'</td><td>'+num(cf)+'</td><td>'+num(ce)+'</td><td>'+num(af)+'</td><td>'+num(ae)+'</td><td><strong>'+num(af+ae)+'</strong></td></tr>'}).join('');const groups={};balances.forEach(x=>{const k=x.location_type+'|'+x.location_id+'|'+x.jar_type;(groups[k]??={type:x.location_type,id:x.location_id,jar:x.jar_type,filled:0,empty:0})[x.jar_condition]=Number(x.balance||0)});$('locationTable').innerHTML=Object.values(groups).filter(x=>x.filled||x.empty).sort((a,b)=>a.type.localeCompare(b.type)||a.jar.localeCompare(b.jar)).map(x=>'<tr><td><strong>'+esc(holderName(x.type,x.id))+'</strong></td><td><span class="pill">'+esc(x.type)+'</span></td><td>'+x.jar+'</td><td>'+num(x.filled)+'</td><td>'+num(x.empty)+'</td><td><strong>'+num(x.filled+x.empty)+'</strong></td></tr>').join('')||'<tr><td colspan="6" class="empty">No opening balances or jar movements recorded yet.</td></tr>'}
+
+function renderBalances(){
+  const jars=['20L','5L','other'];
+  $('summaryCards').innerHTML=[['20L filled',bal('20L','filled')],['20L empty',bal('20L','empty')],['5L filled',bal('5L','filled')],['5L empty',bal('5L','empty')]].map(([t,v])=>'<div class="card"><small>'+t+'</small><strong>'+num(v)+'</strong><span>Current total across all holders</span></div>').join('');
+  $('stockTable').innerHTML=jars.map(j=>{
+    const op=openingStock.find(x=>x.jar_type===j)||{},of=Number(op.opening_filled_jars||0),oe=Number(op.opening_empty_jars||0),cf=Number(locbal('company','',j,'filled')),ce=Number(locbal('company','',j,'empty')),af=bal(j,'filled'),ae=bal(j,'empty');
+    return '<tr><td><strong>'+j+'</strong></td><td>'+num(of)+'</td><td>'+num(oe)+'</td><td>'+num(cf)+'</td><td>'+num(ce)+'</td><td>'+num(af)+'</td><td>'+num(ae)+'</td><td><strong>'+num(af+ae)+'</strong></td></tr>';
+  }).join('');
+  const groups={};
+  balances.forEach(x=>{const k=x.location_type+'|'+x.location_id+'|'+x.jar_type;(groups[k]??={type:x.location_type,id:x.location_id,jar:x.jar_type,filled:0,empty:0})[x.jar_condition]=Number(x.balance||0)});
+  $('locationTable').innerHTML=Object.values(groups).filter(x=>x.filled||x.empty).sort((a,b)=>a.type.localeCompare(b.type)||a.jar.localeCompare(b.jar)).map(x=>'<tr><td><strong>'+esc(holderName(x.type,x.id))+'</strong></td><td><span class="pill">'+esc(x.type)+'</span></td><td><strong>'+x.jar+'</strong></td><td>'+num(x.filled)+'</td><td>'+num(x.empty)+'</td><td><strong>'+num(x.filled+x.empty)+'</strong></td></tr>').join('')||'<tr><td colspan="6" class="empty">No opening balances or jar movements recorded yet.</td></tr>';
+}
+
 async function loadLedger(){
- const {data,error}=await db.from('jar_movements').select('movement_id,movement_date,movement_type,jar_type,jar_condition,quantity,from_location_type,from_location_id,to_location_type,to_location_id,remarks,related_movement_id,financial_amount,external_party,external_reference').order('movement_date',{ascending:false}).limit(500);
- if(error)throw error;registerEntries=data||[];renderEntryLinks();
- $('ledgerTable').innerHTML=registerEntries.map(x=>'<tr><td>'+new Date(x.movement_date).toLocaleString('en-IN')+'</td><td><span class="pill">'+esc(x.movement_type)+'</span></td><td>'+esc(x.jar_type)+'</td><td>'+esc(x.jar_condition||'—')+'</td><td><strong>'+num(x.quantity)+'</strong></td><td>'+esc(x.from_location_type?holderName(x.from_location_type,x.from_location_id):'External')+'</td><td>'+esc(x.to_location_type?holderName(x.to_location_type,x.to_location_id):'External')+'</td><td>'+esc(x.related_movement_id?'Against #'+x.related_movement_id:'')+' '+esc(x.financial_amount?'₹'+Number(x.financial_amount).toFixed(2):'')+' '+esc(x.external_party||'')+' '+esc(x.remarks||'—')+'</td></tr>').join('')||'<tr><td colspan="8" class="empty">No jar movements recorded yet.</td></tr>';
+  const {data,error}=await db.from('jar_movements').select('movement_id,movement_date,movement_type,jar_type,jar_condition,quantity,from_location_type,from_location_id,to_location_type,to_location_id,remarks,related_movement_id,financial_amount,external_party,external_reference').order('movement_date',{ascending:false}).limit(500);
+  if(error)throw error;
+  registerEntries=data||[];
+  renderEntryLinks();
+  $('ledgerTable').innerHTML=registerEntries.map(x=>'<tr><td>'+new Date(x.movement_date).toLocaleString('en-IN')+'</td><td><span class="pill">'+esc(String(x.movement_type||'').replaceAll('_',' '))+'</span></td><td><strong>'+esc(x.jar_type)+'</strong></td><td>'+esc(x.jar_condition||'—')+'</td><td><strong>'+num(x.quantity)+'</strong></td><td>'+esc(x.from_location_type?holderName(x.from_location_type,x.from_location_id):'External')+'</td><td>'+esc(x.to_location_type?holderName(x.to_location_type,x.to_location_id):'External')+'</td><td>'+esc(x.related_movement_id?'Against #'+x.related_movement_id:'')+' '+esc(x.financial_amount?'₹'+Number(x.financial_amount).toFixed(2):'')+' '+esc(x.external_party||'')+' '+esc(x.remarks||'—')+'</td></tr>').join('')||'<tr><td colspan="8" class="empty">No jar movements recorded yet.</td></tr>';
 }
+
 function renderEntryLinks(){
- const t=$('entryType').value,customerId=$('entryHolder').value,jar=$('entryJar').value,condition=$('entryCondition').value;
- const rows=registerEntries.filter(x=>{if(x.jar_type!==jar||x.jar_condition!==condition)return false;if(t==='customer_not_returned')return x.to_location_type==='customer'&&String(x.to_location_id)===String(customerId)&&['delivery','transfer'].includes(x.movement_type);if(t==='correction')return ['purchase','damaged','lost','customer_not_returned','recovered','correction','adjustment'].includes(x.movement_type);return false});
- $('entryLink').innerHTML='<option value="">Choose original entry</option>'+rows.map(x=>'<option value="'+x.movement_id+'">#'+x.movement_id+' · '+x.movement_type+' · '+x.jar_type+' '+x.jar_condition+' · Qty '+x.quantity+' · '+new Date(x.movement_date).toLocaleDateString('en-IN')+'</option>').join('');
+  const t=$('entryType').value,customerId=$('entryHolder').value,jar=$('entryJar').value,condition=$('entryCondition').value;
+  const rows=registerEntries.filter(x=>{
+    if(x.jar_type!==jar||x.jar_condition!==condition)return false;
+    if(t==='customer_not_returned')return x.to_location_type==='customer'&&String(x.to_location_id)===String(customerId)&&['delivery','transfer'].includes(x.movement_type);
+    if(t==='correction')return ['purchase','damaged','lost','customer_not_returned','recovered','correction','adjustment'].includes(x.movement_type);
+    return false;
+  });
+  $('entryLink').innerHTML='<option value="">Choose original entry</option>'+rows.map(x=>'<option value="'+x.movement_id+'">#'+x.movement_id+' · '+x.movement_type+' · '+x.jar_type+' '+x.jar_condition+' · Qty '+x.quantity+' · '+new Date(x.movement_date).toLocaleDateString('en-IN')+'</option>').join('');
 }
+
 function syncRegisterFields(){
- const t=$('entryType').value,holder=['damaged','lost','customer_not_returned','recovered'].includes(t);
- $('entryHolderWrap').classList.toggle('hidden',!holder);$('entryHolderPersonWrap').classList.toggle('hidden',!holder);
- $('entryLinkWrap').classList.toggle('hidden',!['customer_not_returned','correction'].includes(t));
- $('entryAmountWrap').classList.toggle('hidden',!['customer_not_returned','damaged','lost'].includes(t));
- $('entryPartyWrap').classList.toggle('hidden',t!=='purchase');
- $('entryHolderType').value=t==='customer_not_returned'?'customer':t==='recovered'?'customer':'company';
- syncHolder('entryHolderType','entryHolder');$('entryLinkLabel').textContent=t==='correction'?'Original entry to reverse':'Original customer delivery';
- $('entryAmountLabel').textContent=t==='customer_not_returned'?'Deposit set-off / value (₹)':'Loss / damage value (₹)';renderEntryLinks();
+  const t=$('entryType').value,holder=['damaged','lost','customer_not_returned','recovered'].includes(t);
+  $('entryHolderWrap').classList.toggle('hidden',!holder);
+  $('entryHolderPersonWrap').classList.toggle('hidden',!holder);
+  $('entryLinkWrap').classList.toggle('hidden',!['customer_not_returned','correction'].includes(t));
+  $('entryAmountWrap').classList.toggle('hidden',!['customer_not_returned','damaged','lost'].includes(t));
+  $('entryPartyWrap').classList.toggle('hidden',t!=='purchase');
+  $('entryHolderType').value=t==='customer_not_returned'?'customer':t==='recovered'?'customer':'company';
+  syncHolder('entryHolderType','entryHolder');
+  $('entryLinkLabel').textContent=t==='correction'?'Original entry to reverse':'Original customer delivery';
+  $('entryAmountLabel').textContent=t==='customer_not_returned'?'Deposit set-off / value (₹)':'Loss / damage value (₹)';
+  renderEntryLinks();
 }
+
 async function refresh(){await loadLists();await loadBalances();await loadLedger()}
 
-async function loadCatalogue(){const {data,error}=await db.from('products').select('product_id,product_name,jar_type,unit,selling_price,cost_price,image_url,is_active').order('display_order').order('product_id');if(error)throw error;catalogue=data||[];renderCatalogue()}
-function renderCatalogue(){$('productTable').innerHTML=catalogue.map(p=>'<tr><td>'+(p.image_url?'<img src="'+esc(p.image_url)+'" style="width:58px;height:58px;object-fit:cover;border-radius:8px">':'—')+'</td><td><strong>'+esc(p.product_name)+'</strong><div class="muted">#'+p.product_id+'</div></td><td>'+esc(p.jar_type)+' / '+esc(p.unit)+'</td><td><input type="number" min="0" step=".01" value="'+Number(p.selling_price||0)+'" id="sell_'+p.product_id+'" style="width:105px;padding:8px;border:1px solid #dfe5ef;border-radius:7px"></td><td><input type="number" min="0" step=".01" value="'+Number(p.cost_price||0)+'" id="cost_'+p.product_id+'" style="width:95px;padding:8px;border:1px solid #dfe5ef;border-radius:7px"></td><td><input type="file" accept="image/png,image/jpeg,image/webp" id="image_'+p.product_id+'" style="max-width:145px"></td><td><button class="btn primary" data-save-product="'+p.product_id+'">Save</button></td></tr>').join('')||'<tr><td colspan="7" class="empty">No products found.</td></tr>'}
-async function uploadProductImage(file){if(!file)return null;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Choose a JPG, PNG or WEBP image under 5 MB.');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path='catalogue/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;const {error}=await db.storage.from('fieldflow-products').upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;return db.storage.from('fieldflow-products').getPublicUrl(path).data.publicUrl}
-async function saveProduct(id){const p=catalogue.find(x=>x.product_id===Number(id));if(!p)return;const selling=Number($('sell_'+id).value),cost=Number($('cost_'+id).value);if(!Number.isFinite(selling)||selling<0||!Number.isFinite(cost)||cost<0){toast('Enter valid non-negative prices.');return}try{const file=$('image_'+id).files[0],image_url=file?await uploadProductImage(file):p.image_url;const {error}=await db.from('products').update({selling_price:selling,cost_price:cost,image_url}).eq('product_id',id);if(error)throw error;toast('Product saved. New orders will use the updated price.');await loadCatalogue()}catch(e){toast(e.message)}}
-$('productTable').addEventListener('click',e=>{const b=e.target.closest('[data-save-product]');if(b)saveProduct(b.dataset.saveProduct)});
-$('addProduct').onclick=async()=>{const name=$('newProductName').value.trim(),jar=$('newProductJar').value.trim(),selling=Number($('newProductPrice').value),cost=Number($('newProductCost').value);if(name.length<2||!jar||selling<0||cost<0){toast('Enter product name, type and valid prices.');return}const b=$('addProduct');b.disabled=true;try{const file=$('newProductImage').files[0],image_url=file?await uploadProductImage(file):null;const {error}=await db.from('products').insert({product_name:name,jar_type:jar,unit:$('newProductUnit').value,selling_price:selling,cost_price:cost,image_url,is_active:true,display_order:catalogue.length+1});if(error)throw error;['newProductName','newProductJar','newProductPrice','newProductCost','newProductImage'].forEach(id=>$(id).value='');toast('Product added to catalogue and POS.');await loadCatalogue()}catch(e){toast(e.message)}finally{b.disabled=false}};
+async function loadCatalogue(){
+  const {data,error}=await db.from('products').select('product_id,product_name,jar_type,unit,selling_price,cost_price,image_url,is_active').order('display_order').order('product_id');
+  if(error)throw error;
+  catalogue=data||[];
+  renderCatalogue();
+}
 
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));['overview','locations','opening','transfer','register','ledger','products'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab))});
-$('entryType').onchange=syncRegisterFields;$('entryJar').onchange=renderEntryLinks;$('entryCondition').onchange=renderEntryLinks;$('entryHolderType').onchange=()=>{syncHolder('entryHolderType','entryHolder');renderEntryLinks()};$('entryHolder').onchange=renderEntryLinks;$('entryLink').onchange=()=>{const x=registerEntries.find(y=>String(y.movement_id)===$('entryLink').value);if(x&&$('entryType').value==='customer_not_returned'){$('entryHolderType').value='customer';syncHolder('entryHolderType','entryHolder');$('entryHolder').value=x.to_location_id}};syncRegisterFields();$('openType').onchange=()=>syncHolder('openType','openHolder');$('fromType').onchange=()=>syncHolder('fromType','fromHolder');$('toType').onchange=()=>syncHolder('toType','toHolder');
-$('saveOpening').onclick=async()=>{const type=$('openType').value,id=$('openHolder').value,qty=Number($('openQty').value);if(type!=='company'&&!id){toast('Choose a holder first.');return}if(!Number.isInteger(qty)||qty<0){toast('Enter a whole number of zero or more.');return}$('saveOpening').disabled=true;try{const {error}=await db.rpc('set_jar_opening_balance',{p_location_type:type,p_location_id:id,p_jar_type:$('openJar').value,p_jar_condition:$('openCondition').value,p_quantity:qty});if(error)throw error;toast('Opening balance saved. Current balances recalculated.');await loadBalances()}catch(e){toast(e.message)}finally{$('saveOpening').disabled=false}};
-$('saveTransfer').onclick=async()=>{const ft=$('fromType').value,tt=$('toType').value,fi=$('fromHolder').value,ti=$('toHolder').value,qty=Number($('moveQty').value);if(ft!=='company'&&!fi){toast('Select the source holder.');return}if(tt!=='company'&&!ti){toast('Select the destination holder.');return}if(!Number.isInteger(qty)||qty<1){toast('Enter a whole number quantity.');return}$('saveTransfer').disabled=true;try{const {data,error}=await db.rpc('record_jar_transfer',{p_jar_type:$('moveJar').value,p_jar_condition:$('moveCondition').value,p_quantity:qty,p_from_type:ft,p_from_id:fi,p_to_type:tt,p_to_id:ti,p_remarks:$('moveRemarks').value.trim()||null});if(error)throw error;$('moveRemarks').value='';toast('Transfer recorded · movement #'+data);await refresh()}catch(e){toast(e.message)}finally{$('saveTransfer').disabled=false}};
+function renderCatalogue(){
+  $('productTable').innerHTML=catalogue.map(p=>'<tr><td>'+(p.image_url?'<img src="'+esc(p.image_url)+'" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1">':'—')+'</td><td><strong>'+esc(p.product_name)+'</strong><div class="muted">#'+p.product_id+'</div></td><td>'+esc(p.jar_type)+' / '+esc(p.unit)+'</td><td><input class="prod-input" type="number" min="0" step=".01" value="'+Number(p.selling_price||0)+'" id="sell_'+p.product_id+'" style="width:115px"></td><td><input class="prod-input" type="number" min="0" step=".01" value="'+Number(p.cost_price||0)+'" id="cost_'+p.product_id+'" style="width:105px"></td><td><input type="file" accept="image/png,image/jpeg,image/webp" id="image_'+p.product_id+'" style="max-width:170px;font-size:13px"></td><td><button type="button" class="btn primary" style="height:40px;padding:0 14px" data-save-product="'+p.product_id+'">Save</button></td></tr>').join('')||'<tr><td colspan="7" class="empty">No products found.</td></tr>';
+}
+
+async function uploadProductImage(file){
+  if(!file)return null;
+  if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Choose a JPG, PNG or WEBP image under 5 MB.');
+  const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path='catalogue/'+Date.now()+'-'+Math.random().toString(36).slice(2)+'.'+ext;
+  const {error}=await db.storage.from('fieldflow-products').upload(path,file,{contentType:file.type,upsert:false});
+  if(error)throw error;
+  return db.storage.from('fieldflow-products').getPublicUrl(path).data.publicUrl;
+}
+
+async function saveProduct(id){
+  const p=catalogue.find(x=>x.product_id===Number(id));
+  if(!p)return;
+  const selling=Number($('sell_'+id).value),cost=Number($('cost_'+id).value);
+  if(!Number.isFinite(selling)||selling<0||!Number.isFinite(cost)||cost<0){toast('Enter valid non-negative prices.');return}
+  try{
+    const file=$('image_'+id).files[0],image_url=file?await uploadProductImage(file):p.image_url;
+    const {error}=await db.from('products').update({selling_price:selling,cost_price:cost,image_url}).eq('product_id',id);
+    if(error)throw error;
+    toast('Product saved. New orders will use the updated price.');
+    await loadCatalogue();
+  }catch(e){toast(e.message)}
+}
+
+$('productTable').addEventListener('click',e=>{const b=e.target.closest('[data-save-product]');if(b)saveProduct(b.dataset.saveProduct)});
+
+$('addProduct').onclick=async()=>{
+  const name=$('newProductName').value.trim(),jar=$('newProductJar').value.trim(),selling=Number($('newProductPrice').value),cost=Number($('newProductCost').value);
+  if(name.length<2||!jar||selling<0||cost<0){toast('Enter product name, type and valid prices.');return}
+  const b=$('addProduct');b.disabled=true;
+  try{
+    const file=$('newProductImage').files[0],image_url=file?await uploadProductImage(file):null;
+    const {error}=await db.from('products').insert({product_name:name,jar_type:jar,unit:$('newProductUnit').value,selling_price:selling,cost_price:cost,image_url,is_active:true,display_order:catalogue.length+1});
+    if(error)throw error;
+    ['newProductName','newProductJar','newProductPrice','newProductCost','newProductImage'].forEach(id=>$(id).value='');
+    toast('Product added to catalogue and POS.');
+    await loadCatalogue();
+  }catch(e){toast(e.message)}
+  finally{b.disabled=false}
+};
+
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('[data-tab]').forEach(x=>x.classList.toggle('active',x===b));
+  ['overview','locations','opening','transfer','register','ledger','products'].forEach(id=>$(id).classList.toggle('hidden',id!==b.dataset.tab));
+});
+
+$('entryType').onchange=syncRegisterFields;
+$('entryJar').onchange=renderEntryLinks;
+$('entryCondition').onchange=renderEntryLinks;
+$('entryHolderType').onchange=()=>{syncHolder('entryHolderType','entryHolder');renderEntryLinks()};
+$('entryHolder').onchange=renderEntryLinks;
+$('entryLink').onchange=()=>{
+  const x=registerEntries.find(y=>String(y.movement_id)===$('entryLink').value);
+  if(x&&$('entryType').value==='customer_not_returned'){
+    $('entryHolderType').value='customer';
+    syncHolder('entryHolderType','entryHolder');
+    $('entryHolder').value=x.to_location_id;
+  }
+};
+syncRegisterFields();
+$('openType').onchange=()=>syncHolder('openType','openHolder');
+$('fromType').onchange=()=>syncHolder('fromType','fromHolder');
+$('toType').onchange=()=>syncHolder('toType','toHolder');
+
+$('saveOpening').onclick=async()=>{
+  const type=$('openType').value,id=$('openHolder').value,qty=Number($('openQty').value);
+  if(type!=='company'&&!id){toast('Choose a holder first.');return}
+  if(!Number.isInteger(qty)||qty<0){toast('Enter a whole number of zero or more.');return}
+  $('saveOpening').disabled=true;
+  try{
+    const {error}=await db.rpc('set_jar_opening_balance',{p_location_type:type,p_location_id:id,p_jar_type:$('openJar').value,p_jar_condition:$('openCondition').value,p_quantity:qty});
+    if(error)throw error;
+    toast('Opening balance saved. Current balances recalculated.');
+    await loadBalances();
+  }catch(e){toast(e.message)}
+  finally{$('saveOpening').disabled=false}
+};
+
+$('saveTransfer').onclick=async()=>{
+  const ft=$('fromType').value,tt=$('toType').value,fi=$('fromHolder').value,ti=$('toHolder').value,qty=Number($('moveQty').value);
+  if(ft!=='company'&&!fi){toast('Select the source holder.');return}
+  if(tt!=='company'&&!ti){toast('Select the destination holder.');return}
+  if(!Number.isInteger(qty)||qty<1){toast('Enter a whole number quantity.');return}
+  $('saveTransfer').disabled=true;
+  try{
+    const {data,error}=await db.rpc('record_jar_transfer',{p_jar_type:$('moveJar').value,p_jar_condition:$('moveCondition').value,p_quantity:qty,p_from_type:ft,p_from_id:fi,p_to_type:tt,p_to_id:ti,p_remarks:$('moveRemarks').value.trim()||null});
+    if(error)throw error;
+    $('moveRemarks').value='';
+    toast('Transfer recorded · movement #'+data);
+    await refresh();
+  }catch(e){toast(e.message)}
+  finally{$('saveTransfer').disabled=false}
+};
 
 $('saveRegisterEntry').onclick=async()=>{
- const t=$('entryType').value,ht=$('entryHolderType').value,hid=$('entryHolder').value,q=Number($('entryQty').value),linkId=$('entryLink').value,amount=$('entryAmount').value===''?null:Number($('entryAmount').value),remarks=$('entryRemarks').value.trim();
- if(!Number.isInteger(q)||q<1){toast('Enter a whole-number quantity greater than zero.');return}
- if(!remarks){toast('Enter the reason / remarks.');return}
- if(['damaged','lost','customer_not_returned','recovered'].includes(t)&&ht!=='company'&&!hid){toast('Select the holder.');return}
- if(['customer_not_returned','correction'].includes(t)&&!linkId){toast('Select the original entry to link.');return}
- if(amount!==null&&(!Number.isFinite(amount)||amount<0)){toast('Enter a valid amount.');return}
- if(t==='purchase'&&!$('entryParty').value.trim()){toast('Enter supplier name.');return}
- $('saveRegisterEntry').disabled=true;
- try{
-  const {data,error}=await db.rpc('record_jar_register_entry',{p_entry_type:t,p_jar_type:$('entryJar').value,p_jar_condition:$('entryCondition').value,p_quantity:q,p_location_type:['damaged','lost','customer_not_returned','recovered'].includes(t)?ht:null,p_location_id:['damaged','lost','customer_not_returned','recovered'].includes(t)?(ht==='company'?'':hid):null,p_related_movement_id:linkId?Number(linkId):null,p_financial_amount:amount,p_external_party:t==='purchase'?$('entryParty').value.trim():null,p_external_reference:$('entryReference').value.trim()||null,p_remarks:remarks});
-  if(error)throw error;$('entryRemarks').value='';$('entryReference').value='';$('entryAmount').value='';$('entryQty').value='1';toast('Register entry saved · movement #'+data+'. Original records remain unchanged.');await refresh();
- }catch(e){toast(e.message||'Could not save register entry.')}finally{$('saveRegisterEntry').disabled=false}
+  const t=$('entryType').value,ht=$('entryHolderType').value,hid=$('entryHolder').value,q=Number($('entryQty').value),linkId=$('entryLink').value,amount=$('entryAmount').value===''?null:Number($('entryAmount').value),remarks=$('entryRemarks').value.trim();
+  if(!Number.isInteger(q)||q<1){toast('Enter a whole-number quantity greater than zero.');return}
+  if(!remarks){toast('Enter the reason / remarks.');return}
+  if(['damaged','lost','customer_not_returned','recovered'].includes(t)&&ht!=='company'&&!hid){toast('Select the holder.');return}
+  if(['customer_not_returned','correction'].includes(t)&&!linkId){toast('Select the original entry to link.');return}
+  if(amount!==null&&(!Number.isFinite(amount)||amount<0)){toast('Enter a valid amount.');return}
+  if(t==='purchase'&&!$('entryParty').value.trim()){toast('Enter supplier name.');return}
+  $('saveRegisterEntry').disabled=true;
+  try{
+    const {data,error}=await db.rpc('record_jar_register_entry',{p_entry_type:t,p_jar_type:$('entryJar').value,p_jar_condition:$('entryCondition').value,p_quantity:q,p_location_type:['damaged','lost','customer_not_returned','recovered'].includes(t)?ht:null,p_location_id:['damaged','lost','customer_not_returned','recovered'].includes(t)?(ht==='company'?'':hid):null,p_related_movement_id:linkId?Number(linkId):null,p_financial_amount:amount,p_external_party:t==='purchase'?$('entryParty').value.trim():null,p_external_reference:$('entryReference').value.trim()||null,p_remarks:remarks});
+    if(error)throw error;
+    $('entryRemarks').value='';$('entryReference').value='';$('entryAmount').value='';$('entryQty').value='1';
+    toast('Register entry saved · movement #'+data+'. Original records remain unchanged.');
+    await refresh();
+  }catch(e){toast(e.message||'Could not save register entry.')}
+  finally{$('saveRegisterEntry').disabled=false}
 };
-$('refresh').onclick=()=>refresh().catch(e=>toast(e.message));$('menuBtn').onclick=()=>$('sidebar').classList.toggle('mobile-open');$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='index.html'};
-(async()=>{try{if(await guard()){await refresh();await loadCatalogue()}}catch(e){$('notice').textContent='Inventory could not load: '+e.message;$('notice').classList.remove('hidden')}})();
-</script><script>
-(()=>{const page=(location.pathname.split('/').pop()||'Dashboard.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
-</script></body></html>
+
+$('refresh').onclick=()=>refresh().catch(e=>toast(e.message));
+const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
+$('menuBtn').onclick=()=>{
+  if(window.innerWidth<=860){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}
+  else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}
+};
+overlay.onclick=()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')};
+window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
+$('helpBtn').onclick=()=>toast('Switch tabs to view stock, custody, opening balances, transfers, register entries, ledger, and product pricing.');
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='index.html'};
+
+(async()=>{
+  try{
+    if(await guard()){
+      await refresh();
+      await loadCatalogue();
+    }
+  }catch(e){
+    $('notice').textContent='Inventory could not load: '+e.message;
+    $('notice').classList.remove('hidden');
+  }
+})();
+</script>
+<script>
+(()=>{const page=(location.pathname.split('/').pop()||'Inventory.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+</script>
+</body>
+</html>
