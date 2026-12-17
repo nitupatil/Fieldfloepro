@@ -167,7 +167,7 @@ function dateRange(){
 function range(q,col,r){if(r.from)q=q.gte(col,start(r.from));if(r.to)q=q.lt(col,end(r.to));return q}
 async function load(){
  const r=dateRange();
- const spec=[['orders','order_date'],['order_payments','received_at'],['order_refunds','refunded_at'],['business_expenses','expense_date'],['order_items',null],['products',null],['employee_commission_summary',null],['delivery_commission_report',null],['customers',null],['customer_account_entries','entry_date'],['business_suppliers',null],['supplier_account_entries','entry_date'],['business_cash_entries','entry_date'],['jar_refills',null]];
+ const spec=[['orders','order_date'],['order_payments','received_at'],['order_refunds','refunded_at'],['business_expenses','expense_date'],['order_items',null],['products',null],['employee_commission_summary',null],['delivery_commission_report',null],['customers',null],['customer_account_entries','entry_date'],['business_suppliers',null],['supplier_account_entries','entry_date'],['business_cash_entries','entry_date'],['jar_refills',null],['delivery_staff_cash_ledger',null]];
  const results=await Promise.all(spec.map(([name,col])=>{let q=db.from(name).select('*').limit(5000);if(col)q=range(q,col,r);return q}));
  data={};const loadErrors=[];results.forEach((x,i)=>{if(x.error){data[spec[i][0]]=[];loadErrors.push(spec[i][0]+': '+x.error.message)}else data[spec[i][0]]=x.data||[]});
  renderKpis();if(active)renderSection(active);
@@ -210,16 +210,21 @@ function renderSection(k){
   window.exportData=exportRows;body=toolbar('<input class="search" id="search" placeholder="Search customers…">','<button class="btn" onclick="exportCsv()">↓ Export CSV</button>')+table(['Customer','Mobile','Debit','Credit','Balance',''],rows);
  }
  if(k==='collections'){
-  rows=data.order_payments.slice().sort((a,b)=>new Date(b.received_at)-new Date(a.received_at)).map(x=>'<tr><td>'+fmt(x.received_at)+'</td><td>#'+x.payment_id+'</td><td>Order #'+x.order_id+'</td><td>'+esc(x.payment_mode)+'</td><td>'+esc(x.payment_reference||'—')+'</td><td class="num pos">'+money(x.amount)+'</td></tr>');window.exportData=data.order_payments;
-  body=toolbar('<div class="pill">Collections <strong>'+money(total(data.order_payments,'amount'))+'</strong></div>','<button class="btn" onclick="exportCsv()">↓ Export CSV</button>')+table(['Date','Receipt','Order','Mode','Reference','Amount'],rows);
+  const orderReceipts=data.order_payments.map(x=>({date:x.received_at,receipt:'Receipt #'+x.payment_id,party:'Order #'+x.order_id,mode:x.payment_mode,reference:x.payment_reference||'—',amount:+x.amount||0}));
+  const directReceipts=data.customer_account_entries.filter(x=>x.entry_type==='water_charge').map(x=>({date:x.entry_date,receipt:'Water receipt #'+x.entry_id,party:(data.customers.find(c=>c.customer_id===x.customer_id)?.customer_name||'Customer #'+x.customer_id),mode:(x.notes||'').match(/Mode: ([^.]+)/)?.[1]||'—',reference:x.reference||x.notes||'Water charges',amount:+x.credit||0}));
+  const receipts=orderReceipts.concat(directReceipts).sort((x,y)=>new Date(y.date)-new Date(x.date));window.exportData=receipts;
+  rows=receipts.map(x=>'<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.receipt)+'</td><td>'+esc(x.party)+'</td><td>'+esc(x.mode)+'</td><td>'+esc(x.reference)+'</td><td class="num pos">'+money(x.amount)+'</td></tr>');
+  body=toolbar('<div class="pill">Collections <strong>'+money(receipts.reduce((n,x)=>n+x.amount,0))+'</strong></div>','<button class="btn" onclick="exportCsv()">↓ Export CSV</button>')+table(['Date','Receipt','Customer / Order','Mode','Reference / Notes','Amount'],rows);
  }
  if(k==='expenses'){
   rows=data.business_expenses.slice().sort((a,b)=>new Date(b.expense_date)-new Date(a.expense_date)).map(x=>'<tr><td>'+fmt(x.expense_date)+'</td><td>#'+x.expense_id+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description||'—')+'</td><td>'+esc(x.paid_to||'—')+'</td><td>'+esc(x.payment_mode)+'</td><td class="num neg">'+money(x.amount)+'</td></tr>');window.exportData=data.business_expenses;
   body=toolbar('<div class="pill">Total expenses <strong>'+money(total(data.business_expenses,'amount'))+'</strong></div>','<button class="btn primary" id="addExpense">＋ Add expense</button><button class="btn" onclick="exportCsv()">↓ Export CSV</button>')+table(['Date','ID','Category','Description','Paid to','Mode','Amount'],rows);
  }
  if(k==='staff'){
-  rows=data.employee_commission_summary.map(x=>'<tr><td><b>'+esc(x.full_name)+'</b></td><td>'+x.delivered_orders+'</td><td class="num">'+money(x.total_earned)+'</td><td class="num neg">'+money(x.pending_commission)+'</td><td class="num pos">'+money(x.paid_commission)+'</td><td><button class="btn soft" data-settle="'+x.employee_id+'">Settle</button></td></tr>');window.exportData=data.employee_commission_summary;
-  body=toolbar('<div class="pill">Commission is based on successful deliveries and the saved floor/lift rule.</div>','')+table(['Employee','Deliveries','Earned','Pending','Paid',''],rows);
+  const cashByStaff={};(data.delivery_staff_cash_ledger||[]).forEach(e=>{const z=cashByStaff[e.employee_id]||(cashByStaff[e.employee_id]={collected:0,remitted:0,refill:0,admin:0});if(e.entry_type==='customer_collection')z.collected+=Number(e.amount);if(e.entry_type==='paid_to_admin')z.remitted+=Number(e.amount);if(e.entry_type==='refill_paid_by_staff')z.refill+=Number(e.amount);if(e.entry_type==='received_from_admin')z.admin+=Number(e.amount)});
+  rows=data.employee_commission_summary.map(x=>{const z=cashByStaff[x.employee_id]||{},staffBalance=Number(z.collected||0)-Number(z.remitted||0)-Number(z.refill||0)+Number(z.admin||0)-Number(x.total_earned||0)+Number(x.paid_commission||0);return '<tr><td><b>'+esc(x.full_name)+'</b></td><td>'+x.delivered_orders+'</td><td class="num">'+money(x.total_earned)+'</td><td class="num neg">'+money(x.pending_commission)+'</td><td class="num pos">'+money(x.paid_commission)+'</td><td class="num '+(staffBalance>0?'neg':'pos')+'">'+(staffBalance>0?'−':'＋')+money(Math.abs(staffBalance))+'</td><td><button class="btn soft" title="View staff statement" aria-label="View staff statement" data-staff-statement="'+x.employee_id+'">◉</button> <button class="btn soft" data-settle="'+x.employee_id+'">Settle</button></td></tr>'});
+  window.exportData=data.employee_commission_summary;
+  body=toolbar('<div class="pill">Commission is earned only on successful deliveries. Staff balance: negative means amount payable to Aquanic; positive means staff credit.</div>','')+table(['Employee','Deliveries','Earned','Pending','Paid','Staff balance',''],rows);
  }
  if(k==='suppliers'){
   rows=data.business_suppliers.map(s=>{const e=data.supplier_account_entries.filter(x=>x.supplier_id===s.supplier_id),debit=total(e,'debit'),credit=total(e,'credit');return '<tr><td><b>'+esc(s.supplier_name)+'</b></td><td>'+esc(s.contact_number||'—')+'</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num '+(debit>credit?'neg':'pos')+'">'+money(debit-credit)+'</td><td><button class="btn soft" data-supplier="'+s.supplier_id+'">Statement</button></td></tr>'});window.exportData=data.business_suppliers;
@@ -254,6 +259,7 @@ function wireSection(k){
  s.querySelectorAll('[data-ledger]').forEach(b=>b.onclick=()=>customerLedger(b.dataset.ledger));
  s.querySelectorAll('[data-supplier]').forEach(b=>b.onclick=()=>supplierLedger(b.dataset.supplier));
  s.querySelectorAll('[data-settle]').forEach(b=>b.onclick=()=>openForm('settlement',b.dataset.settle));
+ s.querySelectorAll('[data-staff-statement]').forEach(b=>b.onclick=()=>staffLedger(b.dataset.staffStatement));
  const search=s.querySelector('#search');if(search)search.oninput=()=>s.querySelectorAll('tbody tr').forEach(tr=>tr.style.display=tr.textContent.toLowerCase().includes(search.value.toLowerCase())?'':'none');
 }
 async function customerLedger(id){
@@ -281,6 +287,36 @@ async function customerLedger(id){
  $('resetStatement').onclick=()=>{$('statementFrom').value='';$('statementTo').value='';render()};
  $('printStatement').onclick=()=>window.print();
  await render();
+}
+async function staffLedger(id){
+ const staff=data.employee_commission_summary.find(x=>String(x.employee_id)===String(id));
+ $('detailTitle').textContent=(staff?.full_name||'Staff')+' · Staff statement';
+ $('detailBody').innerHTML='<div class="statement-filter-toggle"><button class="btn" id="toggleStaffFilters">⚙ Date filter</button><button class="btn" id="printStaffStatement">⎙ Print statement</button><span class="sub" id="staffPeriodLabel">All dates</span></div><div class="statement-filterbar" id="staffFilterBar" hidden><label>From date<input type="date" id="staffFrom"></label><label>To date<input type="date" id="staffTo"></label><button class="btn primary" id="applyStaffFilter">Apply filter</button><button class="btn" id="resetStaffFilter">All dates</button></div><div id="staffStatementContent" class="empty">Loading staff statement…</div>';
+ modal('detailModal',true);
+ $('toggleStaffFilters').onclick=()=>{const p=$('staffFilterBar');p.hidden=!p.hidden;$('toggleStaffFilters').textContent=p.hidden?'⚙ Date filter':'✕ Hide filters'};
+ $('printStaffStatement').onclick=()=>window.print();
+ const render=async()=>{
+  const from=$('staffFrom').value,to=$('staffTo').value;if(from&&to&&from>to){toast('From date cannot be later than To date');return}
+  $('staffPeriodLabel').textContent=(from||to)?(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present'):'All dates';
+  const [cashRes,ordersRes,settleRes]=await Promise.all([
+   db.from('delivery_staff_cash_ledger').select('entry_id,entry_date,entry_type,amount,payment_mode,reference,notes,related_order_id,related_refill_id').eq('employee_id',id).order('entry_date',{ascending:true}).limit(5000),
+   db.from('orders').select('order_id,delivered_at,delivery_commission_amount,commission_status,commission_paid_at').eq('assigned_delivery_person',id).eq('order_status','delivered').order('delivered_at',{ascending:true}).limit(5000),
+   db.from('commission_settlements').select('settlement_id,amount,payment_mode,reference,notes,paid_at').eq('employee_id',id).order('paid_at',{ascending:true}).limit(5000)
+  ]);
+  const err=cashRes.error||ordersRes.error||settleRes.error;if(err){$('staffStatementContent').innerHTML='<div class="notice">Unable to load staff statement: '+esc(err.message)+'</div>';return}
+  const entries=[];
+  (cashRes.data||[]).forEach(x=>{let sign=1,label=x.entry_type.replaceAll('_',' ');if(x.entry_type==='paid_to_admin'||x.entry_type==='refill_paid_by_staff')sign=-1;entries.push({date:x.entry_date,particular:label+(x.notes?' · '+x.notes:''),reference:x.reference||(x.related_order_id?'Order #'+x.related_order_id:x.related_refill_id?'Refill #'+x.related_refill_id:'Ledger #'+x.entry_id),mode:x.payment_mode||'—',amount:sign*Number(x.amount||0)})});
+  (ordersRes.data||[]).forEach(x=>entries.push({date:x.delivered_at||x.commission_paid_at,particular:'Commission earned · Order #'+x.order_id,reference:'Order #'+x.order_id,mode:'—',amount:-Number(x.delivery_commission_amount||0)}));
+  (settleRes.data||[]).forEach(x=>entries.push({date:x.paid_at,particular:'Commission settled to staff'+(x.notes?' · '+x.notes:''),reference:x.reference||'Settlement #'+x.settlement_id,mode:x.payment_mode||'—',amount:Number(x.amount||0)}));
+  entries.sort((x,y)=>new Date(x.date)-new Date(y.date));
+  const fromTs=from?new Date(from+'T00:00:00+05:30').getTime():-Infinity,toTs=to?new Date(to+'T00:00:00+05:30').getTime()+86400000:Infinity;
+  const opening=entries.filter(x=>new Date(x.date).getTime()<fromTs).reduce((n,x)=>n+x.amount,0);
+  const visible=entries.filter(x=>new Date(x.date).getTime()>=fromTs&&new Date(x.date).getTime()<toTs);
+  let balance=opening;const debit=visible.filter(x=>x.amount>0).reduce((n,x)=>n+x.amount,0),credit=visible.filter(x=>x.amount<0).reduce((n,x)=>n+Math.abs(x.amount),0);
+  const rows=visible.map(x=>{balance+=x.amount;return '<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.reference)+'</td><td>'+esc(x.particular)+'</td><td>'+esc(x.mode)+'</td><td class="num '+(x.amount>=0?'neg':'pos')+'">'+(x.amount>=0?'−':'＋')+money(Math.abs(x.amount))+'</td><td class="num">'+money(balance)+'</td></tr>'});
+  $('staffStatementContent').innerHTML='<div class="statement-summary"><div class="statement-stat"><small>Staff</small><strong>'+esc(staff?.full_name||'—')+'</strong></div><div class="statement-stat"><small>Opening balance</small><strong>'+money(opening)+'</strong></div><div class="statement-stat"><small>Amounts collected / due to company</small><strong>'+money(debit)+'</strong></div><div class="statement-stat"><small>Staff credits / commission earned</small><strong>'+money(credit)+'</strong></div></div><p class="statement-note">Negative entries are staff credits (commission earned or refill costs paid personally). Positive entries are amounts due to Aquanic or commission already settled. Closing balance is shown below.</p><div class="statement-table-wrap"><table class="statement-table"><thead><tr><th>Date</th><th>Reference</th><th>Particulars</th><th>Mode</th><th>Debit / Credit</th><th>Running balance</th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td colspan="6" class="statement-empty">No staff transactions in this date range.</td></tr>')+'</tbody><tfoot><tr><td colspan="4">CLOSING BALANCE</td><td class="num">'+money(debit-credit)+'</td><td class="num">'+money(balance)+'</td></tr></tfoot></table></div><div class="statement-footer">Aquanic · Staff account statement · Negative movement represents staff credit; positive movement represents amount due to Aquanic.</div>';
+ };
+ $('applyStaffFilter').onclick=render;$('resetStaffFilter').onclick=()=>{$('staffFrom').value='';$('staffTo').value='';render()};await render();
 }
 function supplierLedger(id){
  const s=data.business_suppliers.find(x=>String(x.supplier_id)===String(id)),entries=data.supplier_account_entries.filter(x=>String(x.supplier_id)===String(id)).sort((a,b)=>new Date(a.entry_date)-new Date(b.entry_date));
