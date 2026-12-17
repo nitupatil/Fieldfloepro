@@ -248,11 +248,10 @@ $('customerBalanceSearch').addEventListener('input',()=>{
 });
 
 async function loadVanMovement(){
- const uid=window.__fieldflowUid;
- const {data,error}=await db.from('jar_movements').select('movement_type,jar_type,quantity,jar_condition').eq('performed_by',uid).in('movement_type',['delivery','empty_return']);
+ const {data,error}=await db.rpc('get_single_van_movement_totals');
  if(error){toast('Could not load van movement');return}
- $('vanFilledDelivered').textContent=(data||[]).filter(x=>x.movement_type==='delivery'&&x.jar_condition==='filled').reduce((s,x)=>s+Number(x.quantity||0),0);
- $('vanEmptyCollected').textContent=(data||[]).filter(x=>x.movement_type==='empty_return'&&x.jar_condition==='empty').reduce((s,x)=>s+Number(x.quantity||0),0);
+ $('vanFilledDelivered').textContent=Number(data?.filled_delivered||0);
+ $('vanEmptyCollected').textContent=Number(data?.empty_collected||0);
 }
 $('vanRefresh').onclick=loadVanMovement;
 $('completeRefill').onclick=async()=>{
