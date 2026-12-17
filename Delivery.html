@@ -46,16 +46,17 @@ button{cursor:pointer}
 /* ===== DESKTOP SOFTWARE SIDEBAR ===== */
 .sidebar{
   position:fixed;inset:0 auto 0 0;width:var(--side);
-  background:rgba(255,255,255,0.92);
+  background:rgba(255,255,255,0.96);
   backdrop-filter:blur(18px);
   border-right:1px solid var(--line);
   color:var(--ink);
   padding:22px 16px;
   display:flex;flex-direction:column;
-  z-index:140;
+  z-index:150;
   box-shadow:12px 0 40px rgba(16,25,45,0.05);
   transition:transform .34s cubic-bezier(.22,1,.36,1);
   overflow:auto;
+  pointer-events:auto;
 }
 .brand{padding:2px 8px 18px;display:flex;align-items:center;gap:10px}
 .brand img{display:block;width:100%;max-width:190px;height:52px;object-fit:contain;object-position:left center}
@@ -73,12 +74,13 @@ button{cursor:pointer}
   box-shadow:0 0 0 4px rgba(255,107,34,0.2);animation:pulseDot 2s infinite;
 }
 .nav-label{font-size:10px;font-weight:800;color:#93a1b8;letter-spacing:1.4px;padding:0 12px 10px}
-.nav{display:grid;gap:6px}
+.nav{display:grid;gap:6px;position:relative;z-index:2}
 .nav-link{
   width:100%;height:48px;padding:0 14px;border:0;border-radius:14px;
   background:transparent;color:#52627c;text-decoration:none;
   display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700;
   text-align:left;transition:all .22s cubic-bezier(.22,1,.36,1);
+  position:relative;z-index:3;pointer-events:auto;
 }
 .nav-link:hover{background:#f0f4fc;color:var(--ink);transform:translateX(4px)}
 .nav-link.active{
@@ -109,19 +111,20 @@ button{cursor:pointer}
 /* ===== MAIN SHELL & TOPBAR ===== */
 .main{margin-left:var(--side);min-height:100vh;transition:margin .3s ease}
 .top{
-  height:74px;background:rgba(255,255,255,0.82);backdrop-filter:blur(16px);
+  height:68px;background:rgba(255,255,255,0.86);backdrop-filter:blur(16px);
   border-bottom:1px solid var(--line);
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 28px;position:sticky;top:0;z-index:20;
+  padding:0 28px;position:sticky;top:0;z-index:40;
 }
 .left{display:flex;align-items:center;gap:12px}
 .menu{
   display:none;border:1px solid var(--line);background:#fff;border-radius:12px;
-  width:42px;height:42px;font-size:18px;box-shadow:0 4px 10px rgba(16,25,45,0.06);
+  width:44px;height:44px;font-size:20px;line-height:1;
+  box-shadow:0 4px 10px rgba(16,25,45,0.06);
+  align-items:center;justify-content:center;
+  position:relative;z-index:45;pointer-events:auto;
 }
-.crumb{font-size:14px;color:var(--muted);font-weight:600}
-.crumb b{color:var(--ink);font-weight:800}
-.content{padding:26px 28px 44px;max-width:1600px;margin:auto}
+.content{padding:22px 28px 44px;max-width:1600px;margin:auto}
 .actions{display:flex;gap:10px;flex-wrap:wrap}
 
 /* ===== 3D BUTTONS & INPUTS ===== */
@@ -139,45 +142,14 @@ button{cursor:pointer}
 }
 .btn.soft{background:#eef3ff;border-color:#d8e3ff;color:var(--blue)}
 
-/* ===== HERO / SECTION HEADER ===== */
-.hero-banner{
-  display:flex;justify-content:space-between;align-items:center;gap:16px;
-  background:linear-gradient(125deg,#132142 0%,#1f3a8a 58%,#2e62f7 100%);
-  color:#fff;border-radius:24px;padding:24px 28px;margin-bottom:20px;
-  box-shadow:0 20px 40px -16px rgba(31,58,138,0.45);
-  position:relative;overflow:hidden;
-}
-.hero-banner::after{
-  content:"";position:absolute;width:240px;height:240px;border-radius:50%;
-  right:-60px;top:-90px;background:radial-gradient(circle,rgba(255,107,34,0.45),transparent 68%);
-  pointer-events:none;
-}
-.hero-eyebrow{
-  display:inline-flex;align-items:center;gap:6px;
-  background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.2);
-  padding:5px 12px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.9px;
-  margin-bottom:10px;
-}
-.hero-banner h1{font:800 32px/1.1 Manrope;margin:0 0 6px;letter-spacing:-.5px}
-.hero-banner p{margin:0;color:#dbe6ff;font-size:14px;font-weight:500}
-.hero-3d-badge{
-  flex-shrink:0;z-index:1;
-  background:rgba(255,255,255,0.14);backdrop-filter:blur(10px);
-  border:1px solid rgba(255,255,255,0.25);
-  border-radius:20px;padding:14px 20px;text-align:center;
-  animation:float3d 3.4s ease-in-out infinite;
-}
-.hero-3d-badge strong{display:block;font:800 28px Manrope;color:#fff}
-.hero-3d-badge span{font-size:11px;font-weight:700;color:#dbe6ff;letter-spacing:.5px}
-
 .eyebrow{font-size:11px;color:var(--orange);font-weight:800;letter-spacing:1.3px;text-transform:uppercase}
 .muted{color:var(--muted);font-size:12px}
 
 /* ===== SEARCH & FILTERS ===== */
-.main-search{display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.main-search{display:flex;align-items:center;gap:12px;margin:0 0 14px}
 .search,.filter{
   height:48px;border:1px solid #dfe6f2;border-radius:16px;background:#fff;
-  padding:0 16px;font-size:15px;font-weight:600;color:var(--ink);
+  padding:0 16px;font-size:16px;font-weight:600;color:var(--ink);
   box-shadow:0 6px 18px rgba(16,25,45,0.04);outline:none;transition:.2s;
 }
 .search:focus,.filter:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(46,98,247,0.14)}
@@ -392,7 +364,7 @@ button{cursor:pointer}
 .balance-pill.settled{color:#64748b}
 
 /* Modals & Overlays */
-.overlay{display:none;position:fixed;inset:0;background:rgba(16,25,45,0.48);backdrop-filter:blur(5px);z-index:130}
+.overlay{display:none;position:fixed;inset:0;background:rgba(16,25,45,0.48);backdrop-filter:blur(5px);z-index:135}
 .overlay.show{display:block}
 .notice{display:none;margin-bottom:14px;padding:13px 16px;background:#fff4e7;border:1px solid #f3dfbd;color:#8c672b;border-radius:14px;font-size:13px;font-weight:600}
 .notice.show{display:block}
@@ -479,7 +451,6 @@ button{cursor:pointer}
 
 /* ===== ANIMATIONS ===== */
 @keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.18);opacity:.85}}
-@keyframes float3d{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
 @keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
 
@@ -494,12 +465,9 @@ button{cursor:pointer}
   .sidebar{transform:translateX(-105%);width:280px}
   .sidebar.open{transform:translateX(0);box-shadow:24px 0 70px rgba(16,25,45,0.35)}
   .main{margin-left:0}
-  .menu{display:inline-grid;place-items:center}
+  .menu{display:inline-flex}
   .top{height:64px;padding:0 14px}
-  .content{padding:16px 12px 32px}
-  .hero-banner{flex-direction:column;align-items:flex-start;padding:20px 18px;border-radius:20px}
-  .hero-banner h1{font-size:26px}
-  .hero-3d-badge{display:flex;align-items:center;gap:12px;width:100%;justify-content:space-between;padding:12px 16px}
+  .content{padding:14px 12px 32px}
   .admin-delivery-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pos-products{grid-template-columns:repeat(2,minmax(0,1fr))}
   .refill-form,.order-fields,.pos-new-customer-form .grid,.pos-customer{grid-template-columns:1fr}
@@ -517,16 +485,16 @@ button{cursor:pointer}
   <div class="workspace">AQUANIC · LIVE DELIVERY</div>
   <div class="nav-label">WORKSPACE</div>
   <nav class="nav" id="workspaceNav">
-    <button class="nav-link active" data-menu-view="ordersView">🚚 My orders</button>
-    <button class="nav-link" data-menu-view="posView">＋ Create order</button>
-    <button class="nav-link" data-menu-view="refillView" id="menuRefill">♻ Refill jars</button>
-    <button class="nav-link" data-menu-view="profileView">◉ My profile</button>
-    <button class="nav-link" data-menu-view="balanceView">₹ Check balance</button>
+    <button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button>
+    <button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button>
+    <button type="button" class="nav-link" data-menu-view="refillView" id="menuRefill">♻　Refill jars</button>
+    <button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button>
+    <button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>
   </nav>
   <div class="bottom">
     <div class="avatar" id="avatar">D</div>
     <div class="profile"><b id="userName">Delivery staff</b><small>Delivery workspace</small></div>
-    <button class="logout" id="logoutBtn">Logout</button>
+    <button type="button" class="logout" id="logoutBtn">Logout</button>
   </div>
 </aside>
 <div class="overlay" id="overlay"></div>
@@ -534,11 +502,10 @@ button{cursor:pointer}
 <main class="main">
   <header class="top">
     <div class="left">
-      <button class="menu" id="menuBtn" aria-label="Open menu">☰</button>
-      <span class="crumb">Aquanic / <b>Delivery</b></span>
+      <button type="button" class="menu" id="menuBtn" aria-label="Open menu">☰</button>
     </div>
     <div class="actions">
-      <button class="btn primary" id="refreshBtn">↻ Refresh</button>
+      <button type="button" class="btn primary" id="refreshBtn">↻ Refresh</button>
     </div>
   </header>
 
@@ -547,28 +514,16 @@ button{cursor:pointer}
 
     <!-- ORDERS VIEW -->
     <section class="delivery-view active" id="ordersView">
-      <div class="hero-banner">
-        <div>
-          <div class="hero-eyebrow">⚡ LIVE DISPATCH</div>
-          <h1>Track & Deliver Orders</h1>
-          <p>Tap any order to call, navigate on Maps, start delivery, or collect payment.</p>
-        </div>
-        <div class="hero-3d-badge">
-          <strong id="heroOrderCount">0</strong>
-          <span>ACTIVE ORDERS</span>
-        </div>
-      </div>
-
       <div class="main-search">
         <input class="search" id="search" type="search" placeholder="Search customer, mobile, order # or address…">
       </div>
       <div class="admin-delivery-summary" id="adminDeliverySummary" style="display:none"></div>
       <div class="admin-delivery-filters" id="adminDeliveryFilters" style="display:none">
-        <button class="active" data-order-filter="all">All</button>
-        <button data-order-filter="pending">Pending</button>
-        <button data-order-filter="in_progress">In process</button>
-        <button data-order-filter="completed">Completed</button>
-        <button data-order-filter="cancelled">Cancelled</button>
+        <button type="button" class="active" data-order-filter="all">All</button>
+        <button type="button" data-order-filter="pending">Pending</button>
+        <button type="button" data-order-filter="in_progress">In process</button>
+        <button type="button" data-order-filter="completed">Completed</button>
+        <button type="button" data-order-filter="cancelled">Cancelled</button>
       </div>
       <div class="muted" id="resultCount" style="margin:0 4px 12px;font-weight:700">0 orders</div>
       <div class="mobile-orders" id="mobileOrders"></div>
@@ -611,7 +566,7 @@ button{cursor:pointer}
             <div class="grand"><span>Total</span><strong id="posTotal">₹0</strong></div>
             <small id="posChargeHint">Delivery charges are calculated from jar type, floor and lift availability.</small>
           </div>
-          <button class="pos-submit" id="posSubmit">Create order</button>
+          <button type="button" class="pos-submit" id="posSubmit">Create order</button>
           <div class="order-error" id="posError"></div>
         </aside>
       </div>
@@ -632,7 +587,7 @@ button{cursor:pointer}
           <label class="wide">Supplier / notes<input id="refillRemarks" placeholder="Optional"></label>
         </div>
         <div class="refill-total">Total refill cost <strong id="refillTotal">₹0</strong></div>
-        <button class="pos-submit" id="completeRefill">Save refill & update jars</button>
+        <button type="button" class="pos-submit" id="completeRefill">Save refill & update jars</button>
         <div class="order-error" id="refillMessage"></div>
       </div>
     </section>
@@ -668,11 +623,11 @@ button{cursor:pointer}
   <div class="finance-item" style="width:min(100%,460px);box-shadow:0 26px 80px rgba(16,25,45,0.4)">
     <div class="finance-head">
       <div><div class="eyebrow">ORDER ACTIONS</div><h2 id="actionOrderTitle">Order</h2><p id="actionOrderDue" class="muted">Outstanding balance</p></div>
-      <button class="btn" onclick="closeOrderActions()">✕</button>
+      <button type="button" class="btn" onclick="closeOrderActions()">✕</button>
     </div>
     <div class="finance-actions" style="flex-wrap:wrap">
-      <button class="btn soft" id="startDeliveryAction">Start delivery</button>
-      <button class="btn primary" id="markDeliveredAction">Mark delivered</button>
+      <button type="button" class="btn soft" id="startDeliveryAction">Start delivery</button>
+      <button type="button" class="btn primary" id="markDeliveredAction">Mark delivered</button>
     </div>
     <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:14px">Collect payment amount (₹)
       <input id="collectAmount" class="search" type="number" min=".01" step=".01" style="width:100%;margin-top:6px;font-size:16px">
@@ -682,7 +637,7 @@ button{cursor:pointer}
         <option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option>
       </select>
     </label>
-    <button class="pos-submit" id="saveCollection" style="width:100%;margin-top:14px">Record customer collection</button>
+    <button type="button" class="pos-submit" id="saveCollection" style="width:100%;margin-top:14px">Record customer collection</button>
     <div id="orderActionMessage" class="muted" style="margin-top:9px;font-weight:700"></div>
   </div>
 </div>
@@ -690,7 +645,7 @@ button{cursor:pointer}
 <!-- BALANCE COLLECT MODAL -->
 <div class="order-modal" id="balanceCollectModal">
   <div class="order-dialog">
-    <div class="order-dialog-head"><h2>Receive customer payment</h2><button class="btn" id="closeBalanceCollect">✕</button></div>
+    <div class="order-dialog-head"><h2>Receive customer payment</h2><button type="button" class="btn" id="closeBalanceCollect">✕</button></div>
     <div class="order-dialog-body">
       <div id="balanceCollectInfo" class="finance-empty"></div>
       <div class="order-fields" style="margin-top:14px">
@@ -701,7 +656,7 @@ button{cursor:pointer}
       </div>
       <div id="balanceCollectError" class="order-error"></div>
     </div>
-    <div class="order-dialog-foot"><strong id="balanceCollectDue">Due: ₹0</strong><button id="confirmBalanceCollection">Receive payment & generate receipt</button></div>
+    <div class="order-dialog-foot"><strong id="balanceCollectDue">Due: ₹0</strong><button type="button" id="confirmBalanceCollection">Receive payment & generate receipt</button></div>
   </div>
 </div>
 
@@ -732,11 +687,51 @@ button{cursor:pointer}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');const $=id=>document.getElementById(id);let orders=[],currentLocation=null;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
+const $=id=>document.getElementById(id);
+let orders=[],currentLocation=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const dateText=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3200)}
+
+function openMenu(){
+  $('sidebar').classList.add('open');
+  $('overlay').classList.add('show');
+}
+function closeMenu(){
+  $('sidebar').classList.remove('open');
+  $('overlay').classList.remove('show');
+}
+function toggleMenu(){
+  const isOpen=$('sidebar').classList.toggle('open');
+  $('overlay').classList.toggle('show',isOpen);
+}
+function showDeliveryView(id){
+  document.querySelectorAll('.delivery-view').forEach(x=>x.classList.toggle('active',x.id===id));
+  document.querySelectorAll('[data-menu-view]').forEach(x=>x.classList.toggle('active',x.dataset.menuView===id));
+  closeMenu();
+  if(id==='profileView')loadDeliveryProfile();
+  if(id==='posView')loadPosProducts();
+  if(id==='balanceView')searchBalanceCustomers();
+}
+
+// Always bind menu open/close and nav delegation immediately
+$('menuBtn').addEventListener('click',e=>{e.stopPropagation();toggleMenu()});
+$('overlay').addEventListener('click',closeMenu);
+$('workspaceNav').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-menu-view]');
+  if(btn){
+    e.preventDefault();
+    showDeliveryView(btn.dataset.menuView);
+    return;
+  }
+  const link=e.target.closest('a.nav-link');
+  if(link){
+    closeMenu();
+  }
+});
+
 function stepperHTML(status){
   const s=String(status||'').toLowerCase();
   const stage=s==='delivered'?4:(s==='out_for_delivery'||s==='in_progress')?3:(s==='assigned'||s==='confirmed')?2:1;
@@ -749,152 +744,209 @@ function stepperHTML(status){
       return '<div class="route-step '+cls+'"><div class="route-dot">'+icon+'</div><span>'+label+'</span></div>';
     }).join('')+'</div>';
 }
+
 async function boot(){
- const {data:{session}}=await db.auth.getSession();if(!session){location.replace('index.html');return}
- const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
- if(error||!p||!p.is_active){await db.auth.signOut();location.replace('index.html');return}
- if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
- window.__fieldflowRole=p.role;window.__fieldflowUid=session.user.id;
- if(p.role==='delivery_boy'){
-  $('workspaceNav').innerHTML='<button class="nav-link active" data-menu-view="ordersView">🚚 My orders</button><button class="nav-link" data-menu-view="posView">＋ Create order</button><button class="nav-link" data-menu-view="refillView">♻ Refill jars</button><button class="nav-link" data-menu-view="profileView">◉ My profile</button><button class="nav-link" data-menu-view="balanceView">₹ Check Balance</button>';
-  $('userName').textContent=p.full_name||'Delivery partner';
- }else{
-  $('workspaceNav').innerHTML="<a class=\"nav-link\" href=\"Dashboard.html\">▦ Overview</a><a class=\"nav-link\" href=\"Orders.html\">▤ Orders</a><a class=\"nav-link\" href=\"POS.html\">▦ Point of sale</a><a class=\"nav-link\" href=\"Customers.html\">♙ Customers</a><a class=\"nav-link\" href=\"Inventory.html\">▣ Inventory & jars</a><a class=\"nav-link\" href=\"Accounts.html\">▤ Accounts</a><a class=\"nav-link active\" href=\"Delivery.html\">🚚 Delivery</a><a class=\"nav-link\" href=\"#finance\">₹ My finance</a>";
-  $('adminDeliverySummary').style.display='grid';
-  $('adminDeliveryFilters').style.display='flex';
-  $('adminDeliveryFilters').addEventListener('click',e=>{const b=e.target.closest('[data-order-filter]');if(!b)return;adminOrderFilter=b.dataset.orderFilter;$('adminDeliveryFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render()});
- }
- $('workspaceNav').addEventListener('click',e=>{const a=e.target.closest('[data-go-view]');if(a){e.preventDefault();closeMenu();}});
- const name=p.full_name||session.user.email||'Delivery staff';$('userName').textContent=name;$('avatar').textContent=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
- if(navigator.geolocation){navigator.geolocation.getCurrentPosition(pos=>{currentLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};render()},()=>{toast('Location unavailable. Showing newest orders first.')},{enableHighAccuracy:true,timeout:10000,maximumAge:60000})}
- await loadOrders(session.user.id);
+  const {data:{session}}=await db.auth.getSession();
+  if(!session){location.replace('index.html');return}
+  const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+  if(error||!p||!p.is_active){await db.auth.signOut();location.replace('index.html');return}
+  if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
+  window.__fieldflowRole=p.role;
+  window.__fieldflowUid=session.user.id;
+  if(p.role==='delivery_boy'){
+    $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
+  }else{
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html">🚚　Delivery</a>';
+    $('adminDeliverySummary').style.display='grid';
+    $('adminDeliveryFilters').style.display='flex';
+    $('adminDeliveryFilters').addEventListener('click',e=>{
+      const b=e.target.closest('[data-order-filter]');
+      if(!b)return;
+      adminOrderFilter=b.dataset.orderFilter;
+      $('adminDeliveryFilters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));
+      render();
+    });
+  }
+  const name=p.full_name||session.user.email||'Delivery staff';
+  $('userName').textContent=name;
+  $('avatar').textContent=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(
+      pos=>{currentLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};render()},
+      ()=>{toast('Location unavailable. Showing newest orders first.')},
+      {enableHighAccuracy:true,timeout:10000,maximumAge:60000}
+    );
+  }
+  await loadOrders(session.user.id);
 }
+
 async function loadOrders(uid){
- $('ordersBody').innerHTML='<tr><td>Loading deliveries…</td></tr>';
- let orderQuery=db.from('orders').select('order_id,customer_id,address_id,order_date,order_status,total_amount,amount_received,payment_status,payment_mode,order_description,basic_requirements,assigned_delivery_person,delivery_commission_amount,commission_status,commission_paid_at,delivered_at,created_at').order('order_date',{ascending:false}).limit(1000);
- if(window.__fieldflowRole!=='admin')orderQuery=orderQuery.eq('assigned_delivery_person',uid);
- const {data:base,error}=await orderQuery;
- if(error){$('notice').textContent='Could not load assigned deliveries: '+error.message;$('notice').classList.add('show');$('ordersBody').innerHTML='<tr><td>Unable to load deliveries.</td></tr>';return}
- const ids=[...new Set((base||[]).map(x=>x.customer_id).filter(Boolean))],aids=[...new Set((base||[]).map(x=>x.address_id).filter(Boolean))],oids=(base||[]).map(x=>x.order_id);
- const staffIds=[...new Set((base||[]).map(x=>x.assigned_delivery_person).filter(Boolean))];
- const [cr,ar,ir,sr]=await Promise.all([
-  ids.length?db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').in('customer_id',ids):Promise.resolve({data:[]}),
-  aids.length?db.from('customer_addresses').select('address_id,full_address,floor_number,lift_available,latitude,longitude,google_location_link').in('address_id',aids):Promise.resolve({data:[]}),
-  oids.length?db.from('order_items').select('order_id,quantity,unit_price,product_id,products(product_name,jar_type)').in('order_id',oids):Promise.resolve({data:[]}),
-  window.__fieldflowRole==='admin'&&staffIds.length?db.from('profiles').select('id,full_name').in('id',staffIds):Promise.resolve({data:[]})
- ]);
- if(cr.error||ar.error||ir.error){$('notice').textContent='Some order details could not be loaded: '+(cr.error?.message||ar.error?.message||ir.error?.message);$('notice').classList.add('show')}
- const customers=new Map((cr.data||[]).map(x=>[x.customer_id,x])),addresses=new Map((ar.data||[]).map(x=>[x.address_id,x])),staff=new Map((sr.data||[]).map(x=>[x.id,x.full_name]));
- orders=(base||[]).map(o=>({...o,delivery_person_name:staff.get(o.assigned_delivery_person)||'Not assigned',customer:customers.get(o.customer_id)||{},address:addresses.get(o.address_id)||{},items:(ir.data||[]).filter(i=>i.order_id===o.order_id)}));
- if($('heroOrderCount'))$('heroOrderCount').textContent=orders.filter(o=>!['delivered','cancelled'].includes(o.order_status)).length;
- render();
+  $('ordersBody').innerHTML='<tr><td>Loading deliveries…</td></tr>';
+  let orderQuery=db.from('orders').select('order_id,customer_id,address_id,order_date,order_status,total_amount,amount_received,payment_status,payment_mode,order_description,basic_requirements,assigned_delivery_person,delivery_commission_amount,commission_status,commission_paid_at,delivered_at,created_at').order('order_date',{ascending:false}).limit(1000);
+  if(window.__fieldflowRole!=='admin')orderQuery=orderQuery.eq('assigned_delivery_person',uid);
+  const {data:base,error}=await orderQuery;
+  if(error){
+    $('notice').textContent='Could not load assigned deliveries: '+error.message;
+    $('notice').classList.add('show');
+    $('ordersBody').innerHTML='<tr><td>Unable to load deliveries.</td></tr>';
+    return;
+  }
+  const ids=[...new Set((base||[]).map(x=>x.customer_id).filter(Boolean))];
+  const aids=[...new Set((base||[]).map(x=>x.address_id).filter(Boolean))];
+  const oids=(base||[]).map(x=>x.order_id);
+  const staffIds=[...new Set((base||[]).map(x=>x.assigned_delivery_person).filter(Boolean))];
+  const [cr,ar,ir,sr]=await Promise.all([
+    ids.length?db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').in('customer_id',ids):Promise.resolve({data:[]}),
+    aids.length?db.from('customer_addresses').select('address_id,full_address,floor_number,lift_available,latitude,longitude,google_location_link').in('address_id',aids):Promise.resolve({data:[]}),
+    oids.length?db.from('order_items').select('order_id,quantity,unit_price,product_id,products(product_name,jar_type)').in('order_id',oids):Promise.resolve({data:[]}),
+    window.__fieldflowRole==='admin'&&staffIds.length?db.from('profiles').select('id,full_name').in('id',staffIds):Promise.resolve({data:[]})
+  ]);
+  if(cr.error||ar.error||ir.error){
+    $('notice').textContent='Some order details could not be loaded: '+(cr.error?.message||ar.error?.message||ir.error?.message);
+    $('notice').classList.add('show');
+  }
+  const customers=new Map((cr.data||[]).map(x=>[x.customer_id,x]));
+  const addresses=new Map((ar.data||[]).map(x=>[x.address_id,x]));
+  const staff=new Map((sr.data||[]).map(x=>[x.id,x.full_name]));
+  orders=(base||[]).map(o=>({...o,delivery_person_name:staff.get(o.assigned_delivery_person)||'Not assigned',customer:customers.get(o.customer_id)||{},address:addresses.get(o.address_id)||{},items:(ir.data||[]).filter(i=>i.order_id===o.order_id)}));
+  render();
 }
-function distanceKm(a,b){if(!currentLocation||a?.latitude==null||a?.longitude==null)return null;const rad=x=>x*Math.PI/180,dLat=rad(a.latitude-currentLocation.lat),dLon=rad(a.longitude-currentLocation.lng),v=Math.sin(dLat/2)**2+Math.cos(rad(currentLocation.lat))*Math.cos(rad(a.latitude))*Math.sin(dLon/2)**2;return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v))}
-function mapUrl(o){const a=o.address;if(a.latitude!=null&&a.longitude!=null)return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a.latitude+','+a.longitude);return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.full_address||'')}
+
+function distanceKm(a){
+  if(!currentLocation||a?.latitude==null||a?.longitude==null)return null;
+  const rad=x=>x*Math.PI/180;
+  const dLat=rad(a.latitude-currentLocation.lat),dLon=rad(a.longitude-currentLocation.lng);
+  const v=Math.sin(dLat/2)**2+Math.cos(rad(currentLocation.lat))*Math.cos(rad(a.latitude))*Math.sin(dLon/2)**2;
+  return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v));
+}
+function mapUrl(o){
+  const a=o.address;
+  if(a.latitude!=null&&a.longitude!=null)return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a.latitude+','+a.longitude);
+  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.full_address||'');
+}
 let adminOrderFilter='all';
-function orderMatchesFilter(o){if(adminOrderFilter==='pending')return ['pending','confirmed','assigned'].includes(o.order_status);if(adminOrderFilter==='in_progress')return ['out_for_delivery','in_progress'].includes(o.order_status);if(adminOrderFilter==='completed')return o.order_status==='delivered';if(adminOrderFilter==='cancelled')return ['cancelled','refunded'].includes(o.order_status);return true}
+function orderMatchesFilter(o){
+  if(adminOrderFilter==='pending')return ['pending','confirmed','assigned'].includes(o.order_status);
+  if(adminOrderFilter==='in_progress')return ['out_for_delivery','in_progress'].includes(o.order_status);
+  if(adminOrderFilter==='completed')return o.order_status==='delivered';
+  if(adminOrderFilter==='cancelled')return ['cancelled','refunded'].includes(o.order_status);
+  return true;
+}
 function render(){
- const q=$('search').value.trim().toLowerCase();
- const filtered=orders.filter(o=>{const c=o.customer,a=o.address,hay=[o.order_id,c.customer_name,c.contact_number,c.whatsapp_number,a.full_address,o.order_description,o.basic_requirements,o.delivery_person_name].join(' ').toLowerCase();return (!q||hay.includes(q))&&(window.__fieldflowRole!=='admin'||orderMatchesFilter(o))});
- if(window.__fieldflowRole==='admin'){const stats=[['Total orders',orders.length],['Pending',orders.filter(o=>['pending','confirmed','assigned'].includes(o.order_status)).length],['In process',orders.filter(o=>['out_for_delivery','in_progress'].includes(o.order_status)).length],['Completed',orders.filter(o=>o.order_status==='delivered').length]];$('adminDeliverySummary').innerHTML=stats.map(x=>'<div class="admin-delivery-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('')}
- if(currentLocation)filtered.sort((a,b)=>(distanceKm(a.address,b.address)??Infinity)-(distanceKm(b.address,a.address)??Infinity));
- $('resultCount').textContent=filtered.length+' orders';
- $('mobileOrders').innerHTML=filtered.length?filtered.map(o=>{
-   const c=o.customer,a=o.address,items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join(' · ')||'—',dist=distanceKm(a);
-   const phone=(c.contact_number||c.whatsapp_number||'').replace(/[^0-9+]/g,'');
-   const received=Number(o.amount_received||0),due=Math.max(0,Number(o.total_amount||0)-received),commission=Number(o.delivery_commission_amount||0);
-   return '<article class="mobile-order">'+
-     (window.__fieldflowRole==='admin'?'<div class="admin-order-staff">Assigned delivery boy: <b>'+esc(o.delivery_person_name)+'</b></div>':'')+
-     '<div class="mobile-order-top"><div><div class="mobile-order-name">'+esc(c.customer_name||'Customer #'+o.customer_id)+'</div><div class="muted">Order #'+o.order_id+' · '+dateText(o.order_date)+'</div></div><span class="status '+esc(o.order_status)+'">'+esc((o.order_status||'').replaceAll('_',' '))+'</span></div>'+
-     stepperHTML(o.order_status)+
-     '<div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'<br><span class="muted">'+(a.floor_number!=null?'Floor '+esc(a.floor_number):'')+(a.lift_available?' · Lift available':'')+'</span></div>'+
-     '<div class="muted" style="font-weight:700">'+items+'</div>'+
-     '<div class="mobile-order-meta"><div><small>Order amount</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Distance</small><strong class="distance">'+(dist==null?'Location unavailable':dist.toFixed(1)+' km away')+'</strong></div><div><small>Customer mobile</small><strong>'+esc(c.contact_number||'—')+'</strong></div><div><small>Payment status</small><strong>'+esc(o.payment_status||'Pending')+'</strong></div></div>'+
-     (window.__fieldflowRole==='admin'?'<div class="admin-order-finance"><div><small>Amount received</small><strong>'+money(received)+'</strong></div><div><small>Balance due</small><strong>'+money(due)+'</strong></div><div><small>Delivery commission</small><strong>'+money(commission)+'</strong><small class="admin-commission-state">'+esc(o.commission_status||(commission>0?'pending':'not earned'))+(o.commission_paid_at?' · paid':'')+'</small></div></div>':'')+
-     '<div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a><button class="primary" onclick="openOrderActions('+o.order_id+')">Actions</button></div>'+
-     '</article>';
- }).join(''):'<div class="empty">No assigned deliveries match these filters.</div>';
+  const q=$('search').value.trim().toLowerCase();
+  const filtered=orders.filter(o=>{
+    const c=o.customer,a=o.address;
+    const hay=[o.order_id,c.customer_name,c.contact_number,c.whatsapp_number,a.full_address,o.order_description,o.basic_requirements,o.delivery_person_name].join(' ').toLowerCase();
+    return (!q||hay.includes(q))&&(window.__fieldflowRole!=='admin'||orderMatchesFilter(o));
+  });
+  if(window.__fieldflowRole==='admin'){
+    const stats=[['Total orders',orders.length],['Pending',orders.filter(o=>['pending','confirmed','assigned'].includes(o.order_status)).length],['In process',orders.filter(o=>['out_for_delivery','in_progress'].includes(o.order_status)).length],['Completed',orders.filter(o=>o.order_status==='delivered').length]];
+    $('adminDeliverySummary').innerHTML=stats.map(x=>'<div class="admin-delivery-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
+  }
+  if(currentLocation)filtered.sort((a,b)=>(distanceKm(a.address)??Infinity)-(distanceKm(b.address)??Infinity));
+  $('resultCount').textContent=filtered.length+' orders';
+  $('mobileOrders').innerHTML=filtered.length?filtered.map(o=>{
+    const c=o.customer,a=o.address;
+    const items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join(' · ')||'—';
+    const dist=distanceKm(a);
+    const phone=(c.contact_number||c.whatsapp_number||'').replace(/[^0-9+]/g,'');
+    const received=Number(o.amount_received||0),due=Math.max(0,Number(o.total_amount||0)-received),commission=Number(o.delivery_commission_amount||0);
+    return '<article class="mobile-order">'+
+      (window.__fieldflowRole==='admin'?'<div class="admin-order-staff">Assigned delivery boy: <b>'+esc(o.delivery_person_name)+'</b></div>':'')+
+      '<div class="mobile-order-top"><div><div class="mobile-order-name">'+esc(c.customer_name||'Customer #'+o.customer_id)+'</div><div class="muted">Order #'+o.order_id+' · '+dateText(o.order_date)+'</div></div><span class="status '+esc(o.order_status)+'">'+esc((o.order_status||'').replaceAll('_',' '))+'</span></div>'+
+      stepperHTML(o.order_status)+
+      '<div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'<br><span class="muted">'+(a.floor_number!=null?'Floor '+esc(a.floor_number):'')+(a.lift_available?' · Lift available':'')+'</span></div>'+
+      '<div class="muted" style="font-weight:700">'+items+'</div>'+
+      '<div class="mobile-order-meta"><div><small>Order amount</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Distance</small><strong class="distance">'+(dist==null?'Location unavailable':dist.toFixed(1)+' km away')+'</strong></div><div><small>Customer mobile</small><strong>'+esc(c.contact_number||'—')+'</strong></div><div><small>Payment status</small><strong>'+esc(o.payment_status||'Pending')+'</strong></div></div>'+
+      (window.__fieldflowRole==='admin'?'<div class="admin-order-finance"><div><small>Amount received</small><strong>'+money(received)+'</strong></div><div><small>Balance due</small><strong>'+money(due)+'</strong></div><div><small>Delivery commission</small><strong>'+money(commission)+'</strong><small class="admin-commission-state">'+esc(o.commission_status||(commission>0?'pending':'not earned'))+(o.commission_paid_at?' · paid':'')+'</small></div></div>':'')+
+      '<div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a><button type="button" class="primary" onclick="openOrderActions('+o.order_id+')">Actions</button></div>'+
+      '</article>';
+  }).join(''):'<div class="empty">No assigned deliveries match these filters.</div>';
 }
 
 let activeActionOrder=null;
 function openOrderActions(id){
- activeActionOrder=orders.find(x=>String(x.order_id)===String(id));if(!activeActionOrder)return;
- const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
- $('actionOrderTitle').textContent='Order #'+id;
- $('actionOrderDue').textContent='Outstanding: '+money(due)+' · '+(activeActionOrder.customer?.customer_name||'Customer');
- $('collectAmount').value=due>0?due:'';
- $('collectAmount').max=due;
- $('orderActionMessage').textContent='';
- $('startDeliveryAction').style.display=activeActionOrder.order_status==='assigned'?'inline-flex':'none';
- $('markDeliveredAction').style.display=['assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none';
- $('orderActionModal').style.display='flex';
+  activeActionOrder=orders.find(x=>String(x.order_id)===String(id));
+  if(!activeActionOrder)return;
+  const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
+  $('actionOrderTitle').textContent='Order #'+id;
+  $('actionOrderDue').textContent='Outstanding: '+money(due)+' · '+(activeActionOrder.customer?.customer_name||'Customer');
+  $('collectAmount').value=due>0?due:'';
+  $('collectAmount').max=due;
+  $('orderActionMessage').textContent='';
+  $('startDeliveryAction').style.display=activeActionOrder.order_status==='assigned'?'inline-flex':'none';
+  $('markDeliveredAction').style.display=['assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none';
+  $('orderActionModal').style.display='flex';
 }
 function closeOrderActions(){$('orderActionModal').style.display='none';activeActionOrder=null}
 $('startDeliveryAction').onclick=async()=>{
- if(!activeActionOrder)return;const {error}=await db.rpc('start_order_delivery',{p_order_id:activeActionOrder.order_id});
- if(error){$('orderActionMessage').textContent=error.message;return}
- toast('Delivery started');closeOrderActions();await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
+  if(!activeActionOrder)return;
+  const {error}=await db.rpc('start_order_delivery',{p_order_id:activeActionOrder.order_id});
+  if(error){$('orderActionMessage').textContent=error.message;return}
+  toast('Delivery started');closeOrderActions();
+  await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 };
 $('markDeliveredAction').onclick=async()=>{
- if(!activeActionOrder)return;const {error}=await db.rpc('mark_order_delivered',{p_order_id:activeActionOrder.order_id});
- if(error){$('orderActionMessage').textContent=error.message;return}
- toast('Order marked delivered');closeOrderActions();await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
+  if(!activeActionOrder)return;
+  const {error}=await db.rpc('mark_order_delivered',{p_order_id:activeActionOrder.order_id});
+  if(error){$('orderActionMessage').textContent=error.message;return}
+  toast('Order marked delivered');closeOrderActions();
+  await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 };
 $('saveCollection').onclick=async()=>{
- if(!activeActionOrder)return;const amount=Number($('collectAmount').value);
- const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
- if(!Number.isFinite(amount)||amount<=0||amount>due){$('orderActionMessage').textContent='Enter an amount within the outstanding balance.';return}
- const {error}=await db.rpc('record_order_payment',{p_order_id:activeActionOrder.order_id,p_amount:amount,p_payment_mode:$('collectMode').value,p_reference:null,p_notes:'Collected by delivery staff'});
- if(error){$('orderActionMessage').textContent=error.message;return}
- toast('Payment recorded and added to your cash ledger');closeOrderActions();
- await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
+  if(!activeActionOrder)return;
+  const amount=Number($('collectAmount').value);
+  const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
+  if(!Number.isFinite(amount)||amount<=0||amount>due){$('orderActionMessage').textContent='Enter an amount within the outstanding balance.';return}
+  const {error}=await db.rpc('record_order_payment',{p_order_id:activeActionOrder.order_id,p_amount:amount,p_payment_mode:$('collectMode').value,p_reference:null,p_notes:'Collected by delivery staff'});
+  if(error){$('orderActionMessage').textContent=error.message;return}
+  toast('Payment recorded and added to your cash ledger');closeOrderActions();
+  await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 };
 
 let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null;
-function closeMenu(){ $('sidebar').classList.remove('open');$('overlay').classList.remove('show'); }
-function showDeliveryView(id){
- document.querySelectorAll('.delivery-view').forEach(x=>x.classList.toggle('active',x.id===id));
- document.querySelectorAll('[data-menu-view]').forEach(x=>x.classList.toggle('active',x.dataset.menuView===id));
- closeMenu();
- if(id==='profileView')loadDeliveryProfile();
- if(id==='posView')loadPosProducts();
- if(id==='balanceView')searchBalanceCustomers();
-}
-$('workspaceNav').addEventListener('click',e=>{const b=e.target.closest('[data-menu-view]');if(b)showDeliveryView(b.dataset.menuView)});
 async function loadPosProducts(){
- if(posProducts.length)return;
- const {data,error}=await db.from('products').select('product_id,product_name,jar_type,selling_price,image_url,is_active,display_order').eq('is_active',true).order('display_order',{ascending:true});
- if(error){$('posProducts').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
- posProducts=data||[];renderPosProducts();
+  if(posProducts.length)return;
+  const {data,error}=await db.from('products').select('product_id,product_name,jar_type,selling_price,image_url,is_active,display_order').eq('is_active',true).order('display_order',{ascending:true});
+  if(error){$('posProducts').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
+  posProducts=data||[];renderPosProducts();
 }
 function renderPosProducts(){
- const q=$('posProductSearch').value.trim().toLowerCase();
- const list=posProducts.filter(p=>(p.product_name||p.jar_type||'').toLowerCase().includes(q));
- $('posProducts').innerHTML=list.map(p=>'<button type="button" class="pos-product" data-pos-add="'+p.product_id+'">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.product_name)+'">':'<div class="placeholder">💧</div>')+'<b>'+esc(p.product_name||p.jar_type)+'</b><small>'+esc(p.jar_type||'Product')+'</small><strong>'+money(p.selling_price)+'</strong></button>').join('')||'<div class="finance-empty">No products found.</div>';
+  const q=$('posProductSearch').value.trim().toLowerCase();
+  const list=posProducts.filter(p=>(p.product_name||p.jar_type||'').toLowerCase().includes(q));
+  $('posProducts').innerHTML=list.map(p=>'<button type="button" class="pos-product" data-pos-add="'+p.product_id+'">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.product_name)+'">':'<div class="placeholder">💧</div>')+'<b>'+esc(p.product_name||p.jar_type)+'</b><small>'+esc(p.jar_type||'Product')+'</small><strong>'+money(p.selling_price)+'</strong></button>').join('')||'<div class="finance-empty">No products found.</div>';
 }
 function addPosProduct(id){const p=posProducts.find(x=>String(x.product_id)===String(id));if(!p)return;const x=posCart.find(x=>x.product_id===p.product_id);if(x)x.quantity++;else posCart.push({...p,quantity:1,unit_price:Number(posCustomerPrices[p.product_id]??p.selling_price??0)});renderPosCart()}
 function changePosQty(id,delta){const x=posCart.find(x=>String(x.product_id)===String(id));if(!x)return;x.quantity+=delta;if(x.quantity<=0)posCart=posCart.filter(y=>y!==x);renderPosCart()}
 function renderPosCart(){
- $('posCartCount').textContent=posCart.reduce((n,x)=>n+x.quantity,0)+' items';
- $('posCartItems').innerHTML=posCart.length?posCart.map(x=>'<div class="pos-cart-row"><div><b>'+esc(x.product_name||x.jar_type)+'</b><small>'+money(x.unit_price)+' each · '+money(x.unit_price*x.quantity)+'</small></div><div class="pos-qty"><button data-pos-qty="-1" data-id="'+x.product_id+'">−</button><b>'+x.quantity+'</b><button data-pos-qty="1" data-id="'+x.product_id+'">＋</button></div></div>').join(''):'<div class="finance-empty">Tap a product to add it to the cart.</div>';
- const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);$('posSubtotal').textContent=money(sub);updatePosCharges();
+  $('posCartCount').textContent=posCart.reduce((n,x)=>n+x.quantity,0)+' items';
+  $('posCartItems').innerHTML=posCart.length?posCart.map(x=>'<div class="pos-cart-row"><div><b>'+esc(x.product_name||x.jar_type)+'</b><small>'+money(x.unit_price)+' each · '+money(x.unit_price*x.quantity)+'</small></div><div class="pos-qty"><button type="button" data-pos-qty="-1" data-id="'+x.product_id+'">−</button><b>'+x.quantity+'</b><button type="button" data-pos-qty="1" data-id="'+x.product_id+'">＋</button></div></div>').join(''):'<div class="finance-empty">Tap a product to add it to the cart.</div>';
+  const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);
+  $('posSubtotal').textContent=money(sub);
+  updatePosCharges();
 }
 async function updatePosCharges(){
- const token=++posCalcToken,floor=Math.max(0,Number($('posFloor').value||0)),lift=$('posLift').value==='true';
- try{
-  const vals=await Promise.all(posCart.map(async x=>{const {data,error}=await db.rpc('calculate_delivery_charge',{p_jar_type:x.jar_type,p_floor:floor,p_lift_available:lift});if(error)throw error;return Number(data||0)*x.quantity}));
-  if(token!==posCalcToken)return;posCharge=vals.reduce((a,b)=>a+b,0);$('posDeliveryCharge').textContent=money(posCharge);$('posChargeHint').textContent='Calculated from '+floor+' floor(s) and '+(lift?'lift available':'no lift')+'.';
- }catch(e){if(token===posCalcToken){posCharge=0;$('posDeliveryCharge').textContent='—';$('posChargeHint').textContent='Could not calculate delivery charge: '+e.message}}
- const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0),discount=Math.max(0,Number($('posDiscount').value||0));$('posTotal').textContent=money(Math.max(0,sub+posCharge-discount));
+  const token=++posCalcToken,floor=Math.max(0,Number($('posFloor').value||0)),lift=$('posLift').value==='true';
+  try{
+    const vals=await Promise.all(posCart.map(async x=>{const {data,error}=await db.rpc('calculate_delivery_charge',{p_jar_type:x.jar_type,p_floor:floor,p_lift_available:lift});if(error)throw error;return Number(data||0)*x.quantity}));
+    if(token!==posCalcToken)return;
+    posCharge=vals.reduce((a,b)=>a+b,0);
+    $('posDeliveryCharge').textContent=money(posCharge);
+    $('posChargeHint').textContent='Calculated from '+floor+' floor(s) and '+(lift?'lift available':'no lift')+'.';
+  }catch(e){
+    if(token===posCalcToken){posCharge=0;$('posDeliveryCharge').textContent='—';$('posChargeHint').textContent='Could not calculate delivery charge: '+e.message}
+  }
+  const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0),discount=Math.max(0,Number($('posDiscount').value||0));
+  $('posTotal').textContent=money(Math.max(0,sub+posCharge-discount));
 }
 
 let posCustomerSearchTimer=null,posCustomerSearchSeq=0,posCustomerMatches=[],addrCount=0;
 function hidePosCustomerSuggestions(){$('posCustomerSuggestions').classList.remove('open');$('posCustomerSuggestions').innerHTML=''}
-function addAddress(a={}){const id=++addrCount,d=document.createElement('div');d.className='address-card';d.dataset.addressId=a.address_id||'';d.innerHTML='<div class="address-top"><span>Address '+id+'</span><button type="button" class="btn removeAddress" title="Remove">×</button></div><div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div><div class="maprow"><div class="field"><label>Map link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Map link will be filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div><input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'"><div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div><div class="mapbox"><div class="mapsearch"><input class="field mapQuery" placeholder="Search area, street or landmark"><button type="button" class="btn mapSearchBtn">Search</button><button type="button" class="btn useCurrentLocation">◎ Current location</button></div><div class="mapresults"></div><div class="leafletmap"></div><div class="mapcoords">Type to see place suggestions, choose one, or click the map to pin the exact delivery location. © OpenStreetMap contributors</div></div>';d.querySelector('.removeAddress').onclick=()=>{if($('posAddresses').children.length===1){toast('At least one address is required.');return}if(d._map)d._map.remove();d.remove()};const box=d.querySelector('.mapbox'),results=d.querySelector('.mapresults'),mapEl=d.querySelector('.leafletmap');let map=null,marker=null;function setPlace(lat,lon,label){d.querySelector('[data-k=latitude]').value=lat;d.querySelector('[data-k=longitude]').value=lon;d.querySelector('[data-k=full_address]').value=label;const url='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;d.querySelector('[data-k=google_location_link]').value=url;if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon],{draggable:true}).addTo(map);marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)});map.setView([lat,lon],17);d.querySelector('.mapcoords').textContent='Selected: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+' · © OpenStreetMap contributors'}async function reverse(lat,lon){try{const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Address lookup unavailable');const x=await r.json();setPlace(lat,lon,x.display_name||('Pinned location '+lat+', '+lon))}catch(e){setPlace(lat,lon,'Pinned location '+lat+', '+lon)}}d.querySelector('.mapToggle').onclick=()=>{box.classList.toggle('open');if(box.classList.contains('open')){if(!map){map=L.map(mapEl).setView([a.latitude||18.5204,a.longitude||73.8567],a.latitude?16:12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);map.on('click',e=>{setPlace(e.latlng.lat,e.latlng.lng,'Pinned location '+e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6));reverse(e.latlng.lat,e.latlng.lng)});if(a.latitude&&a.longitude){marker=L.marker([a.latitude,a.longitude],{draggable:true}).addTo(map);marker.on('dragend',()=>{const p=marker.getLatLng();reverse(p.lat,p.lng)})}}setTimeout(()=>map.invalidateSize(),100)}};let suggestTimer=null,lastSuggestAt=0,suggestCache=new Map(),suggestHits=[];async function findPlaces(showErrors=false){const q=d.querySelector('.mapQuery').value.trim();if(q.length<3){results.innerHTML='';return}const key=q.toLowerCase();if(suggestCache.has(key)){renderSuggestions(suggestCache.get(key));return}const wait=Math.max(0,1100-(Date.now()-lastSuggestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));if(d.querySelector('.mapQuery').value.trim()!==q)return;lastSuggestAt=Date.now();results.innerHTML='<div class="maphint">Finding places…</div>';try{const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q);const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Map suggestions are temporarily unavailable.');const hits=await r.json();suggestCache.set(key,hits);renderSuggestions(hits);if(showErrors&&!hits.length)toast('No matching places found.')}catch(err){results.innerHTML='<div class="maphint">Suggestions unavailable. Pin map manually.</div>';if(showErrors)toast(err.message)}}function renderSuggestions(hits){suggestHits=hits;results.innerHTML=hits.map((x,i)=>'<button type="button" class="mapresult" data-result="'+i+'"><span>'+esc(x.display_name)+'</span></button>').join('')||'<div class="maphint">No matching places.</div>';results.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=()=>{const x=suggestHits[Number(btn.dataset.result)];setPlace(Number(x.lat),Number(x.lon),x.display_name);results.innerHTML='<div class="maphint">Location selected.</div>'})}d.querySelector('.useCurrentLocation').onclick=()=>{if(!navigator.geolocation){toast('Location is not supported.');return}const btn=d.querySelector('.useCurrentLocation');btn.disabled=true;btn.textContent='Locating…';navigator.geolocation.getCurrentPosition(async pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;map.setView([lat,lon],17);await reverse(lat,lon);btn.disabled=false;btn.textContent='◎ Current location'},err=>{toast('Could not get your location.');btn.disabled=false;btn.textContent='◎ Current location'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};const queryInput=d.querySelector('.mapQuery');queryInput.addEventListener('input',()=>{clearTimeout(suggestTimer);const q=queryInput.value.trim();if(q.length<3){results.innerHTML='';return}suggestTimer=setTimeout(()=>findPlaces(false),650)});d.querySelector('.mapSearchBtn').onclick=()=>findPlaces(true);$('posAddresses').append(d);if(a.latitude&&a.longitude){d.querySelector('.mapToggle').click()}}
+function addAddress(a={}){const id=++addrCount,d=document.createElement('div');d.className='address-card';d.dataset.addressId=a.address_id||'';d.innerHTML='<div class="address-top"><span>Address '+id+'</span><button type="button" class="btn removeAddress" title="Remove">×</button></div><div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div><div class="maprow"><div class="field"><label>Map link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Map link will be filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div><input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'"><div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div><div class="mapbox"><div class="mapsearch"><input class="field mapQuery" placeholder="Search area, street or landmark"><button type="button" class="btn mapSearchBtn">Search</button><button type="button" class="btn useCurrentLocation">◎ Current location</button></div><div class="mapresults"></div><div class="leafletmap"></div><div class="mapcoords">Type to see place suggestions, choose one, or click the map to pin the exact delivery location. © OpenStreetMap contributors</div></div>';d.querySelector('.removeAddress').onclick=()=>{if($('posAddresses').children.length===1){toast('At least one address is required.');return}if(d._map)d._map.remove();d.remove()};const box=d.querySelector('.mapbox'),results=d.querySelector('.mapresults'),mapEl=d.querySelector('.leafletmap');let map=null,marker=null;function setPlace(lat,lon,label){d.querySelector('[data-k=latitude]').value=lat;d.querySelector('[data-k=longitude]').value=lon;d.querySelector('[data-k=full_address]').value=label;const url='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;d.querySelector('[data-k=google_location_link]').value=url;if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon],{draggable:true}).addTo(map);marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)});map.setView([lat,lon],17);d.querySelector('.mapcoords').textContent='Selected: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+' · © OpenStreetMap contributors'}async function reverse(lat,lon){try{const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Address lookup unavailable');const x=await r.json();setPlace(lat,lon,x.display_name||('Pinned location '+lat+', '+lon))}catch(e){setPlace(lat,lon,'Pinned location '+lat+', '+lon)}}d.querySelector('.mapToggle').onclick=()=>{box.classList.toggle('open');if(box.classList.contains('open')){if(!map){map=L.map(mapEl).setView([a.latitude||18.5204,a.longitude||73.8567],a.latitude?16:12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);map.on('click',e=>{setPlace(e.latlng.lat,e.latlng.lng,'Pinned location '+e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6));reverse(e.latlng.lat,e.latlng.lng)});if(a.latitude&&a.longitude){marker=L.marker([a.latitude,a.longitude],{draggable:true}).addTo(map);marker.on('dragend',()=>{const p=marker.getLatLng();reverse(p.lat,p.lng)})}}setTimeout(()=>map.invalidateSize(),100)}};let suggestTimer=null,lastSuggestAt=0,suggestCache=new Map(),suggestHits=[];async function findPlaces(showErrors=false){const q=d.querySelector('.mapQuery').value.trim();if(q.length<3){results.innerHTML='';return}const key=q.toLowerCase();if(suggestCache.has(key)){renderSuggestions(suggestCache.get(key));return}const wait=Math.max(0,1100-(Date.now()-lastSuggestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));if(d.querySelector('.mapQuery').value.trim()!==q)return;lastSuggestAt=Date.now();results.innerHTML='<div class="maphint">Finding places…</div>';try{const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q);const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Map suggestions are temporarily unavailable.');const hits=await r.json();suggestCache.set(key,hits);renderSuggestions(hits);if(showErrors&&!hits.length)toast('No matching places found.')}catch(err){results.innerHTML='<div class="maphint">Suggestions unavailable. Pin map manually.</div>';if(showErrors)toast(err.message)}}function renderSuggestions(hits){suggestHits=hits;results.innerHTML=hits.map((x,i)=>'<button type="button" class="mapresult" data-result="'+i+'"><span>'+esc(x.display_name)+'</span></button>').join('')||'<div class="maphint">No matching places.</div>';results.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=()=>{const x=suggestHits[Number(btn.dataset.result)];setPlace(Number(x.lat),Number(x.lon),x.display_name);results.innerHTML='<div class="maphint">Location selected.</div>'})}d.querySelector('.useCurrentLocation').onclick=()=>{if(!navigator.geolocation){toast('Location is not supported.');return}const btn=d.querySelector('.useCurrentLocation');btn.disabled=true;btn.textContent='Locating…';navigator.geolocation.getCurrentPosition(async pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;map.setView([lat,lon],17);await reverse(lat,lon);btn.disabled=false;btn.textContent='◎ Current location'},err=>{toast('Could not get your location.');btn.disabled=false;btn.textContent='◎ Current location'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};const queryInput=d.querySelector('.mapQuery');queryInput.addEventListener('input',()=>{clearTimeout(suggestTimer);const q=queryInput.value.trim();if(q.length<3){results.innerHTML='';return}suggestTimer=setTimeout(()=>findPlaces(false),650)});d.querySelector('.mapSearchBtn').onclick=()=>findPlaces(true);$('posAddresses').append(d);if(a.latitude&&a.longitude){d.querySelector('.mapToggle').click()}}
 
 function openPosNewCustomer(){const q=$('posCustomerName').value.trim();$('newPosName').value=q;$('newPosMobile').value=$('posMobile').value.replace(/\D/g,'');$('newPosWhatsapp').value=$('newPosMobile').value;$('newPosNotes').value='';$('posAddresses').innerHTML='';addPosAddress();$('posNewCustomerError').textContent='';hidePosCustomerSuggestions();$('posNewCustomerModal').classList.add('open')}
 function addPosAddress(a={}){addAddress(a)}
-function closePosNewCustomer(){ $('posNewCustomerModal').classList.remove('open'); }
+function closePosNewCustomer(){$('posNewCustomerModal').classList.remove('open')}
 async function loadPosCustomerPrices(id){const {data:prices}=await db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true);posCustomerPrices=Object.fromEntries((prices||[]).map(x=>[x.product_id,Number(x.unit_price)]));posCart.forEach(x=>x.unit_price=Number(posCustomerPrices[x.product_id]??x.selling_price??x.unit_price));renderPosCart()}
 function choosePosCustomer(c,address){const a=address||c||{};posCustomerId=c.customer_id;$('posCustomerName').value=c.customer_name||'';$('posMobile').value=c.contact_number||c.whatsapp_number||'';$('posAddress').value=a.full_address||'';$('posFloor').value=a.floor_number??0;$('posLift').value=String(a.lift_available===true||a.lift_available==='true');hidePosCustomerSuggestions();loadPosCustomerPrices(c.customer_id);updatePosCharges()}
 async function searchPosCustomers(){const q=$('posCustomerName').value.trim(),seq=++posCustomerSearchSeq;if(q.length<2){hidePosCustomerSuggestions();return}const {data,error}=await db.rpc('search_delivery_customers_for_order',{p_search:q});if(seq!==posCustomerSearchSeq)return;const box=$('posCustomerSuggestions');if(error){box.innerHTML='<div class="pos-suggestion"><small>'+esc(error.message)+'</small></div>';box.classList.add('open');return}posCustomerMatches=data||[];box.innerHTML=posCustomerMatches.map((c,i)=>'<button type="button" class="pos-suggestion" data-pos-customer="'+i+'"><strong>'+esc(c.customer_name)+'</strong><small>'+esc(c.contact_number||c.whatsapp_number||'No mobile number')+'</small><small>'+esc(c.full_address||'Address not added')+' · Floor '+Number(c.floor_number??0)+' · Lift '+(c.lift_available===true||c.lift_available==='true'?'Yes':'No')+'</small></button>').join('')+'<button type="button" class="pos-suggestion pos-suggestion-new" id="posCreateNewCustomer">＋ Add “'+esc(q)+'” as a new customer</button>';box.classList.add('open')}
@@ -910,132 +962,130 @@ $('posCartItems').addEventListener('click',e=>{const b=e.target.closest('[data-p
 $('posProductSearch').addEventListener('input',renderPosProducts);
 ['posFloor','posLift','posDiscount'].forEach(id=>$(id).addEventListener('input',()=>{if(id!=='posDiscount')updatePosCharges();else{const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);$('posTotal').textContent=money(Math.max(0,sub+posCharge-Number($('posDiscount').value||0)))}}));
 $('posSubmit').onclick=async()=>{
- const name=$('posCustomerName').value.trim(),mobile=$('posMobile').value.replace(/\D/g,''),address=$('posAddress').value.trim(),floor=Number($('posFloor').value),lift=$('posLift').value==='true',discount=Number($('posDiscount').value||0);
- if(!name||mobile.length!==10||address.length<5||!posCart.length||discount<0){$('posError').textContent='Enter customer name, valid mobile, full address and at least one product.';return}
- const btn=$('posSubmit');btn.disabled=true;btn.textContent='Creating order…';$('posError').textContent='';
- try{
-  const items=posCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
-  const {data,error}=await db.rpc('create_delivery_order',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount});
-  if(error)throw error;
-  const newOrderId=data?.order_id;if(!newOrderId)throw new Error('Order was created but no order number was returned.');
-  toast('Order #'+newOrderId+' created');posCart=[];posCustomerPrices={};posCustomerId=null;renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');hidePosCustomerSuggestions();$('posFloor').value='0';$('posDiscount').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
- }catch(e){$('posError').textContent=e.message||'Unable to create order'}
- finally{btn.disabled=false;btn.textContent='Create order'}
+  const name=$('posCustomerName').value.trim(),mobile=$('posMobile').value.replace(/\D/g,''),address=$('posAddress').value.trim(),floor=Number($('posFloor').value),lift=$('posLift').value==='true',discount=Number($('posDiscount').value||0);
+  if(!name||mobile.length!==10||address.length<5||!posCart.length||discount<0){$('posError').textContent='Enter customer name, valid mobile, full address and at least one product.';return}
+  const btn=$('posSubmit');btn.disabled=true;btn.textContent='Creating order…';$('posError').textContent='';
+  try{
+    const items=posCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
+    const {data,error}=await db.rpc('create_delivery_order',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount});
+    if(error)throw error;
+    const newOrderId=data?.order_id;if(!newOrderId)throw new Error('Order was created but no order number was returned.');
+    toast('Order #'+newOrderId+' created');posCart=[];posCustomerPrices={};posCustomerId=null;renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');hidePosCustomerSuggestions();$('posFloor').value='0';$('posDiscount').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
+  }catch(e){$('posError').textContent=e.message||'Unable to create order'}
+  finally{btn.disabled=false;btn.textContent='Create order'}
 };
 
 $('refillQuantity').addEventListener('input',updateRefillTotal);$('refillRate').addEventListener('input',updateRefillTotal);
 function updateRefillTotal(){$('refillTotal').textContent=money(Number($('refillQuantity').value||0)*Number($('refillRate').value||0))}
 $('completeRefill').onclick=async()=>{
- const qty=Number($('refillQuantity').value),rate=$('refillRate').value===''?null:Number($('refillRate').value),paid=$('refillPaidBy').value==='staff',mode=$('refillPaymentMode').value;
- if(!Number.isInteger(qty)||qty<1||rate!==null&&(!Number.isFinite(rate)||rate<0)){$('refillMessage').textContent='Enter valid quantity and rate.';return}
- const btn=$('completeRefill');btn.disabled=true;btn.textContent='Saving refill…';$('refillMessage').textContent='';
- try{
-  const {error}=await db.rpc('delivery_staff_complete_refill',{p_jar_type:$('refillJarType').value,p_quantity:qty,p_cost_per_refill:rate,p_paid_by_staff:paid,p_payment_mode:mode,p_remarks:$('refillRemarks').value.trim()||null});
-  if(error)throw error;
-  $('refillMessage').textContent='Refill recorded successfully. Total: '+money(qty*(rate||0))+'. '+(paid?'Your payment has been added to receivable from admin.':'Recorded as admin-paid.');
-  $('refillQuantity').value='';$('refillRate').value='';$('refillRemarks').value='';updateRefillTotal();loadDeliveryProfile();
- }catch(e){$('refillMessage').textContent=e.message||'Unable to record refill.'}
- finally{btn.disabled=false;btn.textContent='Save refill & update jars'}
+  const qty=Number($('refillQuantity').value),rate=$('refillRate').value===''?null:Number($('refillRate').value),paid=$('refillPaidBy').value==='staff',mode=$('refillPaymentMode').value;
+  if(!Number.isInteger(qty)||qty<1||rate!==null&&(!Number.isFinite(rate)||rate<0)){$('refillMessage').textContent='Enter valid quantity and rate.';return}
+  const btn=$('completeRefill');btn.disabled=true;btn.textContent='Saving refill…';$('refillMessage').textContent='';
+  try{
+    const {error}=await db.rpc('delivery_staff_complete_refill',{p_jar_type:$('refillJarType').value,p_quantity:qty,p_cost_per_refill:rate,p_paid_by_staff:paid,p_payment_mode:mode,p_remarks:$('refillRemarks').value.trim()||null});
+    if(error)throw error;
+    $('refillMessage').textContent='Refill recorded successfully. Total: '+money(qty*(rate||0))+'. '+(paid?'Your payment has been added to receivable from admin.':'Recorded as admin-paid.');
+    $('refillQuantity').value='';$('refillRate').value='';$('refillRemarks').value='';updateRefillTotal();loadDeliveryProfile();
+  }catch(e){$('refillMessage').textContent=e.message||'Unable to record refill.'}
+  finally{btn.disabled=false;btn.textContent='Save refill & update jars'}
 };
 
 async function loadDeliveryProfile(){
- $('profileKpis').innerHTML='<div class="finance-empty">Loading summary…</div>';
- const {data,error}=await db.rpc('get_delivery_finance_dashboard');
- if(error){$('profileKpis').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
- const commissions=Array.isArray(data?.commissions)?data.commissions:[],cash=Array.isArray(data?.cash_ledger)?data.cash_ledger:[];
- const mine=commissions.find(x=>x.employee_id===window.__fieldflowUid)||{},ledger=cash.find(x=>x.employee_id===window.__fieldflowUid)||{};
- const cards=[['Total deliveries',Number(mine.commission_orders||0),'Successfully completed'],['Commission earned',money(mine.earned),'Delivery incentive'],['Commission paid',money(mine.paid),'Settled by admin'],['Commission pending',money(mine.pending),'Yet to be paid'],['Customer collections',money(ledger.collected),'Collected by you'],['Payable to admin',money(ledger.payable_to_admin),'Cash to hand over'],['Refill paid by you',money(ledger.refill_paid),'Receivable from admin'],['Cash received from admin',money(ledger.received_from_admin),'Advance / settlement']];
- $('profileKpis').innerHTML=cards.map(c=>'<div class="profile-kpi"><small>'+c[0]+'</small><strong>'+c[1]+'</strong><span>'+c[2]+'</span></div>').join('');
- const {data:earnedOrders,error:ordersError}=await db.from('orders').select('order_id,delivered_at,delivery_commission_amount,commission_status,commission_paid_at,total_amount,amount_received').eq('assigned_delivery_person',window.__fieldflowUid).eq('order_status','delivered').order('delivered_at',{ascending:false}).limit(100);
- if(ordersError){$('commissionHistory').innerHTML='<div class="order-error">'+esc(ordersError.message)+'</div>'}
- else $('commissionHistory').innerHTML=(earnedOrders||[]).length?'<div class="history-scroll"><table class="history-table"><thead><tr><th>Order</th><th>Delivered</th><th>Order value</th><th>Commission</th><th>Status</th></tr></thead><tbody>'+(earnedOrders||[]).map(x=>'<tr><td>#'+x.order_id+'</td><td>'+dateText(x.delivered_at)+'</td><td>'+money(x.total_amount)+'</td><td>'+money(x.delivery_commission_amount)+'</td><td>'+esc(x.commission_status||'pending')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="finance-empty">No completed deliveries yet.</div>';
- const {data:cashRows,error:cashError}=await db.from('delivery_staff_cash_ledger').select('entry_date,entry_type,amount,payment_mode,reference,notes,related_order_id,related_refill_id').eq('employee_id',window.__fieldflowUid).order('entry_date',{ascending:false}).limit(100);
- if(cashError){$('cashHistory').innerHTML='<div class="order-error">'+esc(cashError.message)+'</div>'}
- else $('cashHistory').innerHTML=(cashRows||[]).length?'<div class="history-scroll"><table class="history-table"><thead><tr><th>Date</th><th>Type</th><th>Reference / Notes</th><th>Mode</th><th>Amount</th></tr></thead><tbody>'+(cashRows||[]).map(x=>'<tr><td>'+dateText(x.entry_date)+'</td><td>'+esc(x.entry_type.replaceAll('_',' '))+'</td><td>'+esc(x.reference||(x.related_order_id?'Order #'+x.related_order_id:(x.related_refill_id?'Refill #'+x.related_refill_id:''))||x.notes||'—')+'</td><td>'+esc(x.payment_mode||'—')+'</td><td>'+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="finance-empty">No cash or refill entries yet.</div>';
+  $('profileKpis').innerHTML='<div class="finance-empty">Loading summary…</div>';
+  const {data,error}=await db.rpc('get_delivery_finance_dashboard');
+  if(error){$('profileKpis').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
+  const commissions=Array.isArray(data?.commissions)?data.commissions:[],cash=Array.isArray(data?.cash_ledger)?data.cash_ledger:[];
+  const mine=commissions.find(x=>x.employee_id===window.__fieldflowUid)||{},ledger=cash.find(x=>x.employee_id===window.__fieldflowUid)||{};
+  const cards=[['Total deliveries',Number(mine.commission_orders||0),'Successfully completed'],['Commission earned',money(mine.earned),'Delivery incentive'],['Commission paid',money(mine.paid),'Settled by admin'],['Commission pending',money(mine.pending),'Yet to be paid'],['Customer collections',money(ledger.collected),'Collected by you'],['Payable to admin',money(ledger.payable_to_admin),'Cash to hand over'],['Refill paid by you',money(ledger.refill_paid),'Receivable from admin'],['Cash received from admin',money(ledger.received_from_admin),'Advance / settlement']];
+  $('profileKpis').innerHTML=cards.map(c=>'<div class="profile-kpi"><small>'+c[0]+'</small><strong>'+c[1]+'</strong><span>'+c[2]+'</span></div>').join('');
+  const {data:earnedOrders,error:ordersError}=await db.from('orders').select('order_id,delivered_at,delivery_commission_amount,commission_status,commission_paid_at,total_amount,amount_received').eq('assigned_delivery_person',window.__fieldflowUid).eq('order_status','delivered').order('delivered_at',{ascending:false}).limit(100);
+  if(ordersError){$('commissionHistory').innerHTML='<div class="order-error">'+esc(ordersError.message)+'</div>'}
+  else $('commissionHistory').innerHTML=(earnedOrders||[]).length?'<div class="history-scroll"><table class="history-table"><thead><tr><th>Order</th><th>Delivered</th><th>Order value</th><th>Commission</th><th>Status</th></tr></thead><tbody>'+(earnedOrders||[]).map(x=>'<tr><td>#'+x.order_id+'</td><td>'+dateText(x.delivered_at)+'</td><td>'+money(x.total_amount)+'</td><td>'+money(x.delivery_commission_amount)+'</td><td>'+esc(x.commission_status||'pending')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="finance-empty">No completed deliveries yet.</div>';
+  const {data:cashRows,error:cashError}=await db.from('delivery_staff_cash_ledger').select('entry_date,entry_type,amount,payment_mode,reference,notes,related_order_id,related_refill_id').eq('employee_id',window.__fieldflowUid).order('entry_date',{ascending:false}).limit(100);
+  if(cashError){$('cashHistory').innerHTML='<div class="order-error">'+esc(cashError.message)+'</div>'}
+  else $('cashHistory').innerHTML=(cashRows||[]).length?'<div class="history-scroll"><table class="history-table"><thead><tr><th>Date</th><th>Type</th><th>Reference / Notes</th><th>Mode</th><th>Amount</th></tr></thead><tbody>'+(cashRows||[]).map(x=>'<tr><td>'+dateText(x.entry_date)+'</td><td>'+esc(x.entry_type.replaceAll('_',' '))+'</td><td>'+esc(x.reference||(x.related_order_id?'Order #'+x.related_order_id:(x.related_refill_id?'Refill #'+x.related_refill_id:''))||x.notes||'—')+'</td><td>'+esc(x.payment_mode||'—')+'</td><td>'+money(x.amount)+'</td></tr>').join('')+'</tbody></table></div>':'<div class="finance-empty">No cash or refill entries yet.</div>';
 }
 
 $('search').addEventListener('input',render);
 $('refreshBtn').onclick=()=>db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
-$('menuBtn').onclick=()=>{$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')};$('overlay').onclick=closeMenu;
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('index.html')};
 boot().catch(e=>{console.error(e);$('notice').textContent=e.message||'Unable to load delivery workspace';$('notice').classList.add('show')});
 
 let balanceCustomers=[],activeBalanceCustomer=null,balanceOrders=[],balanceSearchTimer=null,balanceSearchRequest=0;
 async function searchBalanceCustomers(){
- const q=$('balanceSearch').value.trim(),request=++balanceSearchRequest;
- $('balanceSearchResults').innerHTML='<div class="finance-empty">'+(q?'Searching customers…':'Loading all customers…')+'</div>';
- const {data,error}=await db.rpc('search_delivery_customer_balance',{p_search:q});
- if(request!==balanceSearchRequest)return;
- if(error){$('balanceSearchResults').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
- balanceCustomers=Array.isArray(data)?data:[];
- $('balanceSearchResults').innerHTML=balanceCustomers.length?balanceCustomers.map((c,i)=>{const k=c.balance_type||(Number(c.balance)>0?'receivable':Number(c.balance)<0?'payable':'settled');return '<button class="balance-result" data-balance-customer="'+i+'"><span><strong>'+esc(c.customer_name)+'</strong><small>'+esc(c.contact_number||c.whatsapp_number||'No mobile')+' · #'+c.customer_id+'</small><small class="balance-address">'+esc(c.address||'Address not added')+'</small></span><span class="balance-pill '+k+'">'+money(Math.abs(Number(c.balance||0)))+'<small>'+k+'</small></span></button>'}).join(''):'<div class="finance-empty">'+(q?'No matching customers found.':'No customers have been added yet.')+'</div>';
+  const q=$('balanceSearch').value.trim(),request=++balanceSearchRequest;
+  $('balanceSearchResults').innerHTML='<div class="finance-empty">'+(q?'Searching customers…':'Loading all customers…')+'</div>';
+  const {data,error}=await db.rpc('search_delivery_customer_balance',{p_search:q});
+  if(request!==balanceSearchRequest)return;
+  if(error){$('balanceSearchResults').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
+  balanceCustomers=Array.isArray(data)?data:[];
+  $('balanceSearchResults').innerHTML=balanceCustomers.length?balanceCustomers.map((c,i)=>{const k=c.balance_type||(Number(c.balance)>0?'receivable':Number(c.balance)<0?'payable':'settled');return '<button type="button" class="balance-result" data-balance-customer="'+i+'"><span><strong>'+esc(c.customer_name)+'</strong><small>'+esc(c.contact_number||c.whatsapp_number||'No mobile')+' · #'+c.customer_id+'</small><small class="balance-address">'+esc(c.address||'Address not added')+'</small></span><span class="balance-pill '+k+'">'+money(Math.abs(Number(c.balance||0)))+'<small>'+k+'</small></span></button>'}).join(''):'<div class="finance-empty">'+(q?'No matching customers found.':'No customers have been added yet.')+'</div>';
 }
 async function openBalanceCustomer(i){
- const c=balanceCustomers[i];if(!c)return;activeBalanceCustomer=c;
- $('balanceCustomerDetail').classList.add('open');
- $('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><div class="finance-empty">Loading customer account…</div></div>';
- const bal=Number(c.balance||0),kind=c.balance_type||(bal>0?'receivable':bal<0?'payable':'settled');
- const {data,error}=await db.from('orders').select('order_id,order_date,order_status,total_amount,amount_received,payment_status').eq('customer_id',c.customer_id).eq('assigned_delivery_person',window.__fieldflowUid).not('order_status','in','(cancelled,refunded)').order('order_date',{ascending:true});
- if(error){$('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><button class="balance-account-close" id="closeBalanceAccount">✕</button><div class="order-error">'+esc(error.message)+'</div></div>';return}
- balanceOrders=(data||[]).map(o=>({...o,due:Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))})).filter(o=>o.due>.009);
- $('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><div class="balance-account-head"><div><div class="eyebrow">CUSTOMER ACCOUNT</div><h2 style="margin:5px 0">'+esc(c.customer_name)+'</h2><p class="muted">'+esc(c.contact_number||c.whatsapp_number||'')+' · Customer #'+c.customer_id+'</p><p class="muted">'+esc(c.address||'Address not added')+'</p></div><button class="balance-account-close" id="closeBalanceAccount" aria-label="Close">✕</button></div><div class="balance-detail-head"><span class="muted">Current balance</span><span class="balance-pill '+kind+'">'+money(Math.abs(bal))+'<small>'+kind+'</small></span></div><div class="balance-adjust-actions"><button class="receive" data-customer-adjust="received"><span style="font-size:20px">＋</span> Money received</button><button class="give" data-customer-adjust="given"><span style="font-size:20px">−</span> Money given</button></div><div class="balance-adjust-form" id="balanceAdjustForm"></div><h3>Outstanding orders assigned to you</h3>'+(balanceOrders.length?balanceOrders.map(o=>'<div class="balance-order"><div><b>Order #'+o.order_id+'</b><small>'+dateText(o.order_date)+' · Bill '+money(o.total_amount)+' · Received '+money(o.amount_received)+'</small><strong>Due: '+money(o.due)+'</strong></div><button class="balance-collect-btn" data-collect-order="'+o.order_id+'">Receive payment</button></div>').join(''):'<div class="finance-empty">No outstanding assigned orders available for collection.</div>')+'</div>';
+  const c=balanceCustomers[i];if(!c)return;activeBalanceCustomer=c;
+  $('balanceCustomerDetail').classList.add('open');
+  $('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><div class="finance-empty">Loading customer account…</div></div>';
+  const bal=Number(c.balance||0),kind=c.balance_type||(bal>0?'receivable':bal<0?'payable':'settled');
+  const {data,error}=await db.from('orders').select('order_id,order_date,order_status,total_amount,amount_received,payment_status').eq('customer_id',c.customer_id).eq('assigned_delivery_person',window.__fieldflowUid).not('order_status','in','(cancelled,refunded)').order('order_date',{ascending:true});
+  if(error){$('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><button type="button" class="balance-account-close" id="closeBalanceAccount">✕</button><div class="order-error">'+esc(error.message)+'</div></div>';return}
+  balanceOrders=(data||[]).map(o=>({...o,due:Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))})).filter(o=>o.due>.009);
+  $('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><div class="balance-account-head"><div><div class="eyebrow">CUSTOMER ACCOUNT</div><h2 style="margin:5px 0">'+esc(c.customer_name)+'</h2><p class="muted">'+esc(c.contact_number||c.whatsapp_number||'')+' · Customer #'+c.customer_id+'</p><p class="muted">'+esc(c.address||'Address not added')+'</p></div><button type="button" class="balance-account-close" id="closeBalanceAccount" aria-label="Close">✕</button></div><div class="balance-detail-head"><span class="muted">Current balance</span><span class="balance-pill '+kind+'">'+money(Math.abs(bal))+'<small>'+kind+'</small></span></div><div class="balance-adjust-actions"><button type="button" class="receive" data-customer-adjust="received"><span style="font-size:20px">＋</span> Money received</button><button type="button" class="give" data-customer-adjust="given"><span style="font-size:20px">−</span> Money given</button></div><div class="balance-adjust-form" id="balanceAdjustForm"></div><h3>Outstanding orders assigned to you</h3>'+(balanceOrders.length?balanceOrders.map(o=>'<div class="balance-order"><div><b>Order #'+o.order_id+'</b><small>'+dateText(o.order_date)+' · Bill '+money(o.total_amount)+' · Received '+money(o.amount_received)+'</small><strong>Due: '+money(o.due)+'</strong></div><button type="button" class="balance-collect-btn" data-collect-order="'+o.order_id+'">Receive payment</button></div>').join(''):'<div class="finance-empty">No outstanding assigned orders available for collection.</div>')+'</div>';
 }
 async function saveBalanceAdjustment(){
- const customer=activeBalanceCustomer,form=$('balanceAdjustForm'),direction=form.dataset.direction,amount=Number($('balanceAdjustAmount').value),description=$('balanceAdjustDescription').value.trim(),mode=$('balanceAdjustMode').value,chargeType=$('balanceAdjustType')?.value,btn=$('saveBalanceAdjust');
- if(!customer||!Number.isFinite(amount)||amount<=0||!description){$('balanceAdjustError').textContent='Enter a valid amount and description.';return}
- btn.disabled=true;btn.textContent='Saving…';
- try{
-  const {data,error}=await db.rpc('record_delivery_customer_charge',{p_customer_id:customer.customer_id,p_charge_type:chargeType,p_amount:amount,p_payment_mode:mode,p_reference:null,p_notes:description,p_direction:direction});
-  if(error)throw error;
-  toast((direction==='received'?'Received ':'Refunded ')+(chargeType==='deposit'?'jar deposit':'water charges')+' recorded by '+(data?.recorded_by||'you'));
-  form.classList.remove('open');
-  await searchBalanceCustomers();
-  const idx=balanceCustomers.findIndex(x=>x.customer_id===customer.customer_id);
-  if(idx>=0)await openBalanceCustomer(idx);
- }catch(err){$('balanceAdjustError').textContent=err.message||'Unable to save transaction'}
- finally{btn.disabled=false;btn.textContent='Save transaction'}
+  const customer=activeBalanceCustomer,form=$('balanceAdjustForm'),direction=form.dataset.direction,amount=Number($('balanceAdjustAmount').value),description=$('balanceAdjustDescription').value.trim(),mode=$('balanceAdjustMode').value,chargeType=$('balanceAdjustType')?.value,btn=$('saveBalanceAdjust');
+  if(!customer||!Number.isFinite(amount)||amount<=0||!description){$('balanceAdjustError').textContent='Enter a valid amount and description.';return}
+  btn.disabled=true;btn.textContent='Saving…';
+  try{
+    const {data,error}=await db.rpc('record_delivery_customer_charge',{p_customer_id:customer.customer_id,p_charge_type:chargeType,p_amount:amount,p_payment_mode:mode,p_reference:null,p_notes:description,p_direction:direction});
+    if(error)throw error;
+    toast((direction==='received'?'Received ':'Refunded ')+(chargeType==='deposit'?'jar deposit':'water charges')+' recorded by '+(data?.recorded_by||'you'));
+    form.classList.remove('open');
+    await searchBalanceCustomers();
+    const idx=balanceCustomers.findIndex(x=>x.customer_id===customer.customer_id);
+    if(idx>=0)await openBalanceCustomer(idx);
+  }catch(err){$('balanceAdjustError').textContent=err.message||'Unable to save transaction'}
+  finally{btn.disabled=false;btn.textContent='Save transaction'}
 }
 function openBalanceCollection(id){
- const o=balanceOrders.find(x=>String(x.order_id)===String(id));if(!o||!activeBalanceCustomer)return;
- $('balanceCollectInfo').innerHTML='<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>Order #'+o.order_id+' · Outstanding '+money(o.due)+'</small>';
- $('balanceCollectOrder').innerHTML='<option value="'+o.order_id+'">'+('Order #'+o.order_id+' — Due '+money(o.due))+'</option>';
- $('balanceCollectAmount').value=o.due.toFixed(2);$('balanceCollectAmount').max=o.due;$('balanceCollectDue').textContent='Due: '+money(o.due);$('balanceCollectError').textContent='';
- $('balanceCollectModal').classList.add('open');
+  const o=balanceOrders.find(x=>String(x.order_id)===String(id));if(!o||!activeBalanceCustomer)return;
+  $('balanceCollectInfo').innerHTML='<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>Order #'+o.order_id+' · Outstanding '+money(o.due)+'</small>';
+  $('balanceCollectOrder').innerHTML='<option value="'+o.order_id+'">'+('Order #'+o.order_id+' — Due '+money(o.due))+'</option>';
+  $('balanceCollectAmount').value=o.due.toFixed(2);$('balanceCollectAmount').max=o.due;$('balanceCollectDue').textContent='Due: '+money(o.due);$('balanceCollectError').textContent='';
+  $('balanceCollectModal').classList.add('open');
 }
 function closeBalanceCollection(){$('balanceCollectModal').classList.remove('open')}
 function printCustomerReceipt(r){
- const w=window.open('','_blank','width=460,height=720');if(!w){toast('Allow pop-ups to print receipt');return}
- const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
- const html='<!doctype html><html><head><title>Aquanic Payment Receipt</title><style>body{font:14px Arial;padding:28px;color:#17233d}.receipt{max-width:380px;margin:auto;border:1px solid #dbe2ee;padding:24px;border-radius:12px}.brand{font-size:25px;font-weight:bold;color:#2e62f7}.muted{color:#66738a;font-size:12px}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}.line{border-top:1px dashed #bbc5d5;margin:16px 0}.amount{text-align:center;font-size:24px;font-weight:bold;margin:20px 0}.foot{text-align:center;margin-top:24px;font-size:11px;color:#66738a}@media print{body{padding:0}.receipt{border:0}}</style></head><body><div class="receipt"><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div><div class="line"></div><h2>Payment receipt</h2><div class="row"><span>Receipt no.</span><b>'+safe(r.paymentId)+'</b></div><div class="row"><span>Date</span><b>'+safe(r.date)+'</b></div><div class="row"><span>Customer</span><b>'+safe(r.customer)+'</b></div><div class="row"><span>Mobile</span><b>'+safe(r.mobile||'—')+'</b></div><div class="row"><span>Order</span><b>#'+safe(r.orderId)+'</b></div><div class="row"><span>Mode</span><b>'+safe(r.mode.toUpperCase())+'</b></div><div class="amount">'+safe(money(r.amount))+'</div><div class="line"></div><div class="foot">Payment received successfully. Thank you for choosing Aquanic!</div></div></body></html>';
- w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print();
+  const w=window.open('','_blank','width=460,height=720');if(!w){toast('Allow pop-ups to print receipt');return}
+  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const html='<!doctype html><html><head><title>Aquanic Payment Receipt</title><style>body{font:14px Arial;padding:28px;color:#17233d}.receipt{max-width:380px;margin:auto;border:1px solid #dbe2ee;padding:24px;border-radius:12px}.brand{font-size:25px;font-weight:bold;color:#2e62f7}.muted{color:#66738a;font-size:12px}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}.line{border-top:1px dashed #bbc5d5;margin:16px 0}.amount{text-align:center;font-size:24px;font-weight:bold;margin:20px 0}.foot{text-align:center;margin-top:24px;font-size:11px;color:#66738a}@media print{body{padding:0}.receipt{border:0}}</style></head><body><div class="receipt"><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div><div class="line"></div><h2>Payment receipt</h2><div class="row"><span>Receipt no.</span><b>'+safe(r.paymentId)+'</b></div><div class="row"><span>Date</span><b>'+safe(r.date)+'</b></div><div class="row"><span>Customer</span><b>'+safe(r.customer)+'</b></div><div class="row"><span>Mobile</span><b>'+safe(r.mobile||'—')+'</b></div><div class="row"><span>Order</span><b>#'+safe(r.orderId)+'</b></div><div class="row"><span>Mode</span><b>'+safe(r.mode.toUpperCase())+'</b></div><div class="amount">'+safe(money(r.amount))+'</div><div class="line"></div><div class="foot">Payment received successfully. Thank you for choosing Aquanic!</div></div></body></html>';
+  w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print();
 }
 $('balanceSearch').addEventListener('input',()=>{clearTimeout(balanceSearchTimer);balanceSearchTimer=setTimeout(searchBalanceCustomers,220)});
 $('balanceSearchResults').addEventListener('click',e=>{const b=e.target.closest('[data-balance-customer]');if(b)openBalanceCustomer(Number(b.dataset.balanceCustomer))});
 $('balanceCustomerDetail').addEventListener('click',e=>{
- if(e.target===$('balanceCustomerDetail')||e.target.closest('#closeBalanceAccount')){$('balanceCustomerDetail').classList.remove('open');return}
- const adjust=e.target.closest('[data-customer-adjust]');
- if(adjust){const dir=adjust.dataset.customerAdjust,form=$('balanceAdjustForm');form.dataset.direction=dir;form.classList.add('open');form.innerHTML='<h3 style="margin:0 0 6px">'+(dir==='received'?'＋ Receive money':'− Record money given')+'</h3>'+'<label>'+(dir==='received'?'Received for':'Given for')+'<select id="balanceAdjustType"><option value="water_charge">Water charges</option><option value="deposit">Jar deposit</option></select></label>'+'<label>Amount (₹)<input id="balanceAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></label><label>Description<input id="balanceAdjustDescription" maxlength="250" placeholder="e.g. Water charges / refundable jar deposit"></label><label>Payment mode<select id="balanceAdjustMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></label><div class="form-actions"><button class="save" id="saveBalanceAdjust">Save transaction</button><button class="cancel" id="cancelBalanceAdjust">Cancel</button></div><div class="order-error" id="balanceAdjustError"></div>';return}
- if(e.target.closest('#cancelBalanceAdjust')){$('balanceAdjustForm').classList.remove('open');return}
- if(e.target.closest('#saveBalanceAdjust')){saveBalanceAdjustment();return}
- const collect=e.target.closest('[data-collect-order]');if(collect)openBalanceCollection(collect.dataset.collectOrder);
+  if(e.target===$('balanceCustomerDetail')||e.target.closest('#closeBalanceAccount')){$('balanceCustomerDetail').classList.remove('open');return}
+  const adjust=e.target.closest('[data-customer-adjust]');
+  if(adjust){const dir=adjust.dataset.customerAdjust,form=$('balanceAdjustForm');form.dataset.direction=dir;form.classList.add('open');form.innerHTML='<h3 style="margin:0 0 6px">'+(dir==='received'?'＋ Receive money':'− Record money given')+'</h3>'+'<label>'+(dir==='received'?'Received for':'Given for')+'<select id="balanceAdjustType"><option value="water_charge">Water charges</option><option value="deposit">Jar deposit</option></select></label>'+'<label>Amount (₹)<input id="balanceAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></label><label>Description<input id="balanceAdjustDescription" maxlength="250" placeholder="e.g. Water charges / refundable jar deposit"></label><label>Payment mode<select id="balanceAdjustMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></label><div class="form-actions"><button type="button" class="save" id="saveBalanceAdjust">Save transaction</button><button type="button" class="cancel" id="cancelBalanceAdjust">Cancel</button></div><div class="order-error" id="balanceAdjustError"></div>';return}
+  if(e.target.closest('#cancelBalanceAdjust')){$('balanceAdjustForm').classList.remove('open');return}
+  if(e.target.closest('#saveBalanceAdjust')){saveBalanceAdjustment();return}
+  const collect=e.target.closest('[data-collect-order]');if(collect)openBalanceCollection(collect.dataset.collectOrder);
 });
 $('closeBalanceCollect').onclick=closeBalanceCollection;
 $('balanceCollectModal').addEventListener('click',e=>{if(e.target===$('balanceCollectModal'))closeBalanceCollection()});
 $('confirmBalanceCollection').onclick=async()=>{
- const id=Number($('balanceCollectOrder').value),o=balanceOrders.find(x=>x.order_id===id),amount=Number($('balanceCollectAmount').value),mode=$('balanceCollectMode').value,ref=$('balanceCollectReference').value.trim();
- if(!o||!Number.isFinite(amount)||amount<=0||amount>o.due+.0001){$('balanceCollectError').textContent='Enter an amount within this order’s outstanding balance.';return}
- const btn=$('confirmBalanceCollection');btn.disabled=true;btn.textContent='Recording payment…';
- try{
-  const {data:paymentId,error}=await db.rpc('record_order_payment',{p_order_id:id,p_amount:amount,p_payment_mode:mode,p_reference:ref||null,p_notes:'Customer balance collection by delivery staff'});
-  if(error)throw error;
-  closeBalanceCollection();printCustomerReceipt({paymentId,orderId:id,amount,mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number});
-  toast('Payment recorded. Receipt generated.');
-  const idx=balanceCustomers.findIndex(x=>x.customer_id===activeBalanceCustomer.customer_id);await openBalanceCustomer(idx);
-  await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
- }catch(e){$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
- finally{btn.disabled=false;btn.textContent='Receive payment & generate receipt'}
+  const id=Number($('balanceCollectOrder').value),o=balanceOrders.find(x=>x.order_id===id),amount=Number($('balanceCollectAmount').value),mode=$('balanceCollectMode').value,ref=$('balanceCollectReference').value.trim();
+  if(!o||!Number.isFinite(amount)||amount<=0||amount>o.due+.0001){$('balanceCollectError').textContent='Enter an amount within this order’s outstanding balance.';return}
+  const btn=$('confirmBalanceCollection');btn.disabled=true;btn.textContent='Recording payment…';
+  try{
+    const {data:paymentId,error}=await db.rpc('record_order_payment',{p_order_id:id,p_amount:amount,p_payment_mode:mode,p_reference:ref||null,p_notes:'Customer balance collection by delivery staff'});
+    if(error)throw error;
+    closeBalanceCollection();printCustomerReceipt({paymentId,orderId:id,amount,mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number});
+    toast('Payment recorded. Receipt generated.');
+    const idx=balanceCustomers.findIndex(x=>x.customer_id===activeBalanceCustomer.customer_id);await openBalanceCustomer(idx);
+    await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
+  }catch(e){$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
+  finally{btn.disabled=false;btn.textContent='Receive payment & generate receipt'}
 };
 </script>
 </body>
 </html>
-```[cite: 2]
