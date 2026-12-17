@@ -479,19 +479,29 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
             <label><span>20L empty jars collected</span><input id="empty20" type="number" min="0" step="1" value="0"></label>
             <label><span>5L empty jars collected</span><input id="empty5" type="number" min="0" step="1" value="0"></label>
           </div>
-          <div class="jar-deposit-row"><label for="jarDepositCharge">New jar deposit (editable)</label><input class="charge-edit" id="jarDepositCharge" type="number" min="0" step="0.01" value="0"></div>
-          <small class="jar-rule" id="jarDepositRule">Deposit applies only to additional jars. You can manually set it to ₹0.</small>
+          <div class="jar-deposit-row" style="display:block">
+            <label style="display:flex;align-items:center;gap:9px;text-transform:none;font-size:14px;color:#172554">
+              <input id="addJarDeposit" type="checkbox" style="width:18px;height:18px;accent-color:#2554e8">
+              Add refundable jar deposit to this bill
+            </label>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px">
+              <label for="jarDepositRateInput" style="text-transform:none;font-size:13px;color:#334155">Deposit per new jar (editable)</label>
+              <input class="charge-edit" id="jarDepositRateInput" type="number" min="0" step="0.01" value="0" style="max-width:130px">
+            </div>
+            <small class="jar-rule" id="jarDepositRule">Select the option to add a refundable deposit. Default per-jar amount comes from Settings.</small>
+          </div>
           <small class="jar-rule" id="jarCollectionRule">Empty jar quantities start at zero. Return credit per jar is configured in Settings.</small>
         </div>
         <div class="summary">
           <div class="sumrow"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
           <div class="sumrow"><label for="deliveryCharge">Delivery charge (editable)</label><input class="charge-edit" id="deliveryCharge" type="number" inputmode="decimal" min="0" step="0.01" value="0" aria-label="Delivery charge"></div>
           <small id="deliveryBreakdown" class="charge-breakdown">Calculated automatically from jar type, floor and lift availability. You can edit the charge above.</small>
-          <div class="sumrow"><span>New jar deposit</span><strong id="depositLine">₹0.00</strong></div>
+          <div class="sumrow"><span>Jar deposit (separate account)</span><strong id="depositLine">₹0.00</strong></div>
           <div class="sumrow"><span>Empty jar collection credit</span><strong id="emptyJarCredit">−₹0.00</strong></div>
           <small id="emptyJarCreditRule" class="charge-breakdown">Empty jar return credit is calculated from the collected quantity and the rate set in Settings.</small>
           <div class="sumrow"><span>Discount (₹)</span><input class="discount" id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
-          <div class="sumrow total"><span>Quotation total</span><strong id="total">₹0.00</strong></div>
+          <div class="sumrow"><span>Order total (excluding refundable deposit)</span><strong id="orderTotal">₹0.00</strong></div>
+          <div class="sumrow total"><span>Quotation total including deposit</span><strong id="total">₹0.00</strong></div>
         </div>
         <div class="checkout">
           <button type="button" class="submit-order" id="placeOrder">PLACE ORDER · PAYMENT LATER</button>
@@ -604,14 +614,26 @@ function change(id,delta){
 function filledJarCount(type){return cart.filter(x=>x.jar_type===type).reduce((s,x)=>s+Number(x.quantity||0),0)}
 function emptyJarCount(type){return Number($('empty'+(type==='20L'?'20':'5')).value||0)}
 function emptyJarReturnCredit(){return Math.max(0,emptyJarCount('20L')+emptyJarCount('5L'))*jarReturnCreditRate}
+function jarDepositAmount(){
+  return $('addJarDeposit').checked&&jarDepositEnabled
+    ?Math.max(0,depositQuantity)*Math.max(0,Number($('jarDepositRateInput').value||0))
+    :0;
+}
+function updateBillTotals(sub,disc){
+  const orderTotal=Math.max(0,sub+deliveryChargeValue-disc-emptyJarReturnCredit());
+  $('orderTotal').textContent=money(orderTotal);
+  $('total').textContent=money(orderTotal+jarDepositAmount());
+}
 function refreshJarCharges(){
   const details=['20L','5L'].map(type=>{
     const filled=filledJarCount(type),held=Number(customerJarBalances[type]||0),returned=Math.max(0,emptyJarCount(type));
     return {newJars:Math.max(0,filled-Math.max(held,returned))};
   });
   depositQuantity=details.reduce((s,x)=>s+x.newJars,0);
-  if(!depositManuallyEdited)$('jarDepositCharge').value=(jarDepositEnabled?depositQuantity*jarDepositRate:0).toFixed(2);
-  const deposit=Math.max(0,Number($('jarDepositCharge').value||0));
+  if(!depositManuallyEdited)$('jarDepositRateInput').value=jarDepositRate.toFixed(2);
+  $('addJarDeposit').disabled=!jarDepositEnabled;
+  if(!jarDepositEnabled)$('addJarDeposit').checked=false;
+  const deposit=jarDepositAmount();
   $('depositLine').textContent=money(deposit);
   const returnCredit=emptyJarReturnCredit();
   $('emptyJarCredit').textContent='−'+money(returnCredit);
@@ -619,9 +641,11 @@ function refreshJarCharges(){
   $('jarOwnership').textContent=selectedCustomer
     ?'Already with customer: 20L '+Number(customerJarBalances['20L']||0)+' · 5L '+Number(customerJarBalances['5L']||0)+' | New jars: '+depositQuantity
     :'New customer / no saved jar balance | New jars: '+depositQuantity;
-  $('jarDepositRule').textContent=jarDepositEnabled
-    ?'Calculation: '+depositQuantity+' new jar(s) × '+money(jarDepositRate)+' = '+money(jarDepositEnabled?depositQuantity*jarDepositRate:0)+'. Existing jars are not charged again. You can manually set the deposit to ₹0.'
-    :'Jar deposits are disabled in Settings; deposit is ₹0.';
+  $('jarDepositRule').textContent=!jarDepositEnabled
+    ?'Jar deposits are disabled in Settings.'
+    :$('addJarDeposit').checked
+      ?'Calculation: '+depositQuantity+' new jar(s) × '+money(Number($('jarDepositRateInput').value||0))+' = '+money(deposit)+'. Only new jars are counted; existing customer jars are excluded. The rate can be edited for this bill.'
+      :'Deposit not added. Select the option above to include it in this bill.';
 }
 function renderCart(){
   refreshJarCharges();
@@ -635,7 +659,7 @@ function renderCart(){
   ).join(''):'<div class="empty">Add products from the catalogue to begin</div>';
   $('subtotal').textContent=money(sub);
   const disc=Math.max(0,Number($('discount').value||0));
-  $('total').textContent=money(Math.max(0,sub+deliveryChargeValue+Number($('jarDepositCharge').value||0)-disc-emptyJarReturnCredit()));
+  updateBillTotals(sub,disc);
   updateDeliveryTotal();
 }
 
@@ -670,7 +694,8 @@ async function updateDeliveryTotal(){
   if(!cart.length){
     if(!deliveryManuallyEdited){deliveryChargeValue=0;$('deliveryCharge').value='0'}
     $('deliveryBreakdown').textContent='Add a product to calculate the floor and lift charge.';
-    $('depositLine').textContent=money(Number($('jarDepositCharge').value||0));$('emptyJarCredit').textContent='−'+money(emptyJarReturnCredit());$('total').textContent=money(Math.max(0,Number($('jarDepositCharge').value||0)-emptyJarReturnCredit()));
+    $('depositLine').textContent=money(jarDepositAmount());$('emptyJarCredit').textContent='−'+money(emptyJarReturnCredit());
+    updateBillTotals(0,Math.max(0,Number($('discount').value||0)));
     return;
   }
   const floor=Math.max(0,Number($('floor').value||0)),lift=$('lift').value==='true';
@@ -687,12 +712,12 @@ async function updateDeliveryTotal(){
     if(!deliveryManuallyEdited){deliveryChargeValue=defaultCharge;$('deliveryCharge').value=defaultCharge.toFixed(2)}
     const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
     $('subtotal').textContent=money(sub);
-    $('total').textContent=money(Math.max(0,sub+deliveryChargeValue+Number($('jarDepositCharge').value||0)-disc-emptyJarReturnCredit()));
+    updateBillTotals(sub,disc);
   }catch(e){
     if(run===calcRun){
       const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
       $('subtotal').textContent=money(sub);
-      $('total').textContent=money(Math.max(0,sub+deliveryChargeValue+Number($('jarDepositCharge').value||0)-disc-emptyJarReturnCredit()));
+      updateBillTotals(sub,disc);
     }
   }
 }
@@ -729,16 +754,17 @@ function buildBillMarkup(info,logoMarkup){
   '<table style="width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13px"><thead><tr style="background:#e8eef8"><th style="padding:10px;border:1px solid #94a3b8">#</th><th style="padding:10px;border:1px solid #94a3b8;text-align:left">Product</th><th style="padding:10px;border:1px solid #94a3b8;text-align:right">Qty</th><th style="padding:10px;border:1px solid #94a3b8;text-align:right">Rate</th><th style="padding:10px;border:1px solid #94a3b8;text-align:right">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
   '<div style="margin:10px 0;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;font-size:12px;color:#334155"><b>Jar exchange:</b> Existing with customer — 20L: '+info.held20+', 5L: '+info.held5+'. Empty jars to collect — 20L: '+info.empty20+', 5L: '+info.empty5+'. New jars issued: '+info.depositQuantity+' · Deposit rate: '+money(info.depositRate)+' per jar · Deposit charged: '+money(info.deposit)+'. · Return credit: '+money(info.returnCreditRate)+' per empty jar = '+money(info.returnCredit)+'.</div>'+
   '<div style="margin:10px 0;padding:12px 14px;border:1px solid #9bb8f5;border-left:4px solid #2554e8;border-radius:8px;background:#eef4ff;font-size:12px;line-height:1.75;color:#1e293b;white-space:pre-line"><b style="font-size:13px;color:#173db8">DELIVERY CHARGES · FLOOR-WISE CALCULATION</b><br>'+esc(info.deliveryBreakdown||'Floor and lift based delivery charge')+'</div>'+
-  '<table style="width:330px;margin:8px 0 0 auto;border-collapse:collapse;font-size:13.5px">'+row('Subtotal',info.subtotal)+row('Delivery charge',info.delivery)+row('New jar deposit',info.deposit)+row('Empty jar collection credit',-info.returnCredit)+row('Discount',-info.discount)+'<tr><td style="padding:10px 8px;border-top:2px solid #2554e8;font-size:17px;font-weight:800;color:#173db8">Quotation Total</td><td style="padding:10px 8px;border-top:2px solid #2554e8;text-align:right;font-size:17px;font-weight:800;color:#173db8">'+money(info.total)+'</td></tr></table>'+
+  '<table style="width:360px;margin:8px 0 0 auto;border-collapse:collapse;font-size:13.5px">'+row('Subtotal',info.subtotal)+row('Uplifting charges',info.delivery)+row('Empty jar collection credit',-info.returnCredit)+row('Discount',-info.discount)+row('Order total (excluding deposit)',info.orderTotal)+row('Refundable jar deposit · separate account',info.deposit)+'<tr><td style="padding:10px 8px;border-top:2px solid #2554e8;font-size:17px;font-weight:800;color:#173db8">Quotation Total including deposit</td><td style="padding:10px 8px;border-top:2px solid #2554e8;text-align:right;font-size:17px;font-weight:800;color:#173db8">'+money(info.total)+'</td></tr></table>'+
   '<div style="border-top:1px solid #cbd5e1;margin-top:26px;padding-top:12px;text-align:center;font-size:11.5px;color:#475569;line-height:1.6"><b>Aquanic · Freshness in Every Drop.</b><br>Estimate only. No payment has been collected and no order is confirmed until an order is placed.</div></div>';
 }
 
 function getCurrentDraftBillInfo(){
   if(!cart.length)return null;
-  const sub=cart.reduce((s,x)=>s+x.unit_price*x.quantity,0),del=Math.max(0,Number($('deliveryCharge').value||0)),disc=Math.max(0,Number($('discount').value||0)),deposit=Math.max(0,Number($('jarDepositCharge').value||0)),empty20=emptyJarCount('20L'),empty5=emptyJarCount('5L');
+  const sub=cart.reduce((s,x)=>s+x.unit_price*x.quantity,0),del=Math.max(0,Number($('deliveryCharge').value||0)),disc=Math.max(0,Number($('discount').value||0)),deposit=jarDepositAmount(),empty20=emptyJarCount('20L'),empty5=emptyJarCount('5L');
   if(!Number.isInteger(empty20)||empty20<0||!Number.isInteger(empty5)||empty5<0){toast('Enter whole-number empty jar quantities.');return null}
   const returnCredit=(empty20+empty5)*jarReturnCreditRate;
-  return {orderId:'QUOTE',date:new Date().toLocaleString('en-IN'),name:$('customerName').value.trim()||'Walk-in Customer',mobile:$('mobile').value.replace(/\D/g,'')||'—',address:$('address').value.trim()||'Counter / Direct Sale',floor:Number($('floor').value||0),lift:$('lift').value==='true',items:cart.map(x=>({...x})),subtotal:sub,delivery:del,deposit,depositQuantity,empty20,empty5,held20:Number(customerJarBalances['20L']||0),held5:Number(customerJarBalances['5L']||0),depositRate:jarDepositRate,returnCreditRate:jarReturnCreditRate,returnCredit,deliveryBreakdown:$('deliveryBreakdown').textContent,discount:disc,total:Math.max(0,sub+del+deposit-disc-returnCredit)};
+  const orderTotal=Math.max(0,sub+del-disc-returnCredit);
+  return {orderId:'QUOTE',date:new Date().toLocaleString('en-IN'),name:$('customerName').value.trim()||'Walk-in Customer',mobile:$('mobile').value.replace(/\D/g,'')||'—',address:$('address').value.trim()||'Counter / Direct Sale',floor:Number($('floor').value||0),lift:$('lift').value==='true',items:cart.map(x=>({...x})),subtotal:sub,delivery:del,deposit,depositQuantity,empty20,empty5,held20:Number(customerJarBalances['20L']||0),held5:Number(customerJarBalances['5L']||0),depositRate:Number($('jarDepositRateInput').value||0),returnCreditRate:jarReturnCreditRate,returnCredit,deliveryBreakdown:$('deliveryBreakdown').textContent,discount:disc,orderTotal,total:orderTotal+deposit};
 }
 
 async function downloadAquanicPdf(info){
@@ -791,12 +817,12 @@ async function openAquanicPrintBill(info){
 async function placeOrder(){
   if(busy)return;
   if(!cart.length){toast('Add at least one product.');return}
-  const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=Number($('floor').value||0),lift=$('lift').value==='true',discount=Number($('discount').value||0),deliveryCharge=Math.max(0,Number($('deliveryCharge').value||0)),depositRaw=Number($('jarDepositCharge').value||0),deposit=Math.max(0,depositRaw),empty20=emptyJarCount('20L'),empty5=emptyJarCount('5L');
+  const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=Number($('floor').value||0),lift=$('lift').value==='true',discount=Number($('discount').value||0),deliveryCharge=Math.max(0,Number($('deliveryCharge').value||0)),deposit=jarDepositAmount(),empty20=emptyJarCount('20L'),empty5=emptyJarCount('5L');
   if(name.length<2){toast('Enter customer name.');$('customerName').focus();return}
   if(mobile.length!==10){toast('Enter a valid 10-digit mobile number.');$('mobile').focus();return}
   if(address.length<5){toast('Enter a complete delivery address.');$('address').focus();return}
   if(floor<0||!Number.isFinite(floor)){toast('Enter a valid floor number.');return}
-  if(discount<0||deliveryCharge<0||!Number.isFinite(deliveryCharge)||depositRaw<0||!Number.isFinite(depositRaw)){toast('Enter valid discount, delivery charge and jar deposit.');return}
+  if(discount<0||deliveryCharge<0||!Number.isFinite(deliveryCharge)||deposit<0||!Number.isFinite(deposit)){toast('Enter valid discount, uplifting charge and jar deposit.');return}
   if(!Number.isInteger(empty20)||empty20<0||!Number.isInteger(empty5)||empty5<0){toast('Enter whole-number empty jar quantities.');return}
   if(!jarBalanceLoaded){toast('Customer jar balance could not be verified. Refresh the customer selection before placing the order.');return}
   const unpriced=cart.filter(x=>x.unit_price<=0);
@@ -805,16 +831,16 @@ async function placeOrder(){
   busy=true;$('placeOrder').disabled=true;$('placeOrder').textContent='SAVING ORDER…';
   try{
     const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,filled_jars_delivered:x.quantity,empty_jars_received:0}));
-    const orderNotes=[$('notes').value.trim(),'Jar deposit '+money(deposit)+' for '+depositQuantity+' new jar(s).','Empty jars collected: 20L '+empty20+', 5L '+empty5+'.','Empty jar return credit '+money((empty20+empty5)*jarReturnCreditRate)+' at '+money(jarReturnCreditRate)+' per jar.'].filter(Boolean).join(' | ');
+    const orderNotes=[$('notes').value.trim(),'Empty jars collected: 20L '+empty20+', 5L '+empty5+'.','Empty jar return credit '+money((empty20+empty5)*jarReturnCreditRate)+' at '+money(jarReturnCreditRate)+' per jar.'].filter(Boolean).join(' | ');
     const {data,error}=await db.rpc('create_fieldflow_order',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:orderNotes,p_delivery_date:null});
     if(error)throw error;
     const orderId=data?.order_id;
     if(!orderId)throw new Error('Order was created but the server did not return an order number.');
-    const {data:order,error:readError}=await db.from('orders').select('subtotal,delivery_charge,total_amount,order_status').eq('order_id',orderId).single();
+    const {data:order,error:readError}=await db.from('orders').select('customer_id,subtotal,delivery_charge,total_amount,order_status').eq('order_id',orderId).single();
     if(readError)throw readError;
     const finalSubtotal=cart.reduce((sum,x)=>sum+x.unit_price*x.quantity,0);
     const returnCredit=(empty20+empty5)*jarReturnCreditRate;
-    const finalTotal=Math.max(0,finalSubtotal+deliveryCharge+deposit-discount-returnCredit);
+    const finalTotal=Math.max(0,finalSubtotal+deliveryCharge-discount-returnCredit);
     const emptyRemaining={'20L':empty20,'5L':empty5};
     for(const item of cart){
       const emptyForItem=Math.max(0,Number(emptyRemaining[item.jar_type]||0));
@@ -822,10 +848,19 @@ async function placeOrder(){
       if(itemError)throw itemError;
       emptyRemaining[item.jar_type]=0;
     }
-    const {error:payError}=await db.from('orders').update({subtotal:finalSubtotal,delivery_charge:deliveryCharge,jar_deposit_amount:deposit,jar_deposit_quantity:depositQuantity,empty_jars_received:empty20+empty5,discount:discount+returnCredit,total_amount:finalTotal,amount_received:0,payment_status:'pending',payment_mode:null,payment_received_by:null,payment_received_at:null}).eq('order_id',orderId);
+    const {error:payError}=await db.from('orders').update({subtotal:finalSubtotal,delivery_charge:deliveryCharge,jar_deposit_amount:0,jar_deposit_quantity:0,empty_jars_received:empty20+empty5,discount:discount+returnCredit,total_amount:finalTotal,amount_received:0,payment_status:'pending',payment_mode:null,payment_received_by:null,payment_received_at:null}).eq('order_id',orderId);
     if(payError)throw payError;
-    toast('Order #'+orderId+' created · Total '+money(finalTotal)+' · Payment pending · Status '+order.order_status);
-    cart=[];$('discount').value='0';$('notes').value='';$('empty20').value='0';$('empty5').value='0';depositManuallyEdited=false;$('jarDepositCharge').value='0';deliveryManuallyEdited=false;deliveryChargeValue=0;$('deliveryCharge').value='0';renderCart();
+    if(deposit>0){
+      const {error:depositError}=await db.from('customer_account_entries').insert({
+        customer_id:Number(order.customer_id),entry_date:new Date().toISOString(),entry_type:'deposit',
+        debit:deposit,credit:0,reference:'POS jar deposit · Order #'+orderId,
+        notes:'Refundable jar deposit due for '+depositQuantity+' new jar(s) × '+money(Number($('jarDepositRateInput').value||0))+'. Recorded separately from order sales.',
+        created_by:profile.id
+      });
+      if(depositError)throw new Error('Order #'+orderId+' was created, but the separate jar deposit could not be recorded: '+depositError.message);
+    }
+    toast('Order #'+orderId+' created · Order amount '+money(finalTotal)+' · Separate jar deposit '+money(deposit)+' · Payment pending.');
+    cart=[];$('discount').value='0';$('notes').value='';$('empty20').value='0';$('empty5').value='0';depositManuallyEdited=false;$('addJarDeposit').checked=false;$('jarDepositRateInput').value=jarDepositRate.toFixed(2);deliveryManuallyEdited=false;deliveryChargeValue=0;$('deliveryCharge').value='0';renderCart();
   }catch(e){
     toast(e.message||'Could not save order.');
     console.error(e);
@@ -867,7 +902,7 @@ async function chooseCustomer(id){
   const run=++customerSelectRun;
   selectedCustomer=customerMatches.find(x=>String(x.customer_id)===String(id));
   if(!selectedCustomer)return;
-  depositManuallyEdited=false;jarBalanceLoaded=false;customerJarBalances={'20L':0,'5L':0};
+  depositManuallyEdited=false;$('addJarDeposit').checked=false;jarBalanceLoaded=false;customerJarBalances={'20L':0,'5L':0};
   $('customerName').value=selectedCustomer.customer_name;
   $('mobile').value=(selectedCustomer.contact_number||selectedCustomer.whatsapp_number||'').replace(/\D/g,'').slice(-10);
   $('customerSuggestions').classList.remove('show');
@@ -915,18 +950,24 @@ $('discount').addEventListener('input',renderCart);
 $('deliveryCharge').addEventListener('input',()=>{
   deliveryManuallyEdited=true;deliveryChargeValue=Math.max(0,Number($('deliveryCharge').value||0));
   const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-  $('total').textContent=money(Math.max(0,sub+deliveryChargeValue+Number($('jarDepositCharge').value||0)-disc-emptyJarReturnCredit()));
+  updateBillTotals(sub,disc);
   $('deliveryBreakdown').textContent=$('deliveryBreakdown').textContent.replace(' · Manual charge override','')+' · Manual charge override';
 });
-$('jarDepositCharge').addEventListener('input',()=>{
-  depositManuallyEdited=true;const value=Math.max(0,Number($('jarDepositCharge').value||0));$('depositLine').textContent=money(value);
+$('jarDepositRateInput').addEventListener('input',()=>{
+  depositManuallyEdited=true;
+  $('depositLine').textContent=money(jarDepositAmount());
   const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-  $('total').textContent=money(Math.max(0,sub+deliveryChargeValue+value-disc-emptyJarReturnCredit()));
+  updateBillTotals(sub,disc);
+});
+$('addJarDeposit').addEventListener('change',()=>{
+  $('depositLine').textContent=money(jarDepositAmount());
+  const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
+  updateBillTotals(sub,disc);
 });
 ['empty20','empty5'].forEach(id=>$(id).addEventListener('input',()=>{
   depositManuallyEdited=false;refreshJarCharges();
   const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-  $('total').textContent=money(Math.max(0,sub+deliveryChargeValue+Number($('jarDepositCharge').value||0)-disc-emptyJarReturnCredit()));
+  updateBillTotals(sub,disc);
 }));
 $('cartItems').addEventListener('change',e=>{
   const input=e.target.closest('[data-price-id]');
