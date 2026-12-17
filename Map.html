@@ -62,4 +62,4 @@ $('menuBtn').onclick=()=>{if(window.innerWidth<=820){$('sidebar').classList.togg
 $('mobileOverlay').onclick=()=>{$('sidebar').classList.remove('mobile-open');$('mobileOverlay').classList.remove('show')};
 $('locateBtn').onclick=locate;$('refreshBtn').onclick=loadOrders;$('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.replace('index.html')};
 boot();
-</script></body></html>
+</script><script>(()=>{const page=(location.pathname.split('/').pop()||'Map.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();</script></body></html>
