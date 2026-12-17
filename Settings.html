@@ -434,11 +434,11 @@ a{text-decoration:none}
 
     <div class="modal-body">
       <div class="panel" data-panel="pricing">
-        <h3 class="subhead">Customer delivery charges · editable rate table</h3>
-        <p class="hint">Edit the rates in this table and save. The 2nd and 3rd floor values must follow the same per-floor increase because POS uses a base + per-floor formula.</p>
+        <h3 class="subhead">Uplifting charges · editable rate table</h3>
+        <p class="hint">Enter only the extra uplifting amount. Product prices remain separate. The 2nd and 3rd floor amounts follow the configured per-floor increase.</p>
         <div class="rate-table-wrap">
           <table class="rate-table">
-            <thead><tr><th>Delivery condition</th><th>20L jar (₹)</th><th>5L bottle (₹)</th></tr></thead>
+            <thead><tr><th>Uplifting condition</th><th>20L jar (₹)</th><th>5L bottle (₹)</th></tr></thead>
             <tbody>
               <tr><th>Ground floor</th><td><input id="p20ground" type="number" min="0" step=".01" aria-label="20L ground floor charge"></td><td><input id="p5ground" type="number" min="0" step=".01" aria-label="5L ground floor charge"></td></tr>
               <tr><th>1st floor, no lift</th><td><input id="p20base" type="number" min="0" step=".01" aria-label="20L first floor no lift charge"></td><td><input id="p5first" type="number" min="0" step=".01" aria-label="5L first floor no lift charge"></td></tr>
@@ -544,9 +544,9 @@ function closePanel(){$('overlay').classList.remove('show');activePanel=null}
 
 function preview(){
   const g=num('p20ground'),l=num('p20lift'),b=num('p20base'),x=num('p20second')-b,f=num('floorCommission'),start=num('startsAfter'),base=num('baseCommission'),lift=$('liftCommission').classList.contains('on');
-  $('preview20').innerHTML='<b>20L formula:</b> Ground ₹'+g.toFixed(2)+' · 1st floor no lift ₹'+b.toFixed(2)+' · 2nd floor ₹'+num('p20second').toFixed(2)+' · 3rd floor ₹'+num('p20third').toFixed(2)+' · Any floor with lift ₹'+l.toFixed(2)+'. Floor increment: ₹'+x.toFixed(2)+' per floor above 1st.';
+  $('preview20').innerHTML='<b>20L uplifting:</b> Ground ₹'+g.toFixed(2)+' · 1st floor no lift ₹'+b.toFixed(2)+' · 2nd floor ₹'+num('p20second').toFixed(2)+' · 3rd floor ₹'+num('p20third').toFixed(2)+' · Any upper floor with lift ₹'+l.toFixed(2)+'. Increase: ₹'+x.toFixed(2)+' per floor above 1st.';
   const p5=num('p5first'),p5x=num('p5second')-p5;
-  $('preview5').innerHTML='<b>5L formula:</b> Ground/1st floor ₹'+p5.toFixed(2)+' · 2nd floor ₹'+num('p5second').toFixed(2)+' · 3rd floor ₹'+num('p5third').toFixed(2)+' · Lift available ₹'+num('p5lift').toFixed(2)+'. No-lift increment: ₹'+p5x.toFixed(2)+' per floor above 1st.';
+  $('preview5').innerHTML='<b>5L uplifting:</b> Ground/1st floor ₹'+p5.toFixed(2)+' · 2nd floor ₹'+num('p5second').toFixed(2)+' · 3rd floor ₹'+num('p5third').toFixed(2)+' · Any upper floor with lift ₹'+num('p5lift').toFixed(2)+'. No-lift increase: ₹'+p5x.toFixed(2)+' per floor above 1st.';
   $('commissionPreview').innerHTML='<b>Examples per successful delivery:</b> Ground floor ₹'+base.toFixed(2)+' · 3rd floor without lift ₹'+(base+Math.max(3-start,0)*f).toFixed(2)+' · 3rd floor with lift ₹'+(base+(lift?Math.max(3-start,0)*f:0)).toFixed(2)+'.';
 }
 
@@ -554,9 +554,9 @@ function populate(v){
   extendedOriginal=structuredClone(v.extended_settings||{});
   const inv=readPath(extendedOriginal,'inventory')||{};
   const p=v.delivery_charge_rules||{},a=p['20L']||{},b=p['5L']||{};
-  const p20base=Number(a.without_lift_base??60),p20extra=Number(a.extra_per_floor??5),p5base=Number(b.base_price??50),p5extra=Number(b.no_lift_extra_per_floor??5);
-  set('p20ground',a.ground_floor??50);set('p20lift',a.with_lift??60);set('p20base',p20base);set('p20second',p20base+p20extra);set('p20third',p20base+2*p20extra);set('p20extra',p20extra);
-  set('p5base',p5base);set('p5extra',p5extra);set('p5ground',p5base);set('p5first',p5base);set('p5second',p5base+p5extra);set('p5third',p5base+2*p5extra);set('p5lift',p5base);
+  const p20base=Number(a.without_lift_base??10),p20extra=Number(a.extra_per_floor??5),p5base=Number(b.base_price??0),p5extra=Number(b.no_lift_extra_per_floor??5);
+  set('p20ground',a.ground_floor??0);set('p20lift',a.with_lift??10);set('p20base',p20base);set('p20second',p20base+p20extra);set('p20third',p20base+2*p20extra);set('p20extra',p20extra);
+  set('p5base',p5base);set('p5extra',p5extra);set('p5ground',p5base);set('p5first',p5base);set('p5second',p5base+p5extra);set('p5third',p5base+2*p5extra);set('p5lift',b.with_lift??10);
   set('baseCommission',v.base_delivery_commission);set('floorCommission',v.delivery_floor_commission_per_floor);set('startsAfter',v.commission_starts_after_floor);
   toggle('liftCommission',v.commission_when_lift_available);
   set('refill20',v.refill_cost_per_jar_20L);set('refill5',v.refill_cost_per_jar_5L);
@@ -598,7 +598,7 @@ function getValues(){
   return {
     'delivery_charge_rules':{
       '20L':{ground_floor:num('p20ground'),with_lift:num('p20lift'),without_lift_base:num('p20base'),extra_per_floor:num('p20second')-num('p20base')},
-      '5L':{base_price:num('p5first'),no_lift_extra_per_floor:num('p5second')-num('p5first')}
+      '5L':{base_price:num('p5first'),no_lift_extra_per_floor:num('p5second')-num('p5first'),with_lift:num('p5lift')}
     },
     'base_delivery_commission':num('baseCommission'),
     'delivery_floor_commission_per_floor':num('floorCommission'),
@@ -622,7 +622,7 @@ async function save(){
   const near=(a,b)=>Math.abs(a-b)<0.005;
   const p20step=num('p20second')-num('p20base'),p5step=num('p5second')-num('p5first');
   if(p20step<0||!near(num('p20third'),num('p20base')+2*p20step))return notice('20L 2nd and 3rd floor rates must increase by the same amount per floor.',false);
-  if(!near(num('p5ground'),num('p5first'))||!near(num('p5lift'),num('p5first'))||p5step<0||!near(num('p5third'),num('p5first')+2*p5step))return notice('5L ground, 1st-floor and lift rates must match, and 2nd/3rd-floor rates must use the same per-floor increase.',false);
+  if(!near(num('p5ground'),num('p5first'))||p5step<0||!near(num('p5third'),num('p5first')+2*p5step))return notice('5L ground and 1st-floor rates must match, and 2nd/3rd-floor uplifting amounts must use the same per-floor increase. Lift rate can be set separately.',false);
   if(!Number.isInteger(num('startsAfter')))return notice('Incentive start floor must be a whole number.',false);
   const values=getValues();
   $('save').disabled=true;
