@@ -198,7 +198,7 @@ function renderSection(k){
   data.order_payments.forEach(x=>a.push({date:x.received_at,ref:'Receipt #'+x.payment_id,what:'Collection · '+x.payment_mode,party:'Order #'+x.order_id,debit:0,credit:+x.amount||0}));
   data.order_refunds.forEach(x=>a.push({date:x.refunded_at,ref:'Refund #'+x.refund_id,what:'Refund · '+x.refund_mode,party:'Order #'+x.order_id,debit:+x.amount||0,credit:0}));
   data.business_expenses.forEach(x=>a.push({date:x.expense_date,ref:'Expense #'+x.expense_id,what:x.category,party:x.paid_to||'—',debit:+x.amount||0,credit:0}));
-  data.customer_account_entries.forEach(x=>a.push({date:x.entry_date,ref:x.reference||'Customer entry '+x.entry_id,what:x.entry_type,party:'Customer #'+x.customer_id,debit:+x.debit||0,credit:+x.credit||0}));
+  data.customer_account_entries.forEach(x=>{const customer=data.customers.find(c=>c.customer_id===x.customer_id);a.push({date:x.entry_date,ref:x.reference||'Customer entry '+x.entry_id,what:x.entry_type.replaceAll('_',' ')+(x.notes?' · '+x.notes:''),party:customer?customer.customer_name+' (#'+x.customer_id+')':'Customer #'+x.customer_id,debit:+x.debit||0,credit:+x.credit||0})});
   data.supplier_account_entries.forEach(x=>a.push({date:x.entry_date,ref:x.reference||'Supplier entry '+x.entry_id,what:x.entry_type,party:'Supplier #'+x.supplier_id,debit:+x.debit||0,credit:+x.credit||0}));
   a.sort((x,y)=>new Date(y.date)-new Date(x.date));window.exportData=a;
   rows=a.map(x=>'<tr><td>'+fmt(x.date)+'</td><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.what)+'</td><td>'+esc(x.party)+'</td><td class="num">'+(x.debit?money(x.debit):'—')+'</td><td class="num pos">'+(x.credit?money(x.credit):'—')+'</td></tr>');
