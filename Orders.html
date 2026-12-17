@@ -158,7 +158,8 @@ function renderCalendar(){
 $('calPrev').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()-1,1);renderCalendar()});
 $('calNext').addEventListener('click',()=>{calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);renderCalendar()});
 $('calToday').addEventListener('click',()=>{calMonth=new Date();calSelected=new Date();renderCalendar()});
-\nfunction renderOrders(){
+
+function renderOrders(){
  const term=$('search').value.trim().toLowerCase(),status=$('statusFilter').value,payment=$('paymentFilter').value,date=$('dateFilter').value,now=new Date();
  const filtered=orders.filter(o=>{
   const c=o.customers||{},a=o.addresses||{},searchable=[o.order_id,c.customer_name,c.contact_number,c.whatsapp_number,a.full_address,o.order_description,o.basic_requirements].join(' ').toLowerCase();
