@@ -405,7 +405,7 @@ a{text-decoration:none}
         <span class="card-icon">▣</span>
         <span class="card-copy">
           <strong>Jar Deposit &amp; Damage</strong>
-          <small>Enable refundable deposits and set deposit and damage charges.</small>
+          <small>Set the refundable deposit per newly issued jar and damage charges.</small>
         </span>
         <span class="card-arrow">›</span>
       </button>
@@ -472,17 +472,17 @@ a{text-decoration:none}
       <div class="panel" data-panel="jars">
         <h3 class="subhead">Reusable jar charges</h3>
         <div class="fields">
-          <div class="field"><label for="jarDeposit">Default refundable jar deposit (₹)</label><input id="jarDeposit" type="number" min="0" step=".01"></div>
+          <div class="field"><label for="jarDeposit">Mandatory deposit per new jar (₹)</label><input id="jarDeposit" type="number" min="0" step=".01"></div>
           <div class="field"><label for="jarDamage">Jar damage charge (₹)</label><input id="jarDamage" type="number" min="0" step=".01"></div>
         </div>
         <div class="toggle-row">
           <div>
-            <strong>Enable refundable jar deposits</strong>
-            <small>Allow deposits to be recorded for reusable jars.</small>
+            <strong>Charge a refundable deposit for newly issued jars</strong>
+            <small>POS calculates deposits only for additional jars the customer needs. Existing customer jars are not charged again.</small>
           </div>
           <button class="switch" id="depositEnabled" type="button" aria-pressed="false"></button>
         </div>
-        <p class="hint">Deposit and damage amounts are saved in the existing extended settings record.</p>
+        <p class="hint">The per-jar deposit is applied to new jars only. Staff can manually reduce it to zero or adjust it on an individual POS quotation.</p>
       </div>
     </div>
 
