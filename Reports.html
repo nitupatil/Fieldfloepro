@@ -1,67 +1,646 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7fc"><title>Reports | Fieldflow ERP</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet"><style>
-:root{--navy:#14213d;--blue:#4268f5;--ink:#1b2942;--muted:#8792a6;--line:#e7ebf2;--bg:#f4f6fb;--green:#13a77a;--red:#d94b5b;--amber:#d58a25;--side:256px}*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);background:var(--bg)}button,input,select{font:inherit}button{cursor:pointer}.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);background:linear-gradient(180deg,#14213d,#17294b);color:#fff;padding:22px 15px;display:flex;flex-direction:column;z-index:30;overflow:auto}.brand{display:flex;align-items:center;gap:11px;padding:2px 10px 25px;font:800 17px Manrope;letter-spacing:.5px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(145deg,#7893ff,#4164ef);display:grid;place-items:center}.brand-mark svg{width:22px}.brand span{color:#aebfff;font-weight:500}.workspace{margin:0 5px 22px;padding:12px;border:1px solid #ffffff1b;background:#ffffff0b;border-radius:12px;display:flex;gap:10px;align-items:center}.workspace-icon{width:30px;height:30px;border-radius:9px;background:#ffffff17;display:grid;place-items:center}.workspace strong{font-size:11px}.workspace small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.nav-label{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:#8493b1;font-weight:700;padding:0 12px 10px}.nav{display:grid;gap:4px}.nav-link{height:42px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:11px;text-decoration:none;text-align:left;font-size:12px;font-weight:600}.nav-link svg{width:17px;height:17px;flex:none}.nav-link:hover{background:#ffffff12;color:white}.nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff}.bottom{margin-top:auto;border-top:1px solid #ffffff1b;padding:16px 7px 2px;display:flex;align-items:center;gap:10px}.avatar{width:33px;height:33px;border-radius:50%;background:#dce5ff;color:#3658d9;display:grid;place-items:center;font-size:11px;font-weight:800}.profile{min-width:0;flex:1}.profile strong{display:block;font-size:11px}.profile small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.logout{border:0;background:transparent;color:#aebbd1}.main{margin-left:var(--side);min-height:100vh;min-width:0}.top{height:66px;background:#ffffffdf;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:0 26px}.top-left{display:flex;align-items:center;gap:12px}.menu{height:35px;width:36px;border:1px solid var(--line);background:white;border-radius:9px;color:#61708a}.crumb{font-size:11px;color:#9aa4b5}.crumb b{color:#35435d}.top-right{display:flex;gap:8px}.btn{height:36px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#52617a;padding:0 12px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;gap:7px}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.content{width:100%;max-width:none;padding:22px 26px 34px}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px}.eyebrow{font-size:9px;font-weight:800;letter-spacing:1.4px;color:var(--blue);text-transform:uppercase}.heading h1{font:800 24px Manrope;letter-spacing:-.6px;margin:6px 0 4px}.heading p{font-size:10px;color:var(--muted);margin:0}.filters{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:11px;padding:11px;margin-bottom:13px}.filters label{font-size:9px;color:#8290a5;font-weight:700;display:grid;gap:5px}.filters input,.filters select,.search{height:34px;border:1px solid #e5e9f0;border-radius:7px;background:#fff;padding:0 9px;color:#45536b;font-size:10px;outline:none}.filters input:focus,.filters select:focus,.search:focus{border-color:#9eafff;box-shadow:0 0 0 3px #4268f512}.filters .search-wrap{margin-left:auto;min-width:210px}.search{width:100%}.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px;margin-bottom:13px}.kpi{background:#fff;border:1px solid var(--line);border-radius:11px;padding:13px 15px;min-width:0;box-shadow:0 5px 20px #1b294208}.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}.kpi small{font-size:10px;color:#8490a4;font-weight:600}.kpi-icon{width:28px;height:28px;border-radius:8px;background:#eff2ff;color:#5575ef;display:grid;place-items:center;font-size:14px}.kpi strong{display:block;font:800 21px Manrope;margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.kpi em{font-style:normal;font-size:9px;color:#a0aabc;display:block;margin-top:3px}.report-panel{background:#fff;border:1px solid var(--line);border-radius:11px;box-shadow:0 5px 22px #1b294208;overflow:hidden}.panel-head{min-height:54px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--line)}.panel-head strong{font:700 12px Manrope}.panel-head small{display:block;font-size:9px;color:#9aa4b5;margin-top:3px}.table-scroll{width:100%;overflow:auto}table{width:100%;border-collapse:collapse;min-width:980px}thead th{background:#f8f9fc;color:#8995a8;font-size:8px;letter-spacing:.8px;text-transform:uppercase;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}tbody td{padding:11px 12px;border-bottom:1px solid #eef1f5;font-size:10px;color:#59677e;white-space:nowrap}tbody tr:hover{background:#fafbff}tbody tr:last-child td{border-bottom:0}.id{font-weight:800;color:#3d4e69}.customer{font-weight:700;color:#34445e}.amount{font-weight:700;color:#34445e;font-variant-numeric:tabular-nums}.status{display:inline-flex;padding:4px 7px;border-radius:20px;background:#f1f3f7;color:#68768b;font-size:8px;font-weight:800;text-transform:capitalize}.status.delivered,.status.paid{background:#e9f8f2;color:#138765}.status.pending,.status.partially{background:#fff5e8;color:#b77a21}.status.cancelled,.status.failed{background:#fff0f1;color:#cb4656}.empty{text-align:center;padding:36px 12px;color:#9aa4b5;font-size:11px}.table-foot{min-height:48px;padding:9px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px solid var(--line);font-size:9px;color:#8b97aa}.pager{display:flex;align-items:center;gap:7px}.pager button{height:28px;min-width:29px;border:1px solid var(--line);border-radius:6px;background:white;color:#52617a;font-size:9px}.pager button:disabled{opacity:.4;cursor:not-allowed}.notice{display:none;padding:10px 12px;border:1px solid #f1d9ac;background:#fff9ef;color:#94651f;border-radius:8px;font-size:10px;margin-bottom:12px}.notice.show{display:block}.toast{position:fixed;right:20px;bottom:20px;background:#1b2942;color:white;padding:11px 14px;border-radius:9px;font-size:10px;z-index:60;display:none}.toast.show{display:block}.mobile-overlay{display:none}
-@media(max-width:1050px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.content{padding:18px 17px}}@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:transform .2s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.mobile-overlay.show{display:block;position:fixed;inset:0;background:#14213d66;z-index:25}.top{padding:0 14px}.content{padding:17px 12px 26px}.heading{align-items:flex-start;flex-direction:column}.top-right .btn{padding:0 9px}.filters .search-wrap{margin-left:0;flex:1;min-width:100%}.filters label{flex:1}.filters input,.filters select{width:100%}}@media(max-width:430px){.kpis{gap:7px}.kpi{padding:11px}.kpi strong{font-size:18px}.kpi small{font-size:9px}.crumb{display:none}}
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#eef3fb">
+<title>Reports | Aquanic Fieldflow</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232554e8%22/%3E%3Cpath d=%22M32 8C24 21 15 31 15 42a17 17 0 0 0 34 0C49 31 40 21 32 8Z%22 fill=%22white%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#2554e8;
+  --blue-dark:#173db8;
+  --orange:#ff6b22;
+  --orange-dark:#d94a07;
+  --navy:#0b1220;
+  --ink:#0b1220;
+  --ink-soft:#1e293b;
+  --muted:#334155;
+  --line:#cbd5e1;
+  --line-soft:#dce4f0;
+  --bg:#eef3fb;
+  --card:#ffffff;
+  --green:#047857;
+  --amber:#b45309;
+  --red:#b91c1c;
+  --sidebar:264px;
+  --radius:20px;
+  --shadow-3d:0 16px 36px -10px rgba(11,18,32,0.14), 0 4px 12px -2px rgba(11,18,32,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
+  --shadow-btn-orange:0 10px 22px -6px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
+  --shadow-btn-blue:0 10px 22px -6px rgba(37,84,232,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
+}
+*{box-sizing:border-box}
+html,body{max-width:100vw;overflow-x:hidden;margin:0;min-height:100%;font-size:15px}
+body{
+  font-family:'DM Sans',sans-serif;
+  color:var(--ink);
+  background:radial-gradient(circle at 0% 0%, #e1ebfc 0%, var(--bg) 45%, #e8effa 100%);
+  -webkit-font-smoothing:antialiased;
+}
+button,input,select{font:inherit;max-width:100%}
+button{cursor:pointer}
+a{text-decoration:none}
 
-/* Fieldflow shared navigation and visual system */
-:root{--ff-navy:#14213d;--ff-blue:#4268f5;--ff-bg:#f5f7fc;--ff-ink:#17243b;--ff-muted:#66748b;--ff-line:#e7ebf2}
-.sidebar{background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;width:256px!important}
-.sidebar .nav{display:grid;gap:4px}
-.sidebar .nav-link{min-height:43px;height:auto;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:#c5d0e2;display:flex;align-items:center;gap:11px;text-decoration:none;font:600 12px 'DM Sans',sans-serif;line-height:1.25;text-align:left;width:100%}
-.sidebar .nav-link svg{width:19px;height:19px;flex:none}
-.sidebar .nav-link:hover{background:#ffffff12;color:#fff}
-.sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff}
-.sidebar .nav-link .soon{margin-left:auto;font-size:8px;letter-spacing:.6px;color:#c5d0e2;background:#ffffff17;padding:3px 6px;border-radius:10px}
-.sidebar .nav-label{font-size:9px;letter-spacing:1.5px;color:#9eacc7;font-weight:700;padding:0 12px 10px}
-.sidebar .brand{color:#fff}.sidebar .brand span{color:#aebfff}
-.sidebar .workspace{color:#fff;border:1px solid #ffffff22}
-.sidebar .workspace small,.sidebar .profile small{color:#aebbd1}
-.sidebar .bottom{border-top:1px solid #ffffff22}
-</style><style>/* Identical Fieldflow navigation on every admin page */.sidebar .nav,.ff-sidebar .nav{display:grid;gap:4px}.sidebar .nav-link,.ff-sidebar .nav-link{width:100%;height:43px;min-height:43px;padding:0 12px;border:0;border-radius:10px;background:transparent;color:#b5c1d7;display:flex;align-items:center;gap:12px;text-align:left;font:600 12px 'DM Sans',sans-serif;line-height:normal;transition:.18s;text-decoration:none}.sidebar .nav-link svg,.ff-sidebar .nav-link svg{width:17px;height:17px;opacity:.9;flex:none}.sidebar .nav-link:hover,.ff-sidebar .nav-link:hover{background:#ffffff0d;color:#fff}.sidebar .nav-link.active,.ff-sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5);color:#fff;box-shadow:0 7px 16px #3158df40}.ff-sidebar .nav-link .soon{display:none}</style><style id="fieldflow-identical-sidebar">.sidebar,.ff-sidebar{position:fixed!important;inset:0 auto 0 0!important;width:256px!important;min-width:256px!important;background:linear-gradient(180deg,#14213d,#17294b)!important;color:#fff!important;padding:23px 15px!important;display:flex!important;flex-direction:column!important;z-index:50!important;overflow-y:auto!important;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#526486 transparent}.sidebar .brand,.ff-sidebar .brand{display:flex!important;align-items:center!important;gap:11px!important;padding:2px 10px 27px!important;color:#fff!important;font:800 17px Manrope,sans-serif!important;letter-spacing:.5px!important}.sidebar .brand-mark,.ff-sidebar .brand-mark{width:38px!important;height:38px!important;min-width:38px!important;border-radius:12px!important;background:linear-gradient(145deg,#7893ff,#4164ef)!important;display:grid!important;place-items:center!important;color:#fff!important;box-shadow:0 7px 18px #4268f54d!important}.sidebar .brand-name,.ff-sidebar .brand-name{font:800 17px Manrope,sans-serif!important;color:#fff!important}.sidebar .brand-name span,.ff-sidebar .brand-name span,.sidebar .brand span,.ff-sidebar .brand span{color:#aebfff!important;font-weight:500!important}.sidebar .workspace,.ff-sidebar .workspace{margin:0 5px 23px!important;padding:12px!important;border:1px solid #ffffff1b!important;background:#ffffff0b!important;border-radius:12px!important;display:flex!important;align-items:center!important;gap:10px!important;color:#fff!important;font-size:11px!important}.sidebar .workspace-icon,.ff-sidebar .workspace-icon{width:30px;height:30px;border-radius:9px;background:#ffffff17;display:grid;place-items:center;color:#fff;flex:none}.sidebar .workspace-copy,.ff-sidebar .workspace-copy{min-width:0}.sidebar .workspace-copy strong,.ff-sidebar .workspace-copy strong{display:block;font-size:11px;color:#fff}.sidebar .workspace-copy small,.ff-sidebar .workspace-copy small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.sidebar .nav-label,.ff-sidebar .nav-label{font-size:9px!important;text-transform:uppercase!important;letter-spacing:1.5px!important;color:#8493b1!important;font-weight:700!important;padding:0 12px 10px!important}.sidebar .nav,.ff-sidebar .nav{display:grid!important;gap:4px!important}.sidebar .nav-link,.ff-sidebar .nav-link{width:100%!important;height:43px!important;min-height:43px!important;padding:0 12px!important;border:0!important;border-radius:10px!important;background:transparent!important;color:#b5c1d7!important;display:flex!important;align-items:center!important;gap:12px!important;text-align:left!important;font:600 12px 'DM Sans',sans-serif!important;line-height:1.25!important;text-decoration:none!important;white-space:nowrap!important}.sidebar .nav-link svg,.ff-sidebar .nav-link svg{width:17px!important;height:17px!important;opacity:.9!important;flex:none!important}.sidebar .nav-link:hover,.ff-sidebar .nav-link:hover{background:#ffffff0d!important;color:#fff!important}.sidebar .nav-link.active,.ff-sidebar .nav-link.active{background:linear-gradient(100deg,#4268f5,#5275f5)!important;color:#fff!important;box-shadow:0 7px 16px #3158df40!important}.sidebar .sidebar-bottom,.ff-sidebar .sidebar-bottom{margin-top:auto!important}.sidebar .help-card,.ff-sidebar .help-card{margin:12px 5px 15px!important;padding:13px!important;border-radius:12px!important;background:#ffffff0d!important;border:1px solid #ffffff16!important}.sidebar .help-card strong,.ff-sidebar .help-card strong{font-size:11px;color:#fff}.sidebar .help-card p,.ff-sidebar .help-card p{font-size:10px;line-height:1.55;color:#9eacc7;margin:6px 0 10px}.sidebar .help-card button,.ff-sidebar .help-card button{border:0;background:#ffffff16;color:#fff;border-radius:7px;padding:7px 9px;font-size:9px;font-weight:700}.sidebar .profile-mini,.ff-sidebar .profile-mini{border-top:1px solid #ffffff18!important;padding:16px 7px 2px!important;display:flex!important;align-items:center!important;gap:10px!important}.sidebar .avatar,.ff-sidebar .avatar{width:33px!important;height:33px!important;border-radius:50%!important;background:#dce5ff!important;color:#3658d9!important;display:grid!important;place-items:center!important;font-size:11px!important;font-weight:800!important;flex:none!important}.sidebar .profile-text,.ff-sidebar .profile-text{min-width:0;flex:1}.sidebar .profile-text strong,.ff-sidebar .profile-text strong{display:block;font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebar .profile-text small,.ff-sidebar .profile-text small{display:block;color:#9eacc7;font-size:9px;margin-top:3px}.sidebar .logout,.ff-sidebar .logout{border:0!important;background:transparent!important;color:#aebbd1!important;padding:7px!important}@media(max-width:820px){.sidebar.open,.ff-sidebar.open{transform:translateX(0)!important}.sidebar,.ff-sidebar{transform:translateX(-100%)!important;width:260px!important;min-width:260px!important}.sidebar.mobile-open,.ff-sidebar.mobile-open{transform:translateX(0)!important}}</style></head><body>
+/* ===== FROSTED SIDEBAR ===== */
+.sidebar{
+  position:fixed;inset:0 auto 0 0;width:var(--sidebar);min-width:var(--sidebar);
+  background:rgba(255,255,255,0.97);backdrop-filter:blur(18px);
+  border-right:1px solid var(--line);color:var(--ink);padding:20px 15px;
+  display:flex;flex-direction:column;z-index:150;
+  overflow-y:auto;overscroll-behavior:contain;
+  box-shadow:12px 0 40px rgba(11,18,32,0.07);
+  transition:width .24s ease,transform .34s cubic-bezier(.22,1,.36,1);
+}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
+.brand-mark{
+  width:40px;height:40px;min-width:40px;border-radius:13px;
+  background:linear-gradient(135deg,var(--orange),#ff9452);
+  display:grid;place-items:center;color:#fff;
+  box-shadow:0 8px 18px -4px rgba(255,107,34,0.45);flex:none;
+}
+.brand-mark svg{width:22px;height:22px}
+.brand-name{font:800 19px Manrope,sans-serif;color:var(--ink);letter-spacing:.4px;white-space:nowrap}
+.brand-name span{color:var(--blue);font-weight:800}
+.workspace{
+  margin:0 0 18px;padding:11px 14px;
+  border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);
+  border-radius:14px;display:flex;align-items:center;gap:10px;
+}
+.workspace-icon{
+  width:32px;height:32px;border-radius:10px;
+  background:linear-gradient(135deg,var(--blue),#4b7bff);
+  color:#fff;display:grid;place-items:center;font:800 14px Manrope;flex:none;
+}
+.workspace-copy{min-width:0}
+.workspace-copy strong{display:block;font-size:13px;font-weight:800;color:var(--ink)}
+.workspace-copy small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:1px}
+.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#475569;font-weight:800;padding:0 12px 10px}
+.nav{display:grid;gap:5px}
+.nav-link{
+  width:100%;height:48px;min-height:48px;padding:0 14px;border:0;border-radius:14px;
+  background:transparent;color:#1e293b;display:flex;align-items:center;gap:12px;
+  text-align:left;font:700 14.5px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
+  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.nav-link svg{width:19px;height:19px;flex:none}
+.nav-link:hover{background:#eaf0fc;color:var(--ink);transform:translateX(4px)}
+.nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
+.sidebar-bottom{margin-top:auto}
+.help-card{margin:12px 2px 14px;padding:14px;border-radius:16px;background:#f1f5fb;border:1px solid var(--line)}
+.help-card strong{font-size:13px;color:var(--ink)}
+.help-card p{font-size:12px;line-height:1.45;color:var(--muted);margin:5px 0 10px;font-weight:600}
+.help-card button{border:0;background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow-btn-orange)}
+.profile-mini{border-top:1px solid var(--line);padding:14px 6px 2px;display:flex;align-items:center;gap:10px}
+.avatar{
+  width:40px;height:40px;border-radius:13px;
+  background:linear-gradient(135deg,var(--orange),#ff9452);
+  color:#fff;display:grid;place-items:center;font:800 15px Manrope;
+  box-shadow:0 8px 16px -4px rgba(255,107,34,0.4);flex:none;
+}
+.profile-text{min-width:0;flex:1}
+.profile-text strong{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.profile-text small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin-top:1px}
+.logout{border:1px solid var(--line);background:#f8fafc;color:#1e293b;padding:8px;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;transition:.2s}
+.logout:hover{background:#fee2e2;color:var(--red);border-color:#fca5a5}
+.logout svg{width:17px;height:17px}
+
+/* Desktop collapsed sidebar */
+.sidebar.collapsed{width:78px;min-width:78px;padding:20px 10px}
+.sidebar.collapsed .brand{padding-left:8px;justify-content:center}
+.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:none}
+.sidebar.collapsed .nav-link{justify-content:center;padding:0}
+.sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}
+
+/* ===== MAIN SHELL & TOPBAR (FULL WIDTH) ===== */
+.main{margin-left:var(--sidebar);min-height:100vh;min-width:0;transition:margin .24s ease}
+.main.expanded{margin-left:78px}
+.top{
+  height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;
+}
+.top-left,.top-right{display:flex;align-items:center;gap:10px}
+.menu{
+  height:44px;width:44px;border:1.5px solid #cbd5e1;background:#fff;
+  border-radius:12px;color:var(--ink);font-size:20px;display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(11,18,32,0.06);
+}
+.crumb{font-size:14px;color:var(--muted);font-weight:700}
+.crumb b{color:var(--ink);font-weight:800}
+
+/* ===== 3D BUTTONS ===== */
+.btn{
+  height:44px;border:1.5px solid var(--line);border-radius:13px;background:#fff;
+  color:var(--ink);padding:0 16px;font:800 14px 'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  box-shadow:0 4px 12px rgba(11,18,32,0.06);transition:all .2s cubic-bezier(.22,1,.36,1);
+}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,18,32,0.12)}
+.btn:active{transform:translateY(1px) scale(.97)}
+.btn.primary{
+  background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
+  color:#fff;box-shadow:var(--shadow-btn-orange);
+}
+.btn.soft{background:#e8f0ff;border-color:#bfd2ff;color:var(--blue-dark)}
+
+.content{
+  width:100%;max-width:none;margin:0;
+  padding:16px 14px 40px;
+  animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
+}
+
+/* ===== HEADING & NOTICE ===== */
+.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;color:var(--orange-dark);text-transform:uppercase;margin-bottom:4px}
+.heading h1{font:800 32px/1.12 Manrope,sans-serif;letter-spacing:-.5px;margin:0;color:var(--ink)}
+.heading p{font-size:14.5px;color:var(--muted);font-weight:600;margin:6px 0 0}
+
+.notice{
+  display:none;padding:12px 16px;border:1.5px solid #f59e0b;background:#fffbeb;
+  color:#78350f;border-radius:14px;font-size:14px;font-weight:700;margin-bottom:14px;line-height:1.5;
+}
+.notice.show{display:block}
+
+/* ===== FILTERS BAR ===== */
+.filters{
+  display:flex;align-items:end;gap:10px;flex-wrap:wrap;
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
+  padding:14px 16px;margin-bottom:16px;box-shadow:var(--shadow-3d);
+}
+.filters label{
+  font-size:11.5px;color:var(--blue-dark);font-weight:800;text-transform:uppercase;
+  letter-spacing:.55px;display:grid;gap:5px;min-width:140px;
+}
+.filters input,.filters select,.search{
+  height:44px;border:1.5px solid #cbd5e1;border-radius:12px;background:#f8fafc;
+  padding:0 12px;color:#0b1220;font:700 15.5px 'DM Sans',sans-serif;outline:none;transition:.18s;
+}
+.filters input:focus,.filters select:focus,.search:focus{
+  border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,84,232,0.14);
+}
+.filters .search-wrap{flex:1;min-width:220px}
+.search{width:100%}
+.search::placeholder{color:#64748b;font-weight:500;font-size:14.5px}
+
+/* ===== 3D KPI CARDS ===== */
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{
+  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:16px 20px;
+  min-width:0;box-shadow:var(--shadow-3d);
+  transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease;
+  animation:cardPop .42s cubic-bezier(.22,1,.36,1) both;
+}
+.kpi:hover{transform:translateY(-4px);box-shadow:0 22px 42px -12px rgba(11,18,32,0.16)}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kpi small{font-size:13px;color:#1e293b;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
+.kpi-icon{
+  width:36px;height:36px;border-radius:11px;background:#e0eaff;color:var(--blue-dark);
+  display:grid;place-items:center;font-size:17px;font-weight:800;flex:none;
+}
+.kpi.kpi-green .kpi-icon{background:#d1fae5;color:var(--green)}
+.kpi.kpi-orange .kpi-icon{background:#ffedd5;color:var(--orange-dark)}
+.kpi.kpi-red .kpi-icon{background:#fee2e2;color:var(--red)}
+.kpi strong{
+  display:block;font:800 28px/1.15 Manrope,sans-serif;margin-top:10px;
+  color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums;
+}
+.kpi.kpi-green strong{color:var(--green)}
+.kpi.kpi-red strong{color:var(--red)}
+.kpi em{font-style:normal;font-size:12.5px;color:#334155;font-weight:600;display:block;margin-top:4px}
+
+/* ===== REPORT PANEL & EXCEL-STYLE TABLE ===== */
+.report-panel{
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
+  box-shadow:var(--shadow-3d);overflow:hidden;
+}
+.panel-head{
+  min-height:60px;padding:14px 18px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px;border-bottom:1px solid #cbd5e1;
+  background:#f8faff;flex-wrap:wrap;
+}
+.panel-head strong{font:800 19px Manrope,sans-serif;color:var(--ink)}
+.panel-head small{display:block;font-size:13px;color:#334155;font-weight:600;margin-top:2px}
+.record-pill{
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:999px;
+  padding:6px 14px;font:800 13.5px Manrope,sans-serif;color:var(--ink);
+}
+
+.table-scroll{width:100%;overflow:auto}
+table{width:100%;border-collapse:collapse;min-width:980px}
+thead th{
+  position:sticky;top:0;z-index:2;background:#e8eef8;color:#0b1220;
+  font:800 12.5px Manrope,sans-serif;letter-spacing:.45px;text-transform:uppercase;
+  text-align:left;padding:13px 14px;border:1px solid #94a3b8;border-bottom:2px solid #64748b;
+  white-space:nowrap;
+}
+tbody td{
+  padding:12px 14px;border:1px solid #cbd5e1;font-size:14.5px;font-weight:600;
+  color:#0b1220;white-space:nowrap;background:#fff;
+}
+tbody tr:nth-child(even) td{background:#f8fafc}
+tbody tr:hover td{background:#edf4ff}
+th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
+.id{font:800 15px Manrope,sans-serif;color:var(--blue-dark)}
+.customer{font:800 15.5px Manrope,sans-serif;color:#0b1220}
+.amount{font:800 15px Manrope,sans-serif;color:#0b1220;font-variant-numeric:tabular-nums}
+.amount.green{color:var(--green)}
+.amount.red{color:var(--red)}
+
+.status{
+  display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;
+  background:#e2e8f0;color:#0b1220;font-size:12px;font-weight:800;text-transform:capitalize;
+}
+.status.delivered,.status.paid{background:#d1fae5;color:var(--green)}
+.status.pending,.status.partially_paid,.status.partially,.status.out_for_delivery{background:#ffedd5;color:var(--orange-dark)}
+.status.confirmed,.status.assigned{background:#e0eaff;color:var(--blue-dark)}
+.status.cancelled,.status.failed,.status.unpaid{background:#fee2e2;color:var(--red)}
+.empty{text-align:center;padding:40px 14px;color:#334155;font-size:15px;font-weight:700}
+
+/* ===== MOBILE 3D REPORT CARDS ===== */
+.mobile-cards{display:none;flex-direction:column;gap:12px;padding:12px}
+.r-card{
+  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+  border:1.5px solid #cbd5e1;border-radius:18px;padding:15px;
+  box-shadow:0 6px 16px rgba(11,18,32,0.06);display:flex;flex-direction:column;gap:10px;
+}
+.r-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.r-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.r-card-grid>div{background:#f1f5fb;border:1px solid #cbd5e1;border-radius:11px;padding:8px 10px}
+.r-card-grid small{display:block;font-size:11px;font-weight:800;color:#334155;text-transform:uppercase}
+.r-card-grid strong{display:block;font:800 14.5px Manrope,sans-serif;color:#0b1220;margin-top:2px}
+
+/* ===== PAGINATION FOOTER ===== */
+.table-foot{
+  min-height:58px;padding:10px 18px;display:flex;justify-content:space-between;
+  align-items:center;gap:10px;border-top:1px solid #cbd5e1;background:#f8faff;
+  font-size:14px;font-weight:700;color:#1e293b;flex-wrap:wrap;
+}
+.pager{display:flex;align-items:center;gap:8px}
+.pager button{
+  height:38px;min-width:40px;padding:0 12px;border:1.5px solid #cbd5e1;
+  border-radius:10px;background:#fff;color:#0b1220;font:800 15px Manrope,sans-serif;
+}
+.pager button:hover:not(:disabled){border-color:var(--blue);color:var(--blue-dark)}
+.pager button:disabled{opacity:.4;cursor:not-allowed}
+
+.toast{
+  position:fixed;right:20px;bottom:20px;background:var(--navy);color:#fff;
+  padding:14px 18px;border-radius:14px;font-size:14px;font-weight:700;
+  z-index:260;display:none;box-shadow:0 18px 36px rgba(11,18,32,0.38);
+}
+.toast.show{display:block;animation:cardPop .25s ease both}
+.mobile-overlay{display:none}
+
+@keyframes cardPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+@media print{
+  @page{size:A4 landscape;margin:8mm}
+  body{background:#fff!important;color:#000!important}
+  .sidebar,.top,.filters,.notice,.table-foot,#print,.mobile-cards,.mobile-overlay,.toast{display:none!important}
+  .main{margin-left:0!important}
+  .content{padding:0!important}
+  .kpis{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-bottom:10px!important}
+  .kpi{box-shadow:none!important;border:1px solid #64748b!important;padding:10px!important;border-radius:6px!important}
+  .kpi strong{font-size:18px!important}
+  .report-panel{box-shadow:none!important;border:1px solid #64748b!important;border-radius:0!important}
+  .table-scroll{display:block!important;overflow:visible!important}
+  table{min-width:0!important;width:100%!important}
+  th,td{font-size:10.5px!important;padding:6px 7px!important;border:1px solid #64748b!important;color:#000!important}
+  thead th{background:#e2e8f0!important;position:static!important}
+}
+
+@media(max-width:1100px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+  .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
+  .sidebar.open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
+  .sidebar.collapsed{width:280px;min-width:280px;padding:20px 15px}
+  .sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:initial}
+  .sidebar.collapsed .workspace,.sidebar.collapsed .profile-mini{display:flex}
+  .sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 14px}
+  .main,.main.expanded{margin-left:0}
+  .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
+  .top{height:64px;padding:0 12px}
+  .crumb{display:none}
+  .content{padding:14px 10px 32px}
+  .heading h1{font-size:26px}
+}
+@media(max-width:760px){
+  .table-scroll{display:none}
+  .mobile-cards{display:flex}
+  .filters label{flex:1 1 145px}
+  .filters .search-wrap{min-width:100%;flex-basis:100%}
+  .filters .btn{width:100%}
+}
+@media(max-width:520px){
+  .kpis{gap:9px}
+  .kpi{padding:13px;border-radius:16px}
+  .kpi strong{font-size:21px}
+  .top-right .btn{padding:0 11px;font-size:13px}
+  .r-card-grid{grid-template-columns:1fr 1fr}
+  .toast{left:12px;right:12px;bottom:16px}
+}
+</style>
+</head>
+<body>
 <aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-name">FIELD<span>FLOW</span></div></div>
   <div class="workspace"><div class="workspace-icon">A</div><div class="workspace-copy"><strong>Aquanic</strong><small>Business workspace</small></div></div>
   <div class="nav-label">Workspace</div>
   <nav class="nav" aria-label="Main navigation">
-
-<a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
-<a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
-<a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
-<a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
-<a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
-<a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory & jars</span></a>
-<a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
-<a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
-<a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
-
-<a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
-<a class="nav-link" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
-<a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
+    <a class="nav-link" data-page="Dashboard.html" href="Dashboard.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg><span class="nav-text">Overview</span></a>
+    <a class="nav-link" data-page="Orders.html" href="Orders.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg><span class="nav-text">Orders</span></a>
+    <a class="nav-link" data-page="POS.html" href="POS.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h2m3 0h2m3 0h0M7 16h2m3 0h2m3 0h0"/></svg><span class="nav-text">Point of sale</span></a>
+    <a class="nav-link" data-page="Customers.html" href="Customers.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg><span class="nav-text">Customers</span></a>
+    <a class="nav-link" data-page="Map.html" href="Map.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/><circle cx="15" cy="9" r="2"/></svg><span class="nav-text">Live map</span></a>
+    <a class="nav-link" data-page="Inventory.html" href="Inventory.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 3h8v3l2 2v12H6V8l2-2V3Z"/><path d="M8 6h8m-8 8h8"/></svg><span class="nav-text">Inventory &amp; jars</span></a>
+    <a class="nav-link" data-page="Accounts.html" href="Accounts.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-13 5h4"/></svg><span class="nav-text">Accounts</span></a>
+    <a class="nav-link" data-page="Reorder.html" href="Reorder.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/><path d="m8 15 2 2 5-5"/></svg><span class="nav-text">Repeated Orders</span></a>
+    <a class="nav-link" data-page="EmployeeSetup.html" href="EmployeeSetup.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M18 8v6m-3-3h6"/></svg><span class="nav-text">Employees</span></a>
+    <a class="nav-link" data-page="Coupons.html" href="Coupons.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v5a2 2 0 0 0 0 4v5H4v-5a2 2 0 0 0 0-4V5Z"/><path d="M14 8v2m0 4v2"/></svg><span class="nav-text">Coupons</span></a>
+    <a class="nav-link active" data-page="Reports.html" href="Reports.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4m0 16h17M8 16v-5m5 5V7m5 9V3"/></svg><span class="nav-text">Reports</span></a>
+    <a class="nav-link" data-page="Settings.html" href="Settings.html"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.5 2.6-1.7-.6a8 8 0 0 1-1.5.9l-.3 1.8h-3l-.3-1.8a8 8 0 0 1-1.5-.9l-1.7.6-1.5-2.6 1.4-1.1a7 7 0 0 1 0-1.8l-1.4-1.1 1.5-2.6 1.7.6a8 8 0 0 1 1.5-.9l.3-1.8h3l.3 1.8a8 8 0 0 1 1.5.9l1.7-.6 1.5 2.6-1.4 1.1a7 7 0 0 1 0 1.7Z" transform="translate(-1 -1)"/></svg><span class="nav-text">Settings</span></a>
   </nav>
-  <div class="sidebar-bottom"><div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div><div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button class="logout" id="logout" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div></div>
+  <div class="sidebar-bottom">
+    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div>
+    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" class="logout" id="logout" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
+  </div>
 </aside>
-<div class="mobile-overlay" id="overlay"></div><main class="main"><header class="top"><div class="top-left"><button class="menu" id="menu" aria-label="Toggle menu">☰</button><div class="crumb">Workspace　/　<b>Reports</b></div></div><div class="top-right"><button class="btn" id="refresh">↻　Refresh</button><button class="btn primary" id="export">↓　Export CSV</button></div></header>
-<div class="content"><div class="heading"><div><div class="eyebrow">Business intelligence</div><h1>Reports</h1><p>Order register, sales performance and payment collection summary.</p></div><button class="btn" id="print">▤　Print report</button></div>
-<div class="notice" id="notice"></div>
-<section class="filters"><label>From date<input type="date" id="from"></label><label>To date<input type="date" id="to"></label><label>Order status<select id="status"><option value="">All statuses</option><option value="pending">Pending</option><option value="confirmed">Confirmed</option><option value="assigned">Assigned</option><option value="out_for_delivery">Out for delivery</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option></select></label><label>Payment status<select id="payment"><option value="">All payments</option><option value="paid">Paid</option><option value="partially_paid">Partially paid</option><option value="unpaid">Unpaid</option></select></label><label class="search-wrap">Search order / customer<input class="search" id="search" type="search" placeholder="Search ID, name or mobile..."></label><button class="btn" id="clear">Clear filters</button></section>
-<section class="kpis"><article class="kpi"><div class="kpi-top"><small>Sales value</small><span class="kpi-icon">₹</span></div><strong id="sales">₹0</strong><em>Sum of filtered order totals</em></article><article class="kpi"><div class="kpi-top"><small>Orders</small><span class="kpi-icon">▤</span></div><strong id="count">0</strong><em id="countHint">Matching records</em></article><article class="kpi"><div class="kpi-top"><small>Collected</small><span class="kpi-icon">↙</span></div><strong id="collected">₹0</strong><em>Payments received</em></article><article class="kpi"><div class="kpi-top"><small>Outstanding</small><span class="kpi-icon">◷</span></div><strong id="outstanding">₹0</strong><em>Remaining customer balance</em></article></section>
-<section class="report-panel"><div class="panel-head"><div><strong>Order & collection register</strong><small id="rangeText">All available orders</small></div><span id="recordCount" style="font-size:9px;color:#8995a8">0 records</span></div><div class="table-scroll"><table><thead><tr><th>Order ID</th><th>Order date</th><th>Customer</th><th>Mobile</th><th>Order status</th><th>Payment status</th><th>Total amount</th><th>Received</th><th>Balance</th></tr></thead><tbody id="rows"><tr><td colspan="9" class="empty">Loading report data…</td></tr></tbody></table></div><div class="table-foot"><span id="pageInfo">Showing 0 records</span><div class="pager"><button id="prev" disabled>←</button><span id="pageNum">1 / 1</span><button id="next" disabled>→</button></div></div></section></div></main><div class="toast" id="toast"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>
+<div class="mobile-overlay" id="overlay"></div>
+
+<main class="main" id="main">
+  <header class="top">
+    <div class="top-left">
+      <button type="button" class="menu" id="menu" aria-label="Toggle menu">☰</button>
+      <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <b>Reports</b></div>
+    </div>
+    <div class="top-right">
+      <button type="button" class="btn" id="refresh">↻ Refresh</button>
+      <button type="button" class="btn primary" id="export">↓ Export CSV</button>
+    </div>
+  </header>
+
+  <div class="content">
+    <div class="heading">
+      <div>
+        <div class="eyebrow">Business intelligence</div>
+        <h1>Reports</h1>
+        <p>Order register, sales performance and payment collection summary.</p>
+      </div>
+      <button type="button" class="btn soft" id="print">⎙ Print report</button>
+    </div>
+
+    <div class="notice" id="notice"></div>
+
+    <section class="filters">
+      <label>From date<input type="date" id="from"></label>
+      <label>To date<input type="date" id="to"></label>
+      <label>Order status
+        <select id="status">
+          <option value="">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="assigned">Assigned</option>
+          <option value="out_for_delivery">Out for delivery</option>
+          <option value="delivered">Delivered</option>
+          <option value="cancelled">Cancelled</option>
+        </select>
+      </label>
+      <label>Payment status
+        <select id="payment">
+          <option value="">All payments</option>
+          <option value="paid">Paid</option>
+          <option value="partially_paid">Partially paid</option>
+          <option value="unpaid">Unpaid</option>
+        </select>
+      </label>
+      <label class="search-wrap">Search order / customer<input class="search" id="search" type="search" placeholder="Search ID, name or mobile…"></label>
+      <button type="button" class="btn" id="clear">Clear filters</button>
+    </section>
+
+    <section class="kpis">
+      <article class="kpi"><div class="kpi-top"><small>Sales value</small><span class="kpi-icon">₹</span></div><strong id="sales">₹0.00</strong><em>Sum of filtered order totals</em></article>
+      <article class="kpi kpi-orange"><div class="kpi-top"><small>Orders</small><span class="kpi-icon">▤</span></div><strong id="count">0</strong><em id="countHint">Matching records</em></article>
+      <article class="kpi kpi-green"><div class="kpi-top"><small>Collected</small><span class="kpi-icon">↙</span></div><strong id="collected">₹0.00</strong><em>Payments received</em></article>
+      <article class="kpi kpi-red"><div class="kpi-top"><small>Outstanding</small><span class="kpi-icon">◷</span></div><strong id="outstanding">₹0.00</strong><em>Remaining customer balance</em></article>
+    </section>
+
+    <section class="report-panel">
+      <div class="panel-head">
+        <div>
+          <strong>Order &amp; collection register</strong>
+          <small id="rangeText">All available orders</small>
+        </div>
+        <span class="record-pill" id="recordCount">0 records</span>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Order date</th>
+              <th>Customer</th>
+              <th>Mobile</th>
+              <th>Order status</th>
+              <th>Payment status</th>
+              <th class="num">Total amount</th>
+              <th class="num">Received</th>
+              <th class="num">Balance</th>
+            </tr>
+          </thead>
+          <tbody id="rows">
+            <tr><td colspan="9" class="empty">Loading report data…</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mobile-cards" id="mobileRows">
+        <div class="empty">Loading report data…</div>
+      </div>
+
+      <div class="table-foot">
+        <span id="pageInfo">Showing 0 records</span>
+        <div class="pager">
+          <button type="button" id="prev" disabled>← Prev</button>
+          <span id="pageNum">1 / 1</span>
+          <button type="button" id="next" disabled>Next →</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
 const SUPABASE_URL='https://pldwrbjolcytodqedrqc.supabase.co',SUPABASE_PUBLISHABLE_KEY='sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
-const $=id=>document.getElementById(id);let allRows=[],filtered=[],page=1;const pageSize=25;
+const $=id=>document.getElementById(id);
+let allRows=[],filtered=[],page=1;
+const pageSize=25;
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateOnly=v=>v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—';
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
-function notice(s,error=false){$('notice').textContent=s;$('notice').classList.add('show');if(error){$('notice').style.background='#fff2f3';$('notice').style.color='#b43e4b';$('notice').style.borderColor='#f0c8cd'}}
-async function boot(){const {data:{session}}=await sb.auth.getSession();if(!session){location.replace('index.html');return}const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();if(error||!p||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}const role=String(p.role||'').toLowerCase();if(role==='delivery_boy'||role==='delivery_staff'){location.replace('Delivery.html');return}if(role!=='admin'){await sb.auth.signOut();location.replace('index.html');return}$('userName').textContent=p.full_name||'Administrator';$('avatar').textContent=(p.full_name||'A').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);$('from').value=first.toISOString().slice(0,10);$('to').value=today.toISOString().slice(0,10);await load()}
-async function load(){ $('rows').innerHTML='<tr><td colspan="9" class="empty">Loading report data…</td></tr>';try{const {data,error}=await sb.from('orders').select('order_id,customer_id,order_date,order_status,total_amount,amount_received,payment_status').order('order_date',{ascending:false}).limit(10000);if(error)throw error;const orders=data||[],ids=[...new Set(orders.map(x=>x.customer_id).filter(Boolean))],map={};for(let i=0;i<ids.length;i+=400){const {data:cs,error:ce}=await sb.from('customers').select('customer_id,customer_name,whatsapp_number,contact_number').in('customer_id',ids.slice(i,i+400));if(ce)throw ce;(cs||[]).forEach(c=>map[c.customer_id]=c)}allRows=orders.map(o=>({...o,customer:map[o.customer_id]||{}}));apply();notice('Live report data loaded from Supabase. The register includes up to the latest 10,000 orders.')}catch(e){console.error(e);notice('Unable to load reports: '+(e.message||'Unknown error'),true);$('rows').innerHTML='<tr><td colspan="9" class="empty">Report data could not be loaded. Check your connection and access permissions.</td></tr>'}}
-function apply(){const from=$('from').value,to=$('to').value,status=$('status').value,pay=$('payment').value,q=$('search').value.trim().toLowerCase();filtered=allRows.filter(o=>{const d=String(o.order_date||'').slice(0,10),c=o.customer||{},hay=[o.order_id,c.customer_name,c.whatsapp_number,c.contact_number].join(' ').toLowerCase();return(!from||d>=from)&&(!to||d<=to)&&(!status||String(o.order_status||'').toLowerCase()===status)&&(!pay||String(o.payment_status||'').toLowerCase()===pay)&&(!q||hay.includes(q))});const sales=filtered.reduce((s,o)=>s+Number(o.total_amount||0),0),received=filtered.reduce((s,o)=>s+Number(o.amount_received||0),0),balance=filtered.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);$('sales').textContent=money(sales);$('count').textContent=filtered.length.toLocaleString('en-IN');$('collected').textContent=money(received);$('outstanding').textContent=money(balance);$('countHint').textContent=filtered.length+' matching records';$('rangeText').textContent=(from||'Beginning')+' to '+(to||'Today')+' · filtered register';$('recordCount').textContent=filtered.length.toLocaleString('en-IN')+' records';page=1;render()}
-function render(){const pages=Math.max(1,Math.ceil(filtered.length/pageSize));page=Math.min(page,pages);const start=(page-1)*pageSize,items=filtered.slice(start,start+pageSize);$('rows').innerHTML=items.length?items.map(o=>{const c=o.customer||{},total=Number(o.total_amount||0),received=Number(o.amount_received||0),balance=Math.max(0,total-received),os=String(o.order_status||'—').toLowerCase().replace(/_/g,' '),ps=String(o.payment_status||'—').toLowerCase().replace(/_/g,' ');return '<tr><td class="id">#'+safe(o.order_id)+'</td><td>'+dateOnly(o.order_date)+'</td><td class="customer">'+safe(c.customer_name||'Customer')+'</td><td>'+safe(c.whatsapp_number||c.contact_number||'—')+'</td><td><span class="status '+safe(String(o.order_status||'').toLowerCase())+'">'+safe(os)+'</span></td><td><span class="status '+safe(String(o.payment_status||'').toLowerCase())+'">'+safe(ps)+'</span></td><td class="amount">'+money(total)+'</td><td class="amount">'+money(received)+'</td><td class="amount">'+money(balance)+'</td></tr>'}).join(''):'<tr><td colspan="9" class="empty">No orders match the selected filters.</td></tr>';$('pageInfo').textContent=filtered.length?('Showing '+(start+1)+'–'+Math.min(start+pageSize,filtered.length)+' of '+filtered.length):'Showing 0 records';$('pageNum').textContent=page+' / '+pages;$('prev').disabled=page<=1;$('next').disabled=page>=pages}
-function csv(){const headers=['Order ID','Order date','Customer','Mobile','Order status','Payment status','Total amount','Received','Balance'];const rows=filtered.map(o=>{const c=o.customer||{},t=Number(o.total_amount||0),r=Number(o.amount_received||0);return[o.order_id,o.order_date,c.customer_name,c.whatsapp_number||c.contact_number,o.order_status,o.payment_status,t,r,Math.max(0,t-r)]});const content=[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r
-'),url=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='aquanic-order-report-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url)}
-['from','to','status','payment'].forEach(id=>$(id).addEventListener('change',apply));$('search').addEventListener('input',apply);$('clear').addEventListener('click',()=>{$('status').value='';$('payment').value='';$('search').value='';const d=new Date();$('from').value=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10);$('to').value=d.toISOString().slice(0,10);apply()});$('refresh').addEventListener('click',load);$('export').addEventListener('click',csv);$('print').addEventListener('click',()=>window.print());$('prev').addEventListener('click',()=>{page--;render()});$('next').addEventListener('click',()=>{page++;render()});$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});$('menu').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')});$('overlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')});boot();
-</script><script>
-(()=>{const page=(location.pathname.split('/').pop()||'Dashboard.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
-</script></body></html>
+
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function notice(s,error=false){
+  $('notice').textContent=s;
+  $('notice').classList.add('show');
+  if(error){$('notice').style.background='#fef2f2';$('notice').style.color='#991b1b';$('notice').style.borderColor='#fca5a5'}
+  else{$('notice').style.background='';$('notice').style.color='';$('notice').style.borderColor=''}
+}
+
+async function boot(){
+  const {data:{session}}=await sb.auth.getSession();
+  if(!session){location.replace('index.html');return}
+  const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+  if(error||!p||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}
+  const role=String(p.role||'').toLowerCase();
+  if(role==='delivery_boy'||role==='delivery_staff'){location.replace('Delivery.html');return}
+  if(role!=='admin'){await sb.auth.signOut();location.replace('index.html');return}
+  $('userName').textContent=p.full_name||'Administrator';
+  $('avatar').textContent=(p.full_name||'A').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  const today=new Date(),first=new Date(today.getFullYear(),today.getMonth(),1);
+  $('from').value=first.toISOString().slice(0,10);
+  $('to').value=today.toISOString().slice(0,10);
+  await load();
+}
+
+async function load(){
+  $('rows').innerHTML='<tr><td colspan="9" class="empty">Loading report data…</td></tr>';
+  $('mobileRows').innerHTML='<div class="empty">Loading report data…</div>';
+  try{
+    const {data,error}=await sb.from('orders').select('order_id,customer_id,order_date,order_status,total_amount,amount_received,payment_status').order('order_date',{ascending:false}).limit(10000);
+    if(error)throw error;
+    const orders=data||[],ids=[...new Set(orders.map(x=>x.customer_id).filter(Boolean))],map={};
+    for(let i=0;i<ids.length;i+=400){
+      const {data:cs,error:ce}=await sb.from('customers').select('customer_id,customer_name,whatsapp_number,contact_number').in('customer_id',ids.slice(i,i+400));
+      if(ce)throw ce;
+      (cs||[]).forEach(c=>map[c.customer_id]=c);
+    }
+    allRows=orders.map(o=>({...o,customer:map[o.customer_id]||{}}));
+    apply();
+    notice('Live report data loaded from Supabase. The register includes up to the latest 10,000 orders.');
+  }catch(e){
+    console.error(e);
+    notice('Unable to load reports: '+(e.message||'Unknown error'),true);
+    $('rows').innerHTML='<tr><td colspan="9" class="empty">Report data could not be loaded. Check your connection and access permissions.</td></tr>';
+    $('mobileRows').innerHTML='<div class="empty">Report data could not be loaded.</div>';
+  }
+}
+
+function apply(){
+  const from=$('from').value,to=$('to').value,status=$('status').value,pay=$('payment').value,q=$('search').value.trim().toLowerCase();
+  filtered=allRows.filter(o=>{
+    const d=String(o.order_date||'').slice(0,10),c=o.customer||{},hay=[o.order_id,c.customer_name,c.whatsapp_number,c.contact_number].join(' ').toLowerCase();
+    return(!from||d>=from)&&(!to||d<=to)&&(!status||String(o.order_status||'').toLowerCase()===status)&&(!pay||String(o.payment_status||'').toLowerCase()===pay)&&(!q||hay.includes(q));
+  });
+  const sales=filtered.reduce((s,o)=>s+Number(o.total_amount||0),0);
+  const received=filtered.reduce((s,o)=>s+Number(o.amount_received||0),0);
+  const balance=filtered.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
+  $('sales').textContent=money(sales);
+  $('count').textContent=filtered.length.toLocaleString('en-IN');
+  $('collected').textContent=money(received);
+  $('outstanding').textContent=money(balance);
+  $('countHint').textContent=filtered.length+' matching records';
+  $('rangeText').textContent=(from||'Beginning')+' to '+(to||'Today')+' · filtered register';
+  $('recordCount').textContent=filtered.length.toLocaleString('en-IN')+' records';
+  page=1;
+  render();
+}
+
+function render(){
+  const pages=Math.max(1,Math.ceil(filtered.length/pageSize));
+  page=Math.min(page,pages);
+  const start=(page-1)*pageSize,items=filtered.slice(start,start+pageSize);
+
+  $('rows').innerHTML=items.length?items.map(o=>{
+    const c=o.customer||{},total=Number(o.total_amount||0),received=Number(o.amount_received||0),balance=Math.max(0,total-received);
+    const os=String(o.order_status||'—').toLowerCase().replace(/_/g,' '),ps=String(o.payment_status||'—').toLowerCase().replace(/_/g,' ');
+    return '<tr>'+
+      '<td class="id">#'+safe(o.order_id)+'</td>'+
+      '<td>'+dateOnly(o.order_date)+'</td>'+
+      '<td class="customer">'+safe(c.customer_name||'Customer')+'</td>'+
+      '<td>'+safe(c.whatsapp_number||c.contact_number||'—')+'</td>'+
+      '<td><span class="status '+safe(String(o.order_status||'').toLowerCase())+'">'+safe(os)+'</span></td>'+
+      '<td><span class="status '+safe(String(o.payment_status||'').toLowerCase())+'">'+safe(ps)+'</span></td>'+
+      '<td class="num amount">'+money(total)+'</td>'+
+      '<td class="num amount green">'+money(received)+'</td>'+
+      '<td class="num amount '+(balance>0?'red':'green')+'">'+money(balance)+'</td>'+
+    '</tr>';
+  }).join(''):'<tr><td colspan="9" class="empty">No orders match the selected filters.</td></tr>';
+
+  $('mobileRows').innerHTML=items.length?items.map(o=>{
+    const c=o.customer||{},total=Number(o.total_amount||0),received=Number(o.amount_received||0),balance=Math.max(0,total-received);
+    const os=String(o.order_status||'—').toLowerCase().replace(/_/g,' '),ps=String(o.payment_status||'—').toLowerCase().replace(/_/g,' ');
+    return '<article class="r-card">'+
+      '<div class="r-card-top">'+
+        '<div><div class="customer">#'+safe(o.order_id)+' · '+safe(c.customer_name||'Customer')+'</div><div style="font-size:13px;color:#334155;font-weight:600;margin-top:2px">'+dateOnly(o.order_date)+' · '+safe(c.whatsapp_number||c.contact_number||'No mobile')+'</div></div>'+
+        '<span class="status '+safe(String(o.order_status||'').toLowerCase())+'">'+safe(os)+'</span>'+
+      '</div>'+
+      '<div class="r-card-grid">'+
+        '<div><small>Total</small><strong>'+money(total)+'</strong></div>'+
+        '<div><small>Received</small><strong style="color:var(--green)">'+money(received)+'</strong></div>'+
+        '<div><small>Balance</small><strong style="color:'+(balance>0?'var(--red)':'var(--green)')+'">'+money(balance)+'</strong></div>'+
+      '</div>'+
+      '<div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12.5px;font-weight:700;color:#334155">Payment status</span><span class="status '+safe(String(o.payment_status||'').toLowerCase())+'">'+safe(ps)+'</span></div>'+
+    '</article>';
+  }).join(''):'<div class="empty">No orders match the selected filters.</div>';
+
+  $('pageInfo').textContent=filtered.length?('Showing '+(start+1)+'–'+Math.min(start+pageSize,filtered.length)+' of '+filtered.length):'Showing 0 records';
+  $('pageNum').textContent=page+' / '+pages;
+  $('prev').disabled=page<=1;
+  $('next').disabled=page>=pages;
+}
+
+function csv(){
+  const headers=['Order ID','Order date','Customer','Mobile','Order status','Payment status','Total amount','Received','Balance'];
+  const rows=filtered.map(o=>{
+    const c=o.customer||{},t=Number(o.total_amount||0),r=Number(o.amount_received||0);
+    return[o.order_id,o.order_date,c.customer_name,c.whatsapp_number||c.contact_number,o.order_status,o.payment_status,t,r,Math.max(0,t-r)];
+  });
+  const content=[headers,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const url=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');
+  a.href=url;a.download='aquanic-order-report-'+new Date().toISOString().slice(0,10)+'.csv';a.click();URL.revokeObjectURL(url);
+}
+
+['from','to','status','payment'].forEach(id=>$(id).addEventListener('change',apply));
+$('search').addEventListener('input',apply);
+$('clear').addEventListener('click',()=>{
+  $('status').value='';$('payment').value='';$('search').value='';
+  const d=new Date();
+  $('from').value=new Date(d.getFullYear(),d.getMonth(),1).toISOString().slice(0,10);
+  $('to').value=d.toISOString().slice(0,10);
+  apply();
+});
+$('refresh').addEventListener('click',load);
+$('export').addEventListener('click',csv);
+$('print').addEventListener('click',()=>window.print());
+$('prev').addEventListener('click',()=>{page--;render()});
+$('next').addEventListener('click',()=>{page++;render()});
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
+$('helpBtn').addEventListener('click',()=>toast('Filter by date, order status, or payment status, then export CSV or print.'));
+
+const sidebar=$('sidebar'),main=$('main'),overlay=$('overlay');
+$('menu').addEventListener('click',()=>{
+  if(window.innerWidth<=860){sidebar.classList.toggle('open');overlay.classList.toggle('show')}
+  else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}
+});
+overlay.addEventListener('click',()=>{sidebar.classList.remove('open');overlay.classList.remove('show')});
+window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('open');overlay.classList.remove('show')}});
+
+boot();
+</script>
+<script>
+(()=>{const page=(location.pathname.split('/').pop()||'Reports.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+</script>
+</body>
+</html>
