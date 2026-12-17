@@ -836,7 +836,7 @@ async function openAquanicPrintBill(info){
 async function placeOrder(){
   if(busy)return;
   if(!cart.length){toast('Add at least one product.');return}
-  const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=Number($('floor').value||0),lift=$('lift').value==='true',discount=Number($('discount').value||0),deliveryCharge=Math.max(0,Number($('deliveryCharge').value||0)),deposit=jarDepositAmount(),empty20=emptyJarCount('20L'),empty5=emptyJarCount('5L');
+  const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=Number($('floor').value||0),lift=$('lift').value==='true',discount=Number($('discount').value||0),deliveryCharge=Math.max(0,Number($('deliveryCharge').value||0)),deposit=jarDepositAmount(),empty20=emptyJarCount();
   if(name.length<2){toast('Enter customer name.');$('customerName').focus();return}
   if(mobile.length!==10){toast('Enter a valid 10-digit mobile number.');$('mobile').focus();return}
   if(address.length<5){toast('Enter a complete delivery address.');$('address').focus();return}
@@ -860,14 +860,14 @@ async function placeOrder(){
     const finalSubtotal=cart.reduce((sum,x)=>sum+x.unit_price*x.quantity,0);
     const returnCredit=empty20*jarReturnCreditRate;
     const finalTotal=Math.max(0,finalSubtotal+deliveryCharge-discount-returnCredit);
-    const emptyRemaining={'20L':empty20,'5L':empty5};
+    const emptyRemaining={'20L':empty20,'5L':0};
     for(const item of cart){
       const emptyForItem=Math.max(0,Number(emptyRemaining[item.jar_type]||0));
       const {error:itemError}=await db.from('order_items').update({unit_price:item.unit_price,line_total:item.unit_price*item.quantity,filled_jars_delivered:item.quantity,empty_jars_received:emptyForItem}).eq('order_id',orderId).eq('product_id',item.product_id);
       if(itemError)throw itemError;
       emptyRemaining[item.jar_type]=0;
     }
-    const {error:payError}=await db.from('orders').update({subtotal:finalSubtotal,delivery_charge:deliveryCharge,jar_deposit_amount:0,jar_deposit_quantity:0,empty_jars_received:empty20+empty5,discount:discount+returnCredit,total_amount:finalTotal,amount_received:0,payment_status:'pending',payment_mode:null,payment_received_by:null,payment_received_at:null}).eq('order_id',orderId);
+    const {error:payError}=await db.from('orders').update({subtotal:finalSubtotal,delivery_charge:deliveryCharge,jar_deposit_amount:0,jar_deposit_quantity:0,empty_jars_received:empty20,discount:discount+returnCredit,total_amount:finalTotal,amount_received:0,payment_status:'pending',payment_mode:null,payment_received_by:null,payment_received_at:null}).eq('order_id',orderId);
     if(payError)throw payError;
     if(deposit>0){
       const {error:depositError}=await db.from('customer_account_entries').insert({
