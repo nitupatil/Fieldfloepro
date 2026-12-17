@@ -834,10 +834,10 @@ async function chooseCustomer(id){
   const {data,error}=await db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default').eq('customer_id',id).order('is_default',{ascending:false}).order('address_id',{ascending:true});
   if(run!==customerSelectRun)return;
   if(error){toast(error.message);return}
-  const {data:jarRows,error:jarError}=await db.from('jar_location_balances').select('jar_type,jar_condition,balance').eq('location_type','customer').eq('location_id',String(id)).in('jar_type',['20L','5L']).in('jar_condition',['empty','filled']);
+  const {data:jarRows,error:jarError}=await db.rpc('get_customer_jar_balances',{p_customer_id:Number(id)});
   if(run!==customerSelectRun)return;
   if(jarError){jarBalanceLoaded=false;$('jarOwnership').textContent='Unable to verify customer jars: '+jarError.message;toast('Could not verify customer jar balance.');return}
-  (jarRows||[]).forEach(row=>{customerJarBalances[row.jar_type]=(customerJarBalances[row.jar_type]||0)+Number(row.balance||0)});
+  customerJarBalances={'20L':Math.max(0,Number(jarRows?.['20L']||0)),'5L':Math.max(0,Number(jarRows?.['5L']||0))};
   jarBalanceLoaded=true;refreshJarCharges();
   const addresses=data||[];
   $('savedAddress').innerHTML='<option value="">Enter a new address</option>'+addresses.map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+a.floor_number+'" data-lift="'+a.lift_available+'">'+(a.is_default?'★ ':'')+esc(a.address_label||a.full_address)+(a.is_default?' (Default)':'')+'</option>').join('');
