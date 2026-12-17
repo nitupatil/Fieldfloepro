@@ -32,15 +32,15 @@
   --shadow-btn-blue:0 10px 22px -6px rgba(46,98,247,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
 }
 *{box-sizing:border-box}
+html,body{max-width:100vw;overflow-x:hidden}
 body{
   margin:0;
   background:radial-gradient(circle at 0% 0%, #e7eefc 0%, var(--bg) 42%, #eef2f9 100%);
   font-family:'DM Sans',sans-serif;
   color:var(--ink);
   min-height:100vh;
-  overflow-x:hidden;
 }
-button,input,select,textarea{font:inherit}
+button,input,select,textarea{font:inherit;max-width:100%}
 button{cursor:pointer}
 
 /* ===== DESKTOP SOFTWARE SIDEBAR ===== */
@@ -150,7 +150,7 @@ button{cursor:pointer}
 .search,.filter{
   height:48px;border:1px solid #dfe6f2;border-radius:16px;background:#fff;
   padding:0 16px;font-size:16px;font-weight:600;color:var(--ink);
-  box-shadow:0 6px 18px rgba(16,25,45,0.04);outline:none;transition:.2s;
+  box-shadow:0 6px 18px rgba(16,25,45,0.04);outline:none;transition:.2s;width:100%;
 }
 .search:focus,.filter:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(46,98,247,0.14)}
 .main-search .search{width:100%;height:54px;font-size:16px;border-radius:18px;padding:0 20px}
@@ -277,7 +277,7 @@ button{cursor:pointer}
 .pos-layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(350px,.85fr);gap:18px;align-items:start}
 .pos-catalog,.pos-cart,.simple-panel{
   background:#fff;border:1px solid var(--line);border-radius:var(--radius);
-  padding:22px;box-shadow:var(--shadow-3d);min-width:0;
+  padding:22px;box-shadow:var(--shadow-3d);min-width:0;max-width:100%;overflow:hidden;
 }
 .pos-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
 .pos-heading h2,.pos-cart h2,.simple-panel h2{font:800 22px Manrope;margin:4px 0}
@@ -299,10 +299,10 @@ button{cursor:pointer}
 .pos-cart-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}
 .cart-count{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;font-weight:800;border-radius:999px;padding:6px 13px;font-size:12px}
 .pos-customer{display:grid;grid-template-columns:1fr 1fr;gap:11px;padding:14px 0}
-.pos-customer label,.refill-form label{font-size:12px;font-weight:700;color:#52627c}
+.pos-customer label,.refill-form label{font-size:12px;font-weight:700;color:#52627c;display:block;min-width:0}
 .pos-customer input,.pos-customer select,.refill-form input,.refill-form select{
-  width:100%;height:46px;border:1px solid #dfe6f2;border-radius:12px;padding:0 12px;
-  margin-top:5px;font-size:16px;background:#f9fbff;color:var(--ink);
+  width:100%;max-width:100%;height:46px;border:1px solid #dfe6f2;border-radius:12px;padding:0 12px;
+  margin-top:5px;font-size:16px;background:#f9fbff;color:var(--ink);display:block;
 }
 .pos-customer .wide,.refill-form .wide{grid-column:1/-1}
 .pos-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;grid-column:1/-1}
@@ -327,7 +327,18 @@ button{cursor:pointer}
 .pos-submit:disabled{opacity:.55;transform:none}
 .order-error{color:var(--red);font-size:12px;font-weight:700;margin-top:9px}
 
-.refill-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px}
+/* ===== REFILL FORM (STRICTLY INSIDE SCREEN) ===== */
+#refillView .simple-panel{padding:20px;overflow:hidden;max-width:720px}
+.refill-form{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:15px;width:100%}
+.refill-form select{
+  width:100%;
+  max-width:100%;
+  min-width:0;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  overflow:hidden;
+  padding-right:28px;
+}
 .refill-total{display:flex;justify-content:space-between;align-items:center;padding:18px 0;font-size:15px;font-weight:700}
 .refill-total strong{font:800 28px Manrope;color:var(--orange-dark)}
 
@@ -348,23 +359,83 @@ button{cursor:pointer}
 .finance-empty{padding:24px;text-align:center;color:var(--muted);background:#f8faff;border:1px dashed #d5dfef;border-radius:16px;font-size:13px;font-weight:600}
 .empty{grid-column:1/-1;text-align:center;padding:42px;color:var(--muted);background:#fff;border-radius:20px;border:1px dashed #d5dfef;font-weight:600}
 
-/* Balance view */
-#balanceView .simple-panel{overflow:visible}
+/* ===== CHECK BALANCE VIEW ===== */
+#balanceView .simple-panel{overflow:visible;padding:18px}
 .balance-result{
-  display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;
-  padding:16px 18px;border:1px solid var(--line);border-radius:16px;margin-top:10px;
+  display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;
+  padding:15px 16px;border:1px solid var(--line);border-radius:16px;margin-top:10px;
   background:#fff;width:100%;text-align:left;box-shadow:0 6px 18px rgba(16,25,45,0.04);transition:.2s;
   min-width:0;
 }
-.balance-result>span:first-child{flex:1 1 220px;min-width:0}
+.balance-result>span:first-child{flex:1 1 200px;min-width:0}
 .balance-result:hover{transform:translateY(-2px);border-color:#c7d6fe}
 .balance-result strong{display:block;font:800 16px Manrope;color:var(--ink);overflow-wrap:anywhere}
 .balance-result small{display:block;color:var(--muted);margin-top:4px;white-space:normal;overflow-wrap:anywhere;line-height:1.4}
 .balance-pill{font:800 18px Manrope;white-space:nowrap;text-align:right;flex-shrink:0}
-.balance-pill small{display:block;font-size:11px;text-transform:uppercase}
+.balance-pill small{display:block;font-size:10px;text-transform:uppercase;margin-top:2px}
 .balance-pill.receivable{color:var(--orange-dark)}
 .balance-pill.payable{color:var(--green)}
 .balance-pill.settled{color:#64748b}
+
+/* ===== CHECK BALANCE PROPER POPUP MODAL ===== */
+#balanceCustomerDetail{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:220;
+  background:rgba(16,25,45,0.62);
+  backdrop-filter:blur(6px);
+  align-items:center;
+  justify-content:center;
+  padding:16px;
+  overflow-y:auto;
+}
+#balanceCustomerDetail.open{display:flex}
+#balanceCustomerDetail>.balance-account-dialog{
+  width:min(100%,540px);
+  max-height:88dvh;
+  overflow-y:auto;
+  overflow-x:hidden;
+  background:#fff;
+  border-radius:24px;
+  box-shadow:0 32px 90px rgba(16,25,45,0.45);
+  padding:22px;
+  margin:auto;
+  animation:cardPop .28s cubic-bezier(.22,1,.36,1) both;
+}
+#balanceCustomerDetail h2,#balanceCustomerDetail h3,#balanceCustomerDetail p{overflow-wrap:anywhere;word-break:break-word;margin:4px 0}
+.balance-account-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.balance-account-close{
+  border:0;border-radius:12px;background:#eef2f8;color:#334155;
+  width:38px;height:38px;font-size:18px;flex-shrink:0;display:grid;place-items:center;
+}
+.balance-detail-head{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;
+  background:#f8faff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:14px 0;
+}
+.balance-adjust-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.balance-adjust-actions button{
+  width:100%;border:0;border-radius:14px;padding:13px 12px;font-size:13px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+}
+.balance-adjust-actions .receive{background:#e7f9f2;color:#059669}
+.balance-adjust-actions .give{background:#fee2e2;color:var(--red)}
+.balance-adjust-form{display:none;background:#f8faff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.balance-adjust-form.open{display:block}
+.balance-adjust-form label{display:block;font-size:12px;font-weight:700;color:#52627c;margin:10px 0}
+.balance-adjust-form input,.balance-adjust-form select{display:block;width:100%;height:44px;border:1px solid #dfe6f2;border-radius:10px;padding:0 12px;margin-top:5px;background:#fff;font-size:16px}
+.balance-adjust-form .form-actions{display:flex;gap:8px;margin-top:14px}
+.balance-adjust-form button{flex:1;border:0;border-radius:10px;padding:12px 14px;font-size:13px;font-weight:800}
+.balance-adjust-form .save{background:var(--blue);color:#fff}
+.balance-adjust-form .cancel{background:#e2e8f0;color:#334155}
+.balance-order{
+  display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;
+  padding:13px 14px;border:1px solid var(--line);border-radius:14px;margin-top:9px;background:#fff;
+}
+.balance-order>div{min-width:0;overflow-wrap:anywhere}
+.balance-order b{display:block;font-size:14px}
+.balance-order small{display:block;color:var(--muted);margin:3px 0;font-size:11px}
+.balance-collect-btn{border:0;border-radius:12px;background:var(--orange);color:#fff;padding:11px 15px;font-size:12px;font-weight:800;white-space:nowrap}
 
 /* Modals & Overlays */
 .overlay{display:none;position:fixed;inset:0;background:rgba(16,25,45,0.48);backdrop-filter:blur(5px);z-index:135}
@@ -372,20 +443,20 @@ button{cursor:pointer}
 .notice{display:none;margin-bottom:14px;padding:13px 16px;background:#fff4e7;border:1px solid #f3dfbd;color:#8c672b;border-radius:14px;font-size:13px;font-weight:600}
 .notice.show{display:block}
 .toast{
-  display:none;position:fixed;right:20px;bottom:20px;z-index:220;
+  display:none;position:fixed;right:20px;bottom:20px;z-index:260;
   background:var(--navy);color:#fff;border-radius:14px;padding:14px 18px;
   font-size:13px;font-weight:700;box-shadow:0 18px 36px rgba(16,25,45,0.35);
 }
 .toast.show{display:block;animation:cardPop .25s ease both}
 
 .order-modal,.pos-new-customer-modal{
-  display:none;position:fixed;inset:0;z-index:190;background:rgba(16,25,45,0.52);
-  backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:14px;
+  display:none;position:fixed;inset:0;z-index:240;background:rgba(16,25,45,0.58);
+  backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:14px;overflow-y:auto;
 }
 .order-modal.open,.pos-new-customer-modal.open{display:flex}
 .order-dialog,.pos-new-customer-dialog{
-  width:min(740px,100%);max-height:92vh;overflow:auto;background:#fff;
-  border-radius:24px;box-shadow:0 28px 80px rgba(16,25,45,0.35);
+  width:min(740px,100%);max-height:90dvh;overflow-y:auto;overflow-x:hidden;background:#fff;
+  border-radius:24px;box-shadow:0 28px 80px rgba(16,25,45,0.4);margin:auto;
 }
 .order-dialog-head,.order-modal-head{
   position:sticky;top:0;background:#fff;padding:18px 22px;border-bottom:1px solid var(--line);
@@ -400,7 +471,7 @@ button{cursor:pointer}
 }
 .pos-new-customer-form .field textarea{height:72px;padding:10px}
 .pos-new-customer-form .field.wide{grid-column:1/-1}
-.order-dialog-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.order-dialog-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .order-dialog-foot strong{font:800 20px Manrope;color:var(--blue)}
 .order-dialog-foot button{
   height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--orange),#ff8542);
@@ -427,29 +498,6 @@ button{cursor:pointer}
 .pos-new-customer-form .mapcoords{font-size:10px;color:var(--muted);margin-top:5px}
 .pos-new-customer-form .formfoot{display:flex;justify-content:flex-end;gap:10px;padding-top:15px}
 
-#balanceCustomerDetail{display:none;position:fixed;inset:0;z-index:200;background:rgba(16,25,45,0.55);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:14px;overflow-y:auto}
-#balanceCustomerDetail.open{display:flex}
-#balanceCustomerDetail>.balance-account-dialog{width:min(100%,580px);max-height:90dvh;overflow-y:auto;overflow-x:hidden;background:#fff;border-radius:22px;box-shadow:0 26px 80px rgba(16,25,45,0.35);padding:20px;margin:auto}
-#balanceCustomerDetail h2,#balanceCustomerDetail h3,#balanceCustomerDetail p{overflow-wrap:anywhere;word-break:break-word}
-#balanceCollectModal{z-index:210}
-#balanceCollectModal .order-dialog{max-height:90dvh;overflow-y:auto;overflow-x:hidden;margin:auto}
-.balance-account-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.balance-account-close{border:0;border-radius:12px;background:#eef2f8;color:#475569;width:36px;height:36px;font-size:18px}
-.balance-detail-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:12px 0}
-.balance-adjust-actions{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-.balance-adjust-actions button{flex:1;min-width:130px;border:0;border-radius:14px;padding:13px 16px;font-size:13px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-.balance-adjust-actions .receive{background:#e7f9f2;color:#059669}
-.balance-adjust-actions .give{background:#fee2e2;color:var(--red)}
-.balance-adjust-form{display:none;background:#f8faff;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
-.balance-adjust-form.open{display:block}
-.balance-adjust-form label{display:block;font-size:12px;font-weight:700;color:#52627c;margin:10px 0}
-.balance-adjust-form input,.balance-adjust-form select{display:block;width:100%;height:44px;border:1px solid #dfe6f2;border-radius:10px;padding:0 12px;margin-top:5px;background:#fff;font-size:16px}
-.balance-adjust-form .form-actions{display:flex;gap:8px;margin-top:14px}
-.balance-adjust-form button{border:0;border-radius:10px;padding:11px 16px;font-size:13px;font-weight:800}
-.balance-adjust-form .save{background:var(--blue);color:#fff}
-.balance-adjust-form .cancel{background:#e2e8f0;color:#334155}
-.balance-order{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:13px 0;border-bottom:1px solid #edf0f5}
-.balance-collect-btn{border:0;border-radius:12px;background:var(--orange);color:#fff;padding:11px 15px;font-size:12px;font-weight:800}
 .finance-item{background:#fff;border-radius:22px;padding:22px}
 .finance-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
 .finance-head h2{font:800 22px Manrope;margin:3px 0}
@@ -477,17 +525,15 @@ button{cursor:pointer}
   .admin-delivery-summary{grid-template-columns:repeat(2,minmax(0,1fr))}
   .pos-products{grid-template-columns:repeat(2,minmax(0,1fr))}
   .refill-form,.order-fields,.pos-new-customer-form .grid,.pos-customer{grid-template-columns:1fr}
+  #refillView .simple-panel{padding:16px}
   .pos-new-customer-form .mapsearch{grid-template-columns:1fr 1fr}
   .pos-new-customer-form .mapQuery{grid-column:1/-1}
   .balance-order{grid-template-columns:1fr;gap:10px}
-  .balance-order>div{min-width:0;overflow-wrap:anywhere}
   .balance-collect-btn{width:100%}
   .balance-result{padding:14px}
   .balance-pill{font-size:16px}
   #balanceCustomerDetail{padding:10px}
-  #balanceCustomerDetail>.balance-account-dialog{padding:16px;border-radius:18px;max-height:92dvh}
-  .balance-adjust-actions{display:grid;grid-template-columns:1fr 1fr}
-  .balance-adjust-actions button{min-width:0;width:100%}
+  #balanceCustomerDetail>.balance-account-dialog{padding:16px;border-radius:18px;max-height:90dvh}
   .admin-order-finance{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
@@ -498,11 +544,11 @@ button{cursor:pointer}
   <div class="workspace">AQUANIC · LIVE DELIVERY</div>
   <div class="nav-label">WORKSPACE</div>
   <nav class="nav" id="workspaceNav">
-    <button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button>
-    <button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button>
-    <button type="button" class="nav-link" data-menu-view="refillView" id="menuRefill">♻　Refill jars</button>
-    <button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button>
-    <button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>
+    <button type="button" class="nav-link active" data-menu-view="ordersView">🚚 My orders</button>
+    <button type="button" class="nav-link" data-menu-view="posView">＋ Create order</button>
+    <button type="button" class="nav-link" data-menu-view="refillView" id="menuRefill">♻ Refill jars</button>
+    <button type="button" class="nav-link" data-menu-view="profileView">◉ My profile</button>
+    <button type="button" class="nav-link" data-menu-view="balanceView">₹ Check balance</button>
   </nav>
   <div class="bottom">
     <div class="avatar" id="avatar">D</div>
@@ -592,11 +638,27 @@ button{cursor:pointer}
         <h2>Complete jar refill</h2>
         <p class="muted">Record refilled jars and whether you paid the supplier or admin paid.</p>
         <div class="refill-form">
-          <label>Jar type<select id="refillJarType"><option value="20L">20L jar</option><option value="5L">5L bottle</option></select></label>
+          <label>Jar type
+            <select id="refillJarType">
+              <option value="20L">20L jar</option>
+              <option value="5L">5L bottle</option>
+            </select>
+          </label>
           <label>Quantity<input id="refillQuantity" type="number" min="1" step="1" placeholder="Number of jars"></label>
           <label>Rate per jar (₹)<input id="refillRate" type="number" min="0" step=".01" placeholder="Rate per jar"></label>
-          <label>Paid by<select id="refillPaidBy"><option value="staff">I paid</option><option value="admin">Admin paid</option></select></label>
-          <label>Payment mode<select id="refillPaymentMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label>
+          <label>Paid by
+            <select id="refillPaidBy">
+              <option value="staff">I paid</option>
+              <option value="admin">Admin paid</option>
+            </select>
+          </label>
+          <label class="wide">Payment mode
+            <select id="refillPaymentMode">
+              <option value="cash">Cash</option>
+              <option value="upi">UPI</option>
+              <option value="bank">Bank transfer</option>
+            </select>
+          </label>
           <label class="wide">Supplier / notes<input id="refillRemarks" placeholder="Optional"></label>
         </div>
         <div class="refill-total">Total refill cost <strong id="refillTotal">₹0</strong></div>
@@ -618,7 +680,7 @@ button{cursor:pointer}
     <section class="delivery-view" id="balanceView">
       <div class="eyebrow">CUSTOMER ACCOUNTS</div>
       <h2 style="font:800 28px Manrope;margin:4px 0 6px">Check customer balance</h2>
-      <p class="muted" style="margin-bottom:14px">Search customers by name, mobile number or delivery address. Review receivable / payable before collecting.</p>
+      <p class="muted" style="margin-bottom:14px">Search customers by name, mobile number or delivery address. Tap a customer to open their account popup.</p>
       <div class="simple-panel">
         <div style="display:flex;gap:9px;flex-wrap:wrap">
           <input id="balanceSearch" class="search" style="flex:1;min-width:190px;font-size:16px" placeholder="Type name, mobile number or address to filter customers">
@@ -626,10 +688,12 @@ button{cursor:pointer}
         <div class="muted" style="margin-top:8px">All customers are shown below. Suggestions update automatically as you type.</div>
         <div id="balanceSearchResults" style="margin-top:13px"><div class="finance-empty">Loading customers…</div></div>
       </div>
-      <div id="balanceCustomerDetail"></div>
     </section>
   </section>
 </main>
+
+<!-- CHECK BALANCE PROPER POPUP MODAL (Moved outside main flow for clean full-screen overlay) -->
+<div id="balanceCustomerDetail" role="dialog" aria-modal="true"></div>
 
 <!-- ORDER ACTION MODAL -->
 <div id="orderActionModal" class="overlay" style="display:none;align-items:center;justify-content:center;padding:16px;z-index:180">
@@ -703,7 +767,7 @@ button{cursor:pointer}
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
 const $=id=>document.getElementById(id);
 let orders=[],currentLocation=null;
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const dateText=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3200)}
@@ -729,7 +793,6 @@ function showDeliveryView(id){
   if(id==='balanceView')searchBalanceCustomers();
 }
 
-// Always bind menu open/close and nav delegation immediately
 $('menuBtn').addEventListener('click',e=>{e.stopPropagation();toggleMenu()});
 $('overlay').addEventListener('click',closeMenu);
 $('workspaceNav').addEventListener('click',e=>{
@@ -758,6 +821,23 @@ function stepperHTML(status){
     }).join('')+'</div>';
 }
 
+function requestUserLocation(){
+  if(!navigator.geolocation){
+    toast('Location not supported. Showing newest orders first.');
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    pos=>{
+      currentLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};
+      render();
+    },
+    ()=>{
+      toast('Enable location permission to sort nearby deliveries first.');
+    },
+    {enableHighAccuracy:true,timeout:12000,maximumAge:30000}
+  );
+}
+
 async function boot(){
   const {data:{session}}=await db.auth.getSession();
   if(!session){location.replace('index.html');return}
@@ -767,9 +847,9 @@ async function boot(){
   window.__fieldflowRole=p.role;
   window.__fieldflowUid=session.user.id;
   if(p.role==='delivery_boy'){
-    $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
+    $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚 My orders</button><button type="button" class="nav-link" data-menu-view="posView">＋ Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻ Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉ My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹ Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html">🚚　Delivery</a>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard.html">▦ Overview</a><a class="nav-link" href="Orders.html">▤ Orders</a><a class="nav-link" href="POS.html">▦ Point of sale</a><a class="nav-link" href="Customers.html">♙ Customers</a><a class="nav-link" href="Inventory.html">▣ Inventory & jars</a><a class="nav-link" href="Accounts.html">▤ Accounts</a><a class="nav-link active" href="Delivery.html">🚚 Delivery</a>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -783,13 +863,7 @@ async function boot(){
   const name=p.full_name||session.user.email||'Delivery staff';
   $('userName').textContent=name;
   $('avatar').textContent=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
-  if(navigator.geolocation){
-    navigator.geolocation.getCurrentPosition(
-      pos=>{currentLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};render()},
-      ()=>{toast('Location unavailable. Showing newest orders first.')},
-      {enableHighAccuracy:true,timeout:10000,maximumAge:60000}
-    );
-  }
+  requestUserLocation();
   await loadOrders(session.user.id);
 }
 
@@ -827,9 +901,11 @@ async function loadOrders(uid){
 
 function distanceKm(a){
   if(!currentLocation||a?.latitude==null||a?.longitude==null)return null;
+  const lat=Number(a.latitude),lng=Number(a.longitude);
+  if(!Number.isFinite(lat)||!Number.isFinite(lng))return null;
   const rad=x=>x*Math.PI/180;
-  const dLat=rad(a.latitude-currentLocation.lat),dLon=rad(a.longitude-currentLocation.lng);
-  const v=Math.sin(dLat/2)**2+Math.cos(rad(currentLocation.lat))*Math.cos(rad(a.latitude))*Math.sin(dLon/2)**2;
+  const dLat=rad(lat-currentLocation.lat),dLon=rad(lng-currentLocation.lng);
+  const v=Math.sin(dLat/2)**2+Math.cos(rad(currentLocation.lat))*Math.cos(rad(lat))*Math.sin(dLon/2)**2;
   return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v));
 }
 function mapUrl(o){
@@ -856,8 +932,11 @@ function render(){
     const stats=[['Total orders',orders.length],['Pending',orders.filter(o=>['pending','confirmed','assigned'].includes(o.order_status)).length],['In process',orders.filter(o=>['out_for_delivery','in_progress'].includes(o.order_status)).length],['Completed',orders.filter(o=>o.order_status==='delivered').length]];
     $('adminDeliverySummary').innerHTML=stats.map(x=>'<div class="admin-delivery-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
   }
-  if(currentLocation)filtered.sort((a,b)=>(distanceKm(a.address)??Infinity)-(distanceKm(b.address)??Infinity));
-  $('resultCount').textContent=filtered.length+' orders';
+  // Automatically sort nearby deliverable locations first when GPS location is available
+  if(currentLocation){
+    filtered.sort((a,b)=>(distanceKm(a.address)??Infinity)-(distanceKm(b.address)??Infinity));
+  }
+  $('resultCount').textContent=filtered.length+' orders'+(currentLocation?' · Sorted nearby first':'');
   $('mobileOrders').innerHTML=filtered.length?filtered.map(o=>{
     const c=o.customer,a=o.address;
     const items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join(' · ')||'—';
@@ -955,7 +1034,7 @@ async function updatePosCharges(){
 
 let posCustomerSearchTimer=null,posCustomerSearchSeq=0,posCustomerMatches=[],addrCount=0;
 function hidePosCustomerSuggestions(){$('posCustomerSuggestions').classList.remove('open');$('posCustomerSuggestions').innerHTML=''}
-function addAddress(a={}){const id=++addrCount,d=document.createElement('div');d.className='address-card';d.dataset.addressId=a.address_id||'';d.innerHTML='<div class="address-top"><span>Address '+id+'</span><button type="button" class="btn removeAddress" title="Remove">×</button></div><div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div><div class="maprow"><div class="field"><label>Map link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Map link will be filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div><input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'"><div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div><div class="mapbox"><div class="mapsearch"><input class="field mapQuery" placeholder="Search area, street or landmark"><button type="button" class="btn mapSearchBtn">Search</button><button type="button" class="btn useCurrentLocation">◎ Current location</button></div><div class="mapresults"></div><div class="leafletmap"></div><div class="mapcoords">Type to see place suggestions, choose one, or click the map to pin the exact delivery location. © OpenStreetMap contributors</div></div>';d.querySelector('.removeAddress').onclick=()=>{if($('posAddresses').children.length===1){toast('At least one address is required.');return}if(d._map)d._map.remove();d.remove()};const box=d.querySelector('.mapbox'),results=d.querySelector('.mapresults'),mapEl=d.querySelector('.leafletmap');let map=null,marker=null;function setPlace(lat,lon,label){d.querySelector('[data-k=latitude]').value=lat;d.querySelector('[data-k=longitude]').value=lon;d.querySelector('[data-k=full_address]').value=label;const url='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;d.querySelector('[data-k=google_location_link]').value=url;if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon],{draggable:true}).addTo(map);marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)});map.setView([lat,lon],17);d.querySelector('.mapcoords').textContent='Selected: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+' · © OpenStreetMap contributors'}async function reverse(lat,lon){try{const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Address lookup unavailable');const x=await r.json();setPlace(lat,lon,x.display_name||('Pinned location '+lat+', '+lon))}catch(e){setPlace(lat,lon,'Pinned location '+lat+', '+lon)}}d.querySelector('.mapToggle').onclick=()=>{box.classList.toggle('open');if(box.classList.contains('open')){if(!map){map=L.map(mapEl).setView([a.latitude||18.5204,a.longitude||73.8567],a.latitude?16:12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);map.on('click',e=>{setPlace(e.latlng.lat,e.latlng.lng,'Pinned location '+e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6));reverse(e.latlng.lat,e.latlng.lng)});if(a.latitude&&a.longitude){marker=L.marker([a.latitude,a.longitude],{draggable:true}).addTo(map);marker.on('dragend',()=>{const p=marker.getLatLng();reverse(p.lat,p.lng)})}}setTimeout(()=>map.invalidateSize(),100)}};let suggestTimer=null,lastSuggestAt=0,suggestCache=new Map(),suggestHits=[];async function findPlaces(showErrors=false){const q=d.querySelector('.mapQuery').value.trim();if(q.length<3){results.innerHTML='';return}const key=q.toLowerCase();if(suggestCache.has(key)){renderSuggestions(suggestCache.get(key));return}const wait=Math.max(0,1100-(Date.now()-lastSuggestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));if(d.querySelector('.mapQuery').value.trim()!==q)return;lastSuggestAt=Date.now();results.innerHTML='<div class="maphint">Finding places…</div>';try{const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q);const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Map suggestions are temporarily unavailable.');const hits=await r.json();suggestCache.set(key,hits);renderSuggestions(hits);if(showErrors&&!hits.length)toast('No matching places found.')}catch(err){results.innerHTML='<div class="maphint">Suggestions unavailable. Pin map manually.</div>';if(showErrors)toast(err.message)}}function renderSuggestions(hits){suggestHits=hits;results.innerHTML=hits.map((x,i)=>'<button type="button" class="mapresult" data-result="'+i+'"><span>'+esc(x.display_name)+'</span></button>').join('')||'<div class="maphint">No matching places.</div>';results.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=()=>{const x=suggestHits[Number(btn.dataset.result)];setPlace(Number(x.lat),Number(x.lon),x.display_name);results.innerHTML='<div class="maphint">Location selected.</div>'})}d.querySelector('.useCurrentLocation').onclick=()=>{if(!navigator.geolocation){toast('Location is not supported.');return}const btn=d.querySelector('.useCurrentLocation');btn.disabled=true;btn.textContent='Locating…';navigator.geolocation.getCurrentPosition(async pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;map.setView([lat,lon],17);await reverse(lat,lon);btn.disabled=false;btn.textContent='◎ Current location'},err=>{toast('Could not get your location.');btn.disabled=false;btn.textContent='◎ Current location'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};const queryInput=d.querySelector('.mapQuery');queryInput.addEventListener('input',()=>{clearTimeout(suggestTimer);const q=queryInput.value.trim();if(q.length<3){results.innerHTML='';return}suggestTimer=setTimeout(()=>findPlaces(false),650)});d.querySelector('.mapSearchBtn').onclick=()=>findPlaces(true);$('posAddresses').append(d);if(a.latitude&&a.longitude){d.querySelector('.mapToggle').click()}}
+function addAddress(a={}){const id=++addrCount,d=document.createElement('div');d.className='address-card';d.dataset.addressId=a.address_id||'';d.innerHTML='<div class="address-top"><span>Address '+id+'</span><button type="button" class="btn removeAddress" title="Remove">×</button></div><div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div><div class="maprow"><div class="field"><label>Map link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Map link will be filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div><input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'"><div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div><div class="mapbox"><div class="mapsearch"><input class="field mapQuery" placeholder="Search area, street or landmark"><button type="button" class="btn mapSearchBtn">Search</button><button type="button" class="btn useCurrentLocation">◎ Current location</button></div><div class="mapresults"></div><div class="leafletmap"></div><div class="mapcoords">Type to see place suggestions, choose one, or click the map to pin the exact delivery location. © OpenStreetMap contributors</div></div>';d.querySelector('.removeAddress').onclick=()=>{if($('posAddresses').children.length===1){toast('At least one address is required.');return}if(d._map)d._map.remove();d.remove()};const box=d.querySelector('.mapbox'),results=d.querySelector('.mapresults'),mapEl=d.querySelector('.leafletmap');let map=null,marker=null;function setPlace(lat,lon,label){d.querySelector('[data-k=latitude]').value=lat;d.querySelector('[data-k=longitude]').value=lon;d.querySelector('[data-k=full_address]').value=label;const url='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;d.querySelector('[data-k=google_location_link]').value=url;if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon],{draggable:true}).addTo(map);marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)});map.setView([lat,lon],17);d.querySelector('.mapcoords').textContent='Selected: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+' · © OpenStreetMap contributors'}async function reverse(lat,lon){try{const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Address lookup unavailable');const x=await r.json();setPlace(lat,lon,x.display_name||('Pinned location '+lat+', '+lon))}catch(e){setPlace(lat,lon,'Pinned location '+lat+', '+lon)}}d.querySelector('.mapToggle').onclick=()=>{box.classList.toggle('open');if(box.classList.contains('open')){if(!map){map=L.map(mapEl).setView([a.latitude||18.5204,a.longitude||73.8567],a.latitude?16:12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);map.on('click',e=>{setPlace(e.latlng.lat,e.latlng.lng,'Pinned location '+e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6));reverse(e.latlng.lat,e.latlng.lng)});if(a.latitude&&a.longitude){marker=L.marker([a.latitude,a.longitude],{draggable:true}).addTo(map);marker.on('dragend',()=>{const p=marker.getLatLng();reverse(p.lat,p.lng)})}}setTimeout(()=>map.invalidateSize(),100)}};let suggestTimer=null,lastSuggestAt=0,suggestCache=new Map(),suggestHits=[];async function findPlaces(showErrors=false){const q=d.querySelector('.mapQuery').value.trim();if(q.length<3){results.innerHTML='';return}const key=q.toLowerCase();if(suggestCache.has(key)){renderSuggestions(suggestCache.get(key));return}const wait=Math.max(0,1100-(Date.now()-lastSuggestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));if(d.querySelector('.mapQuery').value.trim()!==q)return;lastSuggestAt=Date.now();results.innerHTML='<div class="maphint">Finding places…</div>';try{const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q);const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Map suggestions are temporarily unavailable.');const hits=await r.json();suggestCache.set(key,hits);renderSuggestions(hits);if(showErrors&&!hits.length)toast('No matching places found.')}catch(err){results.innerHTML='<div class="maphint">Suggestions unavailable. Pin map manually.</div>';if(showErrors)toast(err.message)}}function renderSuggestions(hits){suggestHits=hits;results.innerHTML=hits.map((x,i)=>'<button type="button" class="mapresult" data-result="'+i+'"><span>'+esc(x.display_name)+'</span></button>').join('')||'<div class="maphint">No matching places.</div>';results.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=()=>{const x=suggestHits[Number(btn.dataset.result)];setPlace(Number(x.lat),Number(x.lon),x.display_name);results.innerHTML='<div class="maphint">Location selected.</div>'})}d.querySelector('.useCurrentLocation').onclick=()=>{if(!navigator.geolocation){toast('Location is not supported.');return}const btn=d.querySelector('.useCurrentLocation');btn.disabled=true;btn.textContent='Locating…';navigator.geolocation.getCurrentPosition(async pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;map.setView([lat,lon],17);await reverse(lat,lon);btn.disabled=false;btn.textContent='◎ Current location'},err=>{toast('Could not get your location.');btn.disabled=false;btn.textContent='◎ Current location'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};const queryInput=d.querySelector('.mapQuery');queryInput.addEventListener('input',()=>{clearTimeout(suggestTimer);const q=queryInput.value.trim();if(q.length<3){results.innerHTML='';return}suggestTimer=setTimeout(()=>findPlaces(false),650)});d.querySelector('.mapSearchBtn').onclick=()=>findPlaces(true);$('posAddresses').append(d);if(a.latitude&&a.longitude){d.querySelector('.mapToggle').click()}}
 
 function openPosNewCustomer(){const q=$('posCustomerName').value.trim();$('newPosName').value=q;$('newPosMobile').value=$('posMobile').value.replace(/\D/g,'');$('newPosWhatsapp').value=$('newPosMobile').value;$('newPosNotes').value='';$('posAddresses').innerHTML='';addPosAddress();$('posNewCustomerError').textContent='';hidePosCustomerSuggestions();$('posNewCustomerModal').classList.add('open')}
 function addPosAddress(a={}){addAddress(a)}
@@ -1020,7 +1099,7 @@ async function loadDeliveryProfile(){
 }
 
 $('search').addEventListener('input',render);
-$('refreshBtn').onclick=()=>db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
+$('refreshBtn').onclick=()=>{requestUserLocation();db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id))};
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('index.html')};
 boot().catch(e=>{console.error(e);$('notice').textContent=e.message||'Unable to load delivery workspace';$('notice').classList.add('show')});
 
@@ -1042,7 +1121,7 @@ async function openBalanceCustomer(i){
   const {data,error}=await db.from('orders').select('order_id,order_date,order_status,total_amount,amount_received,payment_status').eq('customer_id',c.customer_id).eq('assigned_delivery_person',window.__fieldflowUid).not('order_status','in','(cancelled,refunded)').order('order_date',{ascending:true});
   if(error){$('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><button type="button" class="balance-account-close" id="closeBalanceAccount">✕</button><div class="order-error">'+esc(error.message)+'</div></div>';return}
   balanceOrders=(data||[]).map(o=>({...o,due:Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))})).filter(o=>o.due>.009);
-  $('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><div class="balance-account-head"><div><div class="eyebrow">CUSTOMER ACCOUNT</div><h2 style="margin:5px 0">'+esc(c.customer_name)+'</h2><p class="muted">'+esc(c.contact_number||c.whatsapp_number||'')+' · Customer #'+c.customer_id+'</p><p class="muted">'+esc(c.address||'Address not added')+'</p></div><button type="button" class="balance-account-close" id="closeBalanceAccount" aria-label="Close">✕</button></div><div class="balance-detail-head"><span class="muted">Current balance</span><span class="balance-pill '+kind+'">'+money(Math.abs(bal))+'<small>'+kind+'</small></span></div><div class="balance-adjust-actions"><button type="button" class="receive" data-customer-adjust="received"><span style="font-size:20px">＋</span> Money received</button><button type="button" class="give" data-customer-adjust="given"><span style="font-size:20px">−</span> Money given</button></div><div class="balance-adjust-form" id="balanceAdjustForm"></div><h3>Outstanding orders assigned to you</h3>'+(balanceOrders.length?balanceOrders.map(o=>'<div class="balance-order"><div><b>Order #'+o.order_id+'</b><small>'+dateText(o.order_date)+' · Bill '+money(o.total_amount)+' · Received '+money(o.amount_received)+'</small><strong>Due: '+money(o.due)+'</strong></div><button type="button" class="balance-collect-btn" data-collect-order="'+o.order_id+'">Receive payment</button></div>').join(''):'<div class="finance-empty">No outstanding assigned orders available for collection.</div>')+'</div>';
+  $('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><div class="balance-account-head"><div><div class="eyebrow">CUSTOMER ACCOUNT</div><h2>'+esc(c.customer_name)+'</h2><p class="muted">'+esc(c.contact_number||c.whatsapp_number||'')+' · Customer #'+c.customer_id+'</p><p class="muted">'+esc(c.address||'Address not added')+'</p></div><button type="button" class="balance-account-close" id="closeBalanceAccount" aria-label="Close">✕</button></div><div class="balance-detail-head"><span class="muted" style="font-weight:700">Current balance</span><span class="balance-pill '+kind+'">'+money(Math.abs(bal))+'<small>'+kind+'</small></span></div><div class="balance-adjust-actions"><button type="button" class="receive" data-customer-adjust="received">＋ Money received</button><button type="button" class="give" data-customer-adjust="given">− Money given</button></div><div class="balance-adjust-form" id="balanceAdjustForm"></div><h3 style="margin-top:16px">Outstanding orders assigned to you</h3>'+(balanceOrders.length?balanceOrders.map(o=>'<div class="balance-order"><div><b>Order #'+o.order_id+'</b><small>'+dateText(o.order_date)+' · Bill '+money(o.total_amount)+' · Received '+money(o.amount_received)+'</small><strong style="color:var(--orange-dark)">Due: '+money(o.due)+'</strong></div><button type="button" class="balance-collect-btn" data-collect-order="'+o.order_id+'">Receive payment</button></div>').join(''):'<div class="finance-empty">No outstanding assigned orders available for collection.</div>')+'</div>';
 }
 async function saveBalanceAdjustment(){
   const customer=activeBalanceCustomer,form=$('balanceAdjustForm'),direction=form.dataset.direction,amount=Number($('balanceAdjustAmount').value),description=$('balanceAdjustDescription').value.trim(),mode=$('balanceAdjustMode').value,chargeType=$('balanceAdjustType')?.value,btn=$('saveBalanceAdjust');
@@ -1069,7 +1148,7 @@ function openBalanceCollection(id){
 function closeBalanceCollection(){$('balanceCollectModal').classList.remove('open')}
 function printCustomerReceipt(r){
   const w=window.open('','_blank','width=460,height=720');if(!w){toast('Allow pop-ups to print receipt');return}
-  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
   const html='<!doctype html><html><head><title>Aquanic Payment Receipt</title><style>body{font:14px Arial;padding:28px;color:#17233d}.receipt{max-width:380px;margin:auto;border:1px solid #dbe2ee;padding:24px;border-radius:12px}.brand{font-size:25px;font-weight:bold;color:#2e62f7}.muted{color:#66738a;font-size:12px}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}.line{border-top:1px dashed #bbc5d5;margin:16px 0}.amount{text-align:center;font-size:24px;font-weight:bold;margin:20px 0}.foot{text-align:center;margin-top:24px;font-size:11px;color:#66738a}@media print{body{padding:0}.receipt{border:0}}</style></head><body><div class="receipt"><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div><div class="line"></div><h2>Payment receipt</h2><div class="row"><span>Receipt no.</span><b>'+safe(r.paymentId)+'</b></div><div class="row"><span>Date</span><b>'+safe(r.date)+'</b></div><div class="row"><span>Customer</span><b>'+safe(r.customer)+'</b></div><div class="row"><span>Mobile</span><b>'+safe(r.mobile||'—')+'</b></div><div class="row"><span>Order</span><b>#'+safe(r.orderId)+'</b></div><div class="row"><span>Mode</span><b>'+safe(r.mode.toUpperCase())+'</b></div><div class="amount">'+safe(money(r.amount))+'</div><div class="line"></div><div class="foot">Payment received successfully. Thank you for choosing Aquanic!</div></div></body></html>';
   w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print();
 }
@@ -1102,3 +1181,4 @@ $('confirmBalanceCollection').onclick=async()=>{
 </script>
 </body>
 </html>
+```[cite: 4]
