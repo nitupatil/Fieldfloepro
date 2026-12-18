@@ -489,9 +489,152 @@ input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
   .bill-actions{grid-template-columns:1fr}
   .toast{left:12px;right:12px;bottom:14px;max-width:none}
 }
+
+/* ===== MOBILE APP CONTROLS (HIDDEN ON DESKTOP) ===== */
+.m-tabs,.m-cart-bar,.m-acc-toggle{display:none}
+.product-qty-badge{
+  position:absolute;top:9px;right:9px;min-width:26px;height:26px;padding:0 7px;
+  border-radius:999px;background:linear-gradient(135deg,var(--orange),#ff8542);
+  color:#fff;font:800 13px Manrope,sans-serif;display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(255,107,34,0.45);
+}
+.product{position:relative}
+
+/* ===== CLEAN NATIVE-APP MOBILE VIEW (<= 860px) ===== */
+@media(max-width:860px){
+  html,body{background:#eef3fb}
+  .topbar{
+    height:56px;padding:0 12px;position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,0.96);backdrop-filter:blur(16px);
+  }
+  .topbar .smallbtn{height:38px;padding:0 12px;font-size:13px;border-radius:11px}
+  .crumb{display:none}
+
+  /* Native App Segmented Switcher */
+  .m-tabs{
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;
+    padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);
+    position:sticky;top:56px;z-index:45;
+  }
+  .m-tab{
+    height:42px;border:1.5px solid #cbd5e1;border-radius:12px;
+    background:#f8fafc;color:#1e293b;font:800 14px 'DM Sans',sans-serif;
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    transition:all .18s ease;
+  }
+  .m-tab.active{
+    background:linear-gradient(135deg,var(--blue),#4b7bff);
+    border-color:transparent;color:#fff;box-shadow:var(--shadow-btn-blue);
+  }
+  .m-tab-badge{
+    min-width:22px;height:22px;padding:0 6px;border-radius:999px;
+    background:rgba(11,18,32,0.1);color:inherit;
+    font:800 12px Manrope,sans-serif;display:inline-grid;place-items:center;
+  }
+  .m-tab.active .m-tab-badge{background:rgba(255,255,255,0.25);color:#fff}
+
+  /* Tab-driven single-panel display on mobile */
+  .pos-wrap{
+    display:block;padding:10px 10px 92px;min-height:calc(100dvh - 114px);
+  }
+  .catalog-panel,.cart-panel{
+    border:0;background:transparent;box-shadow:none;border-radius:0;
+    overflow:visible;min-height:0;
+  }
+  body[data-m-tab="products"] .cart-panel{display:none}
+  body[data-m-tab="cart"] .catalog-panel{display:none}
+
+  /* Clean Mobile Catalogue */
+  .catalog-head{
+    padding:10px 12px;background:#fff;border:1.5px solid #cbd5e1;
+    border-radius:16px;margin-bottom:10px;box-shadow:0 6px 16px rgba(11,18,32,0.05);
+  }
+  .catalog-head h2{display:none}
+  .search{height:42px;border-radius:11px;font-size:16px}
+  .categories{
+    padding:0 0 10px;border:0;background:transparent;gap:8px;
+  }
+  .cat{height:38px;padding:0 15px;border-radius:999px;font-size:13.5px}
+  .product-grid{
+    padding:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow:visible;
+  }
+  .product{
+    min-height:142px;padding:11px;border-radius:16px;gap:7px;
+  }
+  .product-photo{height:98px;border-radius:10px}
+  .product strong{font-size:14.5px}
+  .product span{font-size:15px}
+
+  /* Clean Mobile Cart & Checkout */
+  .cart-head{
+    padding:12px 14px;background:#fff;border:1.5px solid #cbd5e1;
+    border-radius:16px;margin-bottom:10px;
+  }
+  .cart-head h1{font-size:19px}
+  .cart-scroll{
+    padding:0;gap:10px;overflow:visible;
+  }
+  .cart-card,.section-box,.jar-panel,.summary{
+    border-radius:16px;box-shadow:0 6px 16px rgba(11,18,32,0.05);
+  }
+  .section-box,.jar-panel,.summary{padding:12px}
+
+  /* Collapsible mobile accordion for 20L Jar Collection & Deposit */
+  .m-acc-toggle{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    width:100%;border:0;background:transparent;padding:2px 0;text-align:left;color:var(--ink);
+  }
+  .m-acc-toggle strong{font:800 15px Manrope,sans-serif;color:var(--ink);display:block}
+  .m-acc-toggle small{font-size:12px;color:#334155;font-weight:600;display:block;margin-top:2px}
+  .m-acc-chev{
+    width:32px;height:32px;border-radius:10px;background:#fff;border:1px solid #bfd2ff;
+    color:var(--blue-dark);display:grid;place-items:center;font-size:16px;font-weight:800;
+    flex:none;transition:transform .2s ease;
+  }
+  .jar-panel.m-open .m-acc-chev{transform:rotate(180deg)}
+  .jar-panel .jar-panel-head{display:none}
+  .jar-panel:not(.m-open) .jar-acc-body{display:none}
+  .jar-acc-body{display:grid;gap:10px;padding-top:8px;border-top:1px solid #cbd5e1}
+
+  /* Compact charge breakdowns on mobile */
+  .charge-breakdown{font-size:11.5px;padding:7px 9px}
+
+  /* Sticky App Bottom Bar (Products Tab) */
+  .m-cart-bar{
+    position:fixed;left:10px;right:10px;bottom:10px;z-index:60;
+    background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;
+    border-radius:16px;padding:10px 12px 10px 16px;
+    box-shadow:0 16px 36px rgba(11,18,32,0.38);
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  body[data-m-tab="cart"] .m-cart-bar{display:none}
+  .m-cart-bar-info span{display:block;font-size:11.5px;color:#cbd5e1;font-weight:700}
+  .m-cart-bar-info strong{display:block;font:800 18px Manrope,sans-serif;color:#fff}
+  .m-cart-bar-btn{
+    height:42px;padding:0 16px;border:0;border-radius:12px;
+    background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;
+    font:800 14px Manrope,sans-serif;white-space:nowrap;
+    box-shadow:0 6px 14px rgba(255,107,34,0.45);
+  }
+
+  /* Sticky App Bottom Checkout Bar (Cart Tab) */
+  .checkout-footer{
+    position:fixed;left:0;right:0;bottom:0;z-index:60;
+    background:rgba(255,255,255,0.97);backdrop-filter:blur(16px);
+    border-top:1.5px solid #cbd5e1;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 28px rgba(11,18,32,0.12);gap:7px;
+  }
+  .submit-order{height:46px;font-size:15px;border-radius:12px}
+  .bill-actions{grid-template-columns:1fr 1fr;gap:8px}
+  .bill-btn{height:38px;font-size:12.5px;border-radius:10px;padding:0 8px}
+  .footer-note{display:none}
+  body[data-m-tab="cart"] .pos-wrap{padding-bottom:135px}
+  .toast{bottom:125px;left:12px;right:12px;max-width:none}
+}
+
 </style>
 </head>
-<body>
+<body data-m-tab="products">
 <aside class="sidebar" id="sidebar">
   <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-name">FIELD<span>FLOW</span></div></div>
   <div class="workspace"><div class="workspace-icon">A</div><div class="workspace-copy"><strong>Aquanic</strong><small>Business workspace</small></div></div>
@@ -528,6 +671,12 @@ input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
       <button type="button" class="smallbtn primary" id="refreshBtn">↻ Refresh</button>
     </div>
   </header>
+
+  <!-- MOBILE APP SEGMENTED TABS (HIDDEN ON DESKTOP) -->
+  <div class="m-tabs" role="tablist" aria-label="POS view switcher">
+    <button type="button" class="m-tab active" id="mTabProducts" role="tab" aria-selected="true">🛒 Products</button>
+    <button type="button" class="m-tab" id="mTabCart" role="tab" aria-selected="false">🧾 Cart &amp; Checkout <span class="m-tab-badge" id="mTabBadge">0</span></button>
+  </div>
 
   <div class="notice" id="notice"></div>
 
@@ -586,12 +735,20 @@ input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
           </label>
         </section>
 
-        <section class="jar-panel" aria-label="20 litre jar collection and deposit">
+        <section class="jar-panel" id="jarPanel" aria-label="20 litre jar collection and deposit">
+          <button type="button" class="m-acc-toggle" id="jarAccToggle" aria-expanded="false">
+            <div>
+              <strong>20L Jar Collection &amp; Deposit</strong>
+              <small id="jarAccSummary">Tap to collect empty jars or add deposit</small>
+            </div>
+            <span class="m-acc-chev">⌄</span>
+          </button>
           <div class="jar-panel-head">
             <strong>20L Jar Collection &amp; Deposit</strong>
             <small>Only 20L reusable jars are collected. Collection is limited to the customer's recorded jar balance.</small>
           </div>
 
+          <div class="jar-acc-body">
           <div class="jar-status">
             <div class="jar-visual" aria-hidden="true">
               <svg viewBox="0 0 48 64" fill="none"><path d="M17 4h14v7l5 5v39a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V16l5-5V4Z" fill="#8CC9F4" stroke="#2554E8" stroke-width="2"/><path d="M17 4h14v7H17z" fill="#DCEBFF" stroke="#2554E8" stroke-width="2"/><path d="M13 29h22v22a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V29Z" fill="#D9F0FF"/><path d="M14 31h20" stroke="#2554E8" stroke-width="2" stroke-linecap="round"/><path d="M19 39h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
@@ -630,6 +787,7 @@ input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
               </div>
             </div>
             <small class="jar-rule" id="jarDepositRule">Default rate comes from Settings. You can edit it for this bill.</small>
+          </div>
           </div>
         </section>
 
@@ -673,6 +831,14 @@ input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
       </div>
     </div>
   </section>
+  <!-- MOBILE FLOATING CART BAR (HIDDEN ON DESKTOP) -->
+  <div class="m-cart-bar" id="mCartBar">
+    <div class="m-cart-bar-info">
+      <span id="mBarCount">0 items in cart</span>
+      <strong id="mBarTotal">₹0.00</strong>
+    </div>
+    <button type="button" class="m-cart-bar-btn" id="mGoCartBtn">View Cart →</button>
+  </div>
 </main>
 
 <div class="toast" id="toast"></div>
@@ -728,6 +894,7 @@ function renderProducts(){
   const list=products.filter(p=>(category==='all'||p.jar_type===category)&&(!q||(p.product_name+' '+p.jar_type).toLowerCase().includes(q)));
   $('products').innerHTML=list.length?list.map(p=>
     '<button type="button" class="product" data-id="'+p.product_id+'">'+
+      ((()=>{const c=cart.find(x=>x.product_id===p.product_id);return c?'<span class="product-qty-badge">'+c.quantity+'</span>':''})())+
       (p.image_url?'<img class="product-photo" src="'+esc(p.image_url)+'" alt="'+esc(p.product_name)+'">':'<div class="product-icon">💧</div>')+
       '<strong>'+esc(p.product_name)+'</strong>'+
       '<span>'+money(p.selling_price)+' / '+esc(p.unit||'unit')+'</span>'+
@@ -765,8 +932,10 @@ function jarDepositAmount(){
 }
 function updateBillTotals(sub,disc){
   const orderTotal=Math.max(0,sub+deliveryChargeValue-disc-emptyJarReturnCredit());
+  const grand=orderTotal+jarDepositAmount();
   $('orderTotal').textContent=money(orderTotal);
-  $('total').textContent=money(orderTotal+jarDepositAmount());
+  $('total').textContent=money(grand);
+  if($('mBarTotal'))$('mBarTotal').textContent=money(grand);
 }
 function refreshJarCharges(){
   const held=Math.max(0,Number(customerJarBalances['20L']||0));
@@ -789,12 +958,16 @@ function refreshJarCharges(){
   $('jarOwnership').textContent=selectedCustomer?'Customer: '+selectedCustomer.customer_name+' · Available to collect: '+held+' jar(s)':'Select a saved customer to verify the 20L jar balance.';
   $('jarCollectionRule').textContent=!selectedCustomer?'Select a customer first. Collection is 0 until the balance is verified.':held===0?'Customer has 0 jars with Aquanic. Nothing can be collected.':'Maximum collection: '+held+' jar(s). You cannot collect more than the customer has.';
   $('jarDepositRule').textContent=!jarDepositEnabled?'Jar deposits are disabled in Settings.':depositQuantity===0?'No new 20L jar deposit applies. Deposit is available only when additional jars are issued beyond the existing customer jar balance.':$('addJarDeposit').checked?'Calculation: '+depositQuantity+' new 20L jar(s) × '+money(Number($('jarDepositRateInput').value||0))+' = '+money(deposit)+'. Recorded separately in Accounts → Jar Deposits.':'Deposit not added. Check the box above to include it in this bill.';
+  if($('jarAccSummary'))$('jarAccSummary').textContent=held+' with customer · '+returned+' collected'+(deposit>0?' · Deposit '+money(deposit):'');
 }
 
 function renderCart(){
   refreshJarCharges();
   const count=cart.reduce((a,x)=>a+x.quantity,0),sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0);
   $('cartCount').textContent=count+' units · '+cart.length+' products';
+  if($('mTabBadge'))$('mTabBadge').textContent=String(count);
+  if($('mBarCount'))$('mBarCount').textContent=count+' '+(count===1?'item':'items')+' in cart';
+  renderProducts();
   $('cartItems').innerHTML=cart.length?cart.map(x=>
     '<div class="cart-row">'+
       '<div><strong>'+esc(x.product_name)+'</strong><div class="cart-price-line"><small>Unit price ₹</small><input class="price-edit" type="number" inputmode="decimal" min="0" step="0.01" value="'+Number(x.unit_price).toFixed(2)+'" data-price-id="'+x.product_id+'" aria-label="Unit price for '+esc(x.product_name)+'"><small>× '+x.quantity+' = <b>'+money(x.unit_price*x.quantity)+'</b></small></div></div>'+
@@ -1142,6 +1315,24 @@ $('menuBtn').onclick=()=>{
 };
 overlay.onclick=()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')};
 window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
+
+function setMobileTab(tab){
+  document.body.setAttribute('data-m-tab',tab);
+  const isProd=tab==='products';
+  $('mTabProducts').classList.toggle('active',isProd);
+  $('mTabCart').classList.toggle('active',!isProd);
+  $('mTabProducts').setAttribute('aria-selected',String(isProd));
+  $('mTabCart').setAttribute('aria-selected',String(!isProd));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+$('mTabProducts').onclick=()=>setMobileTab('products');
+$('mTabCart').onclick=()=>setMobileTab('cart');
+$('mGoCartBtn').onclick=()=>setMobileTab('cart');
+$('jarAccToggle').onclick=()=>{
+  const open=$('jarPanel').classList.toggle('m-open');
+  $('jarAccToggle').setAttribute('aria-expanded',String(open));
+};
+
 $('helpBtn').onclick=()=>toast('Tap products to add them to the cart, select or type a customer, and place the order.');
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='index.html'};
 
