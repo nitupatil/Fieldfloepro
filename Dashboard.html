@@ -553,15 +553,16 @@ async function loadDashboard(){
     const bounds=periodBounds();if(!bounds){showNotice('Choose a custom date range to load the dashboard.');return}
     const fromIso=bounds.from+'T00:00:00+05:30',toDate=new Date(bounds.to+'T00:00:00+05:30');toDate.setDate(toDate.getDate()+1);const toIso=toDate.toISOString();
     $('rangeLabel').textContent=dateLabel(bounds);
-    const [ordersRes,customersRes,activeRes,allOrdersRes]=await Promise.all([
+    const [ordersRes,customersRes,activeRes,allOrdersRes,expensesRes]=await Promise.all([
       sb.from('orders').select('order_id,customer_id,order_date,total_amount,amount_received,order_status,payment_status').gte('order_date',fromIso).lt('order_date',toIso).order('order_date',{ascending:false}).limit(5000),
       sb.from('customers').select('customer_id',{count:'exact',head:true}),
       sb.from('customers').select('customer_id',{count:'exact',head:true}).eq('status','active'),
-      sb.from('orders').select('total_amount,amount_received').limit(10000)
+      sb.from('orders').select('total_amount,amount_received').limit(10000),
+      sb.from('business_expenses').select('expense_id,expense_date,category,amount').gte('expense_date',fromIso).lt('expense_date',toIso).order('expense_date',{ascending:false}).limit(5000)
     ]);
-    for(const [name,res] of [['orders',ordersRes],['customers',customersRes],['active customers',activeRes],['outstanding balances',allOrdersRes]])if(res.error)throw new Error(name+': '+res.error.message);
-    const orders=ordersRes.data||[],allOrders=allOrdersRes.data||[];
-    const sales=orders.reduce((s,o)=>s+Number(o.total_amount||0),0),collections=orders.reduce((s,o)=>s+Number(o.amount_received||0),0);
+    for(const [name,res] of [['orders',ordersRes],['customers',customersRes],['active customers',activeRes],['outstanding balances',allOrdersRes],['business expenses',expensesRes]])if(res.error)throw new Error(name+': '+res.error.message);
+    const orders=ordersRes.data||[],allOrders=allOrdersRes.data||[],expenses=expensesRes.data||[];
+    const sales=orders.reduce((s,o)=>s+Number(o.total_amount||0),0),collections=orders.reduce((s,o)=>s+Number(o.amount_received||0),0),expenseTotal=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
     const outstanding=allOrders.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
     const pending=orders.filter(o=>['pending','confirmed','assigned','out_for_delivery'].includes(statusKey(o.order_status))).length;
     setKpi(0,money(sales),'Order value · <em>'+orders.length+' orders in period</em>');
@@ -571,13 +572,13 @@ async function loadDashboard(){
     setKpi(4,pending.toLocaleString('en-IN'),'Awaiting delivery · <em>Selected period</em>');
     setKpi(5,money(collections),'Payments received · <em>Selected period</em>');
     setKpi(6,money(outstanding),'Receivables · <em>All outstanding orders</em>');
-    setKpi(7,'—','Expense ledger · <em>Not configured yet</em>');
+    setKpi(7,money(expenseTotal),'Recorded expenses · <em>'+expenses.length+' entries in period</em>');
     renderStatuses(orders);renderChart(orders,bounds);
     const recent=orders.slice(0,8),ids=[...new Set(recent.map(o=>o.customer_id).filter(Boolean))];let customerMap={};
     if(ids.length){const {data,error}=await sb.from('customers').select('customer_id,customer_name').in('customer_id',ids);if(error)throw new Error('Recent order customers: '+error.message);(data||[]).forEach(x=>customerMap[x.customer_id]=x.customer_name)}
     $('recentOrders').innerHTML=recent.length?recent.map(o=>'<tr><td><strong style="color:#173db8">#'+o.order_id+'</strong></td><td><strong>'+String(customerMap[o.customer_id]||'Customer').replace(/[&<>"]/g,'')+'</strong></td><td>'+new Date(o.order_date).toLocaleDateString('en-IN')+'</td><td><strong>'+money(o.total_amount)+'</strong></td><td style="text-transform:capitalize;font-weight:800">'+String(o.order_status||'—').replace(/_/g,' ')+'</td></tr>').join(''):'<tr><td colspan="5" class="table-empty">No orders found for this period.</td></tr>';
-    lastDashboardData={bounds,orders,customers:Number(customersRes.count||0),active:Number(activeRes.count||0),sales,collections,outstanding};
-    $('exportBtn').disabled=false;showNotice('Live data connected · Updated '+new Date().toLocaleTimeString('en-IN')+'. Expense tracking is not yet available because no expenses table is configured.');
+    lastDashboardData={bounds,orders,expenses,customers:Number(customersRes.count||0),active:Number(activeRes.count||0),sales,collections,outstanding,expenseTotal};
+    $('exportBtn').disabled=false;showNotice('Live data connected · Updated '+new Date().toLocaleTimeString('en-IN')+'. Expenses: '+money(expenseTotal)+' across '+expenses.length+' records for the selected period.');
   }catch(e){console.error('Dashboard load failed:',e);showNotice('Could not load dashboard data: '+e.message,true);toast('Dashboard data could not be refreshed.')}
   finally{loading=false;$('refreshBtn').disabled=false}
 }
