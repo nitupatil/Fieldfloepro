@@ -1152,22 +1152,7 @@ function printCustomerReceipt(r){
   const w=window.open('','_blank','width=460,height=720');if(!w){toast('Allow pop-ups to print receipt');return}
   const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const html='<!doctype html><html><head><title>Aquanic Payment Receipt</title><style>body{font:14px Arial;padding:28px;color:#17233d}.receipt{max-width:380px;margin:auto;border:1px solid #dbe2ee;padding:24px;border-radius:12px}.brand{font-size:25px;font-weight:bold;color:#2e62f7}.muted{color:#66738a;font-size:12px}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}.line{border-top:1px dashed #bbc5d5;margin:16px 0}.amount{text-align:center;font-size:24px;font-weight:bold;margin:20px 0}.foot{text-align:center;margin-top:24px;font-size:11px;color:#66738a}@media print{body{padding:0}.receipt{border:0}}</style></head><body><div class="receipt"><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div><div class="line"></div><h2>Payment receipt</h2><div class="row"><span>Receipt no.</span><b>'+safe(r.paymentId)+'</b></div><div class="row"><span>Date</span><b>'+safe(r.date)+'</b></div><div class="row"><span>Customer</span><b>'+safe(r.customer)+'</b></div><div class="row"><span>Mobile</span><b>'+safe(r.mobile||'—')+'</b></div><div class="row"><span>Order</span><b>#'+safe(r.orderId)+'</b></div><div class="row"><span>Mode</span><b>'+safe(r.mode.toUpperCase())+'</b></div><div class="amount">'+safe(money(r.amount))+'</div><div class="line"></div><div class="foot">Payment received successfully. Thank you for choosing Aquanic!</div></div>
-<script>
-(()=>{
- const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
- if(!client||typeof client.channel!=='function')return;
- let timer=null;
- const refreshData=async()=>{if(window.__fieldflowUid){await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();}};
- const channel=client.channel('fieldflow-realtime-delivery')
-  .on('postgres_changes',{event:'*',schema:'public'},()=>{
-   if(document.visibilityState!=='visible')return;
-   clearTimeout(timer);
-   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
-  })
-  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
- window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
-})();
-</script>
+
 </body></html>';
   w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print();
 }
@@ -1197,6 +1182,22 @@ $('confirmBalanceCollection').onclick=async()=>{
   }catch(e){$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
   finally{btn.disabled=false;btn.textContent='Receive payment & generate receipt'}
 };
+</script>
+<script>
+(()=>{
+ const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
+ if(!client||typeof client.channel!=='function')return;
+ let timer=null;
+ const refreshData=async()=>{if(window.__fieldflowUid){await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();}};
+ const channel=client.channel('fieldflow-realtime-delivery')
+  .on('postgres_changes',{event:'*',schema:'public'},()=>{
+   if(document.visibilityState!=='visible')return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
+  })
+  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
+ window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
+})();
 </script>
 </body>
 </html>
