@@ -663,7 +663,7 @@ function refreshJarCharges(){
   $('jarOwnedCount').textContent=held+' '+(held===1?'jar':'jars');
   $('jarOwnership').textContent=selectedCustomer?'Customer: '+selectedCustomer.customer_name+' · Available to collect: '+held+' jar(s)':'Select a saved customer to verify the 20L jar balance.';
   $('jarCollectionRule').textContent=!selectedCustomer?'Select a customer first. Collection is 0 until the balance is verified.':held===0?'Customer has 0 jars with Aquanic. Nothing can be collected.':'Maximum collection: '+held+' jar(s). You cannot collect more than the customer has.';
-  $('jarDepositRule').textContent=!jarDepositEnabled?'Jar deposits are disabled in Settings.':depositQuantity===0?'No new 20L jar deposit applies. Deposit is available only when additional jars are issued beyond the customer's existing balance.':$('addJarDeposit').checked?'Calculation: '+depositQuantity+' new 20L jar(s) × '+money(Number($('jarDepositRateInput').value||0))+' = '+money(deposit)+'. This is recorded as deposit due in Accounts → Jar Deposits, separately from sales.':'Deposit not added. Select the option above to include it in this bill.';
+  $('jarDepositRule').textContent=!jarDepositEnabled?'Jar deposits are disabled in Settings.':depositQuantity===0?'No new 20L jar deposit applies. Deposit is available only when additional jars are issued beyond the existing customer jar balance.':$('addJarDeposit').checked?'Calculation: '+depositQuantity+' new 20L jar(s) × '+money(Number($('jarDepositRateInput').value||0))+' = '+money(deposit)+'. This is recorded as deposit due in Accounts → Jar Deposits, separately from sales.':'Deposit not added. Select the option above to include it in this bill.';
 }
 function renderCart(){
   refreshJarCharges();
