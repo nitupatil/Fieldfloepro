@@ -739,7 +739,7 @@ function renderCart(){
 
   const depositRow=depositItem.qty>0
     ? '<div class="cart-row deposit-row">'+
-        '<div><strong>Jar Deposit (Refundable)</strong><div class="cart-price-line"><small>₹</small><input class="price-edit" type="number" inputmode="decimal" min="0" step="0.01" value="'+Number(depositItem.rate).toFixed(2)+'" data-deposit-rate="1"><small>× '+depositItem.qty+' = <b>'+money(jarDepositAmount())+'</b></small></div></div>'+
+        '<div><strong>Jar Deposit (Refundable)</strong><div class="cart-price-line"><small>₹</small><strong>'+Number(jarDepositRate).toFixed(2)+'</strong><small>× '+depositItem.qty+' = <b>'+money(jarDepositAmount())+'</b></small></div></div>'+
         '<div class="line-controls"><button type="button" class="qtybtn" data-dep-change="-1">−</button><span class="qty">'+depositItem.qty+'</span><button type="button" class="qtybtn" data-dep-change="1">+</button><button type="button" class="remove" data-dep-remove="1">×</button></div>'+
       '</div>'
     : '';
