@@ -873,33 +873,20 @@ async function placeOrder(){
   try{
     const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,filled_jars_delivered:x.quantity,empty_jars_received:0}));
     const orderNotes=[$('notes').value.trim(),empty20?'Empty 20L collected: '+empty20:''].filter(Boolean).join(' | ')||null;
-    const {data,error}=await db.rpc('create_fieldflow_order',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:orderNotes,p_delivery_date:null});
-    if(error)throw error;
-    const orderId=data?.order_id;
-    if(!orderId)throw new Error('Server did not return an order ID.');
-    const {data:order,error:readError}=await db.from('orders').select('customer_id').eq('order_id',orderId).single();
-    if(readError)throw readError;
     const finalSubtotal=cart.reduce((sum,x)=>sum+x.unit_price*x.quantity,0);
     const returnCredit=empty20*jarReturnCreditRate;
     const finalTotal=Math.max(0,finalSubtotal+deliveryCharge-discount-returnCredit);
-    const emptyRemaining={'20L':empty20,'5L':0};
-    for(const item of cart){
-      const emptyForItem=Math.max(0,Number(emptyRemaining[item.jar_type]||0));
-      const {error:itemError}=await db.from('order_items').update({unit_price:item.unit_price,line_total:item.unit_price*item.quantity,filled_jars_delivered:item.quantity,empty_jars_received:emptyForItem}).eq('order_id',orderId).eq('product_id',item.product_id);
-      if(itemError)throw itemError;
-      emptyRemaining[item.jar_type]=0;
-    }
-    const {error:payError}=await db.from('orders').update({subtotal:finalSubtotal,delivery_charge:deliveryCharge,jar_deposit_amount:deposit,jar_deposit_quantity:depositItem.qty,empty_jars_received:empty20,discount:discount+returnCredit,total_amount:finalTotal,amount_received:0,payment_status:'pending',payment_mode:null,payment_received_by:null,payment_received_at:null}).eq('order_id',orderId);
-    if(payError)throw payError;
-    if(deposit>0){
-      const {error:depositError}=await db.from('customer_account_entries').insert({
-        customer_id:Number(order.customer_id),entry_date:new Date().toISOString(),entry_type:'deposit',
-        debit:deposit,credit:0,reference:'POS jar deposit · Order #'+orderId,
-        notes:'Refundable jar deposit due for '+depositItem.qty+' jar(s) × '+money(depositItem.rate)+'.',
-        created_by:profile.id
-      });
-      if(depositError)throw new Error('Order #'+orderId+' saved, but jar deposit failed: '+depositError.message);
-    }
+    const financialItems=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,unit_price:x.unit_price}));
+    const {data,error}=await db.rpc('create_fieldflow_order_finalized',{
+      p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,
+      p_items:items,p_notes:orderNotes,p_delivery_date:null,p_financial_items:financialItems,
+      p_subtotal:finalSubtotal,p_delivery_charge:deliveryCharge,p_discount:discount+returnCredit,
+      p_total_amount:finalTotal,p_jar_deposit_amount:deposit,p_jar_deposit_quantity:depositItem.qty,
+      p_empty_jars_received:empty20
+    });
+    if(error)throw error;
+    const orderId=data?.order_id;
+    if(!orderId)throw new Error('Server did not return an order ID.');
     toast('Order #'+orderId+' created · Order '+money(finalTotal)+(deposit>0?' · Deposit '+money(deposit):''));
     cart=[];depositItem={qty:0,rate:jarDepositRate,manualRate:false};
     $('discount').value='0';$('notes').value='';$('empty20').value='0';
