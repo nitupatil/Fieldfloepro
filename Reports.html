@@ -900,9 +900,9 @@ async function loadStatement(){
   const delivered=orders.filter(o=>inMonth(o.delivered_at||o.order_date,b));
   const ids=delivered.map(o=>o.order_id);
   let items=[];
-  if(ids.length)items=await fetchRows('order_items',sb.from('order_items').select('order_id,product_id,quantity').in('order_id',ids).limit(20000));
-  const productCost=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(products.find(p=>String(p.product_id)===String(i.product_id))?.cost_price||0),0);
-  const sales=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.jar_deposit_amount||0)),0);
+  if(ids.length)items=await fetchRows('order_items',sb.from('order_items').select('order_id,product_id,quantity,unit_cost_at_sale').in('order_id',ids).limit(20000));
+  const productCost=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(i.unit_cost_at_sale??products.find(p=>String(p.product_id)===String(i.product_id))?.cost_price||0),0);
+  const sales=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)),0);
   const refundTotal=sum(refunds,'amount');
   const refillTotal=sum(refills.filter(x=>inMonth(x.completed_at||x.refill_date,b)),'total_cost');
   const commission=sum(delivered,'delivery_commission_amount');
@@ -912,7 +912,7 @@ async function loadStatement(){
   const other=otherIncome.filter(x=>['other_income','income'].includes(String(x.entry_type||'').toLowerCase())&&!x.related_table&&!x.related_id);
   const otherTotal=sum(other,'amount');
   const incomeTotal=sales+otherTotal;
-  const expenseTotal=productCost+refillTotal+commission+operatingExpense+refundTotal;
+  const expenseTotal=productCost+commission+operatingExpense+refundTotal;
   const profit=incomeTotal-expenseTotal;
   const rows=[];
   rows.push({label:'INCOME',type:'section'});
@@ -921,8 +921,8 @@ async function loadStatement(){
   rows.push({label:'Total income',amount:incomeTotal,type:'subtotal'});
   rows.push({label:'EXPENSES',type:'section'});
   if(refundTotal)rows.push({label:'Sales returns / refunds',amount:refundTotal,detail:'Refunds recorded in the selected month'});
-  if(productCost)rows.push({label:'Product cost (estimated)',amount:productCost,detail:'Quantity sold × current product cost price'});
-  if(refillTotal)rows.push({label:'Water / jar refill cost',amount:refillTotal,detail:'Completed refill records'});
+  if(productCost)rows.push({label:'Product cost (estimated)',amount:productCost,detail:'Quantity sold × historical cost snapshot; older rows use current cost estimate'});
+  // Refill purchases are inventory replenishment; COGS is recognised when those units are sold.
   Object.keys(expenseGroups).sort((a,b)=>a.localeCompare(b)).forEach(k=>rows.push({label:k,amount:expenseGroups[k]}));
   if(commission)rows.push({label:'Delivery commission earned',amount:commission,detail:'Commission on successful deliveries'});
   rows.push({label:'Total expenses',amount:expenseTotal,type:'subtotal'});
