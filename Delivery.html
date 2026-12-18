@@ -622,6 +622,7 @@ button{cursor:pointer}
             <div><span>Products subtotal</span><b id="posSubtotal">₹0</b></div>
             <div><span>Delivery / floor charges</span><b id="posDeliveryCharge">₹0</b></div>
             <div><span>Discount</span><input id="posDiscount" type="number" min="0" value="0"></div>
+            <div><span>New 20L jars (deposit)</span><input id="posDepositQty" type="number" min="0" step="1" value="0"></div>
             <div class="grand"><span>Total</span><strong id="posTotal">₹0</strong></div>
             <small id="posChargeHint">Delivery charges are calculated from jar type, floor and lift availability.</small>
           </div>
@@ -706,6 +707,9 @@ button{cursor:pointer}
       <button type="button" class="btn soft" id="startDeliveryAction">Start delivery</button>
       <button type="button" class="btn primary" id="markDeliveredAction">Mark delivered</button>
     </div>
+    <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:12px">Actual empty 20L jars collected
+      <input id="actualEmptyJars" class="search" type="number" min="0" step="1" value="0" style="width:100%;margin-top:6px;font-size:16px">
+    </label>
     <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:14px">Collect payment amount (₹)
       <input id="collectAmount" class="search" type="number" min=".01" step=".01" style="width:100%;margin-top:6px;font-size:16px">
     </label>
@@ -964,6 +968,7 @@ function openOrderActions(id){
   $('actionOrderTitle').textContent='Order #'+id;
   $('actionOrderDue').textContent='Outstanding: '+money(due)+' · '+(activeActionOrder.customer?.customer_name||'Customer');
   $('collectAmount').value=due>0?due:'';
+  $('actualEmptyJars').value=Number(activeActionOrder.empty_jars_received||0);
   $('collectAmount').max=due;
   $('orderActionMessage').textContent='';
   $('startDeliveryAction').style.display=activeActionOrder.order_status==='assigned'?'inline-flex':'none';
@@ -980,9 +985,11 @@ $('startDeliveryAction').onclick=async()=>{
 };
 $('markDeliveredAction').onclick=async()=>{
   if(!activeActionOrder)return;
-  const {error}=await db.rpc('mark_order_delivered',{p_order_id:activeActionOrder.order_id});
+  const emptyQty=Number($('actualEmptyJars').value||0);
+  if(!Number.isInteger(emptyQty)||emptyQty<0){$('orderActionMessage').textContent='Enter a valid non-negative empty jar quantity.';return}
+  const {error}=await db.rpc('complete_delivery_order',{p_order_id:activeActionOrder.order_id,p_empty_jars_received:emptyQty});
   if(error){$('orderActionMessage').textContent=error.message;return}
-  toast('Order marked delivered');closeOrderActions();
+  toast('Order delivered · '+emptyQty+' empty 20L jars recorded');closeOrderActions();
   await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 };
 $('saveCollection').onclick=async()=>{
@@ -1059,10 +1066,14 @@ $('posSubmit').onclick=async()=>{
   const btn=$('posSubmit');btn.disabled=true;btn.textContent='Creating order…';$('posError').textContent='';
   try{
     const items=posCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
-    const {data,error}=await db.rpc('create_delivery_order',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount});
+    const depositQty=Number($('posDepositQty').value||0);
+    if(!Number.isInteger(depositQty)||depositQty<0)throw new Error('Enter a valid new-jar deposit quantity.');
+    const available20=items.filter(x=>posProducts.find(p=>p.product_id===x.product_id)?.jar_type==='20L').reduce((n,x)=>n+x.quantity,0);
+    if(depositQty>available20)throw new Error('Deposit quantity cannot exceed the 20L jars in this order.');
+    const {data,error}=await db.rpc('create_delivery_order_with_deposit',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount,p_deposit_quantity:depositQty});
     if(error)throw error;
     const newOrderId=data?.order_id;if(!newOrderId)throw new Error('Order was created but no order number was returned.');
-    toast('Order #'+newOrderId+' created');posCart=[];posCustomerPrices={};posCustomerId=null;renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');hidePosCustomerSuggestions();$('posFloor').value='0';$('posDiscount').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
+    toast('Order #'+newOrderId+' created'+(Number(data?.jar_deposit_amount||0)>0?' · Deposit '+money(data.jar_deposit_amount):''));posCart=[];posCustomerPrices={};posCustomerId=null;renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');hidePosCustomerSuggestions();$('posFloor').value='0';$('posDiscount').value='0';$('posDepositQty').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
   }catch(e){$('posError').textContent=e.message||'Unable to create order'}
   finally{btn.disabled=false;btn.textContent='Create order'}
 };
