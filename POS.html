@@ -118,7 +118,7 @@ a{text-decoration:none}
 .main{margin-left:var(--sidebar);height:100vh;display:flex;flex-direction:column;min-width:0;transition:margin .24s ease}
 .main.expanded{margin-left:78px}
 .topbar{
-  height:66px;flex:none;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
+  height:64px;flex:none;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
   border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
   padding:0 18px;gap:12px;z-index:30;
 }
@@ -141,44 +141,59 @@ a{text-decoration:none}
 .notice{
   display:none;margin:10px 14px 0;padding:12px 16px;border-radius:14px;
   background:#fffbeb;border:1.5px solid #f59e0b;color:#78350f;
-  font-size:14px;font-weight:700;
+  font-size:14px;font-weight:700;flex:none;
 }
 .notice.show{display:block}
 
-/* ===== POS SPLIT WORKSPACE (FULL WIDTH) ===== */
+/* ===== POS SPLIT WORKSPACE (FULL WIDTH, NO CRAMPED DOUBLE-SCROLL) ===== */
 .pos-wrap{
-  padding:14px;flex:1;min-height:0;
-  display:grid;grid-template-columns:minmax(380px,45%) minmax(0,55%);gap:14px;
+  padding:12px 14px;flex:1;min-height:0;
+  display:grid;grid-template-columns:minmax(430px,48%) minmax(0,52%);gap:14px;
 }
 .panel{
   background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
   box-shadow:var(--shadow-3d);min-width:0;min-height:0;
 }
 
-/* ===== LEFT CART PANEL ===== */
+/* ===== LEFT CART & CHECKOUT PANEL ===== */
 .cart-panel{display:flex;flex-direction:column;overflow:hidden}
 .cart-head{
-  padding:14px 18px;border-bottom:1px solid #dce4f0;background:#f8faff;
-  display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:13px 18px;border-bottom:1px solid #dce4f0;background:#f8faff;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none;
 }
-.cart-head h1{font:800 22px Manrope,sans-serif;margin:0;color:var(--ink)}
+.cart-head h1{font:800 21px Manrope,sans-serif;margin:0;color:var(--ink)}
 .muted{color:var(--muted);font-size:13px;font-weight:600}
-.cart-items{overflow:auto;flex:1;padding:8px 16px}
-.empty{height:100%;min-height:110px;display:grid;place-items:center;text-align:center;color:#334155;font-size:15px;font-weight:700;padding:16px}
+
+/* Single smooth scroll area for Cart + Customer + Jar Panel + Breakdown */
+.cart-scroll{
+  flex:1;min-height:0;overflow-y:auto;padding:14px 16px;
+  display:flex;flex-direction:column;gap:14px;
+  overscroll-behavior:contain;
+}
+
+.cart-card{
+  background:#fff;border:1.5px solid #dce4f0;border-radius:16px;overflow:hidden;
+}
+.cart-items{padding:4px 12px}
+.empty{
+  min-height:92px;display:grid;place-items:center;text-align:center;
+  color:#334155;font-size:15px;font-weight:700;padding:16px;
+}
 
 .cart-row{
   display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;
-  padding:12px 4px;border-bottom:1px solid #dce4f0;align-items:center;
+  padding:11px 2px;border-bottom:1px solid #e2e8f0;align-items:center;
 }
+.cart-row:last-child{border-bottom:0}
 .cart-row strong{font:800 16px Manrope,sans-serif;color:var(--ink);display:block}
 .cart-row small{font-size:13px;color:#334155;font-weight:700}
 .cart-price-line{display:flex;align-items:center;gap:7px;margin-top:6px;flex-wrap:wrap}
 .price-edit{
-  width:98px;height:36px;border:1.5px solid #94a3b8;border-radius:9px;
+  width:94px;height:36px;border:1.5px solid #94a3b8;border-radius:9px;
   text-align:right;padding:0 8px;font:800 15px 'DM Sans',sans-serif;color:#0b1220;background:#f8fafc;
 }
-.price-edit:focus{border-color:var(--blue);background:#fff;outline:none}
-.line-controls{display:flex;align-items:center;gap:7px}
+.price-edit:focus{border-color:var(--blue);background:#fff;outline:none;box-shadow:0 0 0 3px rgba(37,84,232,0.14)}
+.line-controls{display:flex;align-items:center;gap:6px}
 .qtybtn{
   width:36px;height:36px;border:1.5px solid #cbd5e1;border-radius:10px;
   background:#f8fafc;font-size:20px;font-weight:800;color:#0b1220;
@@ -192,9 +207,14 @@ a{text-decoration:none}
 }
 .remove:hover{background:#fecaca}
 
-.cart-bottom{
-  border-top:1.5px solid #cbd5e1;padding:14px 16px;display:grid;gap:10px;
-  background:#f8faff;overflow-y:auto;max-height:66%;
+/* ===== CUSTOMER & ADDRESS SECTION ===== */
+.section-box{
+  background:#f8faff;border:1.5px solid #cbd5e1;border-radius:16px;
+  padding:14px;display:grid;gap:11px;
+}
+.section-kicker{
+  font:800 12.5px Manrope,sans-serif;color:var(--ink);text-transform:uppercase;
+  letter-spacing:.6px;display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
 .customer-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .customer-row>label{position:relative;min-width:0}
@@ -206,13 +226,16 @@ a{text-decoration:none}
 .field{
   width:100%;height:46px;border:1.5px solid #cbd5e1;border-radius:12px;
   padding:0 13px;background:#fff;color:#0b1220;
-  font:700 16.5px 'DM Sans',sans-serif;outline:none;transition:.2s;
+  font:700 16px 'DM Sans',sans-serif;outline:none;transition:.2s;
 }
 .field::placeholder{color:#64748b;font-weight:500;font-size:14.5px}
-/* Hide up/down spinner arrows on editable jar price, discount, and delivery charge */
+.field:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
+
+/* Hide ugly up/down spinners on numeric currency inputs */
 input[type="number"].price-edit,
 input[type="number"].discount,
-input[type="number"].charge-edit{
+input[type="number"].charge-edit,
+input[type="number"]#jarDepositRateInput{
   -moz-appearance:textfield;
   appearance:textfield;
 }
@@ -221,12 +244,14 @@ input[type="number"].price-edit::-webkit-inner-spin-button,
 input[type="number"].discount::-webkit-outer-spin-button,
 input[type="number"].discount::-webkit-inner-spin-button,
 input[type="number"].charge-edit::-webkit-outer-spin-button,
-input[type="number"].charge-edit::-webkit-inner-spin-button{
+input[type="number"].charge-edit::-webkit-inner-spin-button,
+input[type="number"]#jarDepositRateInput::-webkit-outer-spin-button,
+input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
   -webkit-appearance:none;
   margin:0;
 }
-.field:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
-.address-grid{display:grid;grid-template-columns:1fr 86px 114px;gap:9px;align-items:end}
+
+.address-grid{display:grid;grid-template-columns:1fr 84px 114px;gap:9px;align-items:end}
 #savedAddress{margin-bottom:6px}
 
 .suggestions{
@@ -244,67 +269,156 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
 .suggestion small{font-size:12.5px;color:#334155;font-weight:600}
 .new-customer-hint{padding:12px 13px;color:var(--blue-dark);font-size:13px;font-weight:800;background:#f0f5ff}
 
-.summary{display:grid;gap:7px;padding:10px 12px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px}
-.sumrow{display:flex;justify-content:space-between;align-items:center;font-size:14.5px;font-weight:700;color:#1e293b}
-.sumrow strong{color:#0b1220;font:800 15.5px Manrope,sans-serif}
-.sumrow.total{
-  font:800 22px Manrope,sans-serif;color:var(--ink);
-  border-top:2px dashed #cbd5e1;padding-top:9px;margin-top:3px;
+/* ===== 20L JAR COLLECTION & DEPOSIT PANEL (CLEAN & FIXED) ===== */
+.jar-panel{
+  display:grid;gap:11px;padding:14px;
+  background:linear-gradient(180deg,#f5f8ff 0%,#eef4ff 100%);
+  border:1.5px solid #bfd2ff;border-radius:16px;
 }
-.sumrow.total strong{font:800 26px Manrope,sans-serif;color:var(--blue-dark)}
-.discount,.charge-edit{
-  width:110px;height:38px;border:1.5px solid #94a3b8;border-radius:9px;
-  text-align:right;padding:0 9px;font:800 15.5px 'DM Sans',sans-serif;color:#0b1220;background:#f8fafc;
-}
-.discount:focus,.charge-edit:focus{border-color:var(--blue);background:#fff;outline:none}
+.jar-panel-head{display:grid;gap:3px}
+.jar-panel-head strong{font:800 15.5px Manrope,sans-serif;color:var(--ink)}
+.jar-panel-head small{font-size:12.5px;line-height:1.45;color:#334155;font-weight:600}
 
-.checkout{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.paybtn{
-  height:48px;border:2px solid transparent;border-radius:13px;color:#fff;
-  font:800 15.5px Manrope,sans-serif;letter-spacing:.4px;transition:.2s;
+.jar-status{
+  display:flex;align-items:center;gap:12px;padding:12px 14px;
+  border:1.5px solid #cbd5e1;border-radius:14px;background:#fff;
 }
-.cash{background:linear-gradient(135deg,#059669,#10b981);box-shadow:0 8px 18px -6px rgba(5,150,105,0.45)}
-.credit{background:linear-gradient(135deg,#1e293b,#334155);box-shadow:0 8px 18px -6px rgba(15,23,42,0.4)}
-.paybtn.selected{outline:3px solid var(--blue);outline-offset:2px}
+.jar-visual{
+  width:52px;height:60px;flex:none;display:grid;place-items:center;
+  background:#e0eaff;border-radius:12px;border:1px solid #bfd2ff;
+}
+.jar-visual svg{width:36px;height:48px}
+.jar-status-copy{min-width:0;flex:1}
+.jar-status-copy span{
+  display:block;color:var(--blue-dark);font-size:11px;font-weight:800;
+  text-transform:uppercase;letter-spacing:.55px;
+}
+.jar-status-copy strong{display:block;margin-top:2px;color:var(--ink);font:800 22px Manrope,sans-serif}
+.jar-status-copy small{display:block;margin-top:2px;color:#334155;font-size:12.5px;font-weight:600}
+
+.jar-collection-row{
+  display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;
+  padding:12px 14px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;
+}
+.jar-collection-row label{font-size:13.5px;font-weight:800;color:var(--ink);display:block}
+.jar-collection-row small{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:#334155;font-weight:600}
+.jar-collection-row input{
+  width:100%;height:46px;border:1.5px solid #94a3b8;border-radius:11px;
+  padding:0 10px;font:800 18px Manrope,sans-serif;color:var(--ink);
+  background:#f8fafc;text-align:center;outline:none;
+}
+.jar-collection-row input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,84,232,.14)}
+.jar-collection-row input:disabled{background:#e2e8f0;color:#64748b;cursor:not-allowed}
+
+.jar-deposit-row{
+  display:grid;gap:10px;padding:13px 14px;background:#fff;
+  border:1.5px solid #cbd5e1;border-radius:14px;
+}
+.jar-deposit-title{display:flex;align-items:center;gap:10px}
+.jar-deposit-icon{
+  width:40px;height:40px;display:grid;place-items:center;border-radius:11px;
+  background:#ffedd5;color:var(--orange-dark);font-size:20px;font-weight:800;flex:none;
+}
+.jar-deposit-title strong{display:block;font:800 15px Manrope,sans-serif;color:var(--ink)}
+.jar-deposit-title small{display:block;margin-top:2px;font-size:12px;color:#334155;font-weight:600}
+
+.jar-deposit-controls{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:9px 11px;background:#f8fafc;border:1px solid #dce4f0;border-radius:11px;
+}
+.deposit-check{
+  display:inline-flex;align-items:center;gap:9px;font-size:13.5px;
+  font-weight:800;color:var(--ink);cursor:pointer;
+}
+.deposit-check input{width:19px;height:19px;accent-color:var(--blue);cursor:pointer}
+.jar-deposit-rate{display:flex;align-items:center;gap:8px}
+.jar-deposit-rate label{font-size:12px;font-weight:800;color:#334155;white-space:nowrap}
+.jar-deposit-rate input{
+  width:110px;height:40px;border:1.5px solid #94a3b8;border-radius:10px;
+  padding:0 10px;font:800 15.5px 'DM Sans',sans-serif;color:var(--ink);
+  background:#fff;text-align:right;outline:none;
+}
+.jar-deposit-rate input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,84,232,.14)}
+.jar-rule{display:block;font-size:12px;line-height:1.45;color:#334155;font-weight:600}
+
+/* ===== SUMMARY & BREAKDOWN ===== */
+.summary{
+  display:grid;gap:8px;padding:14px;background:#fff;
+  border:1.5px solid #cbd5e1;border-radius:16px;
+}
+.sumrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:#1e293b}
+.sumrow strong{color:var(--ink);font:800 15.5px Manrope,sans-serif;font-variant-numeric:tabular-nums}
+.sumrow.credit-row strong{color:var(--green)}
+.sumrow.order-sub{
+  border-top:1px solid #dce4f0;padding-top:8px;margin-top:2px;
+  font-size:15px;color:var(--ink);
+}
+.sumrow.total{
+  font:800 19px Manrope,sans-serif;color:var(--ink);
+  border-top:2px dashed #94a3b8;padding-top:10px;margin-top:2px;
+}
+.sumrow.total strong{font:800 25px Manrope,sans-serif;color:var(--blue-dark)}
+
+.discount,.charge-edit{
+  width:116px;height:40px;border:1.5px solid #94a3b8;border-radius:10px;
+  text-align:right;padding:0 10px;font:800 15.5px 'DM Sans',sans-serif;
+  color:#0b1220;background:#f8fafc;outline:none;
+}
+.discount:focus,.charge-edit:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,84,232,.14)}
+
+.charge-breakdown{
+  display:block;color:#1e293b;font-size:12px;font-weight:600;line-height:1.5;
+  padding:8px 11px;background:#f1f5fb;border-left:3px solid var(--blue);
+  border-radius:8px;white-space:pre-line;
+}
+
+/* ===== STICKY CHECKOUT FOOTER ===== */
+.checkout-footer{
+  flex:none;border-top:1.5px solid #cbd5e1;padding:12px 16px;
+  background:#f8faff;display:grid;gap:9px;
+}
 .submit-order{
-  grid-column:1/-1;height:52px;border:0;border-radius:14px;
+  width:100%;height:50px;border:0;border-radius:14px;
   background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;
-  font:800 17px Manrope,sans-serif;letter-spacing:.4px;
+  font:800 16.5px Manrope,sans-serif;letter-spacing:.35px;
   box-shadow:var(--shadow-btn-orange);transition:.2s;
 }
 .submit-order:hover{transform:translateY(-2px)}
+.submit-order:active{transform:scale(.98)}
 .submit-order:disabled{opacity:.55;cursor:wait;transform:none}
-.bill-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:9px}
+
+.bill-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .bill-btn{
-  height:44px;border:1.5px solid #bfd2ff;border-radius:12px;
-  background:#e8f0ff;color:#173db8;font:800 14px 'DM Sans',sans-serif;
+  height:42px;border:1.5px solid #bfd2ff;border-radius:12px;
+  background:#e8f0ff;color:var(--blue-dark);font:800 13.5px 'DM Sans',sans-serif;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   transition:all .2s ease;
 }
 .bill-btn:hover{background:#d7e5ff;transform:translateY(-1px)}
-.bill-btn.pdf{background:linear-gradient(135deg,#2554e8,#4b7bff);border-color:transparent;color:#fff;box-shadow:var(--shadow-btn-blue)}
+.bill-btn.pdf{background:linear-gradient(135deg,var(--blue),#4b7bff);border-color:transparent;color:#fff;box-shadow:var(--shadow-btn-blue)}
 .bill-btn:disabled{opacity:.55;cursor:wait;transform:none}
+.footer-note{font-size:11.5px;color:#334155;font-weight:600;line-height:1.45}
 
 /* ===== RIGHT CATALOGUE PANEL ===== */
 .catalog-panel{display:flex;flex-direction:column;overflow:hidden}
 .catalog-head{
-  padding:14px 18px;border-bottom:1px solid #dce4f0;background:#f8faff;
+  padding:13px 18px;border-bottom:1px solid #dce4f0;background:#f8faff;
   display:flex;align-items:center;gap:12px;flex-wrap:wrap;
 }
 .catalog-head h2{font:800 20px Manrope,sans-serif;margin:0;color:var(--ink);white-space:nowrap}
 .search{
-  height:46px;flex:1;min-width:160px;border:1.5px solid #cbd5e1;border-radius:14px;
-  padding:0 15px;font:700 16px 'DM Sans',sans-serif;color:#0b1220;background:#fff;outline:none;
+  height:44px;flex:1;min-width:160px;border:1.5px solid #cbd5e1;border-radius:13px;
+  padding:0 14px;font:700 16px 'DM Sans',sans-serif;color:#0b1220;background:#fff;outline:none;
 }
 .search::placeholder{color:#475569;font-weight:600}
 .search:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
 
 .categories{
-  display:flex;gap:9px;padding:12px 16px;overflow:auto;
-  border-bottom:1px solid #dce4f0;background:#fff;
+  display:flex;gap:9px;padding:11px 16px;overflow:auto;
+  border-bottom:1px solid #dce4f0;background:#fff;flex:none;
 }
 .cat{
-  height:42px;padding:0 18px;border:1.5px solid #cbd5e1;border-radius:12px;
+  height:40px;padding:0 18px;border:1.5px solid #cbd5e1;border-radius:12px;
   background:#fff;color:#1e293b;font:800 14px 'DM Sans',sans-serif;white-space:nowrap;
   transition:.18s;
 }
@@ -319,7 +433,7 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
   gap:12px;overflow:auto;align-content:start;flex:1;
 }
 .product{
-  min-height:155px;border:1.5px solid #cbd5e1;border-radius:18px;
+  min-height:160px;border:1.5px solid #cbd5e1;border-radius:18px;
   background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
   padding:13px;text-align:left;display:flex;flex-direction:column;
   justify-content:space-between;gap:9px;
@@ -346,8 +460,8 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
 
 @keyframes cardPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 
-@media(max-width:1180px){
-  .pos-wrap{grid-template-columns:minmax(350px,48%) minmax(0,52%)}
+@media(max-width:1200px){
+  .pos-wrap{grid-template-columns:minmax(380px,50%) minmax(0,50%)}
   .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:860px){
@@ -362,43 +476,19 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
   .topbar{height:62px;padding:0 12px;position:sticky;top:0}
   .crumb{display:none}
   .pos-wrap{grid-template-columns:1fr;padding:10px;gap:12px}
-  .catalog-panel{order:-1;min-height:460px}
-  .cart-panel{min-height:auto}
-  .cart-bottom{max-height:none}
+  .catalog-panel{order:-1;min-height:420px}
+  .cart-panel{overflow:visible}
+  .cart-scroll{overflow:visible}
   .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:520px){
   .customer-row{grid-template-columns:1fr}
   .address-grid{grid-template-columns:1fr 90px}
   .address-grid label:last-child{grid-column:1/-1}
+  .jar-collection-row{grid-template-columns:minmax(0,1fr) 94px}
+  .bill-actions{grid-template-columns:1fr}
   .toast{left:12px;right:12px;bottom:14px;max-width:none}
 }
-
-/* ===== JAR COLLECTION & DEPOSIT CARDS ===== */
-.jar-panel{display:grid;gap:12px;padding:14px;background:#f8faff;border:1.5px solid #cbd5e1;border-radius:16px}
-.jar-panel-head{display:grid;gap:4px}.jar-panel-head strong{font:800 15px Manrope,sans-serif;color:#0b1220}.jar-panel-head small,.jar-rule{font-size:12px;line-height:1.45;color:#475569;font-weight:600}
-.jar-status{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid #dbe5f4;border-radius:13px;background:#fff}
-.jar-visual{width:54px;height:64px;flex:none;display:grid;place-items:center;background:#eaf2ff;border-radius:12px}
-.jar-visual svg{width:39px;height:52px}
-.jar-status-copy{min-width:0;flex:1}.jar-status-copy span{display:block;color:#64748b;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}.jar-status-copy strong{display:block;margin-top:3px;color:#0b1220;font:800 21px Manrope,sans-serif}.jar-status-copy small{display:block;margin-top:2px;color:#475569;font-size:12px;font-weight:600}
-.jar-collection-row{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:10px;align-items:center;padding:12px;background:#fff;border:1px solid #dbe5f4;border-radius:13px}
-.jar-collection-row label{font-size:13px;font-weight:800;color:#1e293b}.jar-collection-row small{display:block;margin-top:3px;font-size:11px;line-height:1.4;color:#64748b;font-weight:600}
-.jar-collection-row input{width:100%;height:44px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 10px;font:800 17px 'DM Sans',sans-serif;color:#0b1220;background:#fff;text-align:center}
-.jar-collection-row input:focus,.jar-deposit-row input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,84,232,.12)}
-.jar-deposit-row{display:grid;gap:10px;padding:13px;background:#fff;border:1px solid #dbe5f4;border-radius:13px}
-.jar-deposit-title{display:flex;align-items:center;gap:10px}.jar-deposit-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:#fff1e8;color:#c2410c;font-size:20px;flex:none}
-.jar-deposit-title strong{display:block;font:800 14px Manrope,sans-serif;color:#0b1220}.jar-deposit-title small{display:block;margin-top:2px;font-size:11px;color:#64748b;font-weight:600}
-.jar-deposit-rate{display:flex;align-items:center;justify-content:space-between;gap:10px}.jar-deposit-rate label{font-size:12px;font-weight:800;color:#334155}.jar-deposit-rate input{width:120px;height:40px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 10px;font:800 15px 'DM Sans',sans-serif;text-align:right}
-.jar-rule{display:block}
-@media(max-width:520px){.jar-collection-row{grid-template-columns:minmax(0,1fr) 96px}.jar-status{padding:10px}.jar-visual{width:48px;height:58px}}
-
-.jar-panel{display:grid;gap:10px;padding:12px;background:#f8faff;border:1.5px solid #cbd5e1;border-radius:14px}
-.jar-panel-head{display:grid;gap:4px}.jar-panel-head strong{font:800 14px Manrope,sans-serif;color:#0b1220}.jar-panel-head small,.jar-rule{font-size:11.5px;line-height:1.45;color:#475569;font-weight:600}
-.jar-fields{display:grid;grid-template-columns:1fr 1fr;gap:9px}.jar-fields label{display:grid;gap:5px;min-width:0}.jar-fields label span,.jar-deposit-row label{font-size:12px;font-weight:800;color:#1e293b}
-.jar-fields input{width:100%;height:40px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 10px;font:800 15px 'DM Sans',sans-serif;color:#0b1220;background:#fff;text-align:right}
-.jar-deposit-row{display:flex;align-items:center;justify-content:space-between;gap:10px}.jar-deposit-row .charge-edit{width:125px;flex:none}
-
-.charge-breakdown{display:block;color:#475569;font-size:11px;font-weight:700;line-height:1.4;margin-top:-5px;padding:0 2px}
 </style>
 </head>
 <body>
@@ -452,83 +542,118 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
         <button type="button" class="smallbtn" id="clearCart">Clear</button>
       </div>
 
-      <div class="cart-items" id="cartItems">
-        <div class="empty">Add products from the catalogue to begin</div>
-      </div>
-
-      <div class="cart-bottom">
-        <div class="customer-row">
-          <label>
-            <span class="field-label">Customer name *</span>
-            <input class="field" id="customerName" placeholder="Type to search customers…" autocomplete="off">
-            <div id="customerSuggestions" class="suggestions"></div>
-          </label>
-          <label>
-            <span class="field-label">Mobile number *</span>
-            <input class="field" id="mobile" placeholder="10-digit mobile" inputmode="numeric" maxlength="10" autocomplete="off">
-          </label>
+      <!-- Smooth single-scroll body -->
+      <div class="cart-scroll">
+        <div class="cart-card">
+          <div class="cart-items" id="cartItems">
+            <div class="empty">Add products from the catalogue to begin</div>
+          </div>
         </div>
 
-        <div class="address-grid">
-          <label>
-            <span class="field-label">Saved address / new address *</span>
-            <select class="field" id="savedAddress"><option value="">Enter a new address</option></select>
-            <input class="field" id="address" placeholder="Building, area, street">
-          </label>
-          <label>
-            <span class="field-label">Floor</span>
-            <input class="field" id="floor" type="number" min="0" value="0">
-          </label>
-          <label>
-            <span class="field-label">Lift available</span>
-            <select class="field" id="lift"><option value="false">No lift</option><option value="true">Yes</option></select>
-          </label>
-        </div>
+        <section class="section-box" aria-label="Customer and delivery details">
+          <div class="section-kicker"><span>Customer &amp; Delivery</span></div>
+          <div class="customer-row">
+            <label>
+              <span class="field-label">Customer name *</span>
+              <input class="field" id="customerName" placeholder="Type to search customers…" autocomplete="off">
+              <div id="customerSuggestions" class="suggestions"></div>
+            </label>
+            <label>
+              <span class="field-label">Mobile number *</span>
+              <input class="field" id="mobile" placeholder="10-digit mobile" inputmode="numeric" maxlength="10" autocomplete="off">
+            </label>
+          </div>
 
-        <label>
-          <span class="field-label">Order notes</span>
-          <input class="field" id="notes" placeholder="Delivery instructions (optional)">
-        </label>
+          <div class="address-grid">
+            <label>
+              <span class="field-label">Saved address / new address *</span>
+              <select class="field" id="savedAddress"><option value="">Enter a new address</option></select>
+              <input class="field" id="address" placeholder="Building, area, street">
+            </label>
+            <label>
+              <span class="field-label">Floor</span>
+              <input class="field" id="floor" type="number" min="0" value="0">
+            </label>
+            <label>
+              <span class="field-label">Lift available</span>
+              <select class="field" id="lift"><option value="false">No lift</option><option value="true">Yes</option></select>
+            </label>
+          </div>
+
+          <label>
+            <span class="field-label">Order notes</span>
+            <input class="field" id="notes" placeholder="Delivery instructions (optional)">
+          </label>
+        </section>
 
         <section class="jar-panel" aria-label="20 litre jar collection and deposit">
-          <div class="jar-panel-head"><strong>20L Jar Collection</strong><small>Only 20L reusable jars are collected. Collection is limited to the customer's recorded jar balance.</small></div>
-          <div class="jar-status">
-            <div class="jar-visual" aria-hidden="true"><svg viewBox="0 0 48 64" fill="none"><path d="M17 4h14v7l5 5v39a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V16l5-5V4Z" fill="#8CC9F4" stroke="#2554E8" stroke-width="2"/><path d="M17 4h14v7H17z" fill="#DCEBFF" stroke="#2554E8" stroke-width="2"/><path d="M13 29h22v22a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V29Z" fill="#D9F0FF"/><path d="M14 31h20" stroke="#2554E8" stroke-width="2" stroke-linecap="round"/><path d="M19 39h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>
-            <div class="jar-status-copy"><span>20L jars currently with customer</span><strong id="jarOwnedCount">0 jars</strong><small id="jarOwnership">Select a customer to load their jar balance.</small></div>
+          <div class="jar-panel-head">
+            <strong>20L Jar Collection &amp; Deposit</strong>
+            <small>Only 20L reusable jars are collected. Collection is limited to the customer's recorded jar balance.</small>
           </div>
+
+          <div class="jar-status">
+            <div class="jar-visual" aria-hidden="true">
+              <svg viewBox="0 0 48 64" fill="none"><path d="M17 4h14v7l5 5v39a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V16l5-5V4Z" fill="#8CC9F4" stroke="#2554E8" stroke-width="2"/><path d="M17 4h14v7H17z" fill="#DCEBFF" stroke="#2554E8" stroke-width="2"/><path d="M13 29h22v22a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V29Z" fill="#D9F0FF"/><path d="M14 31h20" stroke="#2554E8" stroke-width="2" stroke-linecap="round"/><path d="M19 39h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+            </div>
+            <div class="jar-status-copy">
+              <span>20L jars currently with customer</span>
+              <strong id="jarOwnedCount">0 jars</strong>
+              <small id="jarOwnership">Select a customer to load their jar balance.</small>
+            </div>
+          </div>
+
           <div class="jar-collection-row">
-            <div><label for="empty20">Empty 20L jars collected now</label><small id="jarCollectionRule">No customer selected. Collection quantity is 0.</small></div>
+            <div>
+              <label for="empty20">Empty 20L jars collected now</label>
+              <small id="jarCollectionRule">No customer selected. Collection quantity is 0.</small>
+            </div>
             <input id="empty20" type="number" inputmode="numeric" min="0" max="0" step="1" value="0" aria-label="20 litre empty jars collected">
           </div>
+
           <div class="jar-deposit-row">
-            <div class="jar-deposit-title"><span class="jar-deposit-icon" aria-hidden="true">₹</span><div><strong>Refundable Jar Deposit</strong><small>Added separately from product sales and tracked in Jar Deposits.</small></div></div>
-            <label style="display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:#172554">
-              <input id="addJarDeposit" type="checkbox" style="width:18px;height:18px;accent-color:#2554e8">
-              Add deposit to this bill
-            </label>
-            <div class="jar-deposit-rate"><label for="jarDepositRateInput">Deposit per new jar</label><input id="jarDepositRateInput" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+            <div class="jar-deposit-title">
+              <span class="jar-deposit-icon" aria-hidden="true">₹</span>
+              <div>
+                <strong>Refundable Jar Deposit</strong>
+                <small>Added separately from product sales and tracked in Jar Deposits.</small>
+              </div>
+            </div>
+            <div class="jar-deposit-controls">
+              <label class="deposit-check">
+                <input id="addJarDeposit" type="checkbox">
+                Add deposit to this bill
+              </label>
+              <div class="jar-deposit-rate">
+                <label for="jarDepositRateInput">Rate / jar (₹)</label>
+                <input id="jarDepositRateInput" type="number" inputmode="decimal" min="0" step="0.01" value="0">
+              </div>
+            </div>
             <small class="jar-rule" id="jarDepositRule">Default rate comes from Settings. You can edit it for this bill.</small>
           </div>
         </section>
-        <div class="summary">
+
+        <section class="summary" aria-label="Quotation summary">
           <div class="sumrow"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
           <div class="sumrow"><label for="deliveryCharge">Uplifting charge (editable)</label><input class="charge-edit" id="deliveryCharge" type="number" inputmode="decimal" min="0" step="0.01" value="0" aria-label="Uplifting charge"></div>
           <small id="deliveryBreakdown" class="charge-breakdown">Calculated automatically from jar type, floor and lift availability. You can edit the charge above.</small>
           <div class="sumrow"><span>Jar deposit (separate account)</span><strong id="depositLine">₹0.00</strong></div>
-          <div class="sumrow"><span>Empty jar collection credit</span><strong id="emptyJarCredit">−₹0.00</strong></div>
+          <div class="sumrow credit-row"><span>Empty jar collection credit</span><strong id="emptyJarCredit">−₹0.00</strong></div>
           <small id="emptyJarCreditRule" class="charge-breakdown">Empty jar return credit is calculated from the collected quantity and the rate set in Settings.</small>
           <div class="sumrow"><span>Discount (₹)</span><input class="discount" id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
-          <div class="sumrow"><span>Order total (excluding refundable deposit)</span><strong id="orderTotal">₹0.00</strong></div>
-          <div class="sumrow total"><span>Quotation total including deposit</span><strong id="total">₹0.00</strong></div>
+          <div class="sumrow order-sub"><span>Order total (excluding deposit)</span><strong id="orderTotal">₹0.00</strong></div>
+          <div class="sumrow total"><span>Quotation total incl. deposit</span><strong id="total">₹0.00</strong></div>
+        </section>
+      </div>
+
+      <!-- Sticky bottom actions -->
+      <div class="checkout-footer">
+        <button type="button" class="submit-order" id="placeOrder">PLACE ORDER · PAYMENT LATER</button>
+        <div class="bill-actions">
+          <button type="button" class="bill-btn pdf" id="downloadPdfBtn">⬇ Download Quotation PDF</button>
+          <button type="button" class="bill-btn" id="printBillBtn">⎙ Print Quotation</button>
         </div>
-        <div class="checkout">
-          <button type="button" class="submit-order" id="placeOrder">PLACE ORDER · PAYMENT LATER</button>
-          <div class="bill-actions">
-            <button type="button" class="bill-btn pdf" id="downloadPdfBtn">⬇ Download Quotation PDF</button>
-            <button type="button" class="bill-btn" id="printBillBtn">⎙ Print Quotation</button>
-          </div>
-        </div>
-        <div class="muted" style="font-size:12px">This is a quotation only. No payment is collected here. Place the order, complete delivery, collect payment from the delivery workflow, then print the recorded receipt in Accounts → Collections.</div>
+        <div class="footer-note">Quotation only — no payment collected here. Collect payment after delivery, then print receipts in Accounts → Collections.</div>
       </div>
     </div>
 
@@ -553,7 +678,6 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
@@ -591,6 +715,7 @@ async function loadJarSettings(){
   if(!Number.isFinite(jarReturnCreditRate)||jarReturnCreditRate<0)jarReturnCreditRate=0;
   refreshJarCharges();
 }
+
 async function loadProducts(){
   const {data,error}=await db.from('products').select('product_id,product_name,jar_type,unit,selling_price,is_active,display_order,image_url').eq('is_active',true).order('display_order').order('product_id');
   if(error)throw error;
@@ -663,8 +788,9 @@ function refreshJarCharges(){
   $('jarOwnedCount').textContent=held+' '+(held===1?'jar':'jars');
   $('jarOwnership').textContent=selectedCustomer?'Customer: '+selectedCustomer.customer_name+' · Available to collect: '+held+' jar(s)':'Select a saved customer to verify the 20L jar balance.';
   $('jarCollectionRule').textContent=!selectedCustomer?'Select a customer first. Collection is 0 until the balance is verified.':held===0?'Customer has 0 jars with Aquanic. Nothing can be collected.':'Maximum collection: '+held+' jar(s). You cannot collect more than the customer has.';
-  $('jarDepositRule').textContent=!jarDepositEnabled?'Jar deposits are disabled in Settings.':depositQuantity===0?'No new 20L jar deposit applies. Deposit is available only when additional jars are issued beyond the existing customer jar balance.':$('addJarDeposit').checked?'Calculation: '+depositQuantity+' new 20L jar(s) × '+money(Number($('jarDepositRateInput').value||0))+' = '+money(deposit)+'. This is recorded as deposit due in Accounts → Jar Deposits, separately from sales.':'Deposit not added. Select the option above to include it in this bill.';
+  $('jarDepositRule').textContent=!jarDepositEnabled?'Jar deposits are disabled in Settings.':depositQuantity===0?'No new 20L jar deposit applies. Deposit is available only when additional jars are issued beyond the existing customer jar balance.':$('addJarDeposit').checked?'Calculation: '+depositQuantity+' new 20L jar(s) × '+money(Number($('jarDepositRateInput').value||0))+' = '+money(deposit)+'. Recorded separately in Accounts → Jar Deposits.':'Deposit not added. Check the box above to include it in this bill.';
 }
+
 function renderCart(){
   refreshJarCharges();
   const count=cart.reduce((a,x)=>a+x.quantity,0),sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0);
@@ -714,7 +840,8 @@ async function updateDeliveryTotal(){
   if(!cart.length){
     if(!deliveryManuallyEdited){deliveryChargeValue=0;$('deliveryCharge').value='0'}
     $('deliveryBreakdown').textContent='Add a product to calculate the floor and lift charge.';
-    $('depositLine').textContent=money(jarDepositAmount());$('emptyJarCredit').textContent='−'+money(emptyJarReturnCredit());
+    $('depositLine').textContent=money(jarDepositAmount());
+    $('emptyJarCredit').textContent='−'+money(emptyJarReturnCredit());
     updateBillTotals(0,Math.max(0,Number($('discount').value||0)));
     return;
   }
@@ -885,7 +1012,7 @@ async function placeOrder(){
     toast(e.message||'Could not save order.');
     console.error(e);
   }finally{
-    busy=false;$('placeOrder').disabled=false;$('placeOrder').textContent='PLACE ORDER';
+    busy=false;$('placeOrder').disabled=false;$('placeOrder').textContent='PLACE ORDER · PAYMENT LATER';
   }
 }
 
@@ -1007,7 +1134,6 @@ $('clearCart').onclick=()=>{cart=[];renderCart()};
 $('placeOrder').onclick=placeOrder;
 $('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
 $('printBillBtn').onclick=()=>openAquanicPrintBill(getCurrentDraftBillInfo());
-// Payments are recorded after delivery from the Accounts workflow.
 $('refreshBtn').onclick=()=>loadProducts().catch(e=>toast(e.message));
 const sidebar=$('sidebar'),main=$('main'),overlay=$('overlay');
 $('menuBtn').onclick=()=>{
@@ -1022,7 +1148,6 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='index.ht
 (async()=>{
   try{
     if(!(await guard()))return;
-    // Catalogue must not depend on optional settings; load both independently.
     const results=await Promise.allSettled([loadProducts(),loadJarSettings()]);
     const productResult=results[0],settingsResult=results[1];
     if(productResult.status==='rejected'){
