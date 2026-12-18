@@ -578,7 +578,7 @@ async function loadDashboard(){
     if(ids.length){const {data,error}=await sb.from('customers').select('customer_id,customer_name').in('customer_id',ids);if(error)throw new Error('Recent order customers: '+error.message);(data||[]).forEach(x=>customerMap[x.customer_id]=x.customer_name)}
     $('recentOrders').innerHTML=recent.length?recent.map(o=>'<tr><td><strong style="color:#173db8">#'+o.order_id+'</strong></td><td><strong>'+String(customerMap[o.customer_id]||'Customer').replace(/[&<>"]/g,'')+'</strong></td><td>'+new Date(o.order_date).toLocaleDateString('en-IN')+'</td><td><strong>'+money(o.total_amount)+'</strong></td><td style="text-transform:capitalize;font-weight:800">'+String(o.order_status||'—').replace(/_/g,' ')+'</td></tr>').join(''):'<tr><td colspan="5" class="table-empty">No orders found for this period.</td></tr>';
     lastDashboardData={bounds,orders,expenses,customers:Number(customersRes.count||0),active:Number(activeRes.count||0),sales,collections,outstanding,expenseTotal};
-    $('exportBtn').disabled=false;showNotice('Live data connected · Updated '+new Date().toLocaleTimeString('en-IN')+'. Expenses: '+money(expenseTotal)+' across '+expenses.length+' records for the selected period.');
+    $('exportBtn').disabled=false;$('dataNotice').classList.remove('show');
   }catch(e){console.error('Dashboard load failed:',e);showNotice('Could not load dashboard data: '+e.message,true);toast('Dashboard data could not be refreshed.')}
   finally{loading=false;$('refreshBtn').disabled=false}
 }
@@ -588,7 +588,7 @@ overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');ov
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
 $('dateRange').addEventListener('change',async e=>{if(e.target.value==='custom'){const from=prompt('Start date (YYYY-MM-DD)');if(!from||!/^\d{4}-\d{2}-\d{2}$/.test(from)){e.target.value='month';return}const to=prompt('End date (YYYY-MM-DD)',localDate(new Date()));if(!to||!/^\d{4}-\d{2}-\d{2}$/.test(to)||to<from){toast('Please enter a valid date range.');e.target.value='month';return}customDates={from,to}}await loadDashboard()});
 $('refreshBtn').addEventListener('click',loadDashboard);
-$('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Total sales',d.sales],['Total orders',d.orders.length],['Total customers',d.customers],['Active customers',d.active],['Total collections',d.collections],['Outstanding payments',d.outstanding],['Total expenses','Not configured']];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
+$('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Total sales',d.sales],['Total orders',d.orders.length],['Total customers',d.customers],['Active customers',d.active],['Total collections',d.collections],['Outstanding payments',d.outstanding],['Total expenses',d.expenseTotal]];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
 $('helpBtn').addEventListener('click',()=>toast('Overview is now reading live orders and customer records from Supabase.'));
 document.querySelectorAll('[data-module]').forEach(node=>node.addEventListener('click',()=>{const module=node.dataset.module;if(module==='Point of sale'){location.href='POS.html';return}if(module==='Create order'){location.href='POS.html';return}if(module==='Add customer'){location.href='Customers.html';return}if(module==='Record expense'){location.href='Accounts.html#expense';return}toast(module+' module is not connected yet.')}));
 window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
@@ -596,6 +596,23 @@ boot();
 </script>
 <script>
 (()=>{const page=(location.pathname.split('/').pop()||'Dashboard.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+</script>
+
+<script>
+(()=>{
+ const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
+ if(!client||typeof client.channel!=='function')return;
+ let timer=null;
+ const refreshData=async()=>{await loadDashboard();};
+ const channel=client.channel('fieldflow-realtime-dashboard')
+  .on('postgres_changes',{event:'*',schema:'public'},()=>{
+   if(document.visibilityState!=='visible')return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
+  })
+  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
+ window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
+})();
 </script>
 </body>
 </html>
