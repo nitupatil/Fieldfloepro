@@ -853,22 +853,7 @@ async function openAquanicPrintBill(info){
   const logoMarkup=await getAquanicLogoMarkup();
   win.document.open();
   win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Quotation</title><style>body{margin:0;background:#eef3fb;padding:16px}@media print{@page{size:A4;margin:10mm}body{background:#fff;padding:0}.no-print{display:none!important}}</style></head><body>'+buildBillMarkup(info,logoMarkup)+'<div class="no-print" style="text-align:center;margin:14px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print</button></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
-<script>
-(()=>{
- const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
- if(!client||typeof client.channel!=='function')return;
- let timer=null;
- const refreshData=async()=>{await Promise.all([loadProducts(),loadJarSettings()]);};
- const channel=client.channel('fieldflow-realtime-pos')
-  .on('postgres_changes',{event:'*',schema:'public'},()=>{
-   if(document.visibilityState!=='visible')return;
-   clearTimeout(timer);
-   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
-  })
-  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
- window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
-})();
-</script>
+
 </body></html>');
   win.document.close();
 }
@@ -1058,6 +1043,22 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='index.ht
 </script>
 <script>
 (()=>{const page=(location.pathname.split('/').pop()||'POS.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+</script>
+<script>
+(()=>{
+ const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
+ if(!client||typeof client.channel!=='function')return;
+ let timer=null;
+ const refreshData=async()=>{await Promise.all([loadProducts(),loadJarSettings()]);};
+ const channel=client.channel('fieldflow-realtime-pos')
+  .on('postgres_changes',{event:'*',schema:'public'},()=>{
+   if(document.visibilityState!=='visible')return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
+  })
+  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
+ window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
+})();
 </script>
 </body>
 </html>
