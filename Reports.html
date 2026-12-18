@@ -523,7 +523,7 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
           <div class="bill-customer-meta" id="billCustomerMeta"></div><div class="bill-summary" id="billSummary"></div>
           <h3>Daily jar delivery summary</h3><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>20L jars</th><th>5L bottles</th><th>Total units</th><th>Order value</th><th>Received</th><th>Balance</th></tr></thead><tbody id="billDailyRows"></tbody></table></div>
           <h3>Unsettled orders</h3><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Order / Date</th><th>Jar details</th><th>Order total</th><th>Paid</th><th>Outstanding</th></tr></thead><tbody id="billOrderRows"></tbody></table></div>
-          <h3>Refunds and account adjustments</h3><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>Details</th><th>Debit</th><th>Credit / Refund</th></tr></thead><tbody id="billAdjustmentRows"></tbody></table></div>
+          <h3>Payments and settlements</h3><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>Order</th><th>Payment mode</th><th>Reference</th><th>Amount received</th></tr></thead><tbody id="billPaymentRows"></tbody></table></div><h3>Refunds and account adjustments</h3><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>Details</th><th>Debit</th><th>Credit / Refund</th></tr></thead><tbody id="billAdjustmentRows"></tbody></table></div>
           <div class="bill-final" id="billFinal"></div><p class="bill-small-note">This statement includes only orders with an outstanding payment balance. Refunds and account adjustments are shown separately. Coupons cannot be applied to this statement.</p>
         </div>
       </div>
@@ -588,8 +588,8 @@ async function generateCustomerBill(){
   const [or,ar]=await Promise.all([sb.from('orders').select('order_id,customer_id,address_id,order_date,order_status,subtotal,delivery_charge,discount,total_amount,amount_received,payment_status,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,delivered_at').eq('customer_id',customer.customer_id).gte('order_date',fromIso).lt('order_date',toIso).neq('order_status','cancelled').order('order_date'),sb.from('customer_account_entries').select('entry_id,entry_date,entry_type,debit,credit,reference,notes').eq('customer_id',customer.customer_id).gte('entry_date',fromIso).lt('entry_date',toIso).order('entry_date')]);
   if(or.error)throw or.error;if(ar.error)throw ar.error;
   const allOrders=or.data||[],unsettled=allOrders.filter(o=>Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))>0.009),ids=allOrders.map(o=>o.order_id);
-  let items=[],refunds=[];
-  if(ids.length){const [ir,rr]=await Promise.all([sb.from('order_items').select('order_id,quantity,unit_price,line_total,product_id,products(product_name,jar_type)').in('order_id',ids),sb.from('order_refunds').select('refund_id,order_id,amount,refund_mode,reason,reference,refunded_at').in('order_id',ids).gte('refunded_at',fromIso).lt('refunded_at',toIso).order('refunded_at')]);if(ir.error)throw ir.error;if(rr.error)throw rr.error;items=ir.data||[];refunds=rr.data||[]}
+  let items=[],refunds=[],payments=[];
+  if(ids.length){const [ir,rr,pr]=await Promise.all([sb.from('order_items').select('order_id,quantity,unit_price,line_total,product_id,products(product_name,jar_type)').in('order_id',ids),sb.from('order_refunds').select('refund_id,order_id,amount,refund_mode,reason,reference,refunded_at').in('order_id',ids).gte('refunded_at',fromIso).lt('refunded_at',toIso).order('refunded_at'),sb.from('order_payments').select('payment_id,order_id,amount,payment_mode,payment_reference,received_at').in('order_id',ids).gte('received_at',fromIso).lt('received_at',toIso).order('received_at')]);if(ir.error)throw ir.error;if(rr.error)throw rr.error;if(pr.error)throw pr.error;items=ir.data||[];refunds=rr.data||[];payments=pr.data||[]}
   const itemMap={};items.forEach(i=>{const k=String(i.order_id);(itemMap[k]||(itemMap[k]=[])).push(i)});
   const daily={};unsettled.forEach(o=>{const day=String(o.order_date).slice(0,10),d=daily[day]||(daily[day]={day,twenty:0,five:0,units:0,total:0,paid:0,balance:0});(itemMap[String(o.order_id)]||[]).forEach(i=>{const type=String(i.products?.jar_type||'').toUpperCase(),qty=Number(i.quantity||0);if(type.includes('20'))d.twenty+=qty;else if(type.includes('5'))d.five+=qty;d.units+=qty});d.total+=Number(o.total_amount||0);d.paid+=Number(o.amount_received||0);d.balance+=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))});
   const dailyRows=Object.values(daily).sort((a,b)=>a.day.localeCompare(b.day)),dueBalance=unsettled.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0),outstandingDeposit=unsettled.reduce((n,o)=>n+Number(o.jar_deposit_amount||0),0),ledgerDebit=(ar.data||[]).reduce((n,x)=>n+Number(x.debit||0),0),ledgerCredit=(ar.data||[]).reduce((n,x)=>n+Number(x.credit||0),0),ledgerNet=ledgerDebit-ledgerCredit;
@@ -600,10 +600,11 @@ async function generateCustomerBill(){
   $('billSummary').innerHTML=[['Unsettled orders',unsettled.length],['Jar units delivered',dailyRows.reduce((n,x)=>n+x.units,0)],['Order balance',money(dueBalance)],['20L refundable deposits',money(outstandingDeposit)]].map((x,i)=>'<div class="bill-summary-card '+(i===2?'emphasis':'')+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
   $('billDailyRows').innerHTML=dailyRows.map(d=>'<tr><td>'+dateLabel(d.day)+'</td><td>'+d.twenty+'</td><td>'+d.five+'</td><td>'+d.units+'</td><td>'+money(d.total)+'</td><td>'+money(d.paid)+'</td><td>'+money(d.balance)+'</td></tr>').join('')||'<tr><td colspan="7" class="bill-empty">No unsettled deliveries in this date range.</td></tr>';
   $('billOrderRows').innerHTML=orderRows||'<tr><td colspan="5" class="bill-empty">No unpaid or partially paid orders found.</td></tr>';
+  $('billPaymentRows').innerHTML=payments.map(p=>'<tr><td>'+dateLabel(p.received_at)+'</td><td>#'+p.order_id+'</td><td>'+esc(p.payment_mode||'—')+'</td><td>'+esc(p.payment_reference||'—')+'</td><td>'+money(p.amount)+'</td></tr>').join('')||'<tr><td colspan="5" class="bill-empty">No payment settlements recorded in this date range.</td></tr>';
   $('billAdjustmentRows').innerHTML=adjustments.map(x=>'<tr><td>'+dateLabel(x.date)+'</td><td>'+esc(x.label)+'</td><td>'+money(x.debit)+'</td><td>'+money(x.credit)+'</td></tr>').join('')||'<tr><td colspan="4" class="bill-empty">No refunds or account adjustments recorded.</td></tr>';
   const totalReceivable=dueBalance+ledgerNet;$('billFinal').innerHTML='<span><small>Account adjustments (debit − credit)</small><br><strong>'+money(ledgerNet)+'</strong></span><span><small>Outstanding order amount</small><br><strong>'+money(dueBalance)+'</strong></span><span><small>Net amount receivable*</small><br><strong>'+money(totalReceivable)+'</strong></span>';
   $('customerBillResult').hidden=false;$('billNotice').textContent='Live statement generated. '+unsettled.length+' unsettled order(s) found. Coupon application is not available here.';
-  lastCustomerBill={customer,from,to,unsettled,items,refunds,adjustments,dailyRows,dueBalance,ledgerNet,totalReceivable};
+  lastCustomerBill={customer,from,to,unsettled,items,refunds,payments,adjustments,dailyRows,dueBalance,ledgerNet,totalReceivable};
  }catch(e){console.error(e);$('billNotice').textContent='Could not generate customer bill: '+(e.message||'Unknown backend error');$('customerBillResult').hidden=true}
  finally{$('generateCustomerBill').disabled=false;$('generateCustomerBill').textContent='Generate bill'}
 }
@@ -636,10 +637,11 @@ async function loadStatement(){
  const selected=$('month').value;if(!/^\d{4}-\d{2}$/.test(selected)){showNotice('Please select a valid month.',true);return}
  const b=monthBounds(selected);$('dataStatus').textContent='Loading…';$('statementRows').innerHTML='<tr><td colspan="2" class="empty">Fetching income and expenses…</td></tr>';
  loadWarnings=[];
- const [orders,refunds,expenses,products,otherIncome]=await Promise.all([
+ const [orders,refunds,expenses,refills,products,otherIncome]=await Promise.all([
   fetchRows('orders',sb.from('orders').select('order_id,order_date,delivered_at,order_status,subtotal,delivery_charge,discount,total_amount,jar_deposit_amount,delivery_commission_amount').eq('order_status','delivered').limit(10000)),
   fetchRows('order_refunds',sb.from('order_refunds').select('refund_id,amount,refunded_at').gte('refunded_at',b.start).lt('refunded_at',b.end).limit(10000)),
   fetchRows('business_expenses',sb.from('business_expenses').select('expense_id,expense_date,category,description,amount').gte('expense_date',b.start).lt('expense_date',b.end).order('expense_date').limit(10000)),
+  fetchRows('jar_refills',sb.from('jar_refills').select('refill_id,refill_date,completed_at,status,total_cost').eq('status','completed').limit(10000)),
   fetchRows('products',sb.from('products').select('product_id,product_name,cost_price').limit(10000)),
   fetchRows('business_cash_entries',sb.from('business_cash_entries').select('cash_entry_id,entry_date,entry_type,direction,amount,related_table,related_id').gte('entry_date',b.start).lt('entry_date',b.end).in('direction',['in']).limit(10000))
  ]);
@@ -650,7 +652,7 @@ async function loadStatement(){
  const productCost=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(products.find(p=>String(p.product_id)===String(i.product_id))?.cost_price||0),0);
  const sales=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.jar_deposit_amount||0)),0);
  const refundTotal=sum(refunds,'amount');
- // Refill totals are not separately added: product cost is used for COGS to avoid double counting.
+ const refillTotal=sum(refills.filter(x=>inMonth(x.completed_at||x.refill_date,b)),'total_cost');
  const commission=sum(delivered,'delivery_commission_amount');
  const expenseGroups={};
  expenses.forEach(x=>{const key=String(x.category||'Other expenses').trim()||'Other expenses';expenseGroups[key]=(expenseGroups[key]||0)+Number(x.amount||0)});
@@ -658,7 +660,7 @@ async function loadStatement(){
  const other=otherIncome.filter(x=>['other_income','income'].includes(String(x.entry_type||'').toLowerCase())&&!x.related_table&&!x.related_id);
  const otherTotal=sum(other,'amount');
  const incomeTotal=sales+otherTotal;
- const expenseTotal=productCost+commission+operatingExpense+refundTotal;
+ const expenseTotal=productCost+refillTotal+commission+operatingExpense+refundTotal;
  const profit=incomeTotal-expenseTotal;
  const rows=[];
  rows.push({label:'INCOME',type:'section'});
@@ -668,6 +670,7 @@ async function loadStatement(){
  rows.push({label:'EXPENSES',type:'section'});
  if(refundTotal)rows.push({label:'Sales returns / refunds',amount:refundTotal,detail:'Refunds recorded in the selected month'});
  if(productCost)rows.push({label:'Product cost (estimated)',amount:productCost,detail:'Quantity sold × current product cost price'});
+ if(refillTotal)rows.push({label:'Water / jar refill cost',amount:refillTotal,detail:'Completed refill records'});
  Object.keys(expenseGroups).sort((a,b)=>a.localeCompare(b)).forEach(k=>rows.push({label:k,amount:expenseGroups[k]}));
  if(commission)rows.push({label:'Delivery commission earned',amount:commission,detail:'Commission on successful deliveries'});
  rows.push({label:'Total expenses',amount:expenseTotal,type:'subtotal'});
@@ -676,7 +679,7 @@ async function loadStatement(){
  $('totalIncome').textContent=money(incomeTotal);$('totalExpenses').textContent=money(expenseTotal);$('netProfit').textContent=money(profit);$('netProfit').style.color=profit>=0?'#047857':'#b91c1c';$('statementNet').textContent=money(profit);$('statementNet').style.color=profit>=0?'#047857':'#b91c1c';
  $('statementTitle').textContent='Profit & Loss Statement';$('statementPeriod').textContent=fmtMonth(selected);$('dataStatus').textContent=loadWarnings.length?'Data warnings':'Live data loaded';$('dataStatus').style.color=loadWarnings.length?'#b45309':'#047857';
  $('statementRows').innerHTML=rows.map(x=>{if(x.type==='section')return '<tr class="section-row"><th colspan="2">'+esc(x.label)+'</th></tr>';const cls=x.type==='subtotal'?'subtotal-row':x.type==='net'?'net-row':'';return '<tr class="'+cls+'"><td><span>'+esc(x.label)+'</span>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</td><td class="amount-col">'+money(x.amount)+'</td></tr>'}).join('');
- $('calculationNote').textContent='Revenue is recognised from delivered orders in this month. Cash collections, refundable jar deposits, bank transfers and opening balances are not counted as income. Cost of goods sold uses current product cost × delivered quantities. Refill ledger totals are not added separately to avoid double-counting water cost. Operating expenses, delivery commission and recorded refunds are included; verify that operating expense entries do not duplicate product cost.';
+ $('calculationNote').textContent='Revenue is recognised from delivered orders in this month. Cash collections, refundable jar deposits, bank transfers and opening balances are not counted as income. Estimated cost includes current product cost × delivered quantities, completed refill costs, recorded operating expenses, delivery commission and refunds. As these are operational estimates, verify that product costs, refill costs and expense entries do not duplicate the same purchase.';
  if(loadWarnings.length)showNotice('Some financial data could not be loaded: '+loadWarnings.join(' · '),true);else $('notice').classList.remove('show');
 }
 function exportCsv(){
