@@ -246,13 +246,13 @@ a{text-decoration:none;color:var(--blue-dark);font-weight:700}
 
 /* ===== MOBILE 3D ORDER CARDS ===== */
 .mobile-cards{display:none;flex-direction:column;gap:14px;padding:0}
-.m-order-card{
+.m-order-card{min-width:0;width:100%;max-width:100%;overflow:hidden;overflow-wrap:anywhere;
   background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
   border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:16px;
   box-shadow:var(--shadow-3d);display:flex;flex-direction:column;gap:11px;
   animation:cardPop .35s ease both;
 }
-.m-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.m-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0;flex-wrap:wrap}.m-card-top>div{min-width:0;flex:1}.m-card-title,.m-card-sub,.m-card-box{overflow-wrap:anywhere;word-break:break-word;min-width:0}.m-card-grid>div{min-width:0;overflow-wrap:anywhere}
 .m-card-title{font:800 17.5px Manrope,sans-serif;color:#0b1220}
 .m-card-sub{font-size:13.5px;color:#334155;font-weight:600;margin-top:2px}
 .m-card-box{background:#f1f5fb;border:1px solid #cbd5e1;border-radius:13px;padding:11px 13px;font-size:14px;color:#0b1220;font-weight:600;line-height:1.45}
@@ -299,9 +299,9 @@ a{text-decoration:none;color:var(--blue-dark);font-weight:700}
   .mobile-cards{display:flex}
   .orders-panel{background:transparent;border:0;box-shadow:none;overflow:visible}
   .orders-toolbar{border-radius:18px;border:1.5px solid #cbd5e1;margin-bottom:12px;background:#fff}
-  .orders-toolbar input{min-width:100%;flex-basis:100%}
+  .orders-toolbar input{min-width:0;width:100%;flex:1 1 100%}
   .orders-toolbar select{flex:1 1 140px;min-width:0}
-  .orders-toolbar .btn{flex:1}
+  .orders-toolbar .btn{flex:1 1 calc(50% - 6px);min-width:0}.m-card-controls,.m-card-controls>div{min-width:0}.m-card-controls select{max-width:100%;min-width:0}
 }
 @media(max-width:560px){
   .order-kpis{gap:10px}
@@ -391,17 +391,6 @@ a{text-decoration:none;color:var(--blue-dark);font-weight:700}
   </header>
 
   <div class="order-content">
-    <section class="order-heading">
-      <div>
-        <div class="eyebrow">Operations · Order register</div>
-        <h1>Orders</h1>
-        <p>Monitor order details, payment collection, delivery staff and fulfilment status. Create orders from POS.</p>
-      </div>
-      <div class="welcome-actions">
-        <a class="btn" href="Dashboard.html">← Overview</a>
-      </div>
-    </section>
-
     <div class="notice" id="connectionNotice">Connecting securely to Fieldflow…</div>
 
     <section class="order-kpis">
@@ -592,7 +581,7 @@ function renderOrders(){
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
     return '<article class="m-order-card">'+
       '<div class="m-card-top"><div><div class="m-card-title">#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</div><div class="m-card-sub">'+dateText(o.order_date||o.created_at)+' · '+esc(c.contact_number||c.whatsapp_number||'No contact')+'</div></div><span class="status-pill '+paymentClass(o.payment_status)+'">'+esc(o.payment_status||'unpaid')+'</span></div>'+
-      '<div class="m-card-box">'+esc(itemsText)+'</div>'+
+      '<div class="m-card-box">'+esc(itemsText)+'</div>'+\n      '<div class="m-card-grid"><div><small>Received</small><strong>'+money(paid)+'</strong></div><div><small>Jar deposit</small><strong>'+money(o.jar_deposit_amount||0)+'</strong></div></div>'+\n      '<div class="m-card-box"><b>Delivery:</b> '+esc(o.delivery_staff_name||'Not assigned')+'<br><b>Jar movement:</b> Filled '+items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)+' · Empty '+items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)+(o.order_description?'<br><b>Instructions:</b> '+esc(o.order_description):'')+(o.basic_requirements?'<br>'+esc(o.basic_requirements):'')+'</div>'+
       '<div class="m-card-grid"><div><small>Total</small><strong>'+money(total)+'</strong></div><div><small>Balance due</small><strong style="color:'+(due>0?'var(--red)':'var(--green)')+'">'+money(due)+'</strong></div></div>'+
       '<div class="m-card-sub">Subtotal '+money(o.subtotal)+' · Uplifting '+money(o.delivery_charge)+' · Discount '+money(o.discount)+'</div>'+
       '<div class="m-card-box">'+esc(a.full_address||'—')+'<div class="m-card-sub">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+(a.google_location_link?' · <a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a>':'')+'</div></div>'+
@@ -670,6 +659,23 @@ boot();
 </script>
 <script>
 (()=>{const page=(location.pathname.split('/').pop()||'Orders.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+</script>
+
+<script>
+(()=>{
+ const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
+ if(!client||typeof client.channel!=='function')return;
+ let timer=null;
+ const refreshData=async()=>{await loadOrders();};
+ const channel=client.channel('fieldflow-realtime-orders')
+  .on('postgres_changes',{event:'*',schema:'public'},()=>{
+   if(document.visibilityState!=='visible')return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
+  })
+  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
+ window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
+})();
 </script>
 </body>
 </html>
