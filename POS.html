@@ -624,7 +624,8 @@ async function loadJarSettings(){
   const inventory=(values.extended_settings||{}).inventory||{};
   jarDepositRate=Math.max(0,Number(inventory.jar_deposit_amount||0)||0);
   jarReturnCreditRate=Math.max(0,Number(inventory.empty_jar_return_credit_per_jar||0)||0);
-  if(!depositItem.manualRate)depositItem.rate=jarDepositRate;
+  depositItem.rate=jarDepositRate;depositItem.manualRate=false;
+  if(!jarDepositEnabled)depositItem.qty=0;
   renderProducts();
   renderCart();
 }
