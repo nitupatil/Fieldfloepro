@@ -392,6 +392,15 @@ a{text-decoration:none}
         <span class="card-arrow">›</span>
       </button>
 
+      <button type="button" class="setting-card" data-open="products">
+        <span class="card-icon">▤</span>
+        <span class="card-copy">
+          <strong>Product Selling Prices</strong>
+          <small>Change the 20L jar, 5L bottle and other product prices used for new orders.</small>
+        </span>
+        <span class="card-arrow">›</span>
+      </button>
+
       <button type="button" class="setting-card" data-open="commission">
         <span class="card-icon">↗</span>
         <span class="card-copy">
@@ -451,6 +460,12 @@ a{text-decoration:none}
         <div class="preview" id="preview20"></div>
         <div class="preview" id="preview5"></div>
         <input id="p20extra" type="hidden" value="0"><input id="p5base" type="hidden" value="0"><input id="p5extra" type="hidden" value="0">
+      </div>
+
+      <div class="panel" data-panel="products">
+        <h3 class="subhead">Product selling prices</h3>
+        <p class="hint">Edit the selling price for each active product. Changes apply to new orders only; saved order prices and historical bills remain unchanged.</p>
+        <div class="rate-table-wrap"><table class="rate-table"><thead><tr><th>Product</th><th>Type</th><th>Selling price (₹)</th></tr></thead><tbody id="productPriceRows"><tr><td colspan="3">Loading products…</td></tr></tbody></table></div>
       </div>
 
       <div class="panel" data-panel="commission">
@@ -516,7 +531,7 @@ a{text-decoration:none}
 const sb=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 const keys=['delivery_charge_rules','base_delivery_commission','delivery_floor_commission_per_floor','commission_starts_after_floor','commission_when_lift_available','order_commission_earned_on','refill_cost_per_jar_20L','refill_cost_per_jar_5L','jar_deposit_enabled','extended_settings'];
-let original={},profile=null,activePanel=null,extendedOriginal={};
+let original={},profile=null,activePanel=null,extendedOriginal={},productPriceRows=[];
 
 function set(id,v){$(id).value=v??''}
 function num(id){return Number($(id).value||0)}
@@ -530,6 +545,7 @@ function openPanel(name){
   activePanel=name;
   const labels={
     pricing:['Uplifting Charges','Set what customers pay based on jar size, floor and lift.'],
+    products:['Product Selling Prices','Change selling prices for new orders without changing saved bills.'],
     commission:['Delivery Commission','Set staff incentive amounts and eligibility.'],
     refill:['Refill Costs','Set your per-unit water refill costs.'],
     jars:['Jar Deposit & Damage','Set reusable jar deposit and damage amounts.']
@@ -583,6 +599,7 @@ async function load(){
     if(missing.length)throw new Error('Missing editable settings: '+missing.join(', '));
     original=structuredClone(vals);
     populate(vals);
+    await loadProductPrices();
     notice('Editable settings loaded from Supabase.',true);
   }catch(e){
     console.error(e);
@@ -612,7 +629,33 @@ function getValues(){
   };
 }
 
+async function loadProductPrices(){
+  const body=$('productPriceRows');
+  const {data,error}=await sb.from('products').select('product_id,product_name,jar_type,selling_price,is_active').eq('is_active',true).order('display_order').order('product_id');
+  if(error){body.innerHTML='<tr><td colspan="3">Could not load products: '+escHtml(error.message)+'</td></tr>';throw error}
+  productPriceRows=data||[];
+  body.innerHTML=productPriceRows.length?productPriceRows.map(p=>'<tr><th>'+escHtml(p.product_name||'Product #'+p.product_id)+'</th><td>'+escHtml(p.jar_type||'—')+'</td><td><input type="number" min="0" step=".01" data-product-price="'+p.product_id+'" value="'+Number(p.selling_price||0).toFixed(2)+'" aria-label="Selling price for '+escHtml(p.product_name||'product')+'"></td></tr>').join(''):'<tr><td colspan="3">No active products found.</td></tr>';
+}
+function escHtml(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+async function saveProductPrices(){
+  if(!profile)return notice('Admin session unavailable. Reload and sign in again.',false);
+  const inputs=[...document.querySelectorAll('[data-product-price]')];
+  for(const input of inputs){const value=Number(input.value);if(!Number.isFinite(value)||value<0)return notice('Enter a valid non-negative price for every product.',false)}
+  $('save').disabled=true;
+  try{
+    for(const input of inputs){
+      const id=Number(input.dataset.productPrice),value=Number(input.value);
+      const {data,error}=await sb.from('products').update({selling_price:value}).eq('product_id',id).eq('is_active',true).select('product_id');
+      if(error)throw new Error('Product #'+id+': '+error.message);
+      if(!data||data.length!==1)throw new Error('Product #'+id+' was not updated.');
+    }
+    await loadProductPrices();notice('Product selling prices saved and verified.',true);toast('Product prices saved.');closePanel();
+  }catch(e){console.error(e);notice('Product price save failed: '+e.message,false)}
+  finally{$('save').disabled=false}
+}
+
 async function save(){
+  if(activePanel==='products')return saveProductPrices();
   if(!profile)return notice('Admin session unavailable. Reload and sign in again.',false);
   const numeric=['p20ground','p20lift','p20base','p20second','p20third','p5ground','p5first','p5second','p5third','p5lift','baseCommission','floorCommission','startsAfter','refill20','refill5','jarDeposit','jarDamage','jarReturnCredit'];
   for(const id of numeric){
