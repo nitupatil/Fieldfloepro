@@ -872,9 +872,7 @@ async function printCustomerBill(){
   const logoMarkup=await getAquanicLogoMarkup();
   const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
   win.document.open();
-  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Bill · '+esc(lastCustomerBill.customer.customer_name)+'</title><style>'+css+'body{background:#fff;padding:16px}.bill-sheet{box-shadow:none;border:0;max-width:100%;padding:0}@page{size:A4 portrait;margin:10mm}</style></head><body><div class="bill-sheet">'+renderSimpleBillHtml(lastCustomerBill,logoMarkup)+'</div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
-
-</body></html>');
+  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Bill · '+esc(lastCustomerBill.customer.customer_name)+'</title><style>'+css+'body{background:#fff;padding:16px}.bill-sheet{box-shadow:none;border:0;max-width:100%;padding:0}@page{size:A4 portrait;margin:10mm}</style></head><body><div class="bill-sheet">'+renderSimpleBillHtml(lastCustomerBill,logoMarkup)+'</div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
   win.document.close();
 }
 
