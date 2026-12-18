@@ -359,6 +359,21 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
 .sidebar.collapsed{width:78px!important;min-width:78px!important;padding:20px 10px!important}.sidebar.collapsed .nav-link{width:100%!important;height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:center!important;padding:0!important}
 @media(max-width:860px){.sidebar{width:280px!important;min-width:280px!important;padding:20px 15px!important}.sidebar.collapsed{width:280px!important;min-width:280px!important;padding:20px 15px!important}.sidebar .nav-link{height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:flex-start!important;padding:0 14px!important}}
 </style>
+
+<style>
+/* AQUANIC_FIXED_WORKSPACE_HEADER */
+/* Keep the hamburger/menu header visible while the page content scrolls. */
+header.topbar,
+header.top {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  flex-shrink: 0 !important;
+  align-self: stretch;
+  isolation: isolate;
+}
+</style>
 </head>
 <body>
 <div class="app">
