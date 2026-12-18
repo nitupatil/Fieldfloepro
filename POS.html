@@ -852,9 +852,7 @@ async function openAquanicPrintBill(info){
   if(!win){toast('Allow pop-ups to print.');return}
   const logoMarkup=await getAquanicLogoMarkup();
   win.document.open();
-  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Quotation</title><style>body{margin:0;background:#eef3fb;padding:16px}@media print{@page{size:A4;margin:10mm}body{background:#fff;padding:0}.no-print{display:none!important}}</style></head><body>'+buildBillMarkup(info,logoMarkup)+'<div class="no-print" style="text-align:center;margin:14px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print</button></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
-
-</body></html>');
+  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Quotation</title><style>body{margin:0;background:#eef3fb;padding:16px}@media print{@page{size:A4;margin:10mm}body{background:#fff;padding:0}.no-print{display:none!important}}</style></head><body>'+buildBillMarkup(info,logoMarkup)+'<div class="no-print" style="text-align:center;margin:14px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print</button></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
   win.document.close();
 }
 
