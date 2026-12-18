@@ -27,20 +27,20 @@
   --amber:#b45309;
   --red:#b91c1c;
   --sidebar:264px;
-  --radius:20px;
-  --shadow-3d:0 16px 36px -10px rgba(11,18,32,0.14), 0 4px 12px -2px rgba(11,18,32,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
-  --shadow-btn-orange:0 10px 22px -6px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
-  --shadow-btn-blue:0 10px 22px -6px rgba(37,84,232,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
+  --radius:18px;
+  --shadow-3d:0 14px 30px -10px rgba(11,18,32,0.13), 0 4px 10px -2px rgba(11,18,32,0.05), inset 0 1px 0 rgba(255,255,255,0.95);
+  --shadow-btn-orange:0 8px 18px -5px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
+  --shadow-btn-blue:0 8px 18px -5px rgba(37,84,232,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
 }
 *{box-sizing:border-box}
-html,body{max-width:100vw;overflow-x:hidden;margin:0;height:100%;font-size:15px}
+html,body{max-width:100vw;overflow-x:hidden;margin:0;height:100%;font-size:14.5px}
 body{
   font-family:'DM Sans',sans-serif;
   color:var(--ink);
   background:radial-gradient(circle at 0% 0%, #e1ebfc 0%, var(--bg) 45%, #e8effa 100%);
   -webkit-font-smoothing:antialiased;
 }
-button,input,select,textarea{font:inherit;max-width:100%}
+button,input,select{font:inherit;max-width:100%}
 button{cursor:pointer}
 a{text-decoration:none}
 
@@ -83,10 +83,10 @@ a{text-decoration:none}
   width:100%;height:48px;min-height:48px;padding:0 14px;border:0;border-radius:14px;
   background:transparent;color:#1e293b;display:flex;align-items:center;gap:12px;
   text-align:left;font:700 14.5px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
-  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
+  white-space:nowrap;transition:all .2s ease;
 }
 .nav-link svg{width:19px;height:19px;flex:none}
-.nav-link:hover{background:#eaf0fc;color:var(--ink);transform:translateX(4px)}
+.nav-link:hover{background:#eaf0fc;color:var(--ink)}
 .nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
 .sidebar-bottom{margin-top:auto}
 .help-card{margin:12px 2px 14px;padding:14px;border-radius:16px;background:#f1f5fb;border:1px solid var(--line)}
@@ -107,531 +107,333 @@ a{text-decoration:none}
 .logout:hover{background:#fee2e2;color:var(--red);border-color:#fca5a5}
 .logout svg{width:17px;height:17px}
 
-/* Desktop collapsed sidebar */
 .sidebar.collapsed{width:78px;min-width:78px;padding:20px 10px}
 .sidebar.collapsed .brand{padding-left:8px;justify-content:center}
 .sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:none}
 .sidebar.collapsed .nav-link{justify-content:center;padding:0}
 .sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}
 
-/* ===== MAIN SHELL & TOPBAR ===== */
-.main{margin-left:var(--sidebar);height:100vh;display:flex;flex-direction:column;min-width:0;transition:margin .24s ease}
+/* ===== MAIN SHELL & COMPACT TOPBAR (SINGLE WINDOW) ===== */
+.main{margin-left:var(--sidebar);height:100dvh;display:flex;flex-direction:column;min-width:0;overflow:hidden;transition:margin .24s ease}
 .main.expanded{margin-left:78px}
 .topbar{
-  height:64px;flex:none;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
+  height:54px;flex:none;background:rgba(255,255,255,0.94);backdrop-filter:blur(16px);
   border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
-  padding:0 18px;gap:12px;z-index:30;
+  padding:0 14px;gap:10px;z-index:30;
 }
-.top-left,.top-actions{display:flex;align-items:center;gap:10px}
-.crumb{font-size:14px;color:var(--muted);font-weight:700}
+.top-left,.top-actions{display:flex;align-items:center;gap:8px}
+.crumb{font-size:13.5px;color:var(--muted);font-weight:700}
 .crumb strong{color:var(--ink);font-weight:800}
 .smallbtn{
-  height:42px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;
-  padding:0 15px;color:var(--ink);font:800 14px 'DM Sans',sans-serif;
+  height:36px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;
+  padding:0 12px;color:var(--ink);font:800 13px 'DM Sans',sans-serif;
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  box-shadow:0 4px 10px rgba(11,18,32,0.05);transition:all .2s ease;
+  transition:all .18s ease;
 }
-.smallbtn:hover{border-color:var(--blue);color:var(--blue-dark);transform:translateY(-1px)}
+.smallbtn:hover{border-color:var(--blue);color:var(--blue-dark)}
 .smallbtn.primary{
   background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
   color:#fff;box-shadow:var(--shadow-btn-orange);
 }
 
-/* ===== NOTICE ===== */
 .notice{
-  display:none;margin:10px 14px 0;padding:12px 16px;border-radius:14px;
+  display:none;margin:8px 12px 0;padding:8px 12px;border-radius:10px;
   background:#fffbeb;border:1.5px solid #f59e0b;color:#78350f;
-  font-size:14px;font-weight:700;flex:none;
+  font-size:12.5px;font-weight:700;flex:none;
 }
 .notice.show{display:block}
 
-/* ===== POS SPLIT WORKSPACE (FULL WIDTH, NO CRAMPED DOUBLE-SCROLL) ===== */
+/* ===== SINGLE-WINDOW POS SPLIT WORKSPACE ===== */
 .pos-wrap{
-  padding:12px 14px;flex:1;min-height:0;
-  display:grid;grid-template-columns:minmax(430px,48%) minmax(0,52%);gap:14px;
+  padding:10px 12px;flex:1;min-height:0;
+  display:grid;grid-template-columns:minmax(430px,46%) minmax(0,54%);gap:12px;
 }
 .panel{
   background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
   box-shadow:var(--shadow-3d);min-width:0;min-height:0;
 }
 
-/* ===== LEFT CART & CHECKOUT PANEL ===== */
+/* ===== LEFT CART & CHECKOUT (ULTRA-CLEAN, FITS SINGLE WINDOW) ===== */
 .cart-panel{display:flex;flex-direction:column;overflow:hidden}
 .cart-head{
-  padding:13px 18px;border-bottom:1px solid #dce4f0;background:#f8faff;
-  display:flex;justify-content:space-between;align-items:center;gap:10px;flex:none;
+  padding:9px 14px;border-bottom:1px solid #dce4f0;background:#f8faff;
+  display:flex;justify-content:space-between;align-items:center;gap:8px;flex:none;
 }
-.cart-head h1{font:800 21px Manrope,sans-serif;margin:0;color:var(--ink)}
-.muted{color:var(--muted);font-size:13px;font-weight:600}
+.cart-head h1{font:800 17px Manrope,sans-serif;margin:0;color:var(--ink)}
+.muted{color:var(--muted);font-size:12px;font-weight:700}
 
-/* Single smooth scroll area for Cart + Customer + Jar Panel + Breakdown */
-.cart-scroll{
-  flex:1;min-height:0;overflow-y:auto;padding:14px 16px;
-  display:flex;flex-direction:column;gap:14px;
-  overscroll-behavior:contain;
+/* Compact Cart List (grows naturally, scrolls only if 4+ items) */
+.cart-items{
+  flex:1;min-height:66px;overflow-y:auto;padding:4px 12px;
+  border-bottom:1px solid #dce4f0;background:#fff;
 }
-
-.cart-card{
-  background:#fff;border:1.5px solid #dce4f0;border-radius:16px;overflow:hidden;
-}
-.cart-items{padding:4px 12px}
 .empty{
-  min-height:92px;display:grid;place-items:center;text-align:center;
-  color:#334155;font-size:15px;font-weight:700;padding:16px;
+  height:100%;min-height:64px;display:grid;place-items:center;text-align:center;
+  color:#475569;font-size:13.5px;font-weight:700;padding:8px;
 }
-
 .cart-row{
-  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;
-  padding:11px 2px;border-bottom:1px solid #e2e8f0;align-items:center;
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;
+  padding:7px 2px;border-bottom:1px solid #e2e8f0;align-items:center;
 }
 .cart-row:last-child{border-bottom:0}
-.cart-row strong{font:800 16px Manrope,sans-serif;color:var(--ink);display:block}
-.cart-row small{font-size:13px;color:#334155;font-weight:700}
-.cart-price-line{display:flex;align-items:center;gap:7px;margin-top:6px;flex-wrap:wrap}
+.cart-row.deposit-row{background:#fff9f5;margin:0 -12px;padding:7px 14px;border-left:3px solid var(--orange)}
+.cart-row strong{font:800 14.5px Manrope,sans-serif;color:var(--ink);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cart-price-line{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}
+.cart-price-line small{font-size:12px;color:#334155;font-weight:700}
 .price-edit{
-  width:94px;height:36px;border:1.5px solid #94a3b8;border-radius:9px;
-  text-align:right;padding:0 8px;font:800 15px 'DM Sans',sans-serif;color:#0b1220;background:#f8fafc;
+  width:78px;height:30px;border:1.5px solid #94a3b8;border-radius:8px;
+  text-align:right;padding:0 7px;font:800 14px 'DM Sans',sans-serif;color:#0b1220;background:#f8fafc;
 }
-.price-edit:focus{border-color:var(--blue);background:#fff;outline:none;box-shadow:0 0 0 3px rgba(37,84,232,0.14)}
-.line-controls{display:flex;align-items:center;gap:6px}
+.price-edit:focus{border-color:var(--blue);background:#fff;outline:none}
+.line-controls{display:flex;align-items:center;gap:5px}
 .qtybtn{
-  width:36px;height:36px;border:1.5px solid #cbd5e1;border-radius:10px;
-  background:#f8fafc;font-size:20px;font-weight:800;color:#0b1220;
-  display:grid;place-items:center;transition:.15s;
+  width:30px;height:30px;border:1.5px solid #cbd5e1;border-radius:8px;
+  background:#f8fafc;font-size:17px;font-weight:800;color:#0b1220;display:grid;place-items:center;
 }
 .qtybtn:hover{border-color:var(--blue);background:#e8f0ff;color:var(--blue-dark)}
-.qty{min-width:24px;text-align:center;font:800 16px Manrope,sans-serif;color:#0b1220}
+.qty{min-width:20px;text-align:center;font:800 14.5px Manrope,sans-serif;color:#0b1220}
 .remove{
-  width:34px;height:34px;border:0;border-radius:9px;background:#fee2e2;
-  color:var(--red);font-size:20px;font-weight:800;display:grid;place-items:center;
+  width:28px;height:28px;border:0;border-radius:8px;background:#fee2e2;
+  color:var(--red);font-size:17px;font-weight:800;display:grid;place-items:center;
 }
-.remove:hover{background:#fecaca}
 
-/* ===== CUSTOMER & ADDRESS SECTION ===== */
-.section-box{
-  background:#f8faff;border:1.5px solid #cbd5e1;border-radius:16px;
-  padding:14px;display:grid;gap:11px;
+/* Compact Customer + Empty Jar + Summary Section */
+.cart-bottom{
+  flex:none;padding:10px 12px;background:#f8faff;display:grid;gap:8px;
 }
-.section-kicker{
-  font:800 12.5px Manrope,sans-serif;color:var(--ink);text-transform:uppercase;
-  letter-spacing:.6px;display:flex;align-items:center;justify-content:space-between;gap:8px;
-}
-.customer-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.customer-row{display:grid;grid-template-columns:1.15fr .85fr;gap:8px}
 .customer-row>label{position:relative;min-width:0}
 .field-label{
-  font-size:11.5px;font-weight:800;color:#1d4ed8;
-  text-transform:uppercase;letter-spacing:.6px;
-  margin-bottom:5px;display:block;
+  font-size:10px;font-weight:800;color:#1d4ed8;
+  text-transform:uppercase;letter-spacing:.55px;margin-bottom:3px;display:block;
 }
 .field{
-  width:100%;height:46px;border:1.5px solid #cbd5e1;border-radius:12px;
-  padding:0 13px;background:#fff;color:#0b1220;
-  font:700 16px 'DM Sans',sans-serif;outline:none;transition:.2s;
+  width:100%;height:38px;border:1.5px solid #cbd5e1;border-radius:10px;
+  padding:0 10px;background:#fff;color:#0b1220;
+  font:700 14.5px 'DM Sans',sans-serif;outline:none;transition:.18s;
 }
-.field::placeholder{color:#64748b;font-weight:500;font-size:14.5px}
-.field:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
+.field::placeholder{color:#64748b;font-weight:500;font-size:13px}
+.field:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,84,232,0.14)}
 
-/* Hide ugly up/down spinners on numeric currency inputs */
 input[type="number"].price-edit,
-input[type="number"].discount,
-input[type="number"].charge-edit,
-input[type="number"]#jarDepositRateInput{
-  -moz-appearance:textfield;
-  appearance:textfield;
+input[type="number"].num-mini{
+  -moz-appearance:textfield;appearance:textfield;
 }
 input[type="number"].price-edit::-webkit-outer-spin-button,
 input[type="number"].price-edit::-webkit-inner-spin-button,
-input[type="number"].discount::-webkit-outer-spin-button,
-input[type="number"].discount::-webkit-inner-spin-button,
-input[type="number"].charge-edit::-webkit-outer-spin-button,
-input[type="number"].charge-edit::-webkit-inner-spin-button,
-input[type="number"]#jarDepositRateInput::-webkit-outer-spin-button,
-input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
-  -webkit-appearance:none;
-  margin:0;
+input[type="number"].num-mini::-webkit-outer-spin-button,
+input[type="number"].num-mini::-webkit-inner-spin-button{
+  -webkit-appearance:none;margin:0;
 }
 
-.address-grid{display:grid;grid-template-columns:1fr 84px 114px;gap:9px;align-items:end}
-#savedAddress{margin-bottom:6px}
+.address-row{display:grid;grid-template-columns:minmax(0,1fr) 64px 92px;gap:7px;align-items:end}
+.addr-stack{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 
 .suggestions{
   display:none;position:absolute;top:100%;left:0;right:0;z-index:80;
-  background:#fff;border:1.5px solid #94a3b8;border-radius:14px;
-  box-shadow:0 18px 40px rgba(11,18,32,0.24);max-height:240px;overflow:auto;margin-top:4px;
+  background:#fff;border:1.5px solid #94a3b8;border-radius:12px;
+  box-shadow:0 16px 36px rgba(11,18,32,0.22);max-height:200px;overflow:auto;margin-top:3px;
 }
 .suggestions.show{display:block}
-.suggestion{
-  width:100%;display:block;text-align:left;border:0;border-bottom:1px solid #dce4f0;
-  background:#fff;padding:11px 13px;color:#0b1220;
-}
+.suggestion{width:100%;display:block;text-align:left;border:0;border-bottom:1px solid #dce4f0;background:#fff;padding:9px 11px;color:#0b1220}
 .suggestion:hover{background:#e8f0ff}
-.suggestion strong{display:block;font:800 14.5px Manrope,sans-serif;color:#0b1220}
-.suggestion small{font-size:12.5px;color:#334155;font-weight:600}
-.new-customer-hint{padding:12px 13px;color:var(--blue-dark);font-size:13px;font-weight:800;background:#f0f5ff}
+.suggestion strong{display:block;font:800 13.5px Manrope,sans-serif;color:#0b1220}
+.suggestion small{font-size:11.5px;color:#334155;font-weight:600}
+.new-customer-hint{padding:10px 11px;color:var(--blue-dark);font-size:12px;font-weight:800;background:#f0f5ff}
 
-/* ===== 20L JAR COLLECTION & DEPOSIT PANEL (CLEAN & FIXED) ===== */
-.jar-panel{
-  display:grid;gap:11px;padding:14px;
-  background:linear-gradient(180deg,#f5f8ff 0%,#eef4ff 100%);
-  border:1.5px solid #bfd2ff;border-radius:16px;
+/* Compact 1-Line Empty Jar & Notes Strip */
+.inline-strip{
+  display:grid;grid-template-columns:auto 70px minmax(0,1fr);gap:8px;align-items:center;
+  background:#eef4ff;border:1.5px solid #bfd2ff;border-radius:11px;padding:6px 10px;
 }
-.jar-panel-head{display:grid;gap:3px}
-.jar-panel-head strong{font:800 15.5px Manrope,sans-serif;color:var(--ink)}
-.jar-panel-head small{font-size:12.5px;line-height:1.45;color:#334155;font-weight:600}
+.jar-chip{font-size:12px;font-weight:800;color:var(--blue-dark);white-space:nowrap}
+.jar-chip b{color:var(--ink)}
+.inline-strip input.num-mini{
+  height:32px;border:1.5px solid #94a3b8;border-radius:8px;background:#fff;
+  text-align:center;font:800 14.5px Manrope,sans-serif;color:var(--ink);padding:0 6px;
+}
+.inline-strip input.num-mini:disabled{background:#e2e8f0;color:#64748b;cursor:not-allowed}
+.inline-strip input.note-mini{
+  height:32px;border:1.5px solid #cbd5e1;border-radius:8px;background:#fff;
+  padding:0 9px;font:600 13px 'DM Sans',sans-serif;color:var(--ink);outline:none;
+}
 
-.jar-status{
-  display:flex;align-items:center;gap:12px;padding:12px 14px;
-  border:1.5px solid #cbd5e1;border-radius:14px;background:#fff;
-}
-.jar-visual{
-  width:52px;height:60px;flex:none;display:grid;place-items:center;
-  background:#e0eaff;border-radius:12px;border:1px solid #bfd2ff;
-}
-.jar-visual svg{width:36px;height:48px}
-.jar-status-copy{min-width:0;flex:1}
-.jar-status-copy span{
-  display:block;color:var(--blue-dark);font-size:11px;font-weight:800;
-  text-transform:uppercase;letter-spacing:.55px;
-}
-.jar-status-copy strong{display:block;margin-top:2px;color:var(--ink);font:800 22px Manrope,sans-serif}
-.jar-status-copy small{display:block;margin-top:2px;color:#334155;font-size:12.5px;font-weight:600}
-
-.jar-collection-row{
-  display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;
-  padding:12px 14px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;
-}
-.jar-collection-row label{font-size:13.5px;font-weight:800;color:var(--ink);display:block}
-.jar-collection-row small{display:block;margin-top:3px;font-size:12px;line-height:1.4;color:#334155;font-weight:600}
-.jar-collection-row input{
-  width:100%;height:46px;border:1.5px solid #94a3b8;border-radius:11px;
-  padding:0 10px;font:800 18px Manrope,sans-serif;color:var(--ink);
-  background:#f8fafc;text-align:center;outline:none;
-}
-.jar-collection-row input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,84,232,.14)}
-.jar-collection-row input:disabled{background:#e2e8f0;color:#64748b;cursor:not-allowed}
-
-.jar-deposit-row{
-  display:grid;gap:10px;padding:13px 14px;background:#fff;
-  border:1.5px solid #cbd5e1;border-radius:14px;
-}
-.jar-deposit-title{display:flex;align-items:center;gap:10px}
-.jar-deposit-icon{
-  width:40px;height:40px;display:grid;place-items:center;border-radius:11px;
-  background:#ffedd5;color:var(--orange-dark);font-size:20px;font-weight:800;flex:none;
-}
-.jar-deposit-title strong{display:block;font:800 15px Manrope,sans-serif;color:var(--ink)}
-.jar-deposit-title small{display:block;margin-top:2px;font-size:12px;color:#334155;font-weight:600}
-
-.jar-deposit-controls{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  padding:9px 11px;background:#f8fafc;border:1px solid #dce4f0;border-radius:11px;
-}
-.deposit-check{
-  display:inline-flex;align-items:center;gap:9px;font-size:13.5px;
-  font-weight:800;color:var(--ink);cursor:pointer;
-}
-.deposit-check input{width:19px;height:19px;accent-color:var(--blue);cursor:pointer}
-.jar-deposit-rate{display:flex;align-items:center;gap:8px}
-.jar-deposit-rate label{font-size:12px;font-weight:800;color:#334155;white-space:nowrap}
-.jar-deposit-rate input{
-  width:110px;height:40px;border:1.5px solid #94a3b8;border-radius:10px;
-  padding:0 10px;font:800 15.5px 'DM Sans',sans-serif;color:var(--ink);
-  background:#fff;text-align:right;outline:none;
-}
-.jar-deposit-rate input:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,84,232,.14)}
-.jar-rule{display:block;font-size:12px;line-height:1.45;color:#334155;font-weight:600}
-
-/* ===== SUMMARY & BREAKDOWN ===== */
+/* Compact 2x2 Summary Box */
 .summary{
-  display:grid;gap:8px;padding:14px;background:#fff;
-  border:1.5px solid #cbd5e1;border-radius:16px;
+  background:#fff;border:1.5px solid #cbd5e1;border-radius:13px;padding:9px 12px;
+  display:grid;gap:6px;
 }
-.sumrow{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14.5px;font-weight:700;color:#1e293b}
-.sumrow strong{color:var(--ink);font:800 15.5px Manrope,sans-serif;font-variant-numeric:tabular-nums}
-.sumrow.credit-row strong{color:var(--green)}
-.sumrow.order-sub{
-  border-top:1px solid #dce4f0;padding-top:8px;margin-top:2px;
-  font-size:15px;color:var(--ink);
+.sum-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;
 }
-.sumrow.total{
-  font:800 19px Manrope,sans-serif;color:var(--ink);
-  border-top:2px dashed #94a3b8;padding-top:10px;margin-top:2px;
+.sum-item{
+  display:flex;justify-content:space-between;align-items:center;gap:6px;
+  font-size:13px;font-weight:700;color:#334155;
 }
-.sumrow.total strong{font:800 25px Manrope,sans-serif;color:var(--blue-dark)}
+.sum-item strong{font:800 14px Manrope,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.sum-item.green strong{color:var(--green)}
+.sum-item input.num-mini{
+  width:78px;height:30px;border:1.5px solid #94a3b8;border-radius:8px;
+  text-align:right;padding:0 7px;font:800 13.5px 'DM Sans',sans-serif;color:var(--ink);background:#f8fafc;
+}
+.sum-total{
+  display:flex;justify-content:space-between;align-items:center;
+  border-top:2px dashed #cbd5e1;padding-top:7px;margin-top:2px;
+}
+.sum-total span{font:800 15.5px Manrope,sans-serif;color:var(--ink)}
+.sum-total strong{font:800 22px Manrope,sans-serif;color:var(--blue-dark);font-variant-numeric:tabular-nums}
 
-.discount,.charge-edit{
-  width:116px;height:40px;border:1.5px solid #94a3b8;border-radius:10px;
-  text-align:right;padding:0 10px;font:800 15.5px 'DM Sans',sans-serif;
-  color:#0b1220;background:#f8fafc;outline:none;
-}
-.discount:focus,.charge-edit:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,84,232,.14)}
-
-.charge-breakdown{
-  display:block;color:#1e293b;font-size:12px;font-weight:600;line-height:1.5;
-  padding:8px 11px;background:#f1f5fb;border-left:3px solid var(--blue);
-  border-radius:8px;white-space:pre-line;
-}
-
-/* ===== STICKY CHECKOUT FOOTER ===== */
-.checkout-footer{
-  flex:none;border-top:1.5px solid #cbd5e1;padding:12px 16px;
-  background:#f8faff;display:grid;gap:9px;
-}
+/* Compact Checkout Actions */
+.checkout-actions{display:grid;gap:7px}
 .submit-order{
-  width:100%;height:50px;border:0;border-radius:14px;
+  width:100%;height:44px;border:0;border-radius:12px;
   background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;
-  font:800 16.5px Manrope,sans-serif;letter-spacing:.35px;
-  box-shadow:var(--shadow-btn-orange);transition:.2s;
+  font:800 15.5px Manrope,sans-serif;letter-spacing:.3px;
+  box-shadow:var(--shadow-btn-orange);transition:.18s;
 }
-.submit-order:hover{transform:translateY(-2px)}
-.submit-order:active{transform:scale(.98)}
+.submit-order:hover{transform:translateY(-1px)}
 .submit-order:disabled{opacity:.55;cursor:wait;transform:none}
-
-.bill-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.bill-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .bill-btn{
-  height:42px;border:1.5px solid #bfd2ff;border-radius:12px;
-  background:#e8f0ff;color:var(--blue-dark);font:800 13.5px 'DM Sans',sans-serif;
-  display:inline-flex;align-items:center;justify-content:center;gap:6px;
-  transition:all .2s ease;
+  height:36px;border:1.5px solid #bfd2ff;border-radius:10px;
+  background:#e8f0ff;color:var(--blue-dark);font:800 13px 'DM Sans',sans-serif;
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:.18s;
 }
-.bill-btn:hover{background:#d7e5ff;transform:translateY(-1px)}
-.bill-btn.pdf{background:linear-gradient(135deg,var(--blue),#4b7bff);border-color:transparent;color:#fff;box-shadow:var(--shadow-btn-blue)}
-.bill-btn:disabled{opacity:.55;cursor:wait;transform:none}
-.footer-note{font-size:11.5px;color:#334155;font-weight:600;line-height:1.45}
+.bill-btn.pdf{background:linear-gradient(135deg,var(--blue),#4b7bff);border-color:transparent;color:#fff}
+.bill-btn:disabled{opacity:.55;cursor:wait}
 
-/* ===== RIGHT CATALOGUE PANEL ===== */
+/* ===== RIGHT CATALOGUE PANEL (PRODUCTS + JAR DEPOSIT TILE) ===== */
 .catalog-panel{display:flex;flex-direction:column;overflow:hidden}
 .catalog-head{
-  padding:13px 18px;border-bottom:1px solid #dce4f0;background:#f8faff;
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:10px 14px;border-bottom:1px solid #dce4f0;background:#f8faff;
+  display:flex;align-items:center;gap:10px;flex:none;
 }
-.catalog-head h2{font:800 20px Manrope,sans-serif;margin:0;color:var(--ink);white-space:nowrap}
+.catalog-head h2{font:800 18px Manrope,sans-serif;margin:0;color:var(--ink);white-space:nowrap}
 .search{
-  height:44px;flex:1;min-width:160px;border:1.5px solid #cbd5e1;border-radius:13px;
-  padding:0 14px;font:700 16px 'DM Sans',sans-serif;color:#0b1220;background:#fff;outline:none;
+  height:38px;flex:1;min-width:140px;border:1.5px solid #cbd5e1;border-radius:11px;
+  padding:0 12px;font:700 14.5px 'DM Sans',sans-serif;color:#0b1220;background:#fff;outline:none;
 }
-.search::placeholder{color:#475569;font-weight:600}
-.search:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
+.search:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,84,232,0.14)}
 
 .categories{
-  display:flex;gap:9px;padding:11px 16px;overflow:auto;
+  display:flex;gap:8px;padding:9px 14px;overflow:auto;
   border-bottom:1px solid #dce4f0;background:#fff;flex:none;
 }
 .cat{
-  height:40px;padding:0 18px;border:1.5px solid #cbd5e1;border-radius:12px;
-  background:#fff;color:#1e293b;font:800 14px 'DM Sans',sans-serif;white-space:nowrap;
-  transition:.18s;
+  height:34px;padding:0 14px;border:1.5px solid #cbd5e1;border-radius:10px;
+  background:#fff;color:#1e293b;font:800 13px 'DM Sans',sans-serif;white-space:nowrap;transition:.16s;
 }
-.cat:hover{border-color:var(--blue);color:var(--blue-dark)}
-.cat.active{
-  border-color:transparent;background:linear-gradient(135deg,var(--blue),#4b7bff);
-  color:#fff;box-shadow:var(--shadow-btn-blue);
-}
+.cat.active{border-color:transparent;background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
 
 .product-grid{
-  padding:14px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:12px;overflow:auto;align-content:start;flex:1;
+  padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;overflow-y:auto;align-content:start;flex:1;
 }
 .product{
-  min-height:160px;border:1.5px solid #cbd5e1;border-radius:18px;
+  position:relative;min-height:148px;border:1.5px solid #cbd5e1;border-radius:16px;
   background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
-  padding:13px;text-align:left;display:flex;flex-direction:column;
-  justify-content:space-between;gap:9px;
-  box-shadow:0 6px 16px rgba(11,18,32,0.06);
-  transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s ease,border-color .2s;
+  padding:11px;text-align:left;display:flex;flex-direction:column;
+  justify-content:space-between;gap:7px;
+  box-shadow:0 5px 14px rgba(11,18,32,0.06);
+  transition:transform .2s ease,box-shadow .2s ease,border-color .18s;
 }
-.product:hover{border-color:var(--blue);box-shadow:0 16px 32px -8px rgba(37,84,232,0.2);transform:translateY(-3px)}
+.product:hover{border-color:var(--blue);box-shadow:0 14px 28px -8px rgba(37,84,232,0.2);transform:translateY(-2px)}
 .product:active{transform:scale(.97)}
-.product:disabled{opacity:.5;cursor:not-allowed;transform:none}
-.product-photo{width:100%;height:118px;object-fit:contain;border-radius:12px;background:#eef3fb;border:1px solid #dce4f0}
-.product-icon{width:46px;height:46px;border-radius:13px;background:#e0eaff;color:var(--blue-dark);display:grid;place-items:center;font-size:24px}
-.product strong{font:800 16px/1.25 Manrope,sans-serif;color:#0b1220}
-.product span{font:800 16px Manrope,sans-serif;color:var(--orange-dark)}
-.product small{font-size:12px;color:var(--red);font-weight:700}
+.product.in-cart{border-color:var(--blue);background:linear-gradient(180deg,#ffffff 0%,#edf4ff 100%)}
+.product.deposit-tile{
+  border-color:#fdba74;background:linear-gradient(180deg,#fffaf5 0%,#fff1e6 100%);
+}
+.product.deposit-tile:hover,.product.deposit-tile.in-cart{
+  border-color:var(--orange);box-shadow:0 14px 28px -8px rgba(255,107,34,0.24);
+}
+.product-qty-badge{
+  position:absolute;top:8px;right:8px;min-width:25px;height:25px;padding:0 7px;
+  border-radius:999px;background:linear-gradient(135deg,var(--orange),#ff8542);
+  color:#fff;font:800 12.5px Manrope,sans-serif;display:grid;place-items:center;
+  box-shadow:0 4px 10px rgba(255,107,34,0.45);
+}
+.product-photo{width:100%;height:94px;object-fit:contain;border-radius:10px;background:#eef3fb;border:1px solid #dce4f0}
+.product-icon{width:42px;height:42px;border-radius:12px;background:#e0eaff;color:var(--blue-dark);display:grid;place-items:center;font-size:22px;font-weight:800}
+.product.deposit-tile .product-icon{background:#ffedd5;color:var(--orange-dark)}
+.product strong{font:800 15px/1.25 Manrope,sans-serif;color:#0b1220}
+.product span{font:800 15px Manrope,sans-serif;color:var(--orange-dark)}
+.product small{font-size:11.5px;color:#334155;font-weight:700}
 
 /* ===== TOAST & OVERLAY ===== */
 .toast{
   position:fixed;right:20px;bottom:20px;background:var(--navy);color:#fff;
-  padding:14px 18px;border-radius:14px;z-index:260;font-size:14px;font-weight:700;
-  display:none;max-width:min(440px,92vw);box-shadow:0 18px 36px rgba(11,18,32,0.38);
+  padding:13px 17px;border-radius:13px;z-index:260;font-size:13.5px;font-weight:700;
+  display:none;max-width:min(420px,92vw);box-shadow:0 16px 34px rgba(11,18,32,0.38);
 }
-.toast.show{display:block;animation:cardPop .25s ease both}
+.toast.show{display:block;animation:cardPop .22s ease both}
 .mobile-overlay{display:none}
+.m-tabs,.m-cart-bar{display:none}
 
-@keyframes cardPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes cardPop{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 
 @media(max-width:1200px){
-  .pos-wrap{grid-template-columns:minmax(380px,50%) minmax(0,50%)}
+  .pos-wrap{grid-template-columns:minmax(380px,49%) minmax(0,51%)}
   .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:860px){
-  .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
-  .sidebar.mobile-open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
-  .sidebar.collapsed{width:280px;min-width:280px;padding:20px 15px}
-  .sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:initial}
-  .sidebar.collapsed .workspace,.sidebar.collapsed .profile-mini{display:flex}
-  .sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 14px}
-  .main,.main.expanded{margin-left:0;height:auto;min-height:100vh}
-  .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
-  .topbar{height:62px;padding:0 12px;position:sticky;top:0}
-  .crumb{display:none}
-  .pos-wrap{grid-template-columns:1fr;padding:10px;gap:12px}
-  .catalog-panel{order:-1;min-height:420px}
-  .cart-panel{overflow:visible}
-  .cart-scroll{overflow:visible}
-  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:520px){
-  .customer-row{grid-template-columns:1fr}
-  .address-grid{grid-template-columns:1fr 90px}
-  .address-grid label:last-child{grid-column:1/-1}
-  .jar-collection-row{grid-template-columns:minmax(0,1fr) 94px}
-  .bill-actions{grid-template-columns:1fr}
-  .toast{left:12px;right:12px;bottom:14px;max-width:none}
-}
-
-/* ===== MOBILE APP CONTROLS (HIDDEN ON DESKTOP) ===== */
-.m-tabs,.m-cart-bar,.m-acc-toggle{display:none}
-.product-qty-badge{
-  position:absolute;top:9px;right:9px;min-width:26px;height:26px;padding:0 7px;
-  border-radius:999px;background:linear-gradient(135deg,var(--orange),#ff8542);
-  color:#fff;font:800 13px Manrope,sans-serif;display:grid;place-items:center;
-  box-shadow:0 4px 10px rgba(255,107,34,0.45);
-}
-.product{position:relative}
 
 /* ===== CLEAN NATIVE-APP MOBILE VIEW (<= 860px) ===== */
 @media(max-width:860px){
-  html,body{background:#eef3fb}
-  .topbar{
-    height:56px;padding:0 12px;position:sticky;top:0;z-index:50;
-    background:rgba(255,255,255,0.96);backdrop-filter:blur(16px);
-  }
-  .topbar .smallbtn{height:38px;padding:0 12px;font-size:13px;border-radius:11px}
+  html,body{height:auto;background:#eef3fb}
+  .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
+  .sidebar.mobile-open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
+  .main,.main.expanded{margin-left:0;height:auto;min-height:100dvh;overflow:visible}
+  .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
+  .topbar{height:54px;padding:0 12px;position:sticky;top:0;z-index:50}
   .crumb{display:none}
 
-  /* Native App Segmented Switcher */
   .m-tabs{
     display:grid;grid-template-columns:1fr 1fr;gap:6px;
-    padding:8px 12px;background:#fff;border-bottom:1px solid var(--line);
-    position:sticky;top:56px;z-index:45;
+    padding:7px 10px;background:#fff;border-bottom:1px solid var(--line);
+    position:sticky;top:54px;z-index:45;
   }
   .m-tab{
-    height:42px;border:1.5px solid #cbd5e1;border-radius:12px;
-    background:#f8fafc;color:#1e293b;font:800 14px 'DM Sans',sans-serif;
-    display:inline-flex;align-items:center;justify-content:center;gap:7px;
-    transition:all .18s ease;
+    height:40px;border:1.5px solid #cbd5e1;border-radius:11px;
+    background:#f8fafc;color:#1e293b;font:800 13.5px 'DM Sans',sans-serif;
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;
   }
-  .m-tab.active{
-    background:linear-gradient(135deg,var(--blue),#4b7bff);
-    border-color:transparent;color:#fff;box-shadow:var(--shadow-btn-blue);
-  }
-  .m-tab-badge{
-    min-width:22px;height:22px;padding:0 6px;border-radius:999px;
-    background:rgba(11,18,32,0.1);color:inherit;
-    font:800 12px Manrope,sans-serif;display:inline-grid;place-items:center;
-  }
+  .m-tab.active{background:linear-gradient(135deg,var(--blue),#4b7bff);border-color:transparent;color:#fff;box-shadow:var(--shadow-btn-blue)}
+  .m-tab-badge{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:rgba(11,18,32,0.1);font:800 11.5px Manrope,sans-serif;display:inline-grid;place-items:center}
   .m-tab.active .m-tab-badge{background:rgba(255,255,255,0.25);color:#fff}
 
-  /* Tab-driven single-panel display on mobile */
-  .pos-wrap{
-    display:block;padding:10px 10px 92px;min-height:calc(100dvh - 114px);
-  }
-  .catalog-panel,.cart-panel{
-    border:0;background:transparent;box-shadow:none;border-radius:0;
-    overflow:visible;min-height:0;
-  }
+  .pos-wrap{display:block;padding:10px 10px 90px}
+  .catalog-panel,.cart-panel{border:0;background:transparent;box-shadow:none;border-radius:0;overflow:visible}
   body[data-m-tab="products"] .cart-panel{display:none}
   body[data-m-tab="cart"] .catalog-panel{display:none}
 
-  /* Clean Mobile Catalogue */
-  .catalog-head{
-    padding:10px 12px;background:#fff;border:1.5px solid #cbd5e1;
-    border-radius:16px;margin-bottom:10px;box-shadow:0 6px 16px rgba(11,18,32,0.05);
-  }
+  .catalog-head{padding:9px 11px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;margin-bottom:8px}
   .catalog-head h2{display:none}
-  .search{height:42px;border-radius:11px;font-size:16px}
-  .categories{
-    padding:0 0 10px;border:0;background:transparent;gap:8px;
-  }
-  .cat{height:38px;padding:0 15px;border-radius:999px;font-size:13.5px}
-  .product-grid{
-    padding:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;overflow:visible;
-  }
-  .product{
-    min-height:142px;padding:11px;border-radius:16px;gap:7px;
-  }
-  .product-photo{height:98px;border-radius:10px}
-  .product strong{font-size:14.5px}
-  .product span{font-size:15px}
+  .search,.field{font-size:16px;height:42px}
+  .categories{padding:0 0 8px;border:0;background:transparent}
+  .product-grid{padding:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;overflow:visible}
 
-  /* Clean Mobile Cart & Checkout */
-  .cart-head{
-    padding:12px 14px;background:#fff;border:1.5px solid #cbd5e1;
-    border-radius:16px;margin-bottom:10px;
-  }
-  .cart-head h1{font-size:19px}
-  .cart-scroll{
-    padding:0;gap:10px;overflow:visible;
-  }
-  .cart-card,.section-box,.jar-panel,.summary{
-    border-radius:16px;box-shadow:0 6px 16px rgba(11,18,32,0.05);
-  }
-  .section-box,.jar-panel,.summary{padding:12px}
+  .cart-head{padding:10px 12px;background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;margin-bottom:8px}
+  .cart-items{background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;margin-bottom:8px;max-height:none}
+  .cart-bottom{background:transparent;padding:0;gap:9px}
+  .addr-stack{grid-template-columns:1fr}
+  .customer-row{grid-template-columns:1fr}
+  .sum-grid{grid-template-columns:1fr}
 
-  /* Collapsible mobile accordion for 20L Jar Collection & Deposit */
-  .m-acc-toggle{
-    display:flex;align-items:center;justify-content:space-between;gap:10px;
-    width:100%;border:0;background:transparent;padding:2px 0;text-align:left;color:var(--ink);
-  }
-  .m-acc-toggle strong{font:800 15px Manrope,sans-serif;color:var(--ink);display:block}
-  .m-acc-toggle small{font-size:12px;color:#334155;font-weight:600;display:block;margin-top:2px}
-  .m-acc-chev{
-    width:32px;height:32px;border-radius:10px;background:#fff;border:1px solid #bfd2ff;
-    color:var(--blue-dark);display:grid;place-items:center;font-size:16px;font-weight:800;
-    flex:none;transition:transform .2s ease;
-  }
-  .jar-panel.m-open .m-acc-chev{transform:rotate(180deg)}
-  .jar-panel .jar-panel-head{display:none}
-  .jar-panel:not(.m-open) .jar-acc-body{display:none}
-  .jar-acc-body{display:grid;gap:10px;padding-top:8px;border-top:1px solid #cbd5e1}
-
-  /* Compact charge breakdowns on mobile */
-  .charge-breakdown{font-size:11.5px;padding:7px 9px}
-
-  /* Sticky App Bottom Bar (Products Tab) */
   .m-cart-bar{
     position:fixed;left:10px;right:10px;bottom:10px;z-index:60;
     background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;
-    border-radius:16px;padding:10px 12px 10px 16px;
-    box-shadow:0 16px 36px rgba(11,18,32,0.38);
-    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    border-radius:15px;padding:9px 12px 9px 15px;
+    box-shadow:0 14px 32px rgba(11,18,32,0.38);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
   }
   body[data-m-tab="cart"] .m-cart-bar{display:none}
-  .m-cart-bar-info span{display:block;font-size:11.5px;color:#cbd5e1;font-weight:700}
-  .m-cart-bar-info strong{display:block;font:800 18px Manrope,sans-serif;color:#fff}
+  .m-cart-bar-info span{display:block;font-size:11px;color:#cbd5e1;font-weight:700}
+  .m-cart-bar-info strong{display:block;font:800 17px Manrope,sans-serif;color:#fff}
   .m-cart-bar-btn{
-    height:42px;padding:0 16px;border:0;border-radius:12px;
-    background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;
-    font:800 14px Manrope,sans-serif;white-space:nowrap;
-    box-shadow:0 6px 14px rgba(255,107,34,0.45);
+    height:40px;padding:0 15px;border:0;border-radius:11px;
+    background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;font:800 13.5px Manrope,sans-serif;
   }
-
-  /* Sticky App Bottom Checkout Bar (Cart Tab) */
-  .checkout-footer{
-    position:fixed;left:0;right:0;bottom:0;z-index:60;
-    background:rgba(255,255,255,0.97);backdrop-filter:blur(16px);
-    border-top:1.5px solid #cbd5e1;padding:10px 12px calc(10px + env(safe-area-inset-bottom));
-    box-shadow:0 -10px 28px rgba(11,18,32,0.12);gap:7px;
-  }
-  .submit-order{height:46px;font-size:15px;border-radius:12px}
-  .bill-actions{grid-template-columns:1fr 1fr;gap:8px}
-  .bill-btn{height:38px;font-size:12.5px;border-radius:10px;padding:0 8px}
-  .footer-note{display:none}
-  body[data-m-tab="cart"] .pos-wrap{padding-bottom:135px}
-  .toast{bottom:125px;left:12px;right:12px;max-width:none}
+  .toast{bottom:80px;left:12px;right:12px;max-width:none}
 }
-
 </style>
 </head>
 <body data-m-tab="products">
@@ -664,7 +466,7 @@ input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
   <header class="topbar">
     <div class="top-left">
       <button type="button" class="smallbtn" id="menuBtn" aria-label="Toggle menu">☰</button>
-      <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <strong>Point of sale</strong></div>
+      <div class="crumb">Workspace <span style="padding:0 5px;color:#64748b">/</span> <strong>Point of sale</strong></div>
     </div>
     <div class="top-actions">
       <a class="smallbtn" href="Orders.html">Orders</a>
@@ -672,169 +474,109 @@ input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
     </div>
   </header>
 
-  <!-- MOBILE APP SEGMENTED TABS (HIDDEN ON DESKTOP) -->
-  <div class="m-tabs" role="tablist" aria-label="POS view switcher">
-    <button type="button" class="m-tab active" id="mTabProducts" role="tab" aria-selected="true">🛒 Products</button>
-    <button type="button" class="m-tab" id="mTabCart" role="tab" aria-selected="false">🧾 Cart &amp; Checkout <span class="m-tab-badge" id="mTabBadge">0</span></button>
+  <div class="m-tabs" role="tablist">
+    <button type="button" class="m-tab active" id="mTabProducts" role="tab">🛒 Products</button>
+    <button type="button" class="m-tab" id="mTabCart" role="tab">🧾 Cart <span class="m-tab-badge" id="mTabBadge">0</span></button>
   </div>
 
   <div class="notice" id="notice"></div>
 
   <section class="pos-wrap">
-    <!-- LEFT: CURRENT SALE & CHECKOUT -->
+    <!-- LEFT: COMPACT CART + CUSTOMER + SUMMARY -->
     <div class="panel cart-panel">
       <div class="cart-head">
-        <div>
-          <h1>Current sale</h1>
-          <div class="muted" id="cartCount">0 items in cart</div>
+        <div style="display:flex;align-items:baseline;gap:10px">
+          <h1>Current Sale</h1>
+          <span class="muted" id="cartCount">0 items</span>
         </div>
-        <button type="button" class="smallbtn" id="clearCart">Clear</button>
+        <button type="button" class="smallbtn" style="height:30px;padding:0 10px;font-size:12px" id="clearCart">Clear</button>
       </div>
 
-      <!-- Smooth single-scroll body -->
-      <div class="cart-scroll">
-        <div class="cart-card">
-          <div class="cart-items" id="cartItems">
-            <div class="empty">Add products from the catalogue to begin</div>
-          </div>
-        </div>
+      <div class="cart-items" id="cartItems">
+        <div class="empty">Tap products or Jar Deposit on the right to add</div>
+      </div>
 
-        <section class="section-box" aria-label="Customer and delivery details">
-          <div class="section-kicker"><span>Customer &amp; Delivery</span></div>
-          <div class="customer-row">
-            <label>
-              <span class="field-label">Customer name *</span>
-              <input class="field" id="customerName" placeholder="Type to search customers…" autocomplete="off">
-              <div id="customerSuggestions" class="suggestions"></div>
-            </label>
-            <label>
-              <span class="field-label">Mobile number *</span>
-              <input class="field" id="mobile" placeholder="10-digit mobile" inputmode="numeric" maxlength="10" autocomplete="off">
-            </label>
-          </div>
-
-          <div class="address-grid">
-            <label>
-              <span class="field-label">Saved address / new address *</span>
-              <select class="field" id="savedAddress"><option value="">Enter a new address</option></select>
-              <input class="field" id="address" placeholder="Building, area, street">
-            </label>
-            <label>
-              <span class="field-label">Floor</span>
-              <input class="field" id="floor" type="number" min="0" value="0">
-            </label>
-            <label>
-              <span class="field-label">Lift available</span>
-              <select class="field" id="lift"><option value="false">No lift</option><option value="true">Yes</option></select>
-            </label>
-          </div>
-
+      <div class="cart-bottom">
+        <div class="customer-row">
           <label>
-            <span class="field-label">Order notes</span>
-            <input class="field" id="notes" placeholder="Delivery instructions (optional)">
+            <span class="field-label">Customer *</span>
+            <input class="field" id="customerName" placeholder="Search name…" autocomplete="off">
+            <div id="customerSuggestions" class="suggestions"></div>
           </label>
-        </section>
-
-        <section class="jar-panel" id="jarPanel" aria-label="20 litre jar collection and deposit">
-          <button type="button" class="m-acc-toggle" id="jarAccToggle" aria-expanded="false">
-            <div>
-              <strong>20L Jar Collection &amp; Deposit</strong>
-              <small id="jarAccSummary">Tap to collect empty jars or add deposit</small>
-            </div>
-            <span class="m-acc-chev">⌄</span>
-          </button>
-          <div class="jar-panel-head">
-            <strong>20L Jar Collection &amp; Deposit</strong>
-            <small>Only 20L reusable jars are collected. Collection is limited to the customer's recorded jar balance.</small>
-          </div>
-
-          <div class="jar-acc-body">
-          <div class="jar-status">
-            <div class="jar-visual" aria-hidden="true">
-              <svg viewBox="0 0 48 64" fill="none"><path d="M17 4h14v7l5 5v39a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V16l5-5V4Z" fill="#8CC9F4" stroke="#2554E8" stroke-width="2"/><path d="M17 4h14v7H17z" fill="#DCEBFF" stroke="#2554E8" stroke-width="2"/><path d="M13 29h22v22a4 4 0 0 1-4 4H17a4 4 0 0 1-4-4V29Z" fill="#D9F0FF"/><path d="M14 31h20" stroke="#2554E8" stroke-width="2" stroke-linecap="round"/><path d="M19 39h10" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
-            </div>
-            <div class="jar-status-copy">
-              <span>20L jars currently with customer</span>
-              <strong id="jarOwnedCount">0 jars</strong>
-              <small id="jarOwnership">Select a customer to load their jar balance.</small>
-            </div>
-          </div>
-
-          <div class="jar-collection-row">
-            <div>
-              <label for="empty20">Empty 20L jars collected now</label>
-              <small id="jarCollectionRule">No customer selected. Collection quantity is 0.</small>
-            </div>
-            <input id="empty20" type="number" inputmode="numeric" min="0" max="0" step="1" value="0" aria-label="20 litre empty jars collected">
-          </div>
-
-          <div class="jar-deposit-row">
-            <div class="jar-deposit-title">
-              <span class="jar-deposit-icon" aria-hidden="true">₹</span>
-              <div>
-                <strong>Refundable Jar Deposit</strong>
-                <small>Added separately from product sales and tracked in Jar Deposits.</small>
-              </div>
-            </div>
-            <div class="jar-deposit-controls">
-              <label class="deposit-check">
-                <input id="addJarDeposit" type="checkbox">
-                Add deposit to this bill
-              </label>
-              <div class="jar-deposit-rate">
-                <label for="jarDepositRateInput">Rate / jar (₹)</label>
-                <input id="jarDepositRateInput" type="number" inputmode="decimal" min="0" step="0.01" value="0">
-              </div>
-            </div>
-            <small class="jar-rule" id="jarDepositRule">Default rate comes from Settings. You can edit it for this bill.</small>
-          </div>
-          </div>
-        </section>
-
-        <section class="summary" aria-label="Quotation summary">
-          <div class="sumrow"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
-          <div class="sumrow"><label for="deliveryCharge">Uplifting charge (editable)</label><input class="charge-edit" id="deliveryCharge" type="number" inputmode="decimal" min="0" step="0.01" value="0" aria-label="Uplifting charge"></div>
-          <small id="deliveryBreakdown" class="charge-breakdown">Calculated automatically from jar type, floor and lift availability. You can edit the charge above.</small>
-          <div class="sumrow"><span>Jar deposit (separate account)</span><strong id="depositLine">₹0.00</strong></div>
-          <div class="sumrow credit-row"><span>Empty jar collection credit</span><strong id="emptyJarCredit">−₹0.00</strong></div>
-          <small id="emptyJarCreditRule" class="charge-breakdown">Empty jar return credit is calculated from the collected quantity and the rate set in Settings.</small>
-          <div class="sumrow"><span>Discount (₹)</span><input class="discount" id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
-          <div class="sumrow order-sub"><span>Order total (excluding deposit)</span><strong id="orderTotal">₹0.00</strong></div>
-          <div class="sumrow total"><span>Quotation total incl. deposit</span><strong id="total">₹0.00</strong></div>
-        </section>
-      </div>
-
-      <!-- Sticky bottom actions -->
-      <div class="checkout-footer">
-        <button type="button" class="submit-order" id="placeOrder">PLACE ORDER · PAYMENT LATER</button>
-        <div class="bill-actions">
-          <button type="button" class="bill-btn pdf" id="downloadPdfBtn">⬇ Download Quotation PDF</button>
-          <button type="button" class="bill-btn" id="printBillBtn">⎙ Print Quotation</button>
+          <label>
+            <span class="field-label">Mobile *</span>
+            <input class="field" id="mobile" placeholder="10-digit" inputmode="numeric" maxlength="10" autocomplete="off">
+          </label>
         </div>
-        <div class="footer-note">Quotation only — no payment collected here. Collect payment after delivery, then print receipts in Accounts → Collections.</div>
+
+        <div class="address-row">
+          <label>
+            <span class="field-label">Address *</span>
+            <div class="addr-stack">
+              <select class="field" id="savedAddress"><option value="">New address</option></select>
+              <input class="field" id="address" placeholder="Flat, building, area">
+            </div>
+          </label>
+          <label>
+            <span class="field-label">Floor</span>
+            <input class="field" id="floor" type="number" min="0" value="0">
+          </label>
+          <label>
+            <span class="field-label">Lift</span>
+            <select class="field" id="lift"><option value="false">No</option><option value="true">Yes</option></select>
+          </label>
+        </div>
+
+        <div class="inline-strip">
+          <span class="jar-chip">20L Held: <b id="jarOwnedCount">0</b> · Collect:</span>
+          <input class="num-mini" id="empty20" type="number" inputmode="numeric" min="0" max="0" step="1" value="0" disabled title="Empty 20L jars collected now">
+          <input class="note-mini" id="notes" placeholder="Order notes (optional)">
+        </div>
+
+        <div class="summary">
+          <div class="sum-grid">
+            <div class="sum-item"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
+            <div class="sum-item"><label for="deliveryCharge">Uplifting (₹)</label><input class="num-mini" id="deliveryCharge" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+            <div class="sum-item"><span>Deposit</span><strong id="depositLine">₹0.00</strong></div>
+            <div class="sum-item"><label for="discount">Discount (₹)</label><input class="num-mini" id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
+            <div class="sum-item green" id="returnCreditRow" style="display:none"><span>Empty credit</span><strong id="emptyJarCredit">−₹0.00</strong></div>
+          </div>
+          <div class="sum-total">
+            <span>Total</span>
+            <strong id="total">₹0.00</strong>
+          </div>
+        </div>
+
+        <div class="checkout-actions">
+          <button type="button" class="submit-order" id="placeOrder">PLACE ORDER · PAYMENT LATER</button>
+          <div class="bill-actions">
+            <button type="button" class="bill-btn pdf" id="downloadPdfBtn">⬇ Quotation PDF</button>
+            <button type="button" class="bill-btn" id="printBillBtn">⎙ Print Quotation</button>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- RIGHT: PRODUCT CATALOGUE -->
+    <!-- RIGHT: PRODUCT CATALOGUE + JAR DEPOSIT TILE -->
     <div class="panel catalog-panel">
       <div class="catalog-head">
         <h2>Products</h2>
-        <input class="search" id="search" type="search" placeholder="Search product or SKU…">
+        <input class="search" id="search" type="search" placeholder="Search product…">
       </div>
       <div class="categories">
-        <button type="button" class="cat active" data-cat="all">All products</button>
-        <button type="button" class="cat" data-cat="20L">20L jars</button>
-        <button type="button" class="cat" data-cat="5L">5L bottles</button>
+        <button type="button" class="cat active" data-cat="all">All</button>
+        <button type="button" class="cat" data-cat="20L">20L Jars</button>
+        <button type="button" class="cat" data-cat="5L">5L Bottles</button>
       </div>
       <div class="product-grid" id="products">
         <div class="empty">Loading catalogue…</div>
       </div>
     </div>
   </section>
-  <!-- MOBILE FLOATING CART BAR (HIDDEN ON DESKTOP) -->
+
   <div class="m-cart-bar" id="mCartBar">
     <div class="m-cart-bar-info">
-      <span id="mBarCount">0 items in cart</span>
+      <span id="mBarCount">0 items</span>
       <strong id="mBarTotal">₹0.00</strong>
     </div>
     <button type="button" class="m-cart-bar-btn" id="mGoCartBtn">View Cart →</button>
@@ -849,10 +591,15 @@ input[type="number"]#jarDepositRateInput::-webkit-inner-spin-button{
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
 const SUPABASE_KEY="sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let products=[],cart=[],category='all',busy=false,profile=null,customerMatches=[],selectedCustomer=null,deliveryChargeValue=0,deliveryManuallyEdited=false,aquanicLogoSvgCache=null,deliveryChargeRules={},jarDepositRate=0,jarReturnCreditRate=0,jarDepositEnabled=true,customerJarBalances={'20L':0,'5L':0},jarBalanceLoaded=true,depositManuallyEdited=false,depositQuantity=0;
-const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),4200)}
+let products=[],cart=[],category='all',busy=false,profile=null,customerMatches=[],selectedCustomer=null;
+let deliveryChargeValue=0,deliveryManuallyEdited=false,aquanicLogoSvgCache=null,deliveryChargeRules={};
+let jarDepositRate=0,jarReturnCreditRate=0,jarDepositEnabled=true,customerJarBalances={'20L':0,'5L':0},jarBalanceLoaded=true;
+let depositItem={qty:0,rate:0,manualRate:false};
+let lastDeliveryBreakdown='';
+
+const $=id=>document.getElementById(id), money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3600)}
 function notice(s){$('notice').textContent=s;$('notice').classList.add('show')}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -875,11 +622,11 @@ async function loadJarSettings(){
   jarDepositEnabled=values.jar_deposit_enabled===true;
   deliveryChargeRules=values.delivery_charge_rules||{};
   const inventory=(values.extended_settings||{}).inventory||{};
-  jarDepositRate=Number(inventory.jar_deposit_amount||0);
-  jarReturnCreditRate=Number(inventory.empty_jar_return_credit_per_jar||0);
-  if(!Number.isFinite(jarDepositRate)||jarDepositRate<0)jarDepositRate=0;
-  if(!Number.isFinite(jarReturnCreditRate)||jarReturnCreditRate<0)jarReturnCreditRate=0;
-  refreshJarCharges();
+  jarDepositRate=Math.max(0,Number(inventory.jar_deposit_amount||0)||0);
+  jarReturnCreditRate=Math.max(0,Number(inventory.empty_jar_return_credit_per_jar||0)||0);
+  if(!depositItem.manualRate)depositItem.rate=jarDepositRate;
+  renderProducts();
+  renderCart();
 }
 
 async function loadProducts(){
@@ -892,19 +639,33 @@ async function loadProducts(){
 function renderProducts(){
   const q=$('search').value.trim().toLowerCase();
   const list=products.filter(p=>(category==='all'||p.jar_type===category)&&(!q||(p.product_name+' '+p.jar_type).toLowerCase().includes(q)));
-  $('products').innerHTML=list.length?list.map(p=>
-    '<button type="button" class="product" data-id="'+p.product_id+'">'+
-      ((()=>{const c=cart.find(x=>x.product_id===p.product_id);return c?'<span class="product-qty-badge">'+c.quantity+'</span>':''})())+
+
+  const productCards=list.map(p=>{
+    const inCart=cart.find(x=>x.product_id===p.product_id);
+    return '<button type="button" class="product'+(inCart?' in-cart':'')+'" data-id="'+p.product_id+'">'+
+      (inCart?'<span class="product-qty-badge">'+inCart.quantity+'</span>':'')+
       (p.image_url?'<img class="product-photo" src="'+esc(p.image_url)+'" alt="'+esc(p.product_name)+'">':'<div class="product-icon">💧</div>')+
       '<strong>'+esc(p.product_name)+'</strong>'+
       '<span>'+money(p.selling_price)+' / '+esc(p.unit||'unit')+'</span>'+
-      (Number(p.selling_price)<=0?'<small>Price not configured</small>':'')+
-    '</button>'
-  ).join(''):'<div class="empty">No matching products</div>';
+    '</button>';
+  }).join('');
+
+  // Refundable Jar Deposit tile placed directly beside products
+  const showDepositTile=jarDepositEnabled&&(category==='all'||category==='20L')&&(!q||'jar deposit refundable'.includes(q));
+  const depositCard=showDepositTile
+    ? '<button type="button" class="product deposit-tile'+(depositItem.qty>0?' in-cart':'')+'" data-add-deposit="1">'+
+        (depositItem.qty>0?'<span class="product-qty-badge">'+depositItem.qty+'</span>':'')+
+        '<div class="product-icon">₹</div>'+
+        '<strong>Jar Deposit (Refundable)</strong>'+
+        '<span>'+money(depositItem.rate||jarDepositRate)+' / jar</span>'+
+        '<small>Tap to add · Editable in cart</small>'+
+      '</button>'
+    : '';
+
+  $('products').innerHTML=(productCards+depositCard)||'<div class="empty">No matching products</div>';
 }
 
 function add(id){
-  depositManuallyEdited=false;
   const p=products.find(x=>x.product_id===Number(id));
   if(!p)return;
   const row=cart.find(x=>x.product_id===p.product_id);
@@ -913,8 +674,14 @@ function add(id){
   renderCart();
 }
 
+function addDeposit(){
+  if(!jarDepositEnabled){toast('Jar deposits are disabled in Settings.');return}
+  if(depositItem.qty===0&&!depositItem.manualRate)depositItem.rate=jarDepositRate;
+  depositItem.qty++;
+  renderCart();
+}
+
 function change(id,delta){
-  depositManuallyEdited=false;
   const row=cart.find(x=>x.product_id===Number(id));
   if(!row)return;
   row.quantity+=delta;
@@ -922,89 +689,65 @@ function change(id,delta){
   renderCart();
 }
 
-function filledJarCount(type){return cart.filter(x=>x.jar_type===type).reduce((s,x)=>s+Number(x.quantity||0),0)}
-function emptyJarCount(){return Number($('empty20').value||0)}
-function emptyJarReturnCredit(){return Math.max(0,emptyJarCount())*jarReturnCreditRate}
-function jarDepositAmount(){
-  return $('addJarDeposit').checked&&jarDepositEnabled
-    ?Math.max(0,depositQuantity)*Math.max(0,Number($('jarDepositRateInput').value||0))
-    :0;
+function changeDeposit(delta){
+  depositItem.qty=Math.max(0,depositItem.qty+delta);
+  renderCart();
 }
-function updateBillTotals(sub,disc){
-  const orderTotal=Math.max(0,sub+deliveryChargeValue-disc-emptyJarReturnCredit());
-  const grand=orderTotal+jarDepositAmount();
-  $('orderTotal').textContent=money(orderTotal);
+
+function emptyJarCount(){return Math.max(0,Number($('empty20').value||0))}
+function emptyJarReturnCredit(){return emptyJarCount()*jarReturnCreditRate}
+function jarDepositAmount(){return Math.max(0,depositItem.qty)*Math.max(0,Number(depositItem.rate||0))}
+
+function refreshJarUI(){
+  const held=Math.max(0,Number(customerJarBalances['20L']||0));
+  const col=$('empty20');
+  col.max=String(held);
+  col.disabled=!selectedCustomer||held===0;
+  if(Number(col.value||0)>held)col.value=String(held);
+  $('jarOwnedCount').textContent=String(held);
+}
+
+function updateBillTotals(){
+  const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0);
+  const disc=Math.max(0,Number($('discount').value||0));
+  const dep=jarDepositAmount();
+  const retCred=emptyJarReturnCredit();
+  const orderTotal=Math.max(0,sub+deliveryChargeValue-disc-retCred);
+  const grand=orderTotal+dep;
+  $('subtotal').textContent=money(sub);
+  $('depositLine').textContent=money(dep);
+  $('returnCreditRow').style.display=retCred>0?'flex':'none';
+  $('emptyJarCredit').textContent='−'+money(retCred);
   $('total').textContent=money(grand);
   if($('mBarTotal'))$('mBarTotal').textContent=money(grand);
 }
-function refreshJarCharges(){
-  const held=Math.max(0,Number(customerJarBalances['20L']||0));
-  const returned=Math.max(0,emptyJarCount());
-  const filled=filledJarCount('20L');
-  depositQuantity=Math.max(0,filled-Math.max(held,returned));
-  const collectionInput=$('empty20');
-  collectionInput.max=String(held);
-  collectionInput.disabled=!selectedCustomer||held===0;
-  if(returned>held){collectionInput.value=String(held)}
-  if(!depositManuallyEdited)$('jarDepositRateInput').value=jarDepositRate.toFixed(2);
-  $('addJarDeposit').disabled=!jarDepositEnabled||depositQuantity===0;
-  if(!jarDepositEnabled||depositQuantity===0)$('addJarDeposit').checked=false;
-  const deposit=jarDepositAmount();
-  $('depositLine').textContent=money(deposit);
-  const returnCredit=emptyJarReturnCredit();
-  $('emptyJarCredit').textContent='−'+money(returnCredit);
-  $('emptyJarCreditRule').textContent='Calculation: '+returned+' empty 20L jar(s) collected × '+money(jarReturnCreditRate)+' = '+money(returnCredit)+'. Collection cannot exceed the customer jar balance.';
-  $('jarOwnedCount').textContent=held+' '+(held===1?'jar':'jars');
-  $('jarOwnership').textContent=selectedCustomer?'Customer: '+selectedCustomer.customer_name+' · Available to collect: '+held+' jar(s)':'Select a saved customer to verify the 20L jar balance.';
-  $('jarCollectionRule').textContent=!selectedCustomer?'Select a customer first. Collection is 0 until the balance is verified.':held===0?'Customer has 0 jars with Aquanic. Nothing can be collected.':'Maximum collection: '+held+' jar(s). You cannot collect more than the customer has.';
-  $('jarDepositRule').textContent=!jarDepositEnabled?'Jar deposits are disabled in Settings.':depositQuantity===0?'No new 20L jar deposit applies. Deposit is available only when additional jars are issued beyond the existing customer jar balance.':$('addJarDeposit').checked?'Calculation: '+depositQuantity+' new 20L jar(s) × '+money(Number($('jarDepositRateInput').value||0))+' = '+money(deposit)+'. Recorded separately in Accounts → Jar Deposits.':'Deposit not added. Check the box above to include it in this bill.';
-  if($('jarAccSummary'))$('jarAccSummary').textContent=held+' with customer · '+returned+' collected'+(deposit>0?' · Deposit '+money(deposit):'');
-}
 
 function renderCart(){
-  refreshJarCharges();
-  const count=cart.reduce((a,x)=>a+x.quantity,0),sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0);
-  $('cartCount').textContent=count+' units · '+cart.length+' products';
-  if($('mTabBadge'))$('mTabBadge').textContent=String(count);
-  if($('mBarCount'))$('mBarCount').textContent=count+' '+(count===1?'item':'items')+' in cart';
-  renderProducts();
-  $('cartItems').innerHTML=cart.length?cart.map(x=>
+  refreshJarUI();
+  const prodCount=cart.reduce((a,x)=>a+x.quantity,0);
+  const totalCount=prodCount+depositItem.qty;
+  $('cartCount').textContent=totalCount+' '+(totalCount===1?'item':'items');
+  if($('mTabBadge'))$('mTabBadge').textContent=String(totalCount);
+  if($('mBarCount'))$('mBarCount').textContent=totalCount+' '+(totalCount===1?'item':'items');
+
+  const prodRows=cart.map(x=>
     '<div class="cart-row">'+
-      '<div><strong>'+esc(x.product_name)+'</strong><div class="cart-price-line"><small>Unit price ₹</small><input class="price-edit" type="number" inputmode="decimal" min="0" step="0.01" value="'+Number(x.unit_price).toFixed(2)+'" data-price-id="'+x.product_id+'" aria-label="Unit price for '+esc(x.product_name)+'"><small>× '+x.quantity+' = <b>'+money(x.unit_price*x.quantity)+'</b></small></div></div>'+
+      '<div><strong>'+esc(x.product_name)+'</strong><div class="cart-price-line"><small>₹</small><input class="price-edit" type="number" inputmode="decimal" min="0" step="0.01" value="'+Number(x.unit_price).toFixed(2)+'" data-price-id="'+x.product_id+'"><small>× '+x.quantity+' = <b>'+money(x.unit_price*x.quantity)+'</b></small></div></div>'+
       '<div class="line-controls"><button type="button" class="qtybtn" data-change="-1" data-id="'+x.product_id+'">−</button><span class="qty">'+x.quantity+'</span><button type="button" class="qtybtn" data-change="1" data-id="'+x.product_id+'">+</button><button type="button" class="remove" data-remove="'+x.product_id+'">×</button></div>'+
     '</div>'
-  ).join(''):'<div class="empty">Add products from the catalogue to begin</div>';
-  $('subtotal').textContent=money(sub);
-  const disc=Math.max(0,Number($('discount').value||0));
-  updateBillTotals(sub,disc);
-  updateDeliveryTotal();
-}
+  ).join('');
 
-function buildDeliveryChargeBreakdown(vals,floor,lift,manual){
-  const lines=['UPLIFTING CHARGES · FLOOR-WISE BREAKDOWN', 'Delivery floor: '+(floor===0?'Ground floor':'Floor '+floor)+' · Lift: '+(lift?'Available':'Not available')];
-  vals.forEach(x=>{
-    const rule=deliveryChargeRules[x.type]||{};
-    let formula='';
-    if(x.type==='20L'){
-      if(floor===0) formula='Ground floor rate '+money(Number(rule.ground_floor??x.unit))+' per jar';
-      else if(lift) formula='With-lift flat rate '+money(Number(rule.with_lift??x.unit))+' per jar · No floor surcharge';
-      else {
-        const base=Number(rule.without_lift_base??x.unit),extra=Number(rule.extra_per_floor??0),steps=Math.max(floor-1,0);
-        formula='No lift: 1st-floor base '+money(base)+(steps?' + ('+floor+' − 1) × '+money(extra)+' floor surcharge':' · No extra floor surcharge')+' = '+money(x.unit)+' per jar';
-      }
-    }else if(x.type==='5L'){
-      const base=Number(rule.base_price??x.unit),extra=Number(rule.no_lift_extra_per_floor??0),steps=Math.max(floor-1,0);
-      if(floor===0) formula='Ground-floor uplifting charge '+money(base)+' per bottle';
-      else if(lift) formula='With-lift flat uplifting charge '+money(Number(rule.with_lift??x.unit))+' per bottle · No floor surcharge';
-      else formula='No lift: base uplifting amount '+money(base)+(steps?' + ('+floor+' − 1) × '+money(extra)+' floor surcharge':' · No additional floor surcharge')+' = '+money(x.unit)+' per bottle';
-    }else formula='Calculated uplifting amount '+money(x.unit)+' per unit';
-    lines.push(x.type+': '+formula);
-    lines.push('  '+x.quantity+' × '+money(x.unit)+' = '+money(x.amount));
-  });
-  const calculated=vals.reduce((sum,x)=>sum+x.amount,0);
-  lines.push('Total uplifting charges: '+money(calculated));
-  if(manual) lines.push('Manual override applied: uplifting charge set to '+money(vals.reduce((sum,x)=>sum+x.amount,0)===0?0:Number($('deliveryCharge').value||0)));
-  return lines.join('\n');
+  const depositRow=depositItem.qty>0
+    ? '<div class="cart-row deposit-row">'+
+        '<div><strong>Jar Deposit (Refundable)</strong><div class="cart-price-line"><small>₹</small><input class="price-edit" type="number" inputmode="decimal" min="0" step="0.01" value="'+Number(depositItem.rate).toFixed(2)+'" data-deposit-rate="1"><small>× '+depositItem.qty+' = <b>'+money(jarDepositAmount())+'</b></small></div></div>'+
+        '<div class="line-controls"><button type="button" class="qtybtn" data-dep-change="-1">−</button><span class="qty">'+depositItem.qty+'</span><button type="button" class="qtybtn" data-dep-change="1">+</button><button type="button" class="remove" data-dep-remove="1">×</button></div>'+
+      '</div>'
+    : '';
+
+  $('cartItems').innerHTML=(prodRows+depositRow)||'<div class="empty">Tap products or Jar Deposit on the right to add</div>';
+  renderProducts();
+  updateBillTotals();
+  updateDeliveryTotal();
 }
 
 let calcRun=0;
@@ -1012,10 +755,8 @@ async function updateDeliveryTotal(){
   const run=++calcRun;
   if(!cart.length){
     if(!deliveryManuallyEdited){deliveryChargeValue=0;$('deliveryCharge').value='0'}
-    $('deliveryBreakdown').textContent='Add a product to calculate the floor and lift charge.';
-    $('depositLine').textContent=money(jarDepositAmount());
-    $('emptyJarCredit').textContent='−'+money(emptyJarReturnCredit());
-    updateBillTotals(0,Math.max(0,Number($('discount').value||0)));
+    lastDeliveryBreakdown='No products selected.';
+    updateBillTotals();
     return;
   }
   const floor=Math.max(0,Number($('floor').value||0)),lift=$('lift').value==='true';
@@ -1028,17 +769,11 @@ async function updateDeliveryTotal(){
     }));
     if(run!==calcRun)return;
     const defaultCharge=vals.reduce((a,b)=>a+b.amount,0);
-    $('deliveryBreakdown').textContent=buildDeliveryChargeBreakdown(vals,floor,lift,deliveryManuallyEdited);
+    lastDeliveryBreakdown='Floor: '+(floor===0?'Ground':'Floor '+floor)+' · Lift: '+(lift?'Yes':'No')+' · '+vals.map(x=>x.type+' ('+x.quantity+' × '+money(x.unit)+')').join(', ');
     if(!deliveryManuallyEdited){deliveryChargeValue=defaultCharge;$('deliveryCharge').value=defaultCharge.toFixed(2)}
-    const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-    $('subtotal').textContent=money(sub);
-    updateBillTotals(sub,disc);
-  }catch(e){
-    if(run===calcRun){
-      const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-      $('subtotal').textContent=money(sub);
-      updateBillTotals(sub,disc);
-    }
+    updateBillTotals();
+  }catch(_){
+    if(run===calcRun)updateBillTotals();
   }
 }
 
@@ -1047,7 +782,6 @@ const AQUANIC_LOGO_URLS=[
   'assets/aquanic-logo.svg',
   'https://nitupatil.github.io/Fieldfloepro/assets/aquanic-logo.svg'
 ];
-
 async function getAquanicLogoMarkup(){
   if(aquanicLogoSvgCache)return aquanicLogoSvgCache;
   for(const url of AQUANIC_LOGO_URLS){
@@ -1056,82 +790,70 @@ async function getAquanicLogoMarkup(){
       if(res.ok){
         const text=await res.text();
         if(text.includes('<svg')){
-          aquanicLogoSvgCache=text.replace(/<svg\b/i,'<svg style="width:190px;height:62px;display:block"');
+          aquanicLogoSvgCache=text.replace(/<svg\b/i,'<svg width="175" height="56" style="width:175px;height:56px;display:block"');
           return aquanicLogoSvgCache;
         }
       }
     }catch(_){}
   }
-  return '<img src="https://raw.githubusercontent.com/nitupatil/Fieldfloepro/main/assets/aquanic-logo.svg" crossorigin="anonymous" alt="Aquanic" style="width:190px;height:62px;object-fit:contain;object-position:left center">';
+  return '<div style="font:900 24px Manrope,Arial,sans-serif;color:#173db8">AQUANIC</div>';
 }
 
 function buildBillMarkup(info,logoMarkup){
-  const rows=info.items.map((x,i)=>'<tr><td style="padding:10px;border:1px solid #cbd5e1;text-align:center">'+(i+1)+'</td><td style="padding:10px;border:1px solid #cbd5e1;font-weight:700">'+esc(x.product_name)+'</td><td style="padding:10px;border:1px solid #cbd5e1;text-align:right">'+x.quantity+'</td><td style="padding:10px;border:1px solid #cbd5e1;text-align:right">'+money(x.unit_price)+'</td><td style="padding:10px;border:1px solid #cbd5e1;text-align:right;font-weight:800">'+money(x.unit_price*x.quantity)+'</td></tr>').join('');
-  const row=(label,value)=>'<tr><td style="padding:7px 8px;color:#334155;font-weight:700">'+label+'</td><td style="padding:7px 8px;text-align:right;font-weight:700">'+(Number(value)<0?'−'+money(Math.abs(Number(value))):money(value))+'</td></tr>';
-  return '<div style="font-family:Arial,sans-serif;color:#0b1220;background:#fff;padding:28px 32px;width:740px;max-width:100%;margin:0 auto;box-sizing:border-box">'+
-  '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2554e8;padding-bottom:16px;margin-bottom:18px;gap:16px"><div>'+logoMarkup+'</div><div style="text-align:right;font-size:12.5px;line-height:1.7"><div style="font-size:22px;font-weight:800;color:#173db8">QUOTATION</div><div><b>Quote Ref:</b> AQ-'+esc(info.orderId)+'</div><div><b>Date:</b> '+esc(info.date)+'</div><div style="font-weight:800;color:#b45309">NOT A TAX INVOICE OR PAYMENT RECEIPT</div></div></div>'+
-  '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:18px;margin-bottom:18px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:14px 16px"><div><b>PREPARED FOR</b><div style="font-size:15px;font-weight:800;margin-top:5px">'+esc(info.name)+'</div><div>'+esc(info.mobile)+'</div><div style="font-size:12.5px;color:#334155;margin-top:4px">'+esc(info.address)+'<br>Floor: '+esc(info.floor)+' · Lift: '+(info.lift?'Available':'Not available')+'</div></div><div style="text-align:right"><b>FROM</b><div style="font-size:15px;font-weight:800;margin-top:5px">Aquanic</div><div style="font-size:12.5px;color:#334155">Freshness in Every Drop.</div></div></div>'+
-  '<table style="width:100%;border-collapse:collapse;margin:10px 0 16px;font-size:13px"><thead><tr style="background:#e8eef8"><th style="padding:10px;border:1px solid #94a3b8">#</th><th style="padding:10px;border:1px solid #94a3b8;text-align:left">Product</th><th style="padding:10px;border:1px solid #94a3b8;text-align:right">Qty</th><th style="padding:10px;border:1px solid #94a3b8;text-align:right">Rate</th><th style="padding:10px;border:1px solid #94a3b8;text-align:right">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-  '<div style="margin:10px 0;padding:12px;border:1px solid #cbd5e1;border-radius:9px;background:#f8fafc;font-size:12px;color:#334155"><b>Jar exchange:</b> Existing with customer — 20L: '+info.held20+'. Empty 20L jars collected: '+info.empty20+'. New jars issued: '+info.depositQuantity+' · Deposit selected: '+(info.deposit>0?'Yes':'No')+' · Deposit rate: '+money(info.depositRate)+' per jar · Separate refundable deposit: '+money(info.deposit)+'. · Return credit: '+money(info.returnCreditRate)+' per empty jar = '+money(info.returnCredit)+'.</div>'+
-  '<div style="margin:10px 0;padding:12px 14px;border:1px solid #9bb8f5;border-left:4px solid #2554e8;border-radius:8px;background:#eef4ff;font-size:12px;line-height:1.75;color:#1e293b;white-space:pre-line"><b style="font-size:13px;color:#173db8">UPLIFTING CHARGES · FLOOR-WISE CALCULATION</b><br>'+esc(info.deliveryBreakdown||'Floor and lift based uplifting charge')+'</div>'+
-  '<table style="width:360px;margin:8px 0 0 auto;border-collapse:collapse;font-size:13.5px">'+row('Subtotal',info.subtotal)+row('Uplifting charges',info.delivery)+row('Empty jar collection credit',-info.returnCredit)+row('Discount',-info.discount)+row('Order total (excluding deposit)',info.orderTotal)+row('Refundable jar deposit · separate account',info.deposit)+'<tr><td style="padding:10px 8px;border-top:2px solid #2554e8;font-size:17px;font-weight:800;color:#173db8">Quotation Total including deposit</td><td style="padding:10px 8px;border-top:2px solid #2554e8;text-align:right;font-size:17px;font-weight:800;color:#173db8">'+money(info.total)+'</td></tr></table>'+
-  '<div style="border-top:1px solid #cbd5e1;margin-top:26px;padding-top:12px;text-align:center;font-size:11.5px;color:#475569;line-height:1.6"><b>Aquanic · Freshness in Every Drop.</b><br>Estimate only. No payment has been collected and no order is confirmed until an order is placed.</div></div>';
+  const rows=info.items.map((x,i)=>'<tr><td style="padding:9px;border:1px solid #cbd5e1;text-align:center">'+(i+1)+'</td><td style="padding:9px;border:1px solid #cbd5e1;font-weight:700">'+esc(x.product_name)+'</td><td style="padding:9px;border:1px solid #cbd5e1;text-align:right">'+x.quantity+'</td><td style="padding:9px;border:1px solid #cbd5e1;text-align:right">'+money(x.unit_price)+'</td><td style="padding:9px;border:1px solid #cbd5e1;text-align:right;font-weight:800">'+money(x.unit_price*x.quantity)+'</td></tr>').join('');
+  const row=(label,value)=>'<tr><td style="padding:6px 8px;color:#334155;font-weight:700">'+label+'</td><td style="padding:6px 8px;text-align:right;font-weight:700">'+(Number(value)<0?'−'+money(Math.abs(Number(value))):money(value))+'</td></tr>';
+  return '<div style="font-family:Arial,sans-serif;color:#0b1220;background:#fff;padding:24px 28px;width:740px;max-width:100%;margin:0 auto;box-sizing:border-box">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2554e8;padding-bottom:14px;margin-bottom:16px"><div>'+logoMarkup+'</div><div style="text-align:right;font-size:12.5px;line-height:1.65"><div style="font-size:21px;font-weight:800;color:#173db8">QUOTATION</div><div><b>Ref:</b> AQ-'+esc(info.orderId)+'</div><div><b>Date:</b> '+esc(info.date)+'</div></div></div>'+
+    '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:16px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px"><div><b>PREPARED FOR</b><div style="font-size:15px;font-weight:800;margin-top:4px">'+esc(info.name)+'</div><div>'+esc(info.mobile)+'</div><div style="font-size:12px;color:#334155;margin-top:3px">'+esc(info.address)+' · Floor '+esc(info.floor)+' · Lift: '+(info.lift?'Yes':'No')+'</div></div><div style="text-align:right"><b>FROM</b><div style="font-size:15px;font-weight:800;margin-top:4px">Aquanic</div><div style="font-size:12px;color:#334155">Freshness in Every Drop.</div></div></div>'+
+    '<table style="width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:13px"><thead><tr style="background:#e8eef8"><th style="padding:9px;border:1px solid #94a3b8">#</th><th style="padding:9px;border:1px solid #94a3b8;text-align:left">Product</th><th style="padding:9px;border:1px solid #94a3b8;text-align:right">Qty</th><th style="padding:9px;border:1px solid #94a3b8;text-align:right">Rate</th><th style="padding:9px;border:1px solid #94a3b8;text-align:right">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
+    '<table style="width:340px;margin:8px 0 0 auto;border-collapse:collapse;font-size:13.5px">'+row('Subtotal',info.subtotal)+row('Uplifting charges',info.delivery)+(info.returnCredit?row('Empty jar credit',-info.returnCredit):'')+(info.discount?row('Discount',-info.discount):'')+(info.deposit?row('Refundable jar deposit ('+info.depositQuantity+' × '+money(info.depositRate)+')',info.deposit):'')+'<tr><td style="padding:10px 8px;border-top:2px solid #2554e8;font-size:17px;font-weight:800;color:#173db8">Grand Total</td><td style="padding:10px 8px;border-top:2px solid #2554e8;text-align:right;font-size:17px;font-weight:800;color:#173db8">'+money(info.total)+'</td></tr></table>'+
+    '<div style="border-top:1px solid #cbd5e1;margin-top:22px;padding-top:10px;text-align:center;font-size:11.5px;color:#475569"><b>Aquanic · Freshness in Every Drop.</b> · Quotation only, payment collected upon delivery.</div></div>';
 }
 
 function getCurrentDraftBillInfo(){
-  if(!cart.length)return null;
+  if(!cart.length&&depositItem.qty===0)return null;
   const sub=cart.reduce((s,x)=>s+x.unit_price*x.quantity,0),del=Math.max(0,Number($('deliveryCharge').value||0)),disc=Math.max(0,Number($('discount').value||0)),deposit=jarDepositAmount(),empty20=emptyJarCount();
-  if(!Number.isInteger(empty20)||empty20<0||empty20>Number(customerJarBalances['20L']||0)){toast('Collection cannot exceed the customer’s available 20L jar balance.');return null}
   const returnCredit=empty20*jarReturnCreditRate;
   const orderTotal=Math.max(0,sub+del-disc-returnCredit);
-  return {orderId:'QUOTE',date:new Date().toLocaleString('en-IN'),name:$('customerName').value.trim()||'Walk-in Customer',mobile:$('mobile').value.replace(/\D/g,'')||'—',address:$('address').value.trim()||'Counter / Direct Sale',floor:Number($('floor').value||0),lift:$('lift').value==='true',items:cart.map(x=>({...x})),subtotal:sub,delivery:del,deposit,depositQuantity,empty20,held20:Number(customerJarBalances['20L']||0),depositRate:Number($('jarDepositRateInput').value||0),returnCreditRate:jarReturnCreditRate,returnCredit,deliveryBreakdown:$('deliveryBreakdown').textContent,discount:disc,orderTotal,total:orderTotal+deposit};
+  return {orderId:'QUOTE',date:new Date().toLocaleDateString('en-IN'),name:$('customerName').value.trim()||'Walk-in Customer',mobile:$('mobile').value.replace(/\D/g,'')||'—',address:$('address').value.trim()||'Counter Sale',floor:Number($('floor').value||0),lift:$('lift').value==='true',items:cart.map(x=>({...x})),subtotal:sub,delivery:del,deposit,depositQuantity:depositItem.qty,depositRate:depositItem.rate,returnCredit,discount:disc,orderTotal,total:orderTotal+deposit};
 }
 
 async function downloadAquanicPdf(info){
-  if(!info){toast('Add products to prepare a quotation.');return}
+  if(!info){toast('Add products first.');return}
   const btn=$('downloadPdfBtn');
-  if(btn){btn.disabled=true;btn.textContent='Generating PDF…'}
+  btn.disabled=true;btn.textContent='Generating…';
   try{
     const logoMarkup=await getAquanicLogoMarkup();
-    const html=buildBillMarkup(info,logoMarkup);
     if(typeof window.html2pdf==='function'){
+      const wrap=document.createElement('div');
+      wrap.style.cssText='position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:#ffffff;';
       const host=document.createElement('div');
-      host.style.position='fixed';
-      host.style.left='-99999px';
-      host.style.top='0';
-      host.style.width='740px';
-      host.style.background='#ffffff';
-      host.innerHTML=html;
-      document.body.appendChild(host);
+      host.style.cssText='width:740px;background:#ffffff;';
+      host.innerHTML=buildBillMarkup(info,logoMarkup);
+      wrap.appendChild(host);
+      document.body.appendChild(wrap);
+      await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       await window.html2pdf().set({
-        margin:[8,8,8,8],
-        filename:'Aquanic-Quotation-'+info.orderId+'.pdf',
+        margin:[8,8,8,8],filename:'Aquanic-Quotation.pdf',
         image:{type:'jpeg',quality:0.98},
-        html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+        html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',scrollX:0,scrollY:0,windowWidth:780},
         jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
       }).from(host).save();
-      host.remove();
+      wrap.remove();
       toast('Quotation PDF downloaded.');
-    }else{
-      await openAquanicPrintBill(info);
-    }
-  }catch(err){
-    console.error('PDF generation failed:',err);
-    toast('Opening print dialog as fallback…');
-    await openAquanicPrintBill(info);
-  }finally{
-    if(btn){btn.disabled=false;btn.textContent='⬇ Download Quotation PDF'}
-  }
+    }else await openAquanicPrintBill(info);
+  }catch(err){console.error(err);await openAquanicPrintBill(info)}
+  finally{btn.disabled=false;btn.textContent='⬇ Quotation PDF'}
 }
 
 async function openAquanicPrintBill(info){
-  if(!info){toast('Add products to prepare a quotation.');return}
+  if(!info){toast('Add products first.');return}
   const win=window.open('','_blank');
-  if(!win){toast('Please allow pop-ups to print the bill.');return}
+  if(!win){toast('Allow pop-ups to print.');return}
   const logoMarkup=await getAquanicLogoMarkup();
-  const bodyHtml=buildBillMarkup(info,logoMarkup);
-  const fullHtml='<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Quotation '+esc(info.orderId)+'</title><style>body{margin:0;background:#eef3fb;padding:20px}@media print{@page{size:A4;margin:10mm}body{background:#fff;padding:0}.no-print{display:none!important}}</style></head><body>'+bodyHtml+'<div class="no-print" style="text-align:center;margin:18px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:12px 24px;font:800 14px Arial,sans-serif;cursor:pointer">Print / Save as PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>';
-  win.document.open();win.document.write(fullHtml);win.document.close();
+  win.document.open();
+  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Quotation</title><style>body{margin:0;background:#eef3fb;padding:16px}@media print{@page{size:A4;margin:10mm}body{background:#fff;padding:0}.no-print{display:none!important}}</style></head><body>'+buildBillMarkup(info,logoMarkup)+'<div class="no-print" style="text-align:center;margin:14px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print</button></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
+  win.document.close();
 }
 
 async function placeOrder(){
@@ -1139,24 +861,22 @@ async function placeOrder(){
   if(!cart.length){toast('Add at least one product.');return}
   const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=Number($('floor').value||0),lift=$('lift').value==='true',discount=Number($('discount').value||0),deliveryCharge=Math.max(0,Number($('deliveryCharge').value||0)),deposit=jarDepositAmount(),empty20=emptyJarCount();
   if(name.length<2){toast('Enter customer name.');$('customerName').focus();return}
-  if(mobile.length!==10){toast('Enter a valid 10-digit mobile number.');$('mobile').focus();return}
-  if(address.length<5){toast('Enter a complete delivery address.');$('address').focus();return}
-  if(floor<0||!Number.isFinite(floor)){toast('Enter a valid floor number.');return}
-  if(discount<0||deliveryCharge<0||!Number.isFinite(deliveryCharge)||deposit<0||!Number.isFinite(deposit)){toast('Enter valid discount, uplifting charge and jar deposit.');return}
-  if(!Number.isInteger(empty20)||empty20<0||empty20>Number(customerJarBalances['20L']||0)){toast('Collection cannot exceed the customer’s available 20L jar balance.');return}
-  if(!jarBalanceLoaded){toast('Customer jar balance could not be verified. Refresh the customer selection before placing the order.');return}
+  if(mobile.length!==10){toast('Enter a valid 10-digit mobile.');$('mobile').focus();return}
+  if(address.length<5){toast('Enter delivery address.');$('address').focus();return}
+  if(empty20>Number(customerJarBalances['20L']||0)){toast('Empty collection exceeds customer 20L jar balance.');return}
+  if(!jarBalanceLoaded){toast('Customer jar balance not verified yet.');return}
   const unpriced=cart.filter(x=>x.unit_price<=0);
-  if(unpriced.length){toast('Set selling prices for: '+unpriced.map(x=>x.product_name).join(', ')+' before placing the order.');return}
+  if(unpriced.length){toast('Set selling price for: '+unpriced.map(x=>x.product_name).join(', '));return}
 
   busy=true;$('placeOrder').disabled=true;$('placeOrder').textContent='SAVING ORDER…';
   try{
     const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,filled_jars_delivered:x.quantity,empty_jars_received:0}));
-    const orderNotes=[$('notes').value.trim(),'Empty 20L jars collected: '+empty20+'.','20L empty jar return credit '+money(empty20*jarReturnCreditRate)+' at '+money(jarReturnCreditRate)+' per jar.'].filter(Boolean).join(' | ');
+    const orderNotes=[$('notes').value.trim(),empty20?'Empty 20L collected: '+empty20:''].filter(Boolean).join(' | ')||null;
     const {data,error}=await db.rpc('create_fieldflow_order',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:orderNotes,p_delivery_date:null});
     if(error)throw error;
     const orderId=data?.order_id;
-    if(!orderId)throw new Error('Order was created but the server did not return an order number.');
-    const {data:order,error:readError}=await db.from('orders').select('customer_id,subtotal,delivery_charge,total_amount,order_status').eq('order_id',orderId).single();
+    if(!orderId)throw new Error('Server did not return an order ID.');
+    const {data:order,error:readError}=await db.from('orders').select('customer_id').eq('order_id',orderId).single();
     if(readError)throw readError;
     const finalSubtotal=cart.reduce((sum,x)=>sum+x.unit_price*x.quantity,0);
     const returnCredit=empty20*jarReturnCreditRate;
@@ -1174,49 +894,50 @@ async function placeOrder(){
       const {error:depositError}=await db.from('customer_account_entries').insert({
         customer_id:Number(order.customer_id),entry_date:new Date().toISOString(),entry_type:'deposit',
         debit:deposit,credit:0,reference:'POS jar deposit · Order #'+orderId,
-        notes:'Refundable jar deposit due for '+depositQuantity+' new jar(s) × '+money(Number($('jarDepositRateInput').value||0))+'. Recorded separately from order sales.',
+        notes:'Refundable jar deposit due for '+depositItem.qty+' jar(s) × '+money(depositItem.rate)+'.',
         created_by:profile.id
       });
-      if(depositError)throw new Error('Order #'+orderId+' was created, but the separate jar deposit could not be recorded: '+depositError.message);
+      if(depositError)throw new Error('Order #'+orderId+' saved, but jar deposit failed: '+depositError.message);
     }
-    toast('Order #'+orderId+' created · Order amount '+money(finalTotal)+' · Separate jar deposit '+money(deposit)+' · Payment pending.');
-    cart=[];$('discount').value='0';$('notes').value='';$('empty20').value='0';depositManuallyEdited=false;$('addJarDeposit').checked=false;$('jarDepositRateInput').value=jarDepositRate.toFixed(2);deliveryManuallyEdited=false;deliveryChargeValue=0;$('deliveryCharge').value='0';renderCart();
-  }catch(e){
-    toast(e.message||'Could not save order.');
-    console.error(e);
-  }finally{
-    busy=false;$('placeOrder').disabled=false;$('placeOrder').textContent='PLACE ORDER · PAYMENT LATER';
-  }
+    toast('Order #'+orderId+' created · Order '+money(finalTotal)+(deposit>0?' · Deposit '+money(deposit):''));
+    cart=[];depositItem={qty:0,rate:jarDepositRate,manualRate:false};
+    $('discount').value='0';$('notes').value='';$('empty20').value='0';
+    deliveryManuallyEdited=false;deliveryChargeValue=0;$('deliveryCharge').value='0';
+    renderCart();
+  }catch(e){toast(e.message||'Could not save order.');console.error(e)}
+  finally{busy=false;$('placeOrder').disabled=false;$('placeOrder').textContent='PLACE ORDER · PAYMENT LATER'}
 }
 
 document.addEventListener('click',e=>{
-  const p=e.target.closest('[data-id]');if(p&&p.classList.contains('product'))add(p.dataset.id);
-  const c=e.target.closest('[data-change]');if(c)change(c.dataset.id,Number(c.dataset.change));
-  const r=e.target.closest('[data-remove]');if(r)change(r.dataset.remove,-999);
+  const depTile=e.target.closest('[data-add-deposit]');if(depTile){addDeposit();return}
+  const p=e.target.closest('[data-id]');if(p&&p.classList.contains('product')){add(p.dataset.id);return}
+  const c=e.target.closest('[data-change]');if(c){change(c.dataset.id,Number(c.dataset.change));return}
+  const r=e.target.closest('[data-remove]');if(r){change(r.dataset.remove,-999);return}
+  const dc=e.target.closest('[data-dep-change]');if(dc){changeDeposit(Number(dc.dataset.depChange));return}
+  const dr=e.target.closest('[data-dep-remove]');if(dr){changeDeposit(-999);return}
   const cat=e.target.closest('[data-cat]');if(cat){category=cat.dataset.cat;document.querySelectorAll('.cat').forEach(x=>x.classList.toggle('active',x===cat));renderProducts()}
 });
 
-function customerMatchRank(customer,term){const name=(customer.customer_name||'').toLowerCase(),q=term.toLowerCase().trim(),words=name.split(' ');if(name===q)return 0;if(name.startsWith(q))return 1;if(words.some(w=>w.startsWith(q)))return 2;if(name.includes(q))return 3;if(words.some(w=>w.includes(q)))return 4;return 9}
+function customerMatchRank(customer,term){const name=(customer.customer_name||'').toLowerCase(),q=term.toLowerCase().trim(),words=name.split(' ');if(name===q)return 0;if(name.startsWith(q))return 1;if(words.some(w=>w.startsWith(q)))return 2;if(name.includes(q))return 3;return 9}
 
 let customerSearchTimer=null,customerSearchRun=0;
 function findCustomers(term){
   const q=term.trim(),box=$('customerSuggestions'),run=++customerSearchRun;
   clearTimeout(customerSearchTimer);
   if(q.length<2){box.classList.remove('show');box.innerHTML='';return}
-  box.innerHTML='<div class="new-customer-hint">Searching customers…</div>';
-  box.classList.add('show');
+  box.innerHTML='<div class="new-customer-hint">Searching…</div>';box.classList.add('show');
   customerSearchTimer=setTimeout(async()=>{
     try{
       const digits=q.replace(/[^0-9]/g,'');
-      let query=db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').eq('status','active').limit(60);
+      let query=db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').eq('status','active').limit(50);
       query=digits.length>=3?query.or('contact_number.ilike.%'+digits+'%,whatsapp_number.ilike.%'+digits+'%,customer_name.ilike.%'+q+'%'):query.ilike('customer_name','%'+q+'%');
       const {data,error}=await query;
-      if(run!==customerSearchRun||$('customerName').value.trim()!==q&&$('mobile').value.trim()!==q)return;
+      if(run!==customerSearchRun)return;
       if(error)throw error;
-      customerMatches=(data||[]).sort((a,b)=>customerMatchRank(a,q)-customerMatchRank(b,q)||(a.customer_name||'').localeCompare(b.customer_name||'')).slice(0,12);
-      box.innerHTML=customerMatches.map(x=>'<button type="button" class="suggestion" data-customer-id="'+x.customer_id+'"><strong>'+esc(x.customer_name)+' · #'+x.customer_id+'</strong><small>'+esc(x.contact_number||x.whatsapp_number||'')+'</small></button>').join('')+(customerMatches.length?'':'<div class="new-customer-hint">＋ New customer — will be saved with this order</div>');
-    }catch(e){if(run===customerSearchRun){console.error('Customer search failed:',e);box.innerHTML='<div class="new-customer-hint">Customer search failed: '+esc(e.message||'Please retry.')+'</div>'}}
-  },180);
+      customerMatches=(data||[]).sort((a,b)=>customerMatchRank(a,q)-customerMatchRank(b,q)||(a.customer_name||'').localeCompare(b.customer_name||'')).slice(0,10);
+      box.innerHTML=customerMatches.map(x=>'<button type="button" class="suggestion" data-customer-id="'+x.customer_id+'"><strong>'+esc(x.customer_name)+' · #'+x.customer_id+'</strong><small>'+esc(x.contact_number||x.whatsapp_number||'')+'</small></button>').join('')||'<div class="new-customer-hint">＋ New customer (will be saved)</div>';
+    }catch(e){if(run===customerSearchRun)box.innerHTML='<div class="new-customer-hint">Search error</div>'}
+  },160);
 }
 
 let customerSelectRun=0;
@@ -1224,31 +945,28 @@ async function chooseCustomer(id){
   const run=++customerSelectRun;
   selectedCustomer=customerMatches.find(x=>String(x.customer_id)===String(id));
   if(!selectedCustomer)return;
-  depositManuallyEdited=false;$('addJarDeposit').checked=false;jarBalanceLoaded=false;customerJarBalances={'20L':0,'5L':0};$('empty20').value='0';
+  jarBalanceLoaded=false;customerJarBalances={'20L':0,'5L':0};$('empty20').value='0';
   $('customerName').value=selectedCustomer.customer_name;
   $('mobile').value=(selectedCustomer.contact_number||selectedCustomer.whatsapp_number||'').replace(/\D/g,'').slice(-10);
   $('customerSuggestions').classList.remove('show');
-  $('savedAddress').innerHTML='<option value="">Enter a new address</option>';
+  $('savedAddress').innerHTML='<option value="">New address</option>';
   $('address').value='';$('floor').value='0';$('lift').value='false';
-  const {data,error}=await db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default').eq('customer_id',id).order('is_default',{ascending:false}).order('address_id',{ascending:true});
+
+  const [addrRes,jarRes,priceRes]=await Promise.all([
+    db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default').eq('customer_id',id).order('is_default',{ascending:false}),
+    db.rpc('get_customer_jar_balances',{p_customer_id:Number(id)}),
+    db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true)
+  ]);
   if(run!==customerSelectRun)return;
-  if(error){toast(error.message);return}
-  const {data:jarRows,error:jarError}=await db.rpc('get_customer_jar_balances',{p_customer_id:Number(id)});
-  if(run!==customerSelectRun)return;
-  if(jarError){jarBalanceLoaded=false;$('jarOwnership').textContent='Unable to verify customer jars: '+jarError.message;$('jarOwnedCount').textContent='—';$('empty20').disabled=true;toast('Could not verify customer jar balance.');return}
-  customerJarBalances={'20L':Math.max(0,Number(jarRows?.['20L']||0)),'5L':0};
-  jarBalanceLoaded=true;$('empty20').value='0';refreshJarCharges();
-  const addresses=data||[];
-  $('savedAddress').innerHTML='<option value="">Enter a new address</option>'+addresses.map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+a.floor_number+'" data-lift="'+a.lift_available+'">'+(a.is_default?'★ ':'')+esc(a.address_label||a.full_address)+(a.is_default?' (Default)':'')+'</option>').join('');
-  const defaultAddress=addresses.find(a=>a.is_default===true)||addresses[0];
-  if(defaultAddress){$('savedAddress').value=String(defaultAddress.address_id);applySavedAddress();toast('Default delivery address selected.')}
-  const {data:prices,error:priceError}=await db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true);
-  if(run!==customerSelectRun)return;
-  if(priceError)console.warn('Could not load customer-specific prices:',priceError.message);
-  if(prices?.length){
-    cart.forEach(row=>{const price=prices.find(p=>p.product_id===row.product_id);if(price)row.unit_price=Number(price.unit_price)});
+  if(!jarRes.error){customerJarBalances={'20L':Math.max(0,Number(jarRes.data?.['20L']||0)),'5L':0};jarBalanceLoaded=true}
+  refreshJarUI();
+  const addresses=addrRes.data||[];
+  $('savedAddress').innerHTML='<option value="">New address</option>'+addresses.map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+a.floor_number+'" data-lift="'+a.lift_available+'">'+(a.is_default?'★ ':'')+esc(a.address_label||a.full_address)+'</option>').join('');
+  const def=addresses.find(a=>a.is_default)||addresses[0];
+  if(def){$('savedAddress').value=String(def.address_id);applySavedAddress()}
+  if(priceRes.data?.length){
+    cart.forEach(row=>{const pr=priceRes.data.find(p=>p.product_id===row.product_id);if(pr)row.unit_price=Number(pr.unit_price)});
     renderCart();
-    toast('Default address and customer-specific prices loaded. You can edit prices in the cart.');
   }
 }
 
@@ -1261,97 +979,64 @@ function applySavedAddress(){
   updateDeliveryTotal();
 }
 
-$('customerName').addEventListener('input',()=>{selectedCustomer=null;customerJarBalances={'20L':0,'5L':0};jarBalanceLoaded=true;depositManuallyEdited=false;refreshJarCharges();$('savedAddress').innerHTML='<option value="">Enter a new address</option>';findCustomers($('customerName').value)});
-$('mobile').addEventListener('input',()=>{selectedCustomer=null;customerJarBalances={'20L':0,'5L':0};jarBalanceLoaded=true;depositManuallyEdited=false;refreshJarCharges();findCustomers($('mobile').value)});
+$('customerName').addEventListener('input',()=>{selectedCustomer=null;customerJarBalances={'20L':0,'5L':0};jarBalanceLoaded=true;refreshJarUI();$('savedAddress').innerHTML='<option value="">New address</option>';findCustomers($('customerName').value)});
+$('mobile').addEventListener('input',()=>{selectedCustomer=null;customerJarBalances={'20L':0,'5L':0};jarBalanceLoaded=true;refreshJarUI();findCustomers($('mobile').value)});
 $('customerSuggestions').addEventListener('click',e=>{const b=e.target.closest('[data-customer-id]');if(b)chooseCustomer(b.dataset.customerId)});
 $('savedAddress').addEventListener('change',applySavedAddress);
 document.addEventListener('click',e=>{if(!e.target.closest('#customerName')&&!e.target.closest('#customerSuggestions'))$('customerSuggestions').classList.remove('show')});
 
 $('search').addEventListener('input',renderProducts);
-$('discount').addEventListener('input',renderCart);
-$('deliveryCharge').addEventListener('input',()=>{
-  deliveryManuallyEdited=true;deliveryChargeValue=Math.max(0,Number($('deliveryCharge').value||0));
-  const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-  updateBillTotals(sub,disc);
-  $('deliveryBreakdown').textContent=$('deliveryBreakdown').textContent.replace(' · Manual charge override','')+' · Manual charge override';
-});
-$('jarDepositRateInput').addEventListener('input',()=>{
-  depositManuallyEdited=true;
-  $('depositLine').textContent=money(jarDepositAmount());
-  const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-  updateBillTotals(sub,disc);
-});
-$('addJarDeposit').addEventListener('change',()=>{
-  $('depositLine').textContent=money(jarDepositAmount());
-  const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-  updateBillTotals(sub,disc);
-});
-['empty20'].forEach(id=>$(id).addEventListener('input',()=>{
-  depositManuallyEdited=false;refreshJarCharges();
-  const sub=cart.reduce((a,x)=>a+x.unit_price*x.quantity,0),disc=Math.max(0,Number($('discount').value||0));
-  updateBillTotals(sub,disc);
-}));
+$('discount').addEventListener('input',updateBillTotals);
+$('empty20').addEventListener('input',()=>{refreshJarUI();updateBillTotals()});
+$('deliveryCharge').addEventListener('input',()=>{deliveryManuallyEdited=true;deliveryChargeValue=Math.max(0,Number($('deliveryCharge').value||0));updateBillTotals()});
 $('cartItems').addEventListener('change',e=>{
+  const depInput=e.target.closest('[data-deposit-rate]');
+  if(depInput){
+    const val=Number(depInput.value);
+    if(!Number.isFinite(val)||val<0){depInput.value=depositItem.rate.toFixed(2);return}
+    depositItem.rate=val;depositItem.manualRate=true;renderCart();return;
+  }
   const input=e.target.closest('[data-price-id]');
   if(!input)return;
   const row=cart.find(x=>x.product_id===Number(input.dataset.priceId));
   if(!row)return;
-  const value=Number(input.value);
-  if(!Number.isFinite(value)||value<0){toast('Enter a valid product price.');input.value=row.unit_price.toFixed(2);return}
-  row.unit_price=value;
-  renderCart();
+  const val=Number(input.value);
+  if(!Number.isFinite(val)||val<0){input.value=row.unit_price.toFixed(2);return}
+  row.unit_price=val;renderCart();
 });
 $('floor').addEventListener('input',updateDeliveryTotal);
 $('lift').addEventListener('change',updateDeliveryTotal);
-$('clearCart').onclick=()=>{cart=[];renderCart()};
+$('clearCart').onclick=()=>{cart=[];depositItem={qty:0,rate:jarDepositRate,manualRate:false};renderCart()};
 $('placeOrder').onclick=placeOrder;
 $('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
 $('printBillBtn').onclick=()=>openAquanicPrintBill(getCurrentDraftBillInfo());
 $('refreshBtn').onclick=()=>loadProducts().catch(e=>toast(e.message));
+
 const sidebar=$('sidebar'),main=$('main'),overlay=$('overlay');
-$('menuBtn').onclick=()=>{
-  if(window.innerWidth<=860){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}
-  else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}
-};
+$('menuBtn').onclick=()=>{if(window.innerWidth<=860){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}};
 overlay.onclick=()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')};
 window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
 
 function setMobileTab(tab){
   document.body.setAttribute('data-m-tab',tab);
-  const isProd=tab==='products';
-  $('mTabProducts').classList.toggle('active',isProd);
-  $('mTabCart').classList.toggle('active',!isProd);
-  $('mTabProducts').setAttribute('aria-selected',String(isProd));
-  $('mTabCart').setAttribute('aria-selected',String(!isProd));
+  $('mTabProducts').classList.toggle('active',tab==='products');
+  $('mTabCart').classList.toggle('active',tab==='cart');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 $('mTabProducts').onclick=()=>setMobileTab('products');
 $('mTabCart').onclick=()=>setMobileTab('cart');
 $('mGoCartBtn').onclick=()=>setMobileTab('cart');
-$('jarAccToggle').onclick=()=>{
-  const open=$('jarPanel').classList.toggle('m-open');
-  $('jarAccToggle').setAttribute('aria-expanded',String(open));
-};
-
-$('helpBtn').onclick=()=>toast('Tap products to add them to the cart, select or type a customer, and place the order.');
+$('helpBtn').onclick=()=>toast('Tap products or Jar Deposit to add to the sale.');
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='index.html'};
 
 (async()=>{
   try{
     if(!(await guard()))return;
-    const results=await Promise.allSettled([loadProducts(),loadJarSettings()]);
-    const productResult=results[0],settingsResult=results[1];
-    if(productResult.status==='rejected'){
-      console.error('POS catalogue failed:',productResult.reason);
-      $('products').innerHTML='<div class="empty">Could not load products. '+esc(productResult.reason?.message||'Check your connection and refresh.')+'</div>';
-      notice('Product catalogue failed to load: '+(productResult.reason?.message||'Unknown error'));
-    }
-    if(settingsResult.status==='rejected'){
-      console.error('POS settings failed:',settingsResult.reason);
-      notice('Catalogue is available, but jar settings could not load: '+(settingsResult.reason?.message||'Unknown error'));
-    }
+    const [pr,sr]=await Promise.allSettled([loadProducts(),loadJarSettings()]);
+    if(pr.status==='rejected')notice('Catalogue failed: '+(pr.reason?.message||'Error'));
+    if(sr.status==='rejected')notice('Settings failed: '+(sr.reason?.message||'Error'));
     renderCart();
-  }catch(e){console.error('POS startup failed:',e);notice('POS could not start: '+(e.message||'Check connection and refresh.'));$('products').innerHTML='<div class="empty">POS startup failed. '+esc(e.message||'Please refresh.')+'</div>'}
+  }catch(e){notice('POS startup failed: '+e.message)}
 })();
 </script>
 <script>
