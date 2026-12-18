@@ -643,12 +643,10 @@ async function saveProductPrices(){
   for(const input of inputs){const value=Number(input.value);if(!Number.isFinite(value)||value<0)return notice('Enter a valid non-negative price for every product.',false)}
   $('save').disabled=true;
   try{
-    for(const input of inputs){
-      const id=Number(input.dataset.productPrice),value=Number(input.value);
-      const {data,error}=await sb.from('products').update({selling_price:value}).eq('product_id',id).eq('is_active',true).select('product_id');
-      if(error)throw new Error('Product #'+id+': '+error.message);
-      if(!data||data.length!==1)throw new Error('Product #'+id+' was not updated.');
-    }
+    const prices=inputs.map(input=>({product_id:Number(input.dataset.productPrice),selling_price:Number(input.value)}));
+    const {data,error}=await sb.rpc('save_product_selling_prices',{p_prices:prices});
+    if(error)throw error;
+    if(!data?.ok||Number(data.updated)!==inputs.length)throw new Error('Database did not confirm every product price update.');
     await loadProductPrices();notice('Product selling prices saved and verified.',true);toast('Product prices saved.');closePanel();
   }catch(e){console.error(e);notice('Product price save failed: '+e.message,false)}
   finally{$('save').disabled=false}
