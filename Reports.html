@@ -872,7 +872,24 @@ async function printCustomerBill(){
   const logoMarkup=await getAquanicLogoMarkup();
   const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
   win.document.open();
-  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Bill · '+esc(lastCustomerBill.customer.customer_name)+'</title><style>'+css+'body{background:#fff;padding:16px}.bill-sheet{box-shadow:none;border:0;max-width:100%;padding:0}@page{size:A4 portrait;margin:10mm}</style></head><body><div class="bill-sheet">'+renderSimpleBillHtml(lastCustomerBill,logoMarkup)+'</div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
+  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Bill · '+esc(lastCustomerBill.customer.customer_name)+'</title><style>'+css+'body{background:#fff;padding:16px}.bill-sheet{box-shadow:none;border:0;max-width:100%;padding:0}@page{size:A4 portrait;margin:10mm}</style></head><body><div class="bill-sheet">'+renderSimpleBillHtml(lastCustomerBill,logoMarkup)+'</div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script>
+<script>
+(()=>{
+ const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
+ if(!client||typeof client.channel!=='function')return;
+ let timer=null;
+ const refreshData=async()=>{if(typeof loadCustomerOptions==='function')await loadCustomerOptions();};
+ const channel=client.channel('fieldflow-realtime-reports')
+  .on('postgres_changes',{event:'*',schema:'public'},()=>{
+   if(document.visibilityState!=='visible')return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
+  })
+  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
+ window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
+})();
+</script>
+</body></html>');
   win.document.close();
 }
 
