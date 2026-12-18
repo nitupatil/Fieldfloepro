@@ -836,6 +836,7 @@ $('logout').onclick=async()=>{await db.auth.signOut();location.href='index.html'
 (()=>{const page=(location.pathname.split('/').pop()||'Customers.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
 </script>
 
+
 <script>
 (()=>{
  const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
