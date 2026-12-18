@@ -2,175 +2,543 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101b35">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1e40af">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <meta name="description" content="Sign in to Fieldflow ERP to manage customers, orders, deliveries, inventory and business operations.">
-  <title>Sign in | Fieldflow ERP</title>
+  <meta name="description" content="Sign in to Aquanic Fieldflow ERP to manage customers, orders, deliveries, inventory and business operations.">
+  <title>Sign in | Aquanic Fieldflow ERP</title>
   <link rel="canonical" href="https://nitupatil.github.io/Fieldfloepro/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <style>
-    :root{--navy:#101b35;--navy-2:#172747;--blue:#4268f5;--blue-2:#6685ff;--ink:#18243b;--muted:#7d899e;--line:#e8edf5;--surface:#fff;--bg:#f4f6fb;--green:#18a979;--danger:#d94b5b;--shadow:0 24px 70px rgba(20,35,70,.12)}
-    *{box-sizing:border-box}
-    html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink)}
-    body{min-height:100vh;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:34px}
-    button,input{font:inherit}
-    button{cursor:pointer}
-    .shell{width:min(1120px,100%);min-height:690px;background:var(--surface);border-radius:28px;overflow:hidden;display:grid;grid-template-columns:1.04fr .96fr;box-shadow:var(--shadow);border:1px solid rgba(226,232,243,.8)}
-    .brand-panel{position:relative;overflow:hidden;background:linear-gradient(145deg,#101b35 0%,#14264a 55%,#203e77 100%);color:#fff;padding:48px 52px;display:flex;flex-direction:column;justify-content:space-between;isolation:isolate}
-    .brand-panel:before,.brand-panel:after{content:"";position:absolute;border:1px solid rgba(255,255,255,.09);border-radius:50%;z-index:-1}
-    .brand-panel:before{width:560px;height:560px;right:-250px;top:80px;box-shadow:0 0 0 45px rgba(255,255,255,.025),0 0 0 95px rgba(255,255,255,.02)}
-    .brand-panel:after{width:330px;height:330px;right:-95px;top:195px;background:radial-gradient(circle,rgba(74,115,255,.24),transparent 68%)}
-    .brand-top{display:flex;align-items:center;gap:13px}
-    .brand-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#7390ff,#4164ef);display:grid;place-items:center;box-shadow:0 9px 22px rgba(46,88,240,.35)}
-    .brand-mark svg{width:25px;height:25px}
-    .brand-name{font-family:Manrope,sans-serif;font-size:20px;font-weight:800;letter-spacing:.5px}
-    .brand-name span{font-weight:500;color:#aebfff}
-    .brand-copy{max-width:440px;margin:70px 0 36px}
-    .eyebrow{display:inline-flex;align-items:center;gap:8px;color:#b8c7ff;text-transform:uppercase;letter-spacing:1.8px;font-size:10px;font-weight:700}
-    .eyebrow:before{content:"";width:20px;height:1px;background:#8099ff}
-    .brand-copy h1{font-family:Manrope,sans-serif;font-size:clamp(34px,4vw,48px);line-height:1.16;letter-spacing:-1.8px;margin:20px 0 16px;font-weight:800}
-    .brand-copy h1 em{font-style:normal;color:#8da5ff}
-    .brand-copy p{font-size:14px;line-height:1.8;color:#b4c0d7;max-width:365px;margin:0}
-    .visual{position:relative;width:min(410px,100%);height:190px;margin:0 auto 12px}
-    .visual-card{position:absolute;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);border-radius:15px;box-shadow:0 20px 50px rgba(0,0,0,.16)}
-    .visual-main{left:20px;right:22px;top:18px;height:145px;padding:17px 19px}
-    .visual-head{display:flex;justify-content:space-between;align-items:center;color:#dce5ff;font-size:10px}
-    .live-dot{width:7px;height:7px;border-radius:50%;background:#48d6a5;display:inline-block;margin-right:5px;box-shadow:0 0 0 4px rgba(72,214,165,.13)}
-    .visual-stats{display:flex;gap:10px;margin-top:17px}
-    .visual-stat{flex:1;background:rgba(255,255,255,.07);border-radius:9px;padding:11px}
-    .visual-stat small{display:block;color:#aebbd4;font-size:9px}
-    .visual-stat strong{display:block;color:white;font:700 19px Manrope,sans-serif;margin-top:5px}
-    .visual-stat span{font-size:9px;color:#73dfb7}
-    .visual-float{width:118px;height:48px;right:-4px;bottom:0;padding:9px 12px;display:flex;align-items:center;gap:9px}
-    .float-icon{width:28px;height:28px;border-radius:9px;background:rgba(105,139,255,.3);display:grid;place-items:center;color:#dce5ff}
-    .visual-float strong{display:block;font-size:10px}.visual-float small{font-size:8px;color:#b9c7e2}
-    .brand-foot{font-size:11px;color:#8f9fbd;display:flex;justify-content:space-between;gap:10px}
-    .brand-foot span:last-child{color:#b8c7ff}
-    .form-panel{padding:64px 68px;display:flex;flex-direction:column;justify-content:center;background:#fff}
-    .mobile-brand{display:none}
-    .form-wrap{width:100%;max-width:370px;margin:0 auto}
-    .form-kicker{font-size:11px;color:var(--blue);font-weight:700;letter-spacing:1.4px;text-transform:uppercase;margin-bottom:12px}
-    .form-wrap h2{font:800 30px/1.2 Manrope,sans-serif;letter-spacing:-1px;margin:0 0 9px;color:#17243d}
-    .intro{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 31px}
-    .field{margin-bottom:19px}
-    .field-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}
-    label{font-size:12px;font-weight:700;color:#34415a}
-    .field input{width:100%;height:52px;border:1px solid #e3e8f1;border-radius:11px;background:#fbfcfe;padding:0 15px;color:#17243d;outline:none;font-size:13px;transition:.2s}
-    .field input::placeholder{color:#aab3c2}
-    .field input:focus{border-color:#7790ff;box-shadow:0 0 0 4px rgba(66,104,245,.09);background:#fff}
-    .input-wrap{position:relative}
-    .input-wrap input{padding-right:48px}
-    .input-icon{position:absolute;right:15px;top:50%;transform:translateY(-50%);color:#9aa6b9;display:grid;place-items:center;pointer-events:none}
-    .input-icon svg{width:17px;height:17px}
-    .show-password{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#8490a5;padding:7px;display:grid;place-items:center}
-    .show-password svg{width:17px;height:17px}
-    .forgot{font-size:11px;color:var(--blue);font-weight:700;text-decoration:none}
-    .forgot:hover{text-decoration:underline}
-    .submit{height:53px;width:100%;border:0;border-radius:11px;color:#fff;font-weight:700;font-size:13px;background:linear-gradient(110deg,#4268f5,#5579ff);box-shadow:0 9px 18px rgba(66,104,245,.22);transition:transform .2s,box-shadow .2s;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:7px}
-    .submit:hover{transform:translateY(-1px);box-shadow:0 13px 22px rgba(66,104,245,.28)}
-    .submit:disabled{opacity:.7;cursor:wait;transform:none}
-    .arrow{font-size:18px;font-weight:400;line-height:0}
-    .message{display:none;margin:0 0 17px;padding:11px 13px;border-radius:9px;font-size:11px;line-height:1.5}
-    .message.show{display:block}
-    .message.error{background:#fff1f2;color:#b93445;border:1px solid #ffd9de}
-    .message.success{background:#ecfbf5;color:#087b55;border:1px solid #c9f2e2}
-    .secure-note{display:flex;justify-content:center;align-items:center;gap:7px;color:#9aa5b6;font-size:10px;margin-top:23px}
-    .secure-note svg{width:13px;height:13px;color:#18a979}
-    .bottom-note{border-top:1px solid #edf0f5;margin-top:34px;padding-top:21px;text-align:center;color:#a0aabc;font-size:10px;line-height:1.7}
-    .bottom-note strong{color:#65728a;font-weight:600}
-    .spinner{width:15px;height:15px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
-    @keyframes spin{to{transform:rotate(360deg)}}
-    @media(max-width:900px){body{padding:20px}.shell{min-height:640px}.brand-panel{padding:38px 35px}.form-panel{padding:48px 38px}.brand-copy h1{font-size:38px}}
-    @media(max-width:680px){
-      html,body{min-height:100%;background:#fff}
-      body{padding:0;display:block}
-      .shell{width:100%;min-height:100svh;border:0;border-radius:0;box-shadow:none;display:flex;flex-direction:column;background:#fff}
-      .brand-panel{min-height:245px;padding:24px 25px 30px;border-radius:0 0 27px 27px;justify-content:flex-start}
-      .brand-panel:before{width:360px;height:360px;right:-195px;top:35px;box-shadow:0 0 0 28px rgba(255,255,255,.025),0 0 0 60px rgba(255,255,255,.02)}
-      .brand-panel:after{width:210px;height:210px;right:-70px;top:70px}
-      .brand-top{gap:10px}.brand-mark{width:38px;height:38px;border-radius:12px}.brand-mark svg{width:22px;height:22px}.brand-name{font-size:17px}
-      .brand-copy{margin:30px 0 0;max-width:310px}
-      .brand-copy .eyebrow{font-size:9px;letter-spacing:1.4px}
-      .brand-copy h1{font-size:28px;line-height:1.16;letter-spacing:-1px;margin:12px 0 7px;max-width:285px}
-      .brand-copy p{font-size:11px;line-height:1.5;max-width:280px;color:#c0cbe0}
-      .visual,.brand-foot{display:none}
-      .form-panel{padding:32px 25px 26px;flex:1;justify-content:flex-start}
-      .form-wrap{max-width:440px}
-      .form-kicker{font-size:10px;margin-bottom:9px}
-      .form-wrap h2{font-size:26px}
-      .intro{font-size:12px;margin-bottom:24px}
-      .field{margin-bottom:17px}
-      .field input{height:54px;font-size:14px}
-      .submit{height:55px;margin-top:8px;font-size:14px}
-      .secure-note{margin-top:20px}
-      .bottom-note{margin-top:auto;padding-top:22px;font-size:10px}
+    :root{
+      --blue:#2554e8;
+      --blue-dark:#173db8;
+      --orange:#ff6b22;
+      --orange-dark:#d94a07;
+      --navy:#0b1220;
+      --ink:#0b1220;
+      --ink-soft:#1e293b;
+      --muted:#334155;
+      --line:#cbd5e1;
+      --line-soft:#dce4f0;
+      --bg:#eef3fb;
+      --card:#ffffff;
+      --green:#047857;
+      --danger:#b91c1c;
+      --shadow-3d:0 28px 70px -16px rgba(11,18,32,0.22), 0 10px 24px -8px rgba(37,84,232,0.12), inset 0 1px 0 rgba(255,255,255,0.95);
+      --shadow-btn-orange:0 12px 26px -6px rgba(255,107,34,0.52), inset 0 2px 0 rgba(255,255,255,0.38);
+      --shadow-btn-blue:0 12px 26px -6px rgba(37,84,232,0.45), inset 0 2px 0 rgba(255,255,255,0.32);
     }
-    @media(max-width:360px){.brand-panel{min-height:230px;padding-left:20px;padding-right:20px}.form-panel{padding-left:20px;padding-right:20px}.brand-copy h1{font-size:25px}}
-    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);font-size:15px;-webkit-font-smoothing:antialiased}
+    body{
+      min-height:100dvh;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(37,84,232,0.14) 0%, transparent 42%),
+        radial-gradient(circle at 88% 84%, rgba(255,107,34,0.14) 0%, transparent 44%),
+        linear-gradient(145deg, #e5eefc 0%, var(--bg) 52%, #e8effa 100%);
+      display:flex;align-items:center;justify-content:center;
+      padding:26px;
+    }
+    button,input{font:inherit;max-width:100%}
+    button{cursor:pointer}
+
+    /* ===== MAIN 3D SPLIT SHELL (DESKTOP) ===== */
+    .shell{
+      width:min(1140px,100%);
+      min-height:680px;
+      background:var(--card);
+      border-radius:30px;
+      overflow:hidden;
+      display:grid;
+      grid-template-columns:1.06fr .94fr;
+      box-shadow:var(--shadow-3d);
+      border:1.5px solid rgba(255,255,255,0.85);
+      animation:shellPop .45s cubic-bezier(.22,1,.36,1) both;
+    }
+
+    /* ===== LEFT SIDE: BRANDING + 3D WATER JAR ILLUSTRATION ===== */
+    .brand-panel{
+      position:relative;
+      overflow:hidden;
+      background:linear-gradient(150deg, #0d1b3e 0%, #17357a 52%, #2554e8 100%);
+      color:#fff;
+      padding:40px 44px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      isolation:isolate;
+    }
+    .brand-panel::before,.brand-panel::after{
+      content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:-1;
+    }
+    .brand-panel::before{
+      width:520px;height:520px;right:-210px;top:-110px;
+      border:1px solid rgba(255,255,255,0.12);
+      box-shadow:0 0 0 46px rgba(255,255,255,0.03), 0 0 0 96px rgba(255,255,255,0.02);
+    }
+    .brand-panel::after{
+      width:360px;height:360px;left:-140px;bottom:-120px;
+      background:radial-gradient(circle, rgba(255,107,34,0.28) 0%, transparent 68%);
+    }
+
+    /* Top Aquanic Logo Pill + Fieldflow Tag */
+    .brand-top{
+      display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+    }
+    .logo-badge{
+      background:rgba(255,255,255,0.97);
+      border-radius:16px;
+      padding:10px 18px;
+      display:inline-flex;align-items:center;gap:10px;
+      box-shadow:0 14px 30px -8px rgba(7,15,35,0.38), inset 0 1px 0 #fff;
+    }
+    .logo-badge img{
+      height:38px;width:auto;max-width:165px;object-fit:contain;display:block;
+    }
+    .logo-fallback{
+      display:none;align-items:center;gap:9px;font:800 20px Manrope,sans-serif;color:var(--blue-dark);letter-spacing:.4px;
+    }
+    .logo-fallback .drop{
+      width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--blue),#4b7bff);
+      color:#fff;display:grid;place-items:center;font-size:16px;
+    }
+    .erp-chip{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:8px 14px;border-radius:999px;
+      background:rgba(255,255,255,0.14);
+      border:1px solid rgba(255,255,255,0.22);
+      backdrop-filter:blur(10px);
+      font:800 12px Manrope,sans-serif;letter-spacing:.7px;color:#fff;
+    }
+    .live-dot{
+      width:8px;height:8px;border-radius:50%;background:#34d399;
+      box-shadow:0 0 0 4px rgba(52,211,153,0.25);animation:pulseDot 2s infinite;
+    }
+
+    /* Center 3D Water Jar Scene */
+    .jar-stage{
+      position:relative;
+      margin:20px 0;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+    }
+    .jar-scene{
+      position:relative;
+      width:min(360px,100%);
+      height:270px;
+      display:grid;
+      place-items:center;
+    }
+    .jar-glow{
+      position:absolute;
+      width:240px;height:240px;border-radius:50%;
+      background:radial-gradient(circle, rgba(125,211,252,0.34) 0%, rgba(37,84,232,0.08) 55%, transparent 72%);
+      filter:blur(6px);
+    }
+    .jar-svg{
+      width:240px;height:255px;
+      filter:drop-shadow(0 24px 32px rgba(5,12,32,0.45));
+      animation:jarFloat 4.2s ease-in-out infinite;
+      position:relative;z-index:2;
+    }
+    .jar-wave{animation:waveShift 3.6s ease-in-out infinite alternate}
+    .bubble-1{animation:bubbleUp 3.2s ease-in-out infinite}
+    .bubble-2{animation:bubbleUp 4.1s ease-in-out .9s infinite}
+    .bubble-3{animation:bubbleUp 3.6s ease-in-out 1.7s infinite}
+
+    /* Floating 3D Glass Badges around the Jar */
+    .float-pill{
+      position:absolute;z-index:3;
+      background:rgba(255,255,255,0.14);
+      border:1px solid rgba(255,255,255,0.24);
+      backdrop-filter:blur(14px);
+      border-radius:16px;
+      padding:10px 14px;
+      display:flex;align-items:center;gap:10px;
+      text-align:left;
+      box-shadow:0 16px 32px rgba(7,15,35,0.28);
+    }
+    .float-pill.left{left:0;top:44px;animation:pillFloatA 4.6s ease-in-out infinite}
+    .float-pill.right{right:0;bottom:34px;animation:pillFloatB 5s ease-in-out infinite}
+    .pill-ico{
+      width:34px;height:34px;border-radius:11px;display:grid;place-items:center;
+      font-size:17px;flex:none;
+    }
+    .pill-ico.orange{background:linear-gradient(135deg,var(--orange),#ff9452);color:#fff}
+    .pill-ico.cyan{background:linear-gradient(135deg,#0ea5e9,#38bdf8);color:#fff}
+    .float-pill strong{display:block;font:800 13px Manrope,sans-serif;color:#fff}
+    .float-pill small{display:block;font-size:11px;color:#dbeafe;font-weight:600;margin-top:1px}
+
+    .brand-copy{max-width:440px;margin:4px auto 0}
+    .brand-copy h1{
+      font:800 clamp(26px,2.8vw,34px)/1.16 Manrope,sans-serif;
+      letter-spacing:-.8px;margin:0 0 10px;color:#fff;
+    }
+    .brand-copy h1 em{font-style:normal;color:#93c5fd}
+    .brand-copy p{
+      font-size:14.5px;line-height:1.6;color:#dbeafe;margin:0;font-weight:500;
+    }
+
+    .brand-foot{
+      display:flex;justify-content:space-between;align-items:center;gap:10px;
+      font-size:12px;font-weight:600;color:#bfdbfe;
+      border-top:1px solid rgba(255,255,255,0.14);padding-top:14px;margin-top:14px;
+    }
+
+    /* ===== RIGHT SIDE: HIGH-CONTRAST 3D LOGIN PANEL ===== */
+    .form-panel{
+      padding:48px 54px;
+      display:flex;flex-direction:column;justify-content:center;
+      background:linear-gradient(180deg, #ffffff 0%, #f9fbff 100%);
+    }
+    .form-wrap{width:100%;max-width:400px;margin:0 auto}
+    .form-kicker{
+      display:inline-flex;align-items:center;gap:7px;
+      font-size:11.5px;color:var(--orange-dark);font-weight:800;
+      letter-spacing:1.3px;text-transform:uppercase;margin-bottom:8px;
+    }
+    .form-wrap h2{
+      font:800 32px/1.15 Manrope,sans-serif;letter-spacing:-.7px;
+      margin:0 0 8px;color:var(--ink);
+    }
+    .intro{
+      font-size:14.5px;color:var(--muted);font-weight:600;line-height:1.55;margin:0 0 26px;
+    }
+
+    .field{margin-bottom:18px}
+    .field-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+    label{
+      font-size:12px;font-weight:800;color:var(--blue-dark);
+      text-transform:uppercase;letter-spacing:.6px;
+    }
+    .input-wrap{position:relative}
+    .field input{
+      width:100%;height:54px;
+      border:1.5px solid #cbd5e1;border-radius:14px;
+      background:#f8fafc;padding:0 50px 0 16px;
+      color:var(--ink);font:700 16px 'DM Sans',sans-serif;
+      outline:none;transition:all .2s ease;
+    }
+    .field input::placeholder{color:#64748b;font-weight:500;font-size:15px}
+    .field input:focus{
+      border-color:var(--blue);background:#fff;
+      box-shadow:0 0 0 4px rgba(37,84,232,0.14);
+    }
+    .input-icon{
+      position:absolute;right:15px;top:50%;transform:translateY(-50%);
+      color:#475569;display:grid;place-items:center;pointer-events:none;
+    }
+    .input-icon svg{width:19px;height:19px}
+    .show-password{
+      position:absolute;right:10px;top:50%;transform:translateY(-50%);
+      width:38px;height:38px;border:0;border-radius:10px;
+      background:transparent;color:#334155;display:grid;place-items:center;
+      transition:background .15s,color .15s;
+    }
+    .show-password:hover{background:#e8f0ff;color:var(--blue-dark)}
+    .show-password svg{width:20px;height:20px}
+
+    .submit{
+      height:56px;width:100%;border:0;border-radius:15px;color:#fff;
+      font:800 16.5px Manrope,sans-serif;letter-spacing:.2px;
+      background:linear-gradient(135deg, var(--orange) 0%, #ff8542 100%);
+      box-shadow:var(--shadow-btn-orange);
+      transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease;
+      display:flex;align-items:center;justify-content:center;gap:10px;
+      margin-top:8px;
+    }
+    .submit:hover{transform:translateY(-2px);box-shadow:0 16px 32px -6px rgba(255,107,34,0.58)}
+    .submit:active{transform:translateY(1px) scale(.98)}
+    .submit:disabled{opacity:.7;cursor:wait;transform:none}
+    .arrow{font-size:20px;font-weight:700;line-height:0}
+
+    .message{
+      display:none;margin:0 0 16px;padding:12px 15px;border-radius:13px;
+      font-size:13.5px;font-weight:700;line-height:1.5;
+    }
+    .message.show{display:block;animation:shellPop .22s ease both}
+    .message.error{background:#fef2f2;color:var(--danger);border:1.5px solid #fca5a5}
+    .message.success{background:#ecfdf5;color:var(--green);border:1.5px solid #6ee7b7}
+
+    .helper-row{
+      text-align:center;margin-top:18px;font-size:13px;color:var(--muted);font-weight:600;
+    }
+    .secure-note{
+      display:flex;justify-content:center;align-items:center;gap:7px;
+      color:#1e293b;font-size:12.5px;font-weight:700;
+      margin-top:16px;padding:9px 14px;border-radius:12px;
+      background:#f1f5fb;border:1px solid #dce4f0;
+    }
+    .secure-note svg{width:15px;height:15px;color:var(--green);flex:none}
+    .bottom-note{
+      border-top:1px solid #dce4f0;margin-top:24px;padding-top:18px;
+      text-align:center;color:#475569;font-size:12.5px;font-weight:600;line-height:1.6;
+    }
+    .bottom-note strong{color:var(--ink);font-weight:800}
+
+    .spinner{
+      width:18px;height:18px;border:2.5px solid rgba(255,255,255,.35);
+      border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;
+    }
+
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.22);opacity:.8}}
+    @keyframes jarFloat{0%,100%{transform:translateY(0px) rotate(0deg)}50%{transform:translateY(-9px) rotate(1.2deg)}}
+    @keyframes pillFloatA{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+    @keyframes pillFloatB{0%,100%{transform:translateY(0)}50%{transform:translateY(6px)}}
+    @keyframes waveShift{0%{transform:translateX(-4px)}100%{transform:translateX(4px)}}
+    @keyframes bubbleUp{0%{transform:translateY(0);opacity:0}25%{opacity:.85}100%{transform:translateY(-26px);opacity:0}}
+    @keyframes shellPop{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+    /* ===== TABLET ===== */
+    @media(max-width:960px){
+      body{padding:16px}
+      .shell{min-height:620px;grid-template-columns:1fr 1fr}
+      .brand-panel{padding:32px 28px}
+      .form-panel{padding:38px 32px}
+      .float-pill.left{left:-6px;top:24px}
+      .float-pill.right{right:-6px;bottom:20px}
+    }
+
+    /* ===== NATIVE APP-LIKE 3D MOBILE VIEW (<= 760px) ===== */
+    @media(max-width:760px){
+      html,body{background:#0f2459}
+      body{padding:0;display:block}
+      .shell{
+        width:100%;min-height:100dvh;border:0;border-radius:0;box-shadow:none;
+        display:flex;flex-direction:column;background:transparent;animation:none;
+      }
+      .brand-panel{
+        padding:20px 20px 52px;
+        border-radius:0;
+        background:linear-gradient(155deg, #0c193b 0%, #173680 56%, #2554e8 100%);
+        flex:none;
+      }
+      .brand-top{justify-content:space-between}
+      .logo-badge{padding:8px 14px;border-radius:14px}
+      .logo-badge img{height:30px;max-width:130px}
+      .erp-chip{padding:6px 11px;font-size:11px}
+
+      .jar-stage{
+        margin:18px 0 6px;
+        flex-direction:row;
+        align-items:center;
+        justify-content:space-between;
+        text-align:left;
+        gap:12px;
+      }
+      .jar-scene{
+        width:136px;height:142px;flex:none;order:2;
+      }
+      .jar-glow{width:130px;height:130px}
+      .jar-svg{width:128px;height:138px}
+      .float-pill{display:none}
+      .brand-copy{margin:0;flex:1;order:1}
+      .brand-copy h1{font-size:24px;line-height:1.18;margin:0 0 6px}
+      .brand-copy p{font-size:13px;line-height:1.45;color:#dbeafe}
+      .brand-foot{display:none}
+
+      /* Floating 3D App Sheet overlapping the Hero */
+      .form-panel{
+        flex:1;
+        margin-top:-28px;
+        position:relative;
+        z-index:5;
+        border-radius:28px 28px 0 0;
+        padding:26px 20px calc(24px + env(safe-area-inset-bottom));
+        background:linear-gradient(180deg, #ffffff 0%, #f4f7fd 100%);
+        box-shadow:0 -14px 40px rgba(7,15,35,0.28);
+        justify-content:flex-start;
+      }
+      .form-panel::before{
+        content:"";
+        width:44px;height:5px;border-radius:999px;background:#cbd5e1;
+        display:block;margin:-8px auto 18px;
+      }
+      .form-wrap{max-width:460px}
+      .form-wrap h2{font-size:26px}
+      .intro{font-size:14px;margin-bottom:22px}
+      .field input{height:54px;font-size:16px}
+      .submit{height:56px;font-size:16px}
+      .bottom-note{margin-top:20px;padding-top:16px}
+    }
+
+    @media(max-width:380px){
+      .jar-scene{width:110px;height:118px}
+      .jar-svg{width:105px;height:115px}
+      .brand-copy h1{font-size:21px}
+    }
+    @media(prefers-reduced-motion:reduce){
+      *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+    }
   </style>
 </head>
 <body>
   <main class="shell">
-    <section class="brand-panel" aria-label="Fieldflow introduction">
+    <!-- LEFT SIDE: AQUANIC LOGO + 3D WATER JAR ILLUSTRATION -->
+    <section class="brand-panel" aria-label="Aquanic Fieldflow introduction">
       <div class="brand-top">
-        <div class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="logo-badge">
+          <img
+            src="https://raw.githubusercontent.com/nitupatil/Fieldfloepro/main/assets/aquanic-logo.svg"
+            alt="Aquanic"
+            onerror="if(!this.dataset.tried){this.dataset.tried='1';this.src='assets/aquanic-logo.svg';}else{this.style.display='none';document.getElementById('logoFallback').style.display='inline-flex';}"
+          >
+          <span class="logo-fallback" id="logoFallback"><span class="drop">💧</span>AQUANIC</span>
         </div>
-        <div class="brand-name">FIELD<span>FLOW</span></div>
+        <div class="erp-chip"><i class="live-dot"></i>FIELDFLOW ERP</div>
       </div>
-      <div class="brand-copy">
-        <div class="eyebrow">Business operations, simplified</div>
-        <h1>Everything in sync.<br><em>Every day.</em></h1>
-        <p>Your business command centre for orders, customers, inventory, deliveries and accounts — all in one place.</p>
-      </div>
-      <div class="visual" aria-hidden="true">
-        <div class="visual-card visual-main">
-          <div class="visual-head"><span>Operations overview</span><span><i class="live-dot"></i>Live workspace</span></div>
-          <div class="visual-stats">
-            <div class="visual-stat"><small>Orders today</small><strong>128</strong><span>↑ On track</span></div>
-            <div class="visual-stat"><small>Deliveries</small><strong>94</strong><span>↑ Updated live</span></div>
-            <div class="visual-stat"><small>Collections</small><strong>₹18.4k</strong><span>↑ This week</span></div>
+
+      <div class="jar-stage">
+        <div class="jar-scene" aria-hidden="true">
+          <div class="jar-glow"></div>
+
+          <!-- Floating 3D Stat Pills (Desktop) -->
+          <div class="float-pill left">
+            <span class="pill-ico cyan">💧</span>
+            <div><strong>20L &amp; 5L Supply</strong><small>Jar custody tracked</small></div>
           </div>
+          <div class="float-pill right">
+            <span class="pill-ico orange">⚡</span>
+            <div><strong>Live Dispatch</strong><small>POS · Delivery · Bills</small></div>
+          </div>
+
+          <!-- 3D Stylized 20L Water Jar & 5L Bottle Illustration -->
+          <svg class="jar-svg" viewBox="0 0 260 270" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="jarGlass" x1="58" y1="44" x2="188" y2="236" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.96"/>
+                <stop offset="45%" stop-color="#7DD3FC" stop-opacity="0.72"/>
+                <stop offset="100%" stop-color="#2563EB" stop-opacity="0.88"/>
+              </linearGradient>
+              <linearGradient id="waterFill" x1="122" y1="108" x2="122" y2="236" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.92"/>
+                <stop offset="55%" stop-color="#2554E8" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#1E3A8A" stop-opacity="0.98"/>
+              </linearGradient>
+              <linearGradient id="capGrad" x1="96" y1="18" x2="152" y2="48" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FF8542"/>
+                <stop offset="100%" stop-color="#EA580C"/>
+              </linearGradient>
+              <linearGradient id="bottle5" x1="178" y1="142" x2="232" y2="238" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E0F2FE" stop-opacity="0.95"/>
+                <stop offset="100%" stop-color="#3B82F6" stop-opacity="0.88"/>
+              </linearGradient>
+              <clipPath id="jarClip">
+                <rect x="58" y="76" width="128" height="158" rx="26"/>
+              </clipPath>
+            </defs>
+
+            <!-- Soft 3D ground shadow -->
+            <ellipse cx="132" cy="248" rx="92" ry="13" fill="#06102B" fill-opacity="0.45"/>
+
+            <!-- Main 20L Jar Cap & Neck -->
+            <rect x="96" y="18" width="52" height="24" rx="7" fill="url(#capGrad)"/>
+            <rect x="100" y="23" width="44" height="4" rx="2" fill="#FFF7ED" fill-opacity="0.45"/>
+            <path d="M98 42H146L156 64H88L98 42Z" fill="#BAE6FD" stroke="#E0F2FE" stroke-width="2"/>
+
+            <!-- 20L Jar Shoulder & Body -->
+            <path d="M88 64H156C174 64 186 76 186 94V208C186 224 174 236 158 236H86C70 236 58 224 58 208V94C58 76 70 64 88 64Z" fill="url(#jarGlass)" stroke="#E0F2FE" stroke-width="2.6"/>
+
+            <!-- Animated Water Fill Inside Jar -->
+            <g clip-path="url(#jarClip)">
+              <g class="jar-wave">
+                <path d="M46 122C68 110 92 132 122 120C152 108 176 128 200 118V242H46V122Z" fill="url(#waterFill)"/>
+                <path d="M46 128C72 118 98 136 126 126C154 116 178 134 202 124V242H46V128Z" fill="#60A5FA" fill-opacity="0.32"/>
+              </g>
+              <!-- Floating Water Bubbles -->
+              <circle class="bubble-1" cx="92" cy="196" r="5" fill="#E0F2FE" fill-opacity="0.8"/>
+              <circle class="bubble-2" cx="144" cy="208" r="4" fill="#E0F2FE" fill-opacity="0.7"/>
+              <circle class="bubble-3" cx="118" cy="182" r="3.5" fill="#FFFFFF" fill-opacity="0.85"/>
+            </g>
+
+            <!-- 3D Rib Lines on 20L Jar -->
+            <path d="M62 116H182" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="3" stroke-linecap="round"/>
+            <path d="M62 152H182" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="3" stroke-linecap="round"/>
+            <path d="M62 188H182" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="3" stroke-linecap="round"/>
+
+            <!-- Aquanic Center Label on 20L Jar -->
+            <rect x="74" y="128" width="96" height="44" rx="10" fill="#FFFFFF" fill-opacity="0.95"/>
+            <text x="122" y="148" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="14" fill="#173DB8" letter-spacing="0.6">AQUANIC</text>
+            <text x="122" y="163" text-anchor="middle" font-family="DM Sans,Arial,sans-serif" font-weight="700" font-size="9.5" fill="#FF6B22">20L PURE WATER</text>
+
+            <!-- Vertical Glass Highlight -->
+            <rect x="70" y="82" width="12" height="134" rx="6" fill="#FFFFFF" fill-opacity="0.32"/>
+
+            <!-- Companion 5L Bottle on Right -->
+            <rect x="193" y="132" width="24" height="12" rx="4" fill="url(#capGrad)"/>
+            <path d="M191 144H219C229 144 235 152 235 162V224C235 233 228 240 219 240H191C182 240 175 233 175 224V162C175 152 181 144 191 144Z" fill="url(#bottle5)" stroke="#E0F2FE" stroke-width="2.2"/>
+            <rect x="183" y="182" width="44" height="26" rx="6" fill="#FFFFFF" fill-opacity="0.94"/>
+            <text x="205" y="199" text-anchor="middle" font-family="Manrope,Arial,sans-serif" font-weight="800" font-size="10.5" fill="#173DB8">5L</text>
+            <rect x="182" y="154" width="6" height="68" rx="3" fill="#FFFFFF" fill-opacity="0.38"/>
+          </svg>
         </div>
-        <div class="visual-card visual-float"><div class="float-icon">↗</div><div><strong>All systems go</strong><small>Workspace connected</small></div></div>
+
+        <div class="brand-copy">
+          <h1>Pure delivery.<br><em>In total sync.</em></h1>
+          <p>Manage 20L jar custody, POS billing, delivery boys, and monthly customer settlements from one fast workspace.</p>
+        </div>
       </div>
-      <div class="brand-foot"><span>© <span id="year">2026</span> Fieldflow</span><span>Built for better business</span></div>
+
+      <div class="brand-foot">
+        <span>© <span id="year">2026</span> Aquanic · Fieldflow ERP</span>
+        <span>Freshness in Every Drop</span>
+      </div>
     </section>
 
+    <!-- RIGHT SIDE: SIGN-IN FORM -->
     <section class="form-panel">
       <div class="form-wrap">
         <div class="login-form" id="loginView">
           <div class="form-kicker">Welcome back</div>
           <h2>Sign in to Fieldflow</h2>
-          <p class="intro">Enter your work credentials to access your workspace.</p>
+          <p class="intro">Enter your work credentials to access your Aquanic workspace.</p>
+
           <div class="message" id="loginMessage" role="alert" aria-live="polite"></div>
+
           <form id="loginForm" novalidate>
             <div class="field">
               <div class="field-head"><label for="identity">Email or mobile number</label></div>
               <div class="input-wrap">
-                <input id="identity" name="identity" type="text" autocomplete="username" placeholder="Enter your email or mobile" required>
-                <span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.1-5 7-5s6.3 1.7 7 5"/></svg></span>
+                <input id="identity" name="identity" type="text" autocomplete="username" placeholder="Enter your email or 10-digit mobile" required>
+                <span class="input-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.3 3.1-5 7-5s6.3 1.7 7 5"/></svg>
+                </span>
               </div>
             </div>
+
             <div class="field">
               <div class="field-head"><label for="password">Password</label></div>
               <div class="input-wrap">
                 <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
                 <button class="show-password" type="button" id="togglePassword" aria-label="Show password">
-                  <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+                  <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
                 </button>
               </div>
             </div>
-            <button class="submit" id="loginButton" type="submit"><span>Sign in securely</span><span class="arrow">→</span></button>
+
+            <button class="submit" id="loginButton" type="submit">
+              <span>Sign in securely</span>
+              <span class="arrow">→</span>
+            </button>
           </form>
-          <div style="text-align:center;margin-top:17px;font-size:11px;color:#8793a7">Employee account? Contact your administrator for login credentials.</div>
-          <div class="secure-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg> Your connection is encrypted and secure</div>
+
+          <div class="helper-row">Employee account? Contact your administrator for login credentials.</div>
+          <div class="secure-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            Your connection is encrypted and secure
+          </div>
         </div>
 
-        <div class="bottom-note"><strong>Need access?</strong> Contact your Fieldflow administrator.<br>Authorised team members only.</div>
+        <div class="bottom-note">
+          <strong>Need access?</strong> Contact your Fieldflow administrator.<br>Authorised team members only.
+        </div>
       </div>
     </section>
   </main>
@@ -199,7 +567,9 @@
     }
     function setBusy(button, busy, label) {
       button.disabled = busy;
-      button.innerHTML = busy ? '<span class="spinner"></span><span>Please wait…</span>' : '<span>' + label + '</span><span class="arrow">→</span>';
+      button.innerHTML = busy
+        ? '<span class="spinner"></span><span>Please wait…</span>'
+        : '<span>' + label + '</span><span class="arrow">→</span>';
     }
     function normalizePhone(value) {
       const trimmed = value.trim();
@@ -243,6 +613,9 @@
       const reveal = input.type === 'password';
       input.type = reveal ? 'text' : 'password';
       $('togglePassword').setAttribute('aria-label', reveal ? 'Hide password' : 'Show password');
+      $('eyeIcon').innerHTML = reveal
+        ? '<path d="M3 3l18 18"/><path d="M10.6 10.6a2.5 2.5 0 0 0 2.8 2.8"/><path d="M9.9 5.2A9.7 9.7 0 0 1 12 5c6.1 0 9.5 7 9.5 7a16.4 16.4 0 0 1-3.2 4.3"/><path d="M6.6 6.6C4 8.3 2.5 12 2.5 12s3.4 7 9.5 7c1.6 0 3.1-.4 4.3-1"/>'
+        : '<path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/>';
     });
 
     $('loginForm').addEventListener('submit', async (event) => {
