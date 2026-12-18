@@ -435,6 +435,21 @@ input[type="number"].num-mini::-webkit-inner-spin-button{
   .toast{bottom:80px;left:12px;right:12px;max-width:none}
 }
 </style>
+
+<style>
+/* AQUANIC_FIXED_WORKSPACE_HEADER */
+/* Keep the hamburger/menu header visible while the page content scrolls. */
+header.topbar,
+header.top {
+  position: -webkit-sticky !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 1000 !important;
+  flex-shrink: 0 !important;
+  align-self: stretch;
+  isolation: isolate;
+}
+</style>
 </head>
 <body data-m-tab="products">
 <aside class="sidebar" id="sidebar">
