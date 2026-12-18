@@ -608,7 +608,24 @@ window.printCollectionReceipt=function(index){
   if(!x)return;
   const w=window.open('','_blank');
   if(!w){toast('Allow pop-ups to print the receipt.');return}
-  const html='<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Payment Receipt</title><style>body{font-family:Arial,sans-serif;color:#0b1220;padding:28px;margin:0}.receipt{max-width:620px;margin:auto;border:1px solid #cbd5e1;border-radius:12px;padding:26px}.head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #2554e8;padding-bottom:14px}.brand{font-size:23px;font-weight:900;color:#173db8}.muted{color:#475569;font-size:12px}.amount{font-size:27px;font-weight:900;color:#047857;margin:18px 0}.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e2e8f0}.foot{text-align:center;border-top:1px solid #cbd5e1;margin-top:22px;padding-top:12px;font-size:12px;color:#475569}@media print{@page{size:A5;margin:10mm}body{padding:0}.receipt{border:0}}</style></head><body><main class="receipt"><div class="head"><div><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div></div><div style="text-align:right"><b>PAYMENT RECEIPT</b><div class="muted">'+esc(x.receipt)+'</div><div class="muted">'+esc(fmt(x.date))+'</div></div></div><div class="amount">'+money(x.amount)+'</div><div class="line"><b>Received from</b><span>'+esc(x.name||x.party)+'</span></div><div class="line"><b>Mobile</b><span>'+esc(x.mobile||'—')+'</span></div><div class="line"><b>Order / Reference</b><span>'+esc(x.orderId?'Order #'+x.orderId:x.reference)+'</span></div><div class="line"><b>Payment mode</b><span>'+esc(x.mode)+'</span></div><div class="line"><b>Receipt reference</b><span>'+esc(x.reference||x.receipt)+'</span></div><div class="foot"><b>Payment successfully recorded.</b><br>Thank you for choosing Aquanic.</div></main><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>';
+  const html='<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Payment Receipt</title><style>body{font-family:Arial,sans-serif;color:#0b1220;padding:28px;margin:0}.receipt{max-width:620px;margin:auto;border:1px solid #cbd5e1;border-radius:12px;padding:26px}.head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #2554e8;padding-bottom:14px}.brand{font-size:23px;font-weight:900;color:#173db8}.muted{color:#475569;font-size:12px}.amount{font-size:27px;font-weight:900;color:#047857;margin:18px 0}.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e2e8f0}.foot{text-align:center;border-top:1px solid #cbd5e1;margin-top:22px;padding-top:12px;font-size:12px;color:#475569}@media print{@page{size:A5;margin:10mm}body{padding:0}.receipt{border:0}}</style></head><body><main class="receipt"><div class="head"><div><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div></div><div style="text-align:right"><b>PAYMENT RECEIPT</b><div class="muted">'+esc(x.receipt)+'</div><div class="muted">'+esc(fmt(x.date))+'</div></div></div><div class="amount">'+money(x.amount)+'</div><div class="line"><b>Received from</b><span>'+esc(x.name||x.party)+'</span></div><div class="line"><b>Mobile</b><span>'+esc(x.mobile||'—')+'</span></div><div class="line"><b>Order / Reference</b><span>'+esc(x.orderId?'Order #'+x.orderId:x.reference)+'</span></div><div class="line"><b>Payment mode</b><span>'+esc(x.mode)+'</span></div><div class="line"><b>Receipt reference</b><span>'+esc(x.reference||x.receipt)+'</span></div><div class="foot"><b>Payment successfully recorded.</b><br>Thank you for choosing Aquanic.</div></main><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script>
+<script>
+(()=>{
+ const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
+ if(!client||typeof client.channel!=='function')return;
+ let timer=null;
+ const refreshData=async()=>{await load();};
+ const channel=client.channel('fieldflow-realtime-accounts')
+  .on('postgres_changes',{event:'*',schema:'public'},()=>{
+   if(document.visibilityState!=='visible')return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
+  })
+  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
+ window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
+})();
+</script>
+</body></html>';
   w.document.open();w.document.write(html);w.document.close();
 };
 
