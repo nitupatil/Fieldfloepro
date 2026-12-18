@@ -996,7 +996,8 @@ $('cartItems').addEventListener('change',e=>{
   if(depInput){
     const val=Number(depInput.value);
     if(!Number.isFinite(val)||val<0){depInput.value=depositItem.rate.toFixed(2);return}
-    if(Math.abs(val-jarDepositRate)>0.005){depInput.value=jarDepositRate.toFixed(2);toast('Jar deposit rate is controlled by Settings.');return}\n    depositItem.rate=jarDepositRate;depositItem.manualRate=false;renderCart();return;
+    if(Math.abs(val-jarDepositRate)>0.005){depInput.value=jarDepositRate.toFixed(2);toast('Jar deposit rate is controlled by Settings.');return}
+    depositItem.rate=jarDepositRate;depositItem.manualRate=false;renderCart();return;
   }
   const input=e.target.closest('[data-price-id]');
   if(!input)return;
