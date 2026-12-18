@@ -1117,6 +1117,7 @@ boot().catch(e=>{console.error(e);$('notice').textContent=e.message||'Unable to 
 let balanceCustomers=[],activeBalanceCustomer=null,balanceOrders=[],balanceSearchTimer=null,balanceSearchRequest=0;
 async function searchBalanceCustomers(){
   const q=$('balanceSearch').value.trim(),request=++balanceSearchRequest;
+  if(window.__fieldflowRole==='delivery_boy'&&q.length<2){$('balanceSearchResults').innerHTML='<div class="finance-empty">Enter at least 2 characters to search customers assigned to your deliveries.</div>';return}
   $('balanceSearchResults').innerHTML='<div class="finance-empty">'+(q?'Searching customers…':'Loading all customers…')+'</div>';
   const {data,error}=await db.rpc('search_delivery_customer_balance',{p_search:q});
   if(request!==balanceSearchRequest)return;
