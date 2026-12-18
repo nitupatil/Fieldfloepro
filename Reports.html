@@ -611,7 +611,7 @@ function downloadCustomerPdf(){
  if(!lastCustomerBill){toast('Generate a customer bill first.');return}
  const paper=$('customerBillPaper'),win=window.open('','_blank');if(!win){toast('Allow pop-ups to print the customer PDF.');return}
  const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
- win.document.open();win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Customer Bill</title><style>'+css+'body{background:#fff;padding:18px}.customer-bill-paper{box-shadow:none;border:0;max-width:100%}.bill-table{min-width:0!important;width:100%}@page{size:A4 portrait;margin:10mm}</style></head><body>'+paper.outerHTML+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\\/script></body></html>');win.document.close();
+ win.document.open();win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Customer Bill</title><style>'+css+'body{background:#fff;padding:18px}.customer-bill-paper{box-shadow:none;border:0;max-width:100%}.bill-table{min-width:0!important;width:100%}@page{size:A4 portrait;margin:10mm}</style></head><body>'+paper.outerHTML+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');win.document.close();
 }
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2800)}
