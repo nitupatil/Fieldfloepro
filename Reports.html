@@ -44,7 +44,7 @@ button,input,select{font:inherit;max-width:100%}
 button{cursor:pointer}
 a{text-decoration:none}
 
-/* ===== FROSTED SIDEBAR ===== */
+/* ===== CONSISTENT ADMIN SIDEBAR ===== */
 .sidebar{
   position:fixed;inset:0 auto 0 0;width:var(--sidebar);min-width:var(--sidebar);
   background:rgba(255,255,255,0.97);backdrop-filter:blur(18px);
@@ -65,7 +65,7 @@ a{text-decoration:none}
 .brand-name{font:800 19px Manrope,sans-serif;color:var(--ink);letter-spacing:.4px;white-space:nowrap}
 .brand-name span{color:var(--blue);font-weight:800}
 .workspace{
-  margin:0 0 18px;padding:11px 14px;
+  margin:0 0 18px;padding:11px 14px;min-height:54px;
   border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);
   border-radius:14px;display:flex;align-items:center;gap:10px;
 }
@@ -83,10 +83,10 @@ a{text-decoration:none}
   width:100%;height:48px;min-height:48px;padding:0 14px;border:0;border-radius:14px;
   background:transparent;color:#1e293b;display:flex;align-items:center;gap:12px;
   text-align:left;font:700 14.5px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
-  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
+  white-space:nowrap;transition:background-color .2s ease,color .2s ease,box-shadow .2s ease;
 }
 .nav-link svg{width:19px;height:19px;flex:none}
-.nav-link:hover{background:#eaf0fc;color:var(--ink);transform:translateX(4px)}
+.nav-link:hover{background:#eaf0fc;color:var(--ink)}
 .nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
 .sidebar-bottom{margin-top:auto}
 .help-card{margin:12px 2px 14px;padding:14px;border-radius:16px;background:#f1f5fb;border:1px solid var(--line)}
@@ -107,24 +107,23 @@ a{text-decoration:none}
 .logout:hover{background:#fee2e2;color:var(--red);border-color:#fca5a5}
 .logout svg{width:17px;height:17px}
 
-/* Desktop collapsed sidebar */
 .sidebar.collapsed{width:78px;min-width:78px;padding:20px 10px}
 .sidebar.collapsed .brand{padding-left:8px;justify-content:center}
 .sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:none}
 .sidebar.collapsed .nav-link{justify-content:center;padding:0}
 .sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}
 
-/* ===== MAIN SHELL & TOPBAR (FULL WIDTH) ===== */
+/* ===== MAIN SHELL & TOPBAR ===== */
 .main{margin-left:var(--sidebar);min-height:100vh;min-width:0;transition:margin .24s ease}
 .main.expanded{margin-left:78px}
 .top{
-  height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
+  height:66px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
   border-bottom:1px solid var(--line);position:sticky;top:0;z-index:40;
   display:flex;align-items:center;justify-content:space-between;padding:0 18px;gap:12px;
 }
 .top-left,.top-right{display:flex;align-items:center;gap:10px}
 .menu{
-  height:44px;width:44px;border:1.5px solid #cbd5e1;background:#fff;
+  height:42px;width:42px;border:1.5px solid #cbd5e1;background:#fff;
   border-radius:12px;color:var(--ink);font-size:20px;display:grid;place-items:center;
   box-shadow:0 4px 10px rgba(11,18,32,0.06);
 }
@@ -144,144 +143,250 @@ a{text-decoration:none}
   background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
   color:#fff;box-shadow:var(--shadow-btn-orange);
 }
+.btn.blue{
+  background:linear-gradient(135deg,var(--blue),#4b7bff);border-color:transparent;
+  color:#fff;box-shadow:var(--shadow-btn-blue);
+}
 .btn.soft{background:#e8f0ff;border-color:#bfd2ff;color:var(--blue-dark)}
+.btn:disabled{opacity:.55;cursor:wait;transform:none}
 
 .content{
-  width:100%;max-width:none;margin:0;
-  padding:12px 14px 32px;
-  animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
+  width:100%;max-width:1280px;margin:0 auto;
+  padding:20px 18px 46px;
 }
 
 .notice{
-  display:none;padding:10px 14px;border:1.5px solid #fca5a5;background:#fef2f2;
-  color:#991b1b;border-radius:12px;font-size:13.5px;font-weight:700;margin-bottom:10px;line-height:1.45;
+  display:none;padding:12px 16px;border:1.5px solid #fca5a5;background:#fef2f2;
+  color:#991b1b;border-radius:14px;font-size:14px;font-weight:700;margin-bottom:14px;line-height:1.45;
 }
-.notice.show{display:block}
+.notice.show{display:block;animation:fadeSlide .25s ease both}
 
-/* ===== COMPACT SINGLE-ROW FILTERS BAR ===== */
-.filters{
-  display:flex;align-items:end;gap:8px;flex-wrap:wrap;
-  background:#fff;border:1.5px solid #cbd5e1;border-radius:14px;
-  padding:9px 12px;margin-bottom:12px;box-shadow:0 8px 20px -8px rgba(11,18,32,0.1);
-}
-.filters label{
-  font-size:10px;color:var(--blue-dark);font-weight:800;text-transform:uppercase;
-  letter-spacing:.5px;display:grid;gap:3px;min-width:118px;
-}
-.filters input,.filters select,.search{
-  height:36px;border:1.5px solid #cbd5e1;border-radius:9px;background:#f8fafc;
-  padding:0 9px;color:#0b1220;font:700 13.5px 'DM Sans',sans-serif;outline:none;transition:.18s;
-}
-.filters input:focus,.filters select:focus,.search:focus{
-  border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,84,232,0.14);
-}
-.filters .search-wrap{flex:1;min-width:190px}
-.search{width:100%}
-.search::placeholder{color:#64748b;font-weight:600;font-size:13px}
-.filters .btn{height:36px;padding:0 12px;font-size:13px;border-radius:9px}
+/* ===== HUB LAUNCHER VIEW (2 BIG 3D BLOCKS) ===== */
+.hub-head{margin-bottom:20px}
+.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;color:var(--orange-dark);text-transform:uppercase;display:block;margin-bottom:5px}
+.hub-head h1{font:800 32px/1.15 Manrope,sans-serif;margin:0 0 6px;color:var(--ink);letter-spacing:-.5px}
+.hub-head p{font-size:15px;color:var(--muted);font-weight:600;margin:0}
 
-/* ===== 3D KPI CARDS ===== */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
-.kpi{
+.hub-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.hub-block{
   background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
-  border:1.5px solid #cbd5e1;border-radius:16px;padding:13px 16px;
-  min-width:0;box-shadow:var(--shadow-3d);
-  transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease;
-  animation:cardPop .42s cubic-bezier(.22,1,.36,1) both;
+  border:1.5px solid #cbd5e1;border-radius:22px;padding:28px 26px;
+  text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:20px;
+  min-height:220px;color:var(--ink);box-shadow:var(--shadow-3d);
+  transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease,border-color .2s;
+  animation:cardPop .4s cubic-bezier(.22,1,.36,1) both;
 }
-.kpi:hover{transform:translateY(-4px);box-shadow:0 22px 42px -12px rgba(11,18,32,0.16)}
-.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.kpi small{font-size:13px;color:#1e293b;font-weight:800;text-transform:uppercase;letter-spacing:.4px}
-.kpi-icon{
-  width:36px;height:36px;border-radius:11px;background:#e0eaff;color:var(--blue-dark);
-  display:grid;place-items:center;font-size:17px;font-weight:800;flex:none;
+.hub-block:hover{
+  border-color:var(--blue);
+  transform:translateY(-6px);
+  box-shadow:0 26px 52px -14px rgba(37,84,232,0.22);
 }
-.kpi.kpi-green .kpi-icon{background:#d1fae5;color:var(--green)}
-.kpi.kpi-orange .kpi-icon{background:#ffedd5;color:var(--orange-dark)}
-.kpi.kpi-red .kpi-icon{background:#fee2e2;color:var(--red)}
-.kpi strong{
-  display:block;font:800 28px/1.15 Manrope,sans-serif;margin-top:10px;
-  color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  font-variant-numeric:tabular-nums;
+.hub-block:active{transform:translateY(-1px) scale(.985)}
+.hub-block-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.hub-icon{
+  width:64px;height:64px;border-radius:18px;flex:none;
+  display:grid;place-items:center;font-size:30px;font-weight:800;
 }
-.kpi.kpi-green strong{color:var(--green)}
-.kpi.kpi-red strong{color:var(--red)}
-.kpi em{font-style:normal;font-size:12.5px;color:#334155;font-weight:600;display:block;margin-top:4px}
+.hub-icon.bills{background:#ffedd5;color:var(--orange-dark);box-shadow:0 10px 22px -6px rgba(255,107,34,0.35)}
+.hub-icon.profit{background:#e0eaff;color:var(--blue-dark);box-shadow:0 10px 22px -6px rgba(37,84,232,0.32)}
+.hub-arrow{
+  width:42px;height:42px;border-radius:13px;background:#eef3fb;color:var(--ink);
+  display:grid;place-items:center;font-size:22px;font-weight:800;transition:.22s;
+}
+.hub-block:hover .hub-arrow{background:var(--blue);color:#fff;transform:translateX(4px)}
+.hub-block h2{font:800 23px Manrope,sans-serif;margin:0 0 8px;color:var(--ink)}
+.hub-block p{font-size:14.5px;color:var(--muted);font-weight:600;line-height:1.55;margin:0}
+.hub-pill{
+  display:inline-flex;align-items:center;gap:6px;align-self:flex-start;
+  padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;
+}
+.hub-pill.orange{background:#fff3eb;color:var(--orange-dark);border:1px solid #fed7aa}
+.hub-pill.blue{background:#edf4ff;color:var(--blue-dark);border:1px solid #bfd2ff}
 
-/* ===== REPORT PANEL & EXCEL-STYLE TABLE ===== */
-.report-panel{
+/* ===== SECTION VIEWS (SMOOTH SWITCHING) ===== */
+.view-section{display:none}
+.view-section.active{display:block;animation:viewEnter .32s cubic-bezier(.22,1,.36,1) both}
+.view-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-bottom:18px;flex-wrap:wrap;
+}
+.view-bar-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.view-bar h1{font:800 27px Manrope,sans-serif;margin:0;color:var(--ink)}
+
+/* ===== CUSTOMER UNSETTLED BILLS FILTER CARD ===== */
+.customer-filter-card{
+  display:grid;grid-template-columns:minmax(240px,2fr) repeat(2,minmax(150px,1fr)) auto;
+  gap:12px;align-items:end;background:#fff;border:1.5px solid #cbd5e1;
+  border-radius:var(--radius);padding:20px;box-shadow:var(--shadow-3d);
+}
+.customer-filter-card label{
+  display:grid;gap:6px;font-size:11.5px;font-weight:800;color:var(--blue-dark);
+  text-transform:uppercase;letter-spacing:.55px;
+}
+.customer-filter-card input{
+  height:46px;min-width:0;border:1.5px solid #cbd5e1;border-radius:12px;
+  padding:0 13px;font:700 16px 'DM Sans',sans-serif;color:var(--ink);
+  background:#f8fafc;outline:none;transition:.18s;
+}
+.customer-filter-card input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
+.customer-filter-card .btn{height:46px;padding:0 22px}
+
+.customer-bill-notice{
+  margin-top:14px;padding:14px 18px;background:#fff;border:1.5px solid #cbd5e1;
+  border-radius:14px;color:var(--muted);font-size:14px;font-weight:700;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+
+/* ===== MONTHLY PROFIT & LOSS STATEMENT ===== */
+.month-control{
+  display:flex;align-items:center;gap:10px;
+  font-size:12px;font-weight:800;color:var(--blue-dark);text-transform:uppercase;
+}
+.month-control input{
+  height:44px;padding:0 13px;border:1.5px solid #cbd5e1;border-radius:12px;
+  background:#fff;color:var(--ink);font:800 15px 'DM Sans',sans-serif;outline:none;
+}
+.month-control input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
+
+.profit-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.profit-card{
+  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:18px 20px;
+  box-shadow:var(--shadow-3d);min-width:0;
+}
+.profit-card span{display:block;color:#334155;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px}
+.profit-card strong{font:800 28px Manrope,sans-serif;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+.profit-result{border-color:#93c5fd;background:linear-gradient(145deg,#ffffff,#eef4ff)}
+
+.statement-card{
   background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
   box-shadow:var(--shadow-3d);overflow:hidden;
 }
-.panel-head{
-  min-height:60px;padding:14px 18px;display:flex;align-items:center;
-  justify-content:space-between;gap:10px;border-bottom:1px solid #cbd5e1;
-  background:#f8faff;flex-wrap:wrap;
+.statement-heading{
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+  padding:18px 22px;border-bottom:1px solid #dce4f0;background:#f8faff;flex-wrap:wrap;
 }
-.panel-head strong{font:800 19px Manrope,sans-serif;color:var(--ink)}
-.panel-head small{display:block;font-size:13px;color:#334155;font-weight:600;margin-top:2px}
-.record-pill{
-  background:#fff;border:1.5px solid #cbd5e1;border-radius:999px;
-  padding:6px 14px;font:800 13.5px Manrope,sans-serif;color:var(--ink);
+.statement-heading h2{margin:0;font:800 20px Manrope,sans-serif;color:var(--ink)}
+.statement-heading p{margin:3px 0 0;color:var(--muted);font-size:13.5px;font-weight:600}
+.live-label{font-size:12px;font-weight:800;color:var(--green);background:#d1fae5;border-radius:999px;padding:6px 13px;white-space:nowrap}
+
+.statement-table-wrap{overflow:auto;width:100%}
+.profit-table{width:100%;border-collapse:collapse;min-width:540px}
+.profit-table th,.profit-table td{padding:13px 18px;border-bottom:1px solid #dce4f0;font-size:15px;font-weight:600;color:#0b1220;line-height:1.45}
+.profit-table thead th{font:800 12px Manrope,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:#0b1220;background:#e8eef8;border-bottom:2px solid #94a3b8}
+.profit-table th:first-child,.profit-table td:first-child{text-align:left}
+.profit-table .amount-col{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}
+.profit-table td small{display:block;color:#475569;font-size:12.5px;font-weight:600;margin-top:2px}
+.profit-table .section-row th{background:#edf4ff;color:var(--blue-dark);text-align:left;font-size:12px;font-weight:800;letter-spacing:.9px;padding:11px 18px}
+.profit-table .subtotal-row td{font-weight:800;background:#f8fafc;border-top:1.5px solid #94a3b8}
+.profit-table .net-row td{font-weight:800;font-size:16.5px;background:#eef4ff;border-top:2px solid var(--blue);border-bottom:0;padding:16px 18px}
+.profit-table tfoot th{padding:16px 18px;background:var(--navy);color:#fff;border:0;font:800 15px Manrope,sans-serif}
+.profit-table .empty{text-align:center;color:#334155;padding:30px;font-weight:700}
+.statement-note{margin:0;padding:14px 22px 18px;color:#334155;font-size:12.5px;font-weight:600;line-height:1.6;background:#f8fafc;border-top:1px solid #dce4f0}
+.report-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:16px;flex-wrap:wrap}
+
+/* ===== CUSTOMER BILL POPUP MODAL (SMOOTH ANIMATION) ===== */
+.modal{
+  position:fixed;inset:0;z-index:220;
+  background:rgba(11,18,32,0.62);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:16px;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .25s ease,visibility .25s ease;
+  overflow-y:auto;
+}
+.modal.show{opacity:1;visibility:visible;pointer-events:auto}
+.modal-dialog{
+  background:#fff;border-radius:24px;width:min(820px,100%);max-height:92dvh;
+  display:flex;flex-direction:column;overflow:hidden;
+  box-shadow:0 32px 84px rgba(11,18,32,0.45);
+  transform:translateY(20px) scale(.96);
+  transition:transform .28s cubic-bezier(.22,1,.36,1);
+}
+.modal.show .modal-dialog{transform:translateY(0) scale(1)}
+
+.modal-head{
+  padding:16px 22px;border-bottom:1px solid var(--line);background:#f8faff;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none;
+}
+.modal-head h2{font:800 20px Manrope,sans-serif;margin:0;color:var(--ink)}
+.modal-head small{display:block;font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.modal-close{
+  border:0;background:#e2e8f0;color:#0b1220;border-radius:12px;
+  width:38px;height:38px;font-size:22px;font-weight:800;display:grid;place-items:center;flex:none;
+}
+.modal-close:hover{background:#cbd5e1}
+
+.modal-body{
+  flex:1;min-height:0;overflow-y:auto;padding:18px 20px;background:#eef3fb;
+}
+.modal-foot{
+  padding:14px 22px;border-top:1px solid var(--line);background:#fff;
+  display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;flex:none;
 }
 
-.table-scroll{width:100%;overflow:auto}
-table{width:100%;border-collapse:collapse;min-width:980px}
-thead th{
-  position:sticky;top:0;z-index:2;background:#e8eef8;color:#0b1220;
-  font:800 12.5px Manrope,sans-serif;letter-spacing:.45px;text-transform:uppercase;
-  text-align:left;padding:13px 14px;border:1px solid #94a3b8;border-bottom:2px solid #64748b;
-  white-space:nowrap;
+/* ===== CLEAN, PROFESSIONAL AQUANIC BILL SHEET ===== */
+.bill-sheet{
+  background:#fff;border:1px solid #cbd5e1;border-radius:14px;
+  padding:26px 28px;max-width:740px;margin:0 auto;color:#0b1220;
+  box-shadow:0 8px 24px rgba(11,18,32,0.08);
 }
-tbody td{
-  padding:12px 14px;border:1px solid #cbd5e1;font-size:14.5px;font-weight:600;
-  color:#0b1220;white-space:nowrap;background:#fff;
+.bill-header{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  border-bottom:3px solid var(--blue);padding-bottom:16px;margin-bottom:18px;flex-wrap:wrap;
 }
-tbody tr:nth-child(even) td{background:#f8fafc}
-tbody tr:hover td{background:#edf4ff}
-th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
-.id{font:800 15px Manrope,sans-serif;color:var(--blue-dark)}
-.customer{font:800 15.5px Manrope,sans-serif;color:#0b1220}
-.amount{font:800 15px Manrope,sans-serif;color:#0b1220;font-variant-numeric:tabular-nums}
-.amount.green{color:var(--green)}
-.amount.red{color:var(--red)}
+.bill-logo-wrap{display:flex;align-items:center;gap:12px}
+.bill-title-box{text-align:right;font-size:13px;line-height:1.65;color:#1e293b}
+.bill-title-box .doc-tag{font:800 20px Manrope,sans-serif;color:var(--blue-dark);letter-spacing:.6px}
 
-.status{
-  display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;
-  background:#e2e8f0;color:#0b1220;font-size:12px;font-weight:800;text-transform:capitalize;
+.bill-info-grid{
+  display:grid;grid-template-columns:1.2fr 1fr;gap:14px;
+  background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;
+  padding:14px 16px;margin-bottom:16px;
 }
-.status.delivered,.status.paid{background:#d1fae5;color:var(--green)}
-.status.pending,.status.partially_paid,.status.partially,.status.out_for_delivery{background:#ffedd5;color:var(--orange-dark)}
-.status.confirmed,.status.assigned{background:#e0eaff;color:var(--blue-dark)}
-.status.cancelled,.status.failed,.status.unpaid{background:#fee2e2;color:var(--red)}
-.empty{text-align:center;padding:40px 14px;color:#334155;font-size:15px;font-weight:700}
+.bill-info-grid small{display:block;font-size:10.5px;font-weight:800;color:var(--blue-dark);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.bill-info-grid strong{display:block;font:800 16px Manrope,sans-serif;color:#0b1220}
+.bill-info-grid span{display:block;font-size:13px;color:#334155;font-weight:600;margin-top:2px;line-height:1.45}
 
-/* ===== MOBILE 3D REPORT CARDS ===== */
-.mobile-cards{display:none;flex-direction:column;gap:12px;padding:12px}
-.r-card{
-  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
-  border:1.5px solid #cbd5e1;border-radius:18px;padding:15px;
-  box-shadow:0 6px 16px rgba(11,18,32,0.06);display:flex;flex-direction:column;gap:10px;
+.bill-kpis{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:18px;
 }
-.r-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.r-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.r-card-grid>div{background:#f1f5fb;border:1px solid #cbd5e1;border-radius:11px;padding:8px 10px}
-.r-card-grid small{display:block;font-size:11px;font-weight:800;color:#334155;text-transform:uppercase}
-.r-card-grid strong{display:block;font:800 14.5px Manrope,sans-serif;color:#0b1220;margin-top:2px}
+.bill-kpi{
+  background:#f8fafc;border:1px solid #cbd5e1;border-radius:11px;padding:10px 12px;
+}
+.bill-kpi small{display:block;font-size:10.5px;font-weight:800;color:#475569;text-transform:uppercase}
+.bill-kpi strong{display:block;font:800 17px Manrope,sans-serif;color:#0b1220;margin-top:4px;font-variant-numeric:tabular-nums}
+.bill-kpi.due{background:#fff4ec;border-color:#fdba74}
+.bill-kpi.due strong{color:var(--orange-dark)}
 
-/* ===== PAGINATION FOOTER ===== */
-.table-foot{
-  min-height:58px;padding:10px 18px;display:flex;justify-content:space-between;
-  align-items:center;gap:10px;border-top:1px solid #cbd5e1;background:#f8faff;
-  font-size:14px;font-weight:700;color:#1e293b;flex-wrap:wrap;
+.bill-section-h{
+  font:800 13px Manrope,sans-serif;color:var(--blue-dark);
+  text-transform:uppercase;letter-spacing:.6px;margin:16px 0 8px;
 }
-.pager{display:flex;align-items:center;gap:8px}
-.pager button{
-  height:38px;min-width:40px;padding:0 12px;border:1.5px solid #cbd5e1;
-  border-radius:10px;background:#fff;color:#0b1220;font:800 15px Manrope,sans-serif;
+.bill-table-wrap{overflow:auto;width:100%}
+.bill-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.bill-table th{
+  background:#e8eef8;color:#0b1220;font:800 11.5px Manrope,sans-serif;
+  text-transform:uppercase;letter-spacing:.4px;padding:9px 10px;
+  border:1px solid #94a3b8;text-align:left;white-space:nowrap;
 }
-.pager button:hover:not(:disabled){border-color:var(--blue);color:var(--blue-dark)}
-.pager button:disabled{opacity:.4;cursor:not-allowed}
+.bill-table td{
+  padding:9px 10px;border:1px solid #cbd5e1;color:#0b1220;font-weight:600;
+}
+.bill-table tbody tr:nth-child(even) td{background:#f8fafc}
+.bill-table th.num,.bill-table td.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+.bill-totals{
+  width:min(340px,100%);margin:16px 0 0 auto;border-collapse:collapse;font-size:14px;
+}
+.bill-totals td{padding:7px 8px;color:#1e293b;font-weight:700}
+.bill-totals td.num{text-align:right;font-variant-numeric:tabular-nums;color:#0b1220;font-weight:800}
+.bill-totals tr.grand td{
+  border-top:2.5px solid var(--blue);padding-top:11px;font:800 18px Manrope,sans-serif;color:var(--blue-dark);
+}
+.bill-footer-note{
+  border-top:1px solid #cbd5e1;margin-top:20px;padding-top:12px;
+  text-align:center;font-size:11.5px;color:#475569;font-weight:600;line-height:1.55;
+}
 
 .toast{
   position:fixed;right:20px;bottom:20px;background:var(--navy);color:#fff;
@@ -291,28 +396,10 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
 .toast.show{display:block;animation:cardPop .25s ease both}
 .mobile-overlay{display:none}
 
-@keyframes cardPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes viewEnter{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 
-@media print{
-  @page{size:A4 landscape;margin:8mm}
-  body{background:#fff!important;color:#000!important}
-  .sidebar,.top,.filters,.notice,.table-foot,#print,.mobile-cards,.mobile-overlay,.toast{display:none!important}
-  .main{margin-left:0!important}
-  .content{padding:0!important}
-  .kpis{grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin-bottom:10px!important}
-  .kpi{box-shadow:none!important;border:1px solid #64748b!important;padding:10px!important;border-radius:6px!important}
-  .kpi strong{font-size:18px!important}
-  .report-panel{box-shadow:none!important;border:1px solid #64748b!important;border-radius:0!important}
-  .table-scroll{display:block!important;overflow:visible!important}
-  table{min-width:0!important;width:100%!important}
-  th,td{font-size:10.5px!important;padding:6px 7px!important;border:1px solid #64748b!important;color:#000!important}
-  thead th{background:#e2e8f0!important;position:static!important}
-}
-
-@media(max-width:1100px){
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
 @media(max-width:860px){
   .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
   .sidebar.open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
@@ -322,148 +409,34 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
   .sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 14px}
   .main,.main.expanded{margin-left:0}
   .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
-  .top{height:64px;padding:0 12px}
+  .top{height:62px;padding:0 12px}
   .crumb{display:none}
-  .content{padding:14px 10px 32px}
-  .heading h1{font-size:26px}
+  .content{padding:16px 12px 36px}
+  .hub-grid{grid-template-columns:1fr}
+  .hub-head h1{font-size:26px}
+  .profit-cards{grid-template-columns:1fr}
+  .customer-filter-card{grid-template-columns:1fr 1fr}
+  .customer-filter-card label:first-child{grid-column:1/-1}
+  .customer-filter-card .btn{grid-column:1/-1;width:100%}
 }
-@media(max-width:760px){
-  .table-scroll{display:none}
-  .mobile-cards{display:flex}
-  .filters label{flex:1 1 135px}
-  .filters input,.filters select,.search{height:40px;font-size:16px}
-  .filters .search-wrap{min-width:100%;flex-basis:100%}
-  .filters .btn{width:100%;height:40px}
+@media(max-width:600px){
+  .bill-sheet{padding:16px}
+  .bill-info-grid{grid-template-columns:1fr}
+  .bill-kpis{grid-template-columns:1fr 1fr}
+  .modal{padding:8px}
+  .modal-dialog{border-radius:18px;max-height:95dvh}
+  .modal-body{padding:10px}
+  .modal-foot .btn{flex:1}
+  .toast{left:12px;right:12px;bottom:14px}
 }
-@media(max-width:520px){
-  .kpis{gap:9px}
-  .kpi{padding:13px;border-radius:16px}
-  .kpi strong{font-size:21px}
-  .top-right .btn{padding:0 11px;font-size:13px}
-  .r-card-grid{grid-template-columns:1fr 1fr}
-  .toast{left:12px;right:12px;bottom:16px}
+@media print{
+  body{background:#fff!important}
+  .sidebar,.mobile-overlay,.top,.hub-head,.hub-grid,.view-bar,.report-actions,.notice,.toast,.modal{display:none!important}
+  .main{margin:0!important;width:100%!important}
+  .content{padding:0!important;max-width:none!important}
+  .profit-cards{grid-template-columns:repeat(3,1fr)!important}
+  .profit-card,.statement-card{box-shadow:none!important;border:1px solid #cbd5e1!important}
 }
-
-.report-nav{display:flex;gap:8px;overflow-x:auto;padding:2px 0 14px;scrollbar-width:thin}
-.report-nav a{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:9px 13px;color:var(--ink);font-size:12px;font-weight:800;box-shadow:0 3px 8px #0b12200b}
-.report-nav a:hover{border-color:var(--blue);color:var(--blue-dark)}
-.report-section{scroll-margin-top:82px;margin-bottom:18px}
-.section-title{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:4px 0 14px}
-.section-title h2{margin:0;font:800 22px Manrope,sans-serif}.section-title p{margin:5px 0 0;color:var(--muted);font-size:13px}
-.report-kpis{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:0}
-.report-kpis .kpi{min-width:0}.report-kpis .kpi strong{font-size:25px}
-.report-panel{overflow:hidden}
-.report-panel .panel-head{padding:17px 20px;border-bottom:1px solid var(--line-soft)}
-.report-panel .panel-head strong{display:block;font:800 16px Manrope,sans-serif}
-.report-panel .panel-head small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
-.report-panel .table-scroll{overflow:auto}
-.report-panel table{width:100%;border-collapse:collapse;min-width:760px}
-.report-panel th{position:sticky;top:0;background:#f3f6fc;color:#334155;text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.45px;padding:12px 13px;white-space:nowrap}
-.report-panel td{padding:12px 13px;border-top:1px solid var(--line-soft);font-size:12.5px;vertical-align:middle}
-.report-panel .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.report-panel .neg{color:var(--red)}.report-panel .pos{color:var(--green)}
-.pnl-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;padding:16px 20px}
-.pnl-line{display:flex;justify-content:space-between;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line-soft);font-size:13px}
-.pnl-line strong{font-variant-numeric:tabular-nums;white-space:nowrap}
-.pnl-line.pnl-total{font-weight:900;border-top:2px solid #94a3b8;border-bottom:2px solid #94a3b8}
-.pnl-note{margin:0 18px 18px;font-size:12px}
-.jar-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 18px}
-.jar-stat{background:#f5f8ff;border:1px solid var(--line);border-radius:13px;padding:12px}
-.jar-stat small{display:block;color:var(--muted);font-size:11px;font-weight:700}
-.jar-stat strong{display:block;font:800 22px Manrope;margin:4px 0}
-.report-footnote{padding:14px 4px 24px;color:var(--muted);font-size:12px;line-height:1.6}
-@media(max-width:860px){.report-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.report-nav{margin-right:-4px}.pnl-grid{grid-template-columns:1fr}}
-@media(max-width:520px){.report-kpis .kpi strong{font-size:19px}.report-kpis .kpi{padding:13px}.section-title h2{font-size:19px}.jar-summary{grid-template-columns:1fr 1fr}.report-panel .panel-head{padding:14px}}
-@media print{.report-nav{display:none!important}.report-section{break-inside:avoid;margin-bottom:10px}.report-panel .table-scroll{display:block!important}.report-panel table{min-width:0!important}.report-panel th,.report-panel td{font-size:8.5px!important;padding:5px!important}.pnl-note{display:block!important}.report-kpis{grid-template-columns:repeat(3,1fr)!important}}
-
-@media(max-width:760px){.report-panel .table-scroll{display:block!important;overflow-x:auto!important}.report-panel .mobile-cards{display:none!important}.report-panel table{min-width:760px!important}}
-
-.monthly-report{max-width:1120px;margin:0 auto;padding-bottom:28px}
-.monthly-report-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin:8px 0 22px}
-.monthly-report-head h1{font:800 25px Manrope,sans-serif;margin:5px 0;color:var(--ink)}
-.monthly-report-head p{margin:0;color:var(--muted);font-size:13px}
-.eyebrow{font-size:10px;font-weight:900;letter-spacing:1.4px;color:var(--blue)}
-.month-control{display:grid;gap:6px;min-width:180px;font-size:11px;font-weight:800;color:var(--muted)}
-.month-control input{height:42px;padding:0 12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);font:700 13px 'DM Sans',sans-serif}
-.profit-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin-bottom:18px}
-.profit-card{background:#fff;border:1px solid var(--line-soft);border-radius:15px;padding:17px 19px;box-shadow:var(--shadow-3d);min-width:0}
-.profit-card span{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-bottom:9px}
-.profit-card strong{font:800 23px Manrope,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
-.profit-result{border-color:#b8c8f8;background:linear-gradient(145deg,#fff,#f4f7ff)}
-.profit-result strong{color:#047857}
-.statement-card{background:#fff;border:1px solid var(--line-soft);border-radius:17px;box-shadow:var(--shadow-3d);overflow:hidden}
-.statement-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 22px;border-bottom:1px solid var(--line-soft)}
-.statement-heading h2{margin:0;font:800 17px Manrope,sans-serif}.statement-heading p{margin:5px 0 0;color:var(--muted);font-size:12px}
-.live-label{font-size:10px;font-weight:800;color:#047857;background:#ecfdf5;border-radius:30px;padding:7px 10px;white-space:nowrap}
-.statement-table-wrap{padding:8px 22px 0}
-.profit-table{width:100%;border-collapse:collapse;table-layout:fixed}
-.profit-table th,.profit-table td{padding:13px 12px;border-bottom:1px solid #e8edf5;font-size:13px;line-height:1.4}
-.profit-table thead th{font-size:10px;letter-spacing:.7px;text-transform:uppercase;color:#64748b;background:#f7f9fd}
-.profit-table th:first-child,.profit-table td:first-child{text-align:left}
-.profit-table .amount-col{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.profit-table tbody td:nth-child(2){font-weight:700}
-.profit-table td small{display:block;color:#7b8798;font-size:10px;font-weight:500;margin-top:3px}
-.profit-table .section-row th{background:#f1f5fb;color:#173db8;text-align:left;font-size:10px;letter-spacing:1px;padding:11px 12px}
-.profit-table .subtotal-row td{font-weight:900;background:#fbfcfe;border-top:1px solid #cbd5e1}
-.profit-table .net-row td{font-weight:900;font-size:14px;background:#f0f5ff;border-top:2px solid #94a3b8;border-bottom:0;padding-top:16px;padding-bottom:16px}
-.profit-table tfoot th{padding:16px 12px;background:#0b1730;color:#fff;border:0;font-size:12px;letter-spacing:.4px}
-.profit-table .empty{text-align:center;color:#64748b;padding:24px}
-.statement-note{margin:0;padding:13px 22px 17px;color:#64748b;font-size:11px;line-height:1.6}
-.report-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:15px}
-@media(max-width:700px){.monthly-report-head{align-items:stretch;flex-direction:column}.month-control{min-width:0;width:100%}.profit-cards{grid-template-columns:1fr;gap:9px}.profit-card{padding:13px 15px}.profit-card strong{font-size:20px}.statement-heading{padding:16px}.statement-table-wrap{padding:6px 10px 0}.profit-table th,.profit-table td{padding:11px 8px;font-size:11px}.profit-table td small{font-size:9px}.statement-note{padding:12px 14px}.report-actions{display:grid;grid-template-columns:1fr 1fr}.report-actions .primary{grid-column:1/-1}}
-@media print{body{background:#fff!important}.sidebar,.mobile-overlay,.top,.report-actions,.month-control,.notice,.toast{display:none!important}.main{margin:0!important;width:100%!important}.content{padding:0!important}.monthly-report{max-width:none}.monthly-report-head{margin:0 0 15px}.profit-cards{grid-template-columns:repeat(3,1fr)}.profit-card,.statement-card{box-shadow:none;border:1px solid #ddd;break-inside:avoid}.statement-note{color:#444}.profit-table th,.profit-table td{font-size:10px}}
-
-
-/* ===== CONSISTENT ADMIN SIDEBAR — MATCH OVERVIEW ON EVERY PAGE ===== */
-.sidebar{
-  width:264px!important;min-width:264px!important;padding:20px 15px!important;
-  background:rgba(255,255,255,.97)!important;color:#0b1220!important;
-}
-.sidebar .brand{display:flex!important;align-items:center!important;gap:11px!important;padding:2px 8px 18px!important;}
-.sidebar .brand-name{font:800 19px Manrope,sans-serif!important;color:#0b1220!important;letter-spacing:.4px!important;}
-.sidebar .workspace{margin:0 0 18px!important;padding:11px 14px!important;min-height:54px!important;border:1px solid #d5dff5!important;border-radius:14px!important;display:flex!important;align-items:center!important;gap:10px!important;}
-.sidebar .workspace-copy strong{font-size:13px!important;font-weight:800!important;color:#0b1220!important;}
-.sidebar .workspace-copy small{font-size:11px!important;color:#334155!important;font-weight:600!important;}
-.sidebar .nav-label{font-size:11px!important;letter-spacing:1.3px!important;color:#475569!important;font-weight:800!important;padding:0 12px 10px!important;}
-.sidebar .nav{display:grid!important;gap:5px!important;}
-.sidebar .nav-link{
-  box-sizing:border-box!important;width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;
-  flex:0 0 48px!important;padding:0 14px!important;margin:0!important;border:0!important;border-radius:14px!important;
-  background:transparent!important;color:#1e293b!important;display:flex!important;align-items:center!important;gap:12px!important;
-  text-align:left!important;font:700 14.5px 'DM Sans',sans-serif!important;line-height:1.25!important;text-decoration:none!important;
-  white-space:nowrap!important;position:relative!important;left:0!important;transform:none!important;
-  transition:background-color .2s ease,color .2s ease,box-shadow .2s ease!important;
-}
-.sidebar .nav-link .nav-text{font:700 14.5px 'DM Sans',sans-serif!important;line-height:1.25!important;color:inherit!important;white-space:nowrap!important;}
-.sidebar .nav-link svg{width:19px!important;height:19px!important;min-width:19px!important;max-width:19px!important;flex:0 0 19px!important;opacity:1!important;}
-.sidebar .nav-link:hover{background:#eaf0fc!important;color:#0b1220!important;transform:none!important;left:0!important;}
-.sidebar .nav-link.active{background:linear-gradient(135deg,#2554e8,#4b7bff)!important;color:#fff!important;box-shadow:0 10px 22px -6px rgba(37,84,232,.42),inset 0 2px 0 rgba(255,255,255,.3)!important;}
-.sidebar .nav-link.active .nav-text{color:#fff!important;}
-.sidebar .profile-mini{padding:14px 6px 2px!important;gap:10px!important;}
-.sidebar .avatar{width:40px!important;height:40px!important;min-width:40px!important;border-radius:13px!important;font:800 15px Manrope,sans-serif!important;}
-.sidebar .profile-text strong{font-size:13.5px!important;color:#0b1220!important;}
-.sidebar .profile-text small{font-size:11.5px!important;color:#334155!important;}
-.sidebar .logout{width:36px!important;height:36px!important;color:#1e293b!important;}
-.sidebar.collapsed{width:78px!important;min-width:78px!important;padding:20px 10px!important;}
-.sidebar.collapsed .nav-link{width:100%!important;height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:center!important;padding:0!important;}
-@media(max-width:860px){
-  .sidebar{width:280px!important;min-width:280px!important;padding:20px 15px!important;}
-  .sidebar.collapsed{width:280px!important;min-width:280px!important;padding:20px 15px!important;}
-  .sidebar .nav-link{height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:flex-start!important;padding:0 14px!important;}
-}
-
-
-.customer-bill-section{max-width:1120px;margin:0 auto 30px}.customer-bill-head{margin:8px 0 16px}.customer-bill-head h1{font:800 25px Manrope,sans-serif;margin:5px 0;color:var(--ink)}.customer-bill-head p{margin:0;color:var(--muted);font-size:13px}
-.customer-filter-card{display:grid;grid-template-columns:minmax(220px,2fr) repeat(2,minmax(145px,1fr)) auto;gap:10px;align-items:end;background:#fff;border:1px solid var(--line-soft);border-radius:15px;padding:15px;box-shadow:var(--shadow-3d)}.customer-filter-card label{display:grid;gap:6px;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}.customer-filter-card input{height:42px;min-width:0;border:1px solid var(--line);border-radius:10px;padding:0 11px;font:700 13px 'DM Sans',sans-serif;color:var(--ink);background:#f8fafc}.customer-filter-card .btn{height:42px}
-.customer-bill-notice{margin:12px 0;padding:13px 15px;background:#f8faff;border:1px solid var(--line);border-radius:12px;color:var(--muted);font-size:13px;font-weight:700}.customer-bill-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:16px 0 10px}.customer-bill-toolbar strong{display:block;font:800 17px Manrope}.customer-bill-toolbar small{display:block;color:var(--muted);font-size:12px;margin-top:4px}
-.customer-bill-paper{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-3d)}.bill-brand{display:flex;justify-content:space-between;align-items:center;gap:14px;border-bottom:2px solid #173db8;padding-bottom:14px;margin-bottom:15px}.bill-brand strong{display:block;font:900 26px Manrope;color:#173db8;letter-spacing:1px}.bill-brand small{display:block;color:#64748b;font-size:10px}.bill-brand span{font:800 11px Manrope;color:#334155;text-align:right;letter-spacing:.7px}
-.bill-customer-meta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 18px}.bill-meta-item{background:#f7f9fd;border:1px solid #e2e8f0;border-radius:10px;padding:10px}.bill-meta-item small{display:block;color:#64748b;font-size:10px;font-weight:800;text-transform:uppercase}.bill-meta-item strong{display:block;font-size:13px;margin-top:4px;overflow-wrap:anywhere}
-.bill-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0 0 20px}.bill-summary-card{background:#f3f6fc;border:1px solid #dce4f0;border-radius:11px;padding:11px}.bill-summary-card small{display:block;color:#64748b;font-size:10px;font-weight:800;text-transform:uppercase}.bill-summary-card strong{display:block;font:800 17px Manrope;margin-top:5px;overflow-wrap:anywhere}.bill-summary-card.emphasis{background:#fff4ec;border-color:#fed7aa}.bill-summary-card.emphasis strong{color:#c2410c}
-.customer-bill-paper h3{font:800 13px Manrope;margin:18px 0 8px;color:#173db8}.bill-table-wrap{width:100%;overflow:auto}.bill-table{width:100%;border-collapse:collapse;min-width:650px}.bill-table th{background:#edf2fb;color:#334155;font-size:10px;text-transform:uppercase;letter-spacing:.4px;text-align:left;padding:9px;border:1px solid #cbd5e1;white-space:nowrap}.bill-table td{font-size:11px;padding:9px;border:1px solid #dbe2ed;vertical-align:top}.bill-table td:last-child,.bill-table th:last-child{text-align:right;white-space:nowrap}.bill-table .bill-empty{text-align:center;color:#64748b;padding:18px}
-.bill-final{margin-top:18px;padding:14px;background:#f4f7ff;border:1px solid #c7d2fe;border-radius:12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}.bill-final strong{font:800 17px Manrope}.bill-small-note{font-size:10px;color:#64748b;line-height:1.5;margin:14px 0 0}
-@media(max-width:760px){.customer-filter-card{grid-template-columns:1fr 1fr}.customer-filter-card label:first-child{grid-column:1/-1}.customer-filter-card .btn{grid-column:1/-1;width:100%}.bill-customer-meta{grid-template-columns:1fr 1fr}.bill-summary{grid-template-columns:1fr 1fr}.customer-bill-paper{padding:13px}.customer-bill-toolbar{align-items:flex-start;flex-direction:column}.customer-bill-toolbar .btn{width:100%}}
-@media print{@page{size:A4 portrait;margin:10mm}body.bill-print-mode *{visibility:hidden!important}body.bill-print-mode #customerBillPaper,body.bill-print-mode #customerBillPaper *{visibility:visible!important}body.bill-print-mode #customerBillPaper{position:absolute;left:0;top:0;width:100%;box-shadow:none;border:0;padding:0}body.bill-print-mode .bill-table{min-width:0}body.bill-print-mode .bill-table th,body.bill-print-mode .bill-table td{font-size:9px;padding:5px}body.bill-print-mode .bill-summary-card strong{font-size:13px}}
-
 </style>
 </head>
 <body>
@@ -496,51 +469,99 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
   <header class="top">
     <div class="top-left">
       <button type="button" class="menu" id="menu" aria-label="Toggle menu">☰</button>
-      <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <b>Reports</b></div>
+      <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <b id="crumbTitle">Reports</b></div>
     </div>
     <div class="top-right">
-      <button type="button" class="btn" id="refresh">↻ Refresh</button>
-      <button type="button" class="btn soft" id="print">⎙ Print</button>
-      <button type="button" class="btn primary" id="export">↓ Export CSV</button>
+      <button type="button" class="btn" id="backToHubTop" style="display:none">← All Reports</button>
     </div>
   </header>
 
   <div class="content">
     <div class="notice" id="notice" role="status"></div>
 
-    <section class="customer-bill-section" id="customerBills">
-      <div class="customer-bill-head"><div><span class="eyebrow">CUSTOMER COLLECTIONS</span><h1>Customer Outstanding Bills</h1><p>Generate a customer-wise statement for orders that are unpaid or only partially settled.</p></div></div>
-      <div class="customer-filter-card">
-        <label>Customer name<input id="billCustomer" list="billCustomerList" placeholder="Search customer by name or mobile" autocomplete="off"><datalist id="billCustomerList"></datalist></label>
-        <label>From date<input type="date" id="billFrom"></label><label>To date<input type="date" id="billTo"></label>
-        <button class="btn primary" type="button" id="generateCustomerBill">Generate bill</button>
+    <!-- ===== VIEW 0: REPORTS HUB (2 CLEAN BLOCKS) ===== -->
+    <section class="view-section active" id="viewHub">
+      <div class="hub-head">
+        <span class="eyebrow">AQUANIC REPORTS CENTER</span>
+        <h1>Choose a Report</h1>
+        <p>Select a module below to generate monthly customer bills or review your business profit statement.</p>
       </div>
-      <div class="customer-bill-notice" id="billNotice">Select a customer and date range, then generate the outstanding bill.</div>
-      <div id="customerBillResult" hidden>
-        <div class="customer-bill-toolbar"><div><strong id="billCustomerTitle">Customer statement</strong><small id="billPeriod"></small></div><button class="btn primary" type="button" id="downloadCustomerPdf">↓ Download PDF</button></div>
-        <div class="customer-bill-paper" id="customerBillPaper">
-          <div class="bill-brand"><div><strong>AQUANIC</strong><small>Freshness in Every Drop.</small></div><span>CUSTOMER OUTSTANDING STATEMENT</span></div>
-          <div class="bill-customer-meta" id="billCustomerMeta"></div><div class="bill-summary" id="billSummary"></div>
-          <h3>Daily jar delivery summary</h3><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>20L jars</th><th>5L bottles</th><th>Total units</th><th>Order value</th><th>Received</th><th>Balance</th></tr></thead><tbody id="billDailyRows"></tbody></table></div>
-          <h3>Unsettled orders</h3><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Order / Date</th><th>Jar details</th><th>Order total</th><th>Paid</th><th>Outstanding</th></tr></thead><tbody id="billOrderRows"></tbody></table></div>
-          <h3>Payments and settlements</h3><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>Order</th><th>Payment mode</th><th>Reference</th><th>Amount received</th></tr></thead><tbody id="billPaymentRows"></tbody></table></div><h3>Refunds and account adjustments</h3><div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>Details</th><th>Debit</th><th>Credit / Refund</th></tr></thead><tbody id="billAdjustmentRows"></tbody></table></div>
-          <div class="bill-final" id="billFinal"></div><p class="bill-small-note">This statement includes only orders with an outstanding payment balance. Refunds and account adjustments are shown separately. Coupons cannot be applied to this statement.</p>
-        </div>
+
+      <div class="hub-grid">
+        <button type="button" class="hub-block" id="openBillsBlock">
+          <div class="hub-block-top">
+            <span class="hub-icon bills">🧾</span>
+            <span class="hub-arrow">→</span>
+          </div>
+          <div>
+            <h2>Customer Unsettled Bills</h2>
+            <p>Select any customer to view their monthly or due bill in a clean popup — date-wise jars, total sales, refunds, and final balance with direct PDF download.</p>
+          </div>
+          <span class="hub-pill orange">Monthly &amp; Due Settlement Bills</span>
+        </button>
+
+        <button type="button" class="hub-block" id="openProfitBlock">
+          <div class="hub-block-top">
+            <span class="hub-icon profit">📊</span>
+            <span class="hub-arrow">→</span>
+          </div>
+          <div>
+            <h2>Business Profit Statement</h2>
+            <p>View your monthly Profit &amp; Loss statement with delivered sales revenue, product &amp; refill costs, operating expenses, commissions, and net profit.</p>
+          </div>
+          <span class="hub-pill blue">Monthly Profit &amp; Loss</span>
+        </button>
       </div>
     </section>
 
-    <section class="monthly-report">
-      <div class="monthly-report-head">
-        <div><span class="eyebrow">FINANCIAL OVERVIEW</span><h1>Monthly Profit &amp; Loss</h1><p>Income and expenses recorded for the selected month.</p></div>
-        <label class="month-control">Select month<input type="month" id="month"></label>
+    <!-- ===== VIEW 1: CUSTOMER UNSETTLED BILLS ===== -->
+    <section class="view-section" id="viewBills">
+      <div class="view-bar">
+        <div class="view-bar-left">
+          <button type="button" class="btn" data-go-hub>← Back</button>
+          <h1>Customer Unsettled Bills</h1>
+        </div>
       </div>
+
+      <div class="customer-filter-card">
+        <label>Customer name
+          <input id="billCustomer" list="billCustomerList" placeholder="Search customer by name or mobile…" autocomplete="off">
+          <datalist id="billCustomerList"></datalist>
+        </label>
+        <label>From date<input type="date" id="billFrom"></label>
+        <label>To date<input type="date" id="billTo"></label>
+        <button class="btn primary" type="button" id="generateCustomerBill">View Bill Popup</button>
+      </div>
+
+      <div class="customer-bill-notice" id="billNotice">
+        <span>Select a customer and date range — the monthly / due bill will open in a clean popup ready for PDF download.</span>
+      </div>
+    </section>
+
+    <!-- ===== VIEW 2: BUSINESS PROFIT STATEMENT ===== -->
+    <section class="view-section" id="viewProfit">
+      <div class="view-bar">
+        <div class="view-bar-left">
+          <button type="button" class="btn" data-go-hub>← Back</button>
+          <h1>Monthly Profit &amp; Loss</h1>
+        </div>
+        <label class="month-control">Month<input type="month" id="month"></label>
+      </div>
+
       <div class="profit-cards">
         <article class="profit-card"><span>Total income</span><strong id="totalIncome">₹0.00</strong></article>
         <article class="profit-card"><span>Total expenses</span><strong id="totalExpenses">₹0.00</strong></article>
         <article class="profit-card profit-result"><span>Net profit / (loss)</span><strong id="netProfit">₹0.00</strong></article>
       </div>
+
       <section class="statement-card">
-        <div class="statement-heading"><div><h2 id="statementTitle">Monthly Profit &amp; Loss Statement</h2><p id="statementPeriod">Loading month…</p></div><span class="live-label" id="dataStatus">Connecting</span></div>
+        <div class="statement-heading">
+          <div>
+            <h2 id="statementTitle">Profit &amp; Loss Statement</h2>
+            <p id="statementPeriod">Loading month…</p>
+          </div>
+          <span class="live-label" id="dataStatus">Connecting</span>
+        </div>
         <div class="statement-table-wrap">
           <table class="profit-table">
             <colgroup><col style="width:68%"><col style="width:32%"></colgroup>
@@ -551,13 +572,41 @@ th.num,td.num{text-align:right;font-variant-numeric:tabular-nums}
         </div>
         <p class="statement-note" id="calculationNote">Income is recognised from delivered orders, not simply from cash collections. Deposits and transfers are not treated as revenue.</p>
       </section>
-      <div class="report-actions"><button type="button" class="btn" id="refresh">↻ Refresh</button><button type="button" class="btn soft" id="print">⎙ Print statement</button><button type="button" class="btn primary" id="export">↓ Export CSV</button></div>
+
+      <div class="report-actions">
+        <button type="button" class="btn" id="refreshPnl">↻ Refresh</button>
+        <button type="button" class="btn soft" id="printPnl">⎙ Print statement</button>
+        <button type="button" class="btn primary" id="exportPnl">↓ Export CSV</button>
+      </div>
     </section>
   </div>
 </main>
+
+<!-- ===== CUSTOMER BILL POPUP MODAL ===== -->
+<div class="modal" id="billModal" role="dialog" aria-modal="true" aria-labelledby="billModalTitle">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <div>
+        <h2 id="billModalTitle">Customer Monthly / Due Bill</h2>
+        <small id="billModalPeriod">—</small>
+      </div>
+      <button type="button" class="modal-close" id="closeBillModal" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body">
+      <div id="customerBillPaper" class="bill-sheet"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn" id="closeBillFoot">Close</button>
+      <button type="button" class="btn soft" id="printCustomerBill">⎙ Print</button>
+      <button type="button" class="btn primary" id="downloadCustomerPdf">⬇ Download PDF</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const SUPABASE_URL='https://pldwrbjolcytodqedrqc.supabase.co',SUPABASE_PUBLISHABLE_KEY='sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
@@ -568,135 +617,394 @@ const fmtMonth=s=>{const[y,m]=s.split('-').map(Number);return new Date(y,m-1,1).
 const monthBounds=s=>{const[y,m]=s.split('-').map(Number);const start=new Date(y,m-1,1),end=new Date(y,m,1);const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T00:00:00+05:30';return{start:iso(start),end:iso(end)}};
 const inMonth=(v,b)=>{if(!v)return false;const d=new Date(v);return d>=new Date(b.start)&&d<new Date(b.end)};
 const sum=(a,k)=>a.reduce((n,x)=>n+Number(x[k]||0),0);
-let statementData=[],loadWarnings=[];
 
-let customerDirectory=[],lastCustomerBill=null;
-function localDateISO(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
-async function loadCustomerOptions(){
- const {data,error}=await sb.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').order('customer_name').limit(10000);if(error)throw error;customerDirectory=data||[];
- $('billCustomerList').innerHTML=customerDirectory.map(c=>'<option value="'+esc(c.customer_name)+' · '+esc(c.contact_number||c.whatsapp_number||'')+'"></option>').join('');
- const now=new Date();$('billFrom').value=localDateISO(new Date(now.getFullYear(),now.getMonth(),1));$('billTo').value=localDateISO(now);
-}
-function selectedBillCustomer(){const raw=$('billCustomer').value.trim().toLowerCase();return customerDirectory.find(c=>(c.customer_name+' · '+(c.contact_number||c.whatsapp_number||'')).toLowerCase()===raw)||customerDirectory.find(c=>String(c.customer_id)===raw)||customerDirectory.find(c=>String(c.customer_name||'').toLowerCase()===raw)||customerDirectory.find(c=>String(c.contact_number||'').replace(/\D/g,'')===raw.replace(/\D/g,''))}
-function dateLabel(v){return v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—'}
-async function generateCustomerBill(){
- const customer=selectedBillCustomer(),from=$('billFrom').value,to=$('billTo').value;
- if(!customer){$('billNotice').textContent='Choose a customer from the suggestions.';return}if(!from||!to||from>to){$('billNotice').textContent='Select a valid date range.';return}
- $('generateCustomerBill').disabled=true;$('generateCustomerBill').textContent='Loading…';$('billNotice').textContent='Fetching unsettled orders, payments and refunds…';
- try{
-  const fromIso=from+'T00:00:00+05:30',end=new Date(to+'T00:00:00+05:30');end.setDate(end.getDate()+1);const toIso=localDateISO(end)+'T00:00:00+05:30';
-  const [or,ar]=await Promise.all([sb.from('orders').select('order_id,customer_id,address_id,order_date,order_status,subtotal,delivery_charge,discount,total_amount,amount_received,payment_status,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,delivered_at').eq('customer_id',customer.customer_id).gte('order_date',fromIso).lt('order_date',toIso).neq('order_status','cancelled').order('order_date'),sb.from('customer_account_entries').select('entry_id,entry_date,entry_type,debit,credit,reference,notes').eq('customer_id',customer.customer_id).gte('entry_date',fromIso).lt('entry_date',toIso).order('entry_date')]);
-  if(or.error)throw or.error;if(ar.error)throw ar.error;
-  const allOrders=or.data||[],unsettled=allOrders.filter(o=>Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))>0.009),ids=allOrders.map(o=>o.order_id);
-  let items=[],refunds=[],payments=[];
-  if(ids.length){const [ir,rr,pr]=await Promise.all([sb.from('order_items').select('order_id,quantity,unit_price,line_total,product_id,products(product_name,jar_type)').in('order_id',ids),sb.from('order_refunds').select('refund_id,order_id,amount,refund_mode,reason,reference,refunded_at').in('order_id',ids).gte('refunded_at',fromIso).lt('refunded_at',toIso).order('refunded_at'),sb.from('order_payments').select('payment_id,order_id,amount,payment_mode,payment_reference,received_at').in('order_id',ids).gte('received_at',fromIso).lt('received_at',toIso).order('received_at')]);if(ir.error)throw ir.error;if(rr.error)throw rr.error;if(pr.error)throw pr.error;items=ir.data||[];refunds=rr.data||[];payments=pr.data||[]}
-  const itemMap={};items.forEach(i=>{const k=String(i.order_id);(itemMap[k]||(itemMap[k]=[])).push(i)});
-  const daily={};unsettled.forEach(o=>{const day=String(o.order_date).slice(0,10),d=daily[day]||(daily[day]={day,twenty:0,five:0,units:0,total:0,paid:0,balance:0});(itemMap[String(o.order_id)]||[]).forEach(i=>{const type=String(i.products?.jar_type||'').toUpperCase(),qty=Number(i.quantity||0);if(type.includes('20'))d.twenty+=qty;else if(type.includes('5'))d.five+=qty;d.units+=qty});d.total+=Number(o.total_amount||0);d.paid+=Number(o.amount_received||0);d.balance+=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))});
-  const dailyRows=Object.values(daily).sort((a,b)=>a.day.localeCompare(b.day)),dueBalance=unsettled.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0),outstandingDeposit=unsettled.reduce((n,o)=>n+Number(o.jar_deposit_amount||0),0),ledgerDebit=(ar.data||[]).reduce((n,x)=>n+Number(x.debit||0),0),ledgerCredit=(ar.data||[]).reduce((n,x)=>n+Number(x.credit||0),0),ledgerNet=ledgerDebit-ledgerCredit;
-  const orderRows=unsettled.map(o=>{const detail=(itemMap[String(o.order_id)]||[]).map(i=>esc(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)).join('<br>')||'—',due=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0));return '<tr><td>#'+o.order_id+'<br>'+dateLabel(o.order_date)+'</td><td>'+detail+'</td><td>'+money(o.total_amount)+'</td><td>'+money(o.amount_received)+'</td><td>'+money(due)+'</td></tr>'}).join('');
-  const adjustments=[...refunds.map(r=>({date:r.refunded_at,label:'Refund · Order #'+r.order_id+' · '+(r.reason||r.refund_mode||'Refund'),debit:0,credit:Number(r.amount||0)})),...(ar.data||[]).map(x=>({date:x.entry_date,label:(x.entry_type||'Account entry')+' · '+(x.reference||x.notes||''),debit:Number(x.debit||0),credit:Number(x.credit||0)}))].sort((a,b)=>new Date(a.date)-new Date(b.date));
-  $('billCustomerTitle').textContent='Outstanding bill · '+customer.customer_name;$('billPeriod').textContent=dateLabel(from)+' – '+dateLabel(to)+' · Unpaid / partially settled orders only';
-  $('billCustomerMeta').innerHTML=[['Customer',customer.customer_name],['Mobile',customer.contact_number||customer.whatsapp_number||'—'],['Customer ID','#'+customer.customer_id]].map(x=>'<div class="bill-meta-item"><small>'+x[0]+'</small><strong>'+esc(x[1])+'</strong></div>').join('');
-  $('billSummary').innerHTML=[['Unsettled orders',unsettled.length],['Jar units delivered',dailyRows.reduce((n,x)=>n+x.units,0)],['Order balance',money(dueBalance)],['20L refundable deposits',money(outstandingDeposit)]].map((x,i)=>'<div class="bill-summary-card '+(i===2?'emphasis':'')+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
-  $('billDailyRows').innerHTML=dailyRows.map(d=>'<tr><td>'+dateLabel(d.day)+'</td><td>'+d.twenty+'</td><td>'+d.five+'</td><td>'+d.units+'</td><td>'+money(d.total)+'</td><td>'+money(d.paid)+'</td><td>'+money(d.balance)+'</td></tr>').join('')||'<tr><td colspan="7" class="bill-empty">No unsettled deliveries in this date range.</td></tr>';
-  $('billOrderRows').innerHTML=orderRows||'<tr><td colspan="5" class="bill-empty">No unpaid or partially paid orders found.</td></tr>';
-  $('billPaymentRows').innerHTML=payments.map(p=>'<tr><td>'+dateLabel(p.received_at)+'</td><td>#'+p.order_id+'</td><td>'+esc(p.payment_mode||'—')+'</td><td>'+esc(p.payment_reference||'—')+'</td><td>'+money(p.amount)+'</td></tr>').join('')||'<tr><td colspan="5" class="bill-empty">No payment settlements recorded in this date range.</td></tr>';
-  $('billAdjustmentRows').innerHTML=adjustments.map(x=>'<tr><td>'+dateLabel(x.date)+'</td><td>'+esc(x.label)+'</td><td>'+money(x.debit)+'</td><td>'+money(x.credit)+'</td></tr>').join('')||'<tr><td colspan="4" class="bill-empty">No refunds or account adjustments recorded.</td></tr>';
-  const totalReceivable=dueBalance+ledgerNet;$('billFinal').innerHTML='<span><small>Account adjustments (debit − credit)</small><br><strong>'+money(ledgerNet)+'</strong></span><span><small>Outstanding order amount</small><br><strong>'+money(dueBalance)+'</strong></span><span><small>Net amount receivable*</small><br><strong>'+money(totalReceivable)+'</strong></span>';
-  $('customerBillResult').hidden=false;$('billNotice').textContent='Live statement generated. '+unsettled.length+' unsettled order(s) found. Coupon application is not available here.';
-  lastCustomerBill={customer,from,to,unsettled,items,refunds,payments,adjustments,dailyRows,dueBalance,ledgerNet,totalReceivable};
- }catch(e){console.error(e);$('billNotice').textContent='Could not generate customer bill: '+(e.message||'Unknown backend error');$('customerBillResult').hidden=true}
- finally{$('generateCustomerBill').disabled=false;$('generateCustomerBill').textContent='Generate bill'}
-}
-function downloadCustomerPdf(){
- if(!lastCustomerBill){toast('Generate a customer bill first.');return}
- const paper=$('customerBillPaper'),win=window.open('','_blank');if(!win){toast('Allow pop-ups to print the customer PDF.');return}
- const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
- win.document.open();win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Customer Bill</title><style>'+css+'body{background:#fff;padding:18px}.customer-bill-paper{box-shadow:none;border:0;max-width:100%}.bill-table{min-width:0!important;width:100%}@page{size:A4 portrait;margin:10mm}</style></head><body>'+paper.outerHTML+'<script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');win.document.close();
+let statementData=[],loadWarnings=[],customerDirectory=[],lastCustomerBill=null,aquanicLogoSvgCache=null,pnlLoaded=false;
+
+const AQUANIC_LOGO_URLS=[
+  'https://raw.githubusercontent.com/nitupatil/Fieldfloepro/main/assets/aquanic-logo.svg',
+  'assets/aquanic-logo.svg',
+  'https://nitupatil.github.io/Fieldfloepro/assets/aquanic-logo.svg'
+];
+
+async function getAquanicLogoMarkup(){
+  if(aquanicLogoSvgCache)return aquanicLogoSvgCache;
+  for(const url of AQUANIC_LOGO_URLS){
+    try{
+      const res=await fetch(url,{mode:'cors'});
+      if(res.ok){
+        const text=await res.text();
+        if(text.includes('<svg')){
+          aquanicLogoSvgCache=text.replace(/<svg\b/i,'<svg style="width:175px;height:56px;display:block"');
+          return aquanicLogoSvgCache;
+        }
+      }
+    }catch(_){}
+  }
+  return '<div style="font:900 24px Manrope,Arial,sans-serif;color:#173db8;letter-spacing:.8px">AQUANIC</div>';
 }
 
-function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),2800)}
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
 function showNotice(s,error=false){$('notice').textContent=s;$('notice').classList.add('show');$('notice').style.color=error?'#991b1b':'';$('notice').style.background=error?'#fef2f2':'';$('notice').style.borderColor=error?'#fca5a5':''}
-async function boot(){
- const {data:{session},error:authError}=await sb.auth.getSession();
- if(authError||!session){location.replace('index.html');return}
- const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
- if(error||!p||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}
- if(String(p.role||'').toLowerCase()!=='admin'){location.replace('Delivery.html');return}
- $('userName').textContent=p.full_name||'Administrator';$('avatar').textContent=(p.full_name||'A').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
- const now=new Date();$('month').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
- await loadCustomerOptions();
- await loadStatement();
+function localDateISO(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
+function dateLabel(v){return v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—'}
+
+function showView(viewId){
+  ['viewHub','viewBills','viewProfit'].forEach(id=>$(id).classList.toggle('active',id===viewId));
+  $('backToHubTop').style.display=viewId==='viewHub'?'none':'inline-flex';
+  $('crumbTitle').textContent=viewId==='viewBills'?'Customer Unsettled Bills':viewId==='viewProfit'?'Business Profit Statement':'Reports';
+  $('notice').classList.remove('show');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(viewId==='viewProfit'&&!pnlLoaded){pnlLoaded=true;loadStatement()}
 }
+
+function openBillModal(){$('billModal').classList.add('show')}
+function closeBillModal(){$('billModal').classList.remove('show')}
+
+async function loadCustomerOptions(){
+  const {data,error}=await sb.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').order('customer_name').limit(10000);
+  if(error)throw error;
+  customerDirectory=data||[];
+  $('billCustomerList').innerHTML=customerDirectory.map(c=>'<option value="'+esc(c.customer_name)+' · '+esc(c.contact_number||c.whatsapp_number||'')+'"></option>').join('');
+  const now=new Date();
+  $('billFrom').value=localDateISO(new Date(now.getFullYear(),now.getMonth(),1));
+  $('billTo').value=localDateISO(now);
+}
+
+function selectedBillCustomer(){
+  const raw=$('billCustomer').value.trim().toLowerCase();
+  if(!raw)return null;
+  return customerDirectory.find(c=>(c.customer_name+' · '+(c.contact_number||c.whatsapp_number||'')).toLowerCase()===raw)
+    ||customerDirectory.find(c=>String(c.customer_id)===raw)
+    ||customerDirectory.find(c=>String(c.customer_name||'').toLowerCase()===raw)
+    ||customerDirectory.find(c=>raw.replace(/\D/g,'').length>=6&&String(c.contact_number||'').replace(/\D/g,'')===raw.replace(/\D/g,''));
+}
+
+function renderSimpleBillHtml(b,logoMarkup){
+  const dailyHtml=b.dailyRows.map(d=>
+    '<tr>'+
+      '<td><b>'+dateLabel(d.day)+'</b></td>'+
+      '<td class="num">'+d.twenty+'</td>'+
+      '<td class="num">'+d.five+'</td>'+
+      '<td class="num"><b>'+d.units+'</b></td>'+
+      '<td class="num">'+money(d.total)+'</td>'+
+      '<td class="num" style="color:#047857">'+money(d.paid)+'</td>'+
+      '<td class="num" style="font-weight:800;color:#b91c1c">'+money(d.balance)+'</td>'+
+    '</tr>'
+  ).join('')||'<tr><td colspan="7" style="text-align:center;color:#475569;padding:18px">No unsettled deliveries in this period.</td></tr>';
+
+  const adjSection=b.adjustments.length
+    ? '<div class="bill-section-h">Refunds &amp; Adjustments</div>'+
+      '<div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>Details</th><th class="num">Debit</th><th class="num">Credit / Refund</th></tr></thead><tbody>'+
+      b.adjustments.map(x=>'<tr><td>'+dateLabel(x.date)+'</td><td>'+esc(x.label)+'</td><td class="num">'+money(x.debit)+'</td><td class="num" style="color:#047857">'+money(x.credit)+'</td></tr>').join('')+
+      '</tbody></table></div>'
+    : '';
+
+  return '<div class="bill-header">'+
+      '<div class="bill-logo-wrap">'+logoMarkup+'</div>'+
+      '<div class="bill-title-box">'+
+        '<div class="doc-tag">MONTHLY / DUE BILL</div>'+
+        '<div><b>Period:</b> '+dateLabel(b.from)+' – '+dateLabel(b.to)+'</div>'+
+        '<div><b>Generated:</b> '+dateLabel(new Date())+'</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="bill-info-grid">'+
+      '<div>'+
+        '<small>Bill To</small>'+
+        '<strong>'+esc(b.customer.customer_name)+'</strong>'+
+        '<span>Mobile: '+esc(b.customer.contact_number||b.customer.whatsapp_number||'—')+' · Customer #'+esc(b.customer.customer_id)+'</span>'+
+      '</div>'+
+      '<div style="text-align:right">'+
+        '<small>From</small>'+
+        '<strong>Aquanic</strong>'+
+        '<span>Freshness in Every Drop.<br>Purified Drinking Water Supply</span>'+
+      '</div>'+
+    '</div>'+
+    '<div class="bill-kpis">'+
+      '<div class="bill-kpi"><small>Total Sales</small><strong>'+money(b.totalSales)+'</strong></div>'+
+      '<div class="bill-kpi"><small>Total Jars</small><strong>'+b.totalUnits+'</strong></div>'+
+      '<div class="bill-kpi"><small>Paid / Refund</small><strong style="color:#047857">'+money(b.totalPaid+b.refundTotal)+'</strong></div>'+
+      '<div class="bill-kpi due"><small>Net Due</small><strong>'+money(b.totalReceivable)+'</strong></div>'+
+    '</div>'+
+    '<div class="bill-section-h">Date-Wise Delivery &amp; Jar Summary</div>'+
+    '<div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th class="num">20L Jars</th><th class="num">5L Bottles</th><th class="num">Total Jars</th><th class="num">Sale Amt</th><th class="num">Paid</th><th class="num">Due</th></tr></thead><tbody>'+dailyHtml+'</tbody></table></div>'+
+    adjSection+
+    '<table class="bill-totals">'+
+      '<tr><td>Total Sale (Unsettled Orders)</td><td class="num">'+money(b.totalSales)+'</td></tr>'+
+      '<tr><td>Less: Amount Paid</td><td class="num" style="color:#047857">− '+money(b.totalPaid)+'</td></tr>'+
+      (b.refundTotal?'<tr><td>Less: Refunds</td><td class="num" style="color:#047857">− '+money(b.refundTotal)+'</td></tr>':'')+
+      (b.ledgerNet!==0?'<tr><td>Account Adjustments (Dr − Cr)</td><td class="num">'+(b.ledgerNet<0?'− '+money(Math.abs(b.ledgerNet)):money(b.ledgerNet))+'</td></tr>':'')+
+      (b.outstandingDeposit>0?'<tr><td>20L Refundable Deposit (Info)</td><td class="num">'+money(b.outstandingDeposit)+'</td></tr>':'')+
+      '<tr class="grand"><td>Total Payable Amount</td><td class="num">'+money(b.totalReceivable)+'</td></tr>'+
+    '</table>'+
+    '<div class="bill-footer-note"><b>Aquanic · Freshness in Every Drop.</b><br>This statement includes unpaid and partially settled orders for the selected period. Thank you for your business.</div>';
+}
+
+async function generateCustomerBill(){
+  const customer=selectedBillCustomer(),from=$('billFrom').value,to=$('billTo').value;
+  if(!customer){$('billNotice').textContent='Choose a valid customer from the search list.';toast('Select a customer from the list.');return}
+  if(!from||!to||from>to){$('billNotice').textContent='Select a valid From and To date range.';return}
+  $('generateCustomerBill').disabled=true;
+  $('generateCustomerBill').textContent='Loading…';
+  $('billNotice').textContent='Fetching unsettled orders, jars, payments and refunds…';
+  try{
+    const fromIso=from+'T00:00:00+05:30',end=new Date(to+'T00:00:00+05:30');end.setDate(end.getDate()+1);
+    const toIso=localDateISO(end)+'T00:00:00+05:30';
+    const [or,ar]=await Promise.all([
+      sb.from('orders').select('order_id,customer_id,address_id,order_date,order_status,subtotal,delivery_charge,discount,total_amount,amount_received,payment_status,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,delivered_at').eq('customer_id',customer.customer_id).gte('order_date',fromIso).lt('order_date',toIso).neq('order_status','cancelled').order('order_date'),
+      sb.from('customer_account_entries').select('entry_id,entry_date,entry_type,debit,credit,reference,notes').eq('customer_id',customer.customer_id).gte('entry_date',fromIso).lt('entry_date',toIso).order('entry_date')
+    ]);
+    if(or.error)throw or.error;if(ar.error)throw ar.error;
+    const allOrders=or.data||[];
+    const unsettled=allOrders.filter(o=>Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))>0.009);
+    const ids=allOrders.map(o=>o.order_id);
+    let items=[],refunds=[],payments=[];
+    if(ids.length){
+      const [ir,rr,pr]=await Promise.all([
+        sb.from('order_items').select('order_id,quantity,unit_price,line_total,product_id,products(product_name,jar_type)').in('order_id',ids),
+        sb.from('order_refunds').select('refund_id,order_id,amount,refund_mode,reason,reference,refunded_at').in('order_id',ids).gte('refunded_at',fromIso).lt('refunded_at',toIso).order('refunded_at'),
+        sb.from('order_payments').select('payment_id,order_id,amount,payment_mode,payment_reference,received_at').in('order_id',ids).gte('received_at',fromIso).lt('received_at',toIso).order('received_at')
+      ]);
+      if(ir.error)throw ir.error;if(rr.error)throw rr.error;if(pr.error)throw pr.error;
+      items=ir.data||[];refunds=rr.data||[];payments=pr.data||[];
+    }
+    const itemMap={};
+    items.forEach(i=>{const k=String(i.order_id);(itemMap[k]||(itemMap[k]=[])).push(i)});
+    const daily={};
+    unsettled.forEach(o=>{
+      const day=String(o.order_date).slice(0,10);
+      const d=daily[day]||(daily[day]={day,twenty:0,five:0,units:0,total:0,paid:0,balance:0});
+      (itemMap[String(o.order_id)]||[]).forEach(i=>{
+        const type=String(i.products?.jar_type||'').toUpperCase(),qty=Number(i.quantity||0);
+        if(type.includes('20'))d.twenty+=qty;
+        else if(type.includes('5'))d.five+=qty;
+        d.units+=qty;
+      });
+      d.total+=Number(o.total_amount||0);
+      d.paid+=Number(o.amount_received||0);
+      d.balance+=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0));
+    });
+
+    const dailyRows=Object.values(daily).sort((a,b)=>a.day.localeCompare(b.day));
+    const totalSales=unsettled.reduce((n,o)=>n+Number(o.total_amount||0),0);
+    const totalPaid=unsettled.reduce((n,o)=>n+Number(o.amount_received||0),0);
+    const totalUnits=dailyRows.reduce((n,x)=>n+x.units,0);
+    const dueBalance=unsettled.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
+    const outstandingDeposit=unsettled.reduce((n,o)=>n+Number(o.jar_deposit_amount||0),0);
+    const refundTotal=refunds.reduce((n,r)=>n+Number(r.amount||0),0);
+    const ledgerDebit=(ar.data||[]).reduce((n,x)=>n+Number(x.debit||0),0);
+    const ledgerCredit=(ar.data||[]).reduce((n,x)=>n+Number(x.credit||0),0);
+    const ledgerNet=ledgerDebit-ledgerCredit;
+    const totalReceivable=dueBalance+ledgerNet;
+    const adjustments=[
+      ...refunds.map(r=>({date:r.refunded_at,label:'Refund · Order #'+r.order_id+(r.reason?' · '+r.reason:''),debit:0,credit:Number(r.amount||0)})),
+      ...(ar.data||[]).map(x=>({date:x.entry_date,label:(x.entry_type||'Adjustment')+(x.reference||x.notes?' · '+(x.reference||x.notes):''),debit:Number(x.debit||0),credit:Number(x.credit||0)}))
+    ].sort((a,b)=>new Date(a.date)-new Date(b.date));
+
+    lastCustomerBill={customer,from,to,unsettled,dailyRows,totalSales,totalPaid,totalUnits,dueBalance,outstandingDeposit,refundTotal,ledgerNet,totalReceivable,adjustments};
+
+    const logoMarkup=await getAquanicLogoMarkup();
+    $('billModalTitle').textContent=customer.customer_name+' · Monthly / Due Bill';
+    $('billModalPeriod').textContent=dateLabel(from)+' – '+dateLabel(to)+' · '+unsettled.length+' unsettled order(s)';
+    $('customerBillPaper').innerHTML=renderSimpleBillHtml(lastCustomerBill,logoMarkup);
+
+    $('billNotice').innerHTML='<span>Bill ready for <b>'+esc(customer.customer_name)+'</b> ('+unsettled.length+' unsettled order(s) · Net Due <b>'+money(totalReceivable)+'</b>).</span><button type="button" class="btn soft" style="height:36px" id="reopenBillBtn">Open Bill Popup</button>';
+    $('reopenBillBtn').onclick=openBillModal;
+    openBillModal();
+  }catch(e){
+    console.error(e);
+    $('billNotice').textContent='Could not generate customer bill: '+(e.message||'Unknown error');
+    toast(e.message||'Could not generate bill.');
+  }finally{
+    $('generateCustomerBill').disabled=false;
+    $('generateCustomerBill').textContent='View Bill Popup';
+  }
+}
+
+async function downloadCustomerPdf(){
+  if(!lastCustomerBill){toast('Generate a customer bill first.');return}
+  const btn=$('downloadCustomerPdf');
+  btn.disabled=true;btn.textContent='Generating PDF…';
+  try{
+    const logoMarkup=await getAquanicLogoMarkup();
+    const html='<div style="font-family:DM Sans,Arial,sans-serif;color:#0b1220;background:#fff;padding:12px">'+renderSimpleBillHtml(lastCustomerBill,logoMarkup)+'</div>';
+    if(typeof window.html2pdf==='function'){
+      const host=document.createElement('div');
+      host.style.position='fixed';host.style.left='-99999px';host.style.top='0';host.style.width='740px';host.style.background='#ffffff';
+      host.innerHTML='<style>'+
+        '.bill-header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2554e8;padding-bottom:14px;margin-bottom:16px}'+
+        '.bill-title-box{text-align:right;font-size:12.5px;line-height:1.6;color:#1e293b}.doc-tag{font:800 19px Arial,sans-serif;color:#173db8}'+
+        '.bill-info-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:14px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;margin-bottom:14px}'+
+        '.bill-info-grid small{display:block;font-size:10px;font-weight:800;color:#173db8;text-transform:uppercase;margin-bottom:3px}.bill-info-grid strong{display:block;font-size:15px;font-weight:800}.bill-info-grid span{display:block;font-size:12px;color:#334155}'+
+        '.bill-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}.bill-kpi{background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:9px 10px}.bill-kpi small{display:block;font-size:9.5px;font-weight:800;color:#475569;text-transform:uppercase}.bill-kpi strong{display:block;font-size:15px;font-weight:800;margin-top:3px}.bill-kpi.due{background:#fff4ec;border-color:#fdba74}.bill-kpi.due strong{color:#d94a07}'+
+        '.bill-section-h{font:800 12px Arial,sans-serif;color:#173db8;text-transform:uppercase;margin:14px 0 6px}'+
+        '.bill-table{width:100%;border-collapse:collapse;font-size:12px}.bill-table th{background:#e8eef8;color:#0b1220;font-size:10.5px;text-transform:uppercase;padding:8px;border:1px solid #94a3b8;text-align:left}.bill-table td{padding:8px;border:1px solid #cbd5e1;font-weight:600}.bill-table th.num,.bill-table td.num{text-align:right}'+
+        '.bill-totals{width:320px;margin:14px 0 0 auto;border-collapse:collapse;font-size:13px}.bill-totals td{padding:6px 8px;font-weight:700}.bill-totals td.num{text-align:right;font-weight:800}.bill-totals tr.grand td{border-top:2px solid #2554e8;padding-top:10px;font-size:16px;font-weight:800;color:#173db8}'+
+        '.bill-footer-note{border-top:1px solid #cbd5e1;margin-top:18px;padding-top:10px;text-align:center;font-size:11px;color:#475569;line-height:1.5}'+
+      '</style>'+html;
+      document.body.appendChild(host);
+      const safeName=String(lastCustomerBill.customer.customer_name||'Customer').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
+      const fname='Aquanic-Bill-'+safeName+'-'+lastCustomerBill.from+'.pdf';
+      await window.html2pdf().set({
+        margin:[8,8,8,8],
+        filename:fname,
+        image:{type:'jpeg',quality:0.98},
+        html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff'},
+        jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+      }).from(host).save();
+      host.remove();
+      toast('PDF downloaded: '+fname);
+    }else{
+      printCustomerBill();
+    }
+  }catch(e){
+    console.error(e);
+    toast('Opening print preview as fallback…');
+    printCustomerBill();
+  }finally{
+    btn.disabled=false;btn.textContent='⬇ Download PDF';
+  }
+}
+
+async function printCustomerBill(){
+  if(!lastCustomerBill){toast('Generate a customer bill first.');return}
+  const win=window.open('','_blank');
+  if(!win){toast('Please allow pop-ups to print the bill.');return}
+  const logoMarkup=await getAquanicLogoMarkup();
+  const css=[...document.querySelectorAll('style')].map(x=>x.innerHTML).join('\n');
+  win.document.open();
+  win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>Aquanic Bill · '+esc(lastCustomerBill.customer.customer_name)+'</title><style>'+css+'body{background:#fff;padding:16px}.bill-sheet{box-shadow:none;border:0;max-width:100%;padding:0}@page{size:A4 portrait;margin:10mm}</style></head><body><div class="bill-sheet">'+renderSimpleBillHtml(lastCustomerBill,logoMarkup)+'</div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
+  win.document.close();
+}
+
 async function fetchRows(table,queryBuilder){
- const result=await queryBuilder;
- if(result.error){loadWarnings.push(table+': '+result.error.message);return []}
- return result.data||[];
+  const result=await queryBuilder;
+  if(result.error){loadWarnings.push(table+': '+result.error.message);return []}
+  return result.data||[];
 }
+
 async function loadStatement(){
- const selected=$('month').value;if(!/^\d{4}-\d{2}$/.test(selected)){showNotice('Please select a valid month.',true);return}
- const b=monthBounds(selected);$('dataStatus').textContent='Loading…';$('statementRows').innerHTML='<tr><td colspan="2" class="empty">Fetching income and expenses…</td></tr>';
- loadWarnings=[];
- const [orders,refunds,expenses,refills,products,otherIncome]=await Promise.all([
-  fetchRows('orders',sb.from('orders').select('order_id,order_date,delivered_at,order_status,subtotal,delivery_charge,discount,total_amount,jar_deposit_amount,delivery_commission_amount').eq('order_status','delivered').limit(10000)),
-  fetchRows('order_refunds',sb.from('order_refunds').select('refund_id,amount,refunded_at').gte('refunded_at',b.start).lt('refunded_at',b.end).limit(10000)),
-  fetchRows('business_expenses',sb.from('business_expenses').select('expense_id,expense_date,category,description,amount').gte('expense_date',b.start).lt('expense_date',b.end).order('expense_date').limit(10000)),
-  fetchRows('jar_refills',sb.from('jar_refills').select('refill_id,refill_date,completed_at,status,total_cost').eq('status','completed').limit(10000)),
-  fetchRows('products',sb.from('products').select('product_id,product_name,cost_price').limit(10000)),
-  fetchRows('business_cash_entries',sb.from('business_cash_entries').select('cash_entry_id,entry_date,entry_type,direction,amount,related_table,related_id').gte('entry_date',b.start).lt('entry_date',b.end).in('direction',['in']).limit(10000))
- ]);
- const delivered=orders.filter(o=>inMonth(o.delivered_at||o.order_date,b));
- const ids=delivered.map(o=>o.order_id);
- let items=[];
- if(ids.length)items=await fetchRows('order_items',sb.from('order_items').select('order_id,product_id,quantity').in('order_id',ids).limit(20000));
- const productCost=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(products.find(p=>String(p.product_id)===String(i.product_id))?.cost_price||0),0);
- const sales=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.jar_deposit_amount||0)),0);
- const refundTotal=sum(refunds,'amount');
- const refillTotal=sum(refills.filter(x=>inMonth(x.completed_at||x.refill_date,b)),'total_cost');
- const commission=sum(delivered,'delivery_commission_amount');
- const expenseGroups={};
- expenses.forEach(x=>{const key=String(x.category||'Other expenses').trim()||'Other expenses';expenseGroups[key]=(expenseGroups[key]||0)+Number(x.amount||0)});
- const operatingExpense=sum(expenses,'amount');
- const other=otherIncome.filter(x=>['other_income','income'].includes(String(x.entry_type||'').toLowerCase())&&!x.related_table&&!x.related_id);
- const otherTotal=sum(other,'amount');
- const incomeTotal=sales+otherTotal;
- const expenseTotal=productCost+refillTotal+commission+operatingExpense+refundTotal;
- const profit=incomeTotal-expenseTotal;
- const rows=[];
- rows.push({label:'INCOME',type:'section'});
- rows.push({label:'Sales from delivered orders',amount:sales,detail:'Delivered orders · excludes refundable jar deposits'});
- if(otherTotal)rows.push({label:'Other income',amount:otherTotal});
- rows.push({label:'Total income',amount:incomeTotal,type:'subtotal'});
- rows.push({label:'EXPENSES',type:'section'});
- if(refundTotal)rows.push({label:'Sales returns / refunds',amount:refundTotal,detail:'Refunds recorded in the selected month'});
- if(productCost)rows.push({label:'Product cost (estimated)',amount:productCost,detail:'Quantity sold × current product cost price'});
- if(refillTotal)rows.push({label:'Water / jar refill cost',amount:refillTotal,detail:'Completed refill records'});
- Object.keys(expenseGroups).sort((a,b)=>a.localeCompare(b)).forEach(k=>rows.push({label:k,amount:expenseGroups[k]}));
- if(commission)rows.push({label:'Delivery commission earned',amount:commission,detail:'Commission on successful deliveries'});
- rows.push({label:'Total expenses',amount:expenseTotal,type:'subtotal'});
- rows.push({label:'NET PROFIT / (LOSS)',amount:profit,type:'net'});
- statementData=rows.filter(x=>x.type!=='section');
- $('totalIncome').textContent=money(incomeTotal);$('totalExpenses').textContent=money(expenseTotal);$('netProfit').textContent=money(profit);$('netProfit').style.color=profit>=0?'#047857':'#b91c1c';$('statementNet').textContent=money(profit);$('statementNet').style.color=profit>=0?'#047857':'#b91c1c';
- $('statementTitle').textContent='Profit & Loss Statement';$('statementPeriod').textContent=fmtMonth(selected);$('dataStatus').textContent=loadWarnings.length?'Data warnings':'Live data loaded';$('dataStatus').style.color=loadWarnings.length?'#b45309':'#047857';
- $('statementRows').innerHTML=rows.map(x=>{if(x.type==='section')return '<tr class="section-row"><th colspan="2">'+esc(x.label)+'</th></tr>';const cls=x.type==='subtotal'?'subtotal-row':x.type==='net'?'net-row':'';return '<tr class="'+cls+'"><td><span>'+esc(x.label)+'</span>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</td><td class="amount-col">'+money(x.amount)+'</td></tr>'}).join('');
- $('calculationNote').textContent='Revenue is recognised from delivered orders in this month. Cash collections, refundable jar deposits, bank transfers and opening balances are not counted as income. Estimated cost includes current product cost × delivered quantities, completed refill costs, recorded operating expenses, delivery commission and refunds. As these are operational estimates, verify that product costs, refill costs and expense entries do not duplicate the same purchase.';
- if(loadWarnings.length)showNotice('Some financial data could not be loaded: '+loadWarnings.join(' · '),true);else $('notice').classList.remove('show');
+  const selected=$('month').value;
+  if(!/^\d{4}-\d{2}$/.test(selected)){showNotice('Please select a valid month.',true);return}
+  const b=monthBounds(selected);
+  $('dataStatus').textContent='Loading…';
+  $('statementRows').innerHTML='<tr><td colspan="2" class="empty">Fetching income and expenses…</td></tr>';
+  loadWarnings=[];
+  const [orders,refunds,expenses,refills,products,otherIncome]=await Promise.all([
+    fetchRows('orders',sb.from('orders').select('order_id,order_date,delivered_at,order_status,subtotal,delivery_charge,discount,total_amount,jar_deposit_amount,delivery_commission_amount').eq('order_status','delivered').limit(10000)),
+    fetchRows('order_refunds',sb.from('order_refunds').select('refund_id,amount,refunded_at').gte('refunded_at',b.start).lt('refunded_at',b.end).limit(10000)),
+    fetchRows('business_expenses',sb.from('business_expenses').select('expense_id,expense_date,category,description,amount').gte('expense_date',b.start).lt('expense_date',b.end).order('expense_date').limit(10000)),
+    fetchRows('jar_refills',sb.from('jar_refills').select('refill_id,refill_date,completed_at,status,total_cost').eq('status','completed').limit(10000)),
+    fetchRows('products',sb.from('products').select('product_id,product_name,cost_price').limit(10000)),
+    fetchRows('business_cash_entries',sb.from('business_cash_entries').select('cash_entry_id,entry_date,entry_type,direction,amount,related_table,related_id').gte('entry_date',b.start).lt('entry_date',b.end).in('direction',['in']).limit(10000))
+  ]);
+  const delivered=orders.filter(o=>inMonth(o.delivered_at||o.order_date,b));
+  const ids=delivered.map(o=>o.order_id);
+  let items=[];
+  if(ids.length)items=await fetchRows('order_items',sb.from('order_items').select('order_id,product_id,quantity').in('order_id',ids).limit(20000));
+  const productCost=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(products.find(p=>String(p.product_id)===String(i.product_id))?.cost_price||0),0);
+  const sales=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.jar_deposit_amount||0)),0);
+  const refundTotal=sum(refunds,'amount');
+  const refillTotal=sum(refills.filter(x=>inMonth(x.completed_at||x.refill_date,b)),'total_cost');
+  const commission=sum(delivered,'delivery_commission_amount');
+  const expenseGroups={};
+  expenses.forEach(x=>{const key=String(x.category||'Other expenses').trim()||'Other expenses';expenseGroups[key]=(expenseGroups[key]||0)+Number(x.amount||0)});
+  const operatingExpense=sum(expenses,'amount');
+  const other=otherIncome.filter(x=>['other_income','income'].includes(String(x.entry_type||'').toLowerCase())&&!x.related_table&&!x.related_id);
+  const otherTotal=sum(other,'amount');
+  const incomeTotal=sales+otherTotal;
+  const expenseTotal=productCost+refillTotal+commission+operatingExpense+refundTotal;
+  const profit=incomeTotal-expenseTotal;
+  const rows=[];
+  rows.push({label:'INCOME',type:'section'});
+  rows.push({label:'Sales from delivered orders',amount:sales,detail:'Delivered orders · excludes refundable jar deposits'});
+  if(otherTotal)rows.push({label:'Other income',amount:otherTotal});
+  rows.push({label:'Total income',amount:incomeTotal,type:'subtotal'});
+  rows.push({label:'EXPENSES',type:'section'});
+  if(refundTotal)rows.push({label:'Sales returns / refunds',amount:refundTotal,detail:'Refunds recorded in the selected month'});
+  if(productCost)rows.push({label:'Product cost (estimated)',amount:productCost,detail:'Quantity sold × current product cost price'});
+  if(refillTotal)rows.push({label:'Water / jar refill cost',amount:refillTotal,detail:'Completed refill records'});
+  Object.keys(expenseGroups).sort((a,b)=>a.localeCompare(b)).forEach(k=>rows.push({label:k,amount:expenseGroups[k]}));
+  if(commission)rows.push({label:'Delivery commission earned',amount:commission,detail:'Commission on successful deliveries'});
+  rows.push({label:'Total expenses',amount:expenseTotal,type:'subtotal'});
+  rows.push({label:'NET PROFIT / (LOSS)',amount:profit,type:'net'});
+  statementData=rows.filter(x=>x.type!=='section');
+
+  $('totalIncome').textContent=money(incomeTotal);
+  $('totalExpenses').textContent=money(expenseTotal);
+  $('netProfit').textContent=money(profit);
+  $('netProfit').style.color=profit>=0?'#047857':'#b91c1c';
+  $('statementNet').textContent=money(profit);
+  $('statementNet').style.color=profit>=0?'#34d399':'#f87171';
+  $('statementTitle').textContent='Profit & Loss Statement';
+  $('statementPeriod').textContent=fmtMonth(selected);
+  $('dataStatus').textContent=loadWarnings.length?'Data warnings':'Live data loaded';
+  $('dataStatus').style.color=loadWarnings.length?'#b45309':'#047857';
+  $('statementRows').innerHTML=rows.map(x=>{
+    if(x.type==='section')return '<tr class="section-row"><th colspan="2">'+esc(x.label)+'</th></tr>';
+    const cls=x.type==='subtotal'?'subtotal-row':x.type==='net'?'net-row':'';
+    return '<tr class="'+cls+'"><td><span>'+esc(x.label)+'</span>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</td><td class="amount-col">'+money(x.amount)+'</td></tr>';
+  }).join('');
+  $('calculationNote').textContent='Revenue is recognised from delivered orders in this month. Cash collections, refundable jar deposits, bank transfers and opening balances are not counted as income.';
+  if(loadWarnings.length)showNotice('Some financial data could not be loaded: '+loadWarnings.join(' · '),true);
+  else $('notice').classList.remove('show');
 }
+
 function exportCsv(){
- if(!statementData.length){toast('No statement data to export.');return}
- const rows=[['Monthly Profit & Loss Statement',fmtMonth($('month').value)],['Particulars','Amount (INR)'],...statementData.map(x=>[x.label,Number(x.amount||0).toFixed(2)])];
- const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
- const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='Aquanic-Profit-Loss-'+$('month').value+'.csv';a.click();URL.revokeObjectURL(url);
+  if(!statementData.length){toast('No statement data to export.');return}
+  const rows=[['Monthly Profit & Loss Statement',fmtMonth($('month').value)],['Particulars','Amount (INR)'],...statementData.map(x=>[x.label,Number(x.amount||0).toFixed(2)])];
+  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
+  const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='Aquanic-Profit-Loss-'+$('month').value+'.csv';a.click();URL.revokeObjectURL(url);
 }
-$('generateCustomerBill').addEventListener('click',generateCustomerBill);$('downloadCustomerPdf').addEventListener('click',downloadCustomerPdf);
-$('month').addEventListener('change',loadStatement);$('refresh').addEventListener('click',loadStatement);$('print').addEventListener('click',()=>window.print());$('export').addEventListener('click',exportCsv);
-$('menu').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('overlay').classList.toggle('show')});$('overlay').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('overlay').classList.remove('show')});
-$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});$('helpBtn').addEventListener('click',()=>toast('Choose a month to view the income and expense statement.'));
+
+async function boot(){
+  const {data:{session},error:authError}=await sb.auth.getSession();
+  if(authError||!session){location.replace('index.html');return}
+  const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+  if(error||!p||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}
+  if(String(p.role||'').toLowerCase()!=='admin'){location.replace('Delivery.html');return}
+  $('userName').textContent=p.full_name||'Administrator';
+  $('avatar').textContent=(p.full_name||'A').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  const now=new Date();
+  $('month').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  await loadCustomerOptions();
+}
+
+// Hub navigation & modal events
+$('openBillsBlock').addEventListener('click',()=>showView('viewBills'));
+$('openProfitBlock').addEventListener('click',()=>showView('viewProfit'));
+$('backToHubTop').addEventListener('click',()=>showView('viewHub'));
+document.querySelectorAll('[data-go-hub]').forEach(b=>b.addEventListener('click',()=>showView('viewHub')));
+
+// Auto-open popup when selecting a matching customer from datalist
+$('billCustomer').addEventListener('change',()=>{
+  if(selectedBillCustomer())generateCustomerBill();
+});
+$('generateCustomerBill').addEventListener('click',generateCustomerBill);
+$('downloadCustomerPdf').addEventListener('click',downloadCustomerPdf);
+$('printCustomerBill').addEventListener('click',printCustomerBill);
+$('closeBillModal').addEventListener('click',closeBillModal);
+$('closeBillFoot').addEventListener('click',closeBillModal);
+$('billModal').addEventListener('click',e=>{if(e.target===$('billModal'))closeBillModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBillModal()});
+
+$('month').addEventListener('change',loadStatement);
+$('refreshPnl').addEventListener('click',loadStatement);
+$('printPnl').addEventListener('click',()=>window.print());
+$('exportPnl').addEventListener('click',exportCsv);
+
+const sidebar=$('sidebar'),main=$('main'),overlay=$('overlay');
+$('menu').addEventListener('click',()=>{
+  if(window.innerWidth<=860){sidebar.classList.toggle('open');overlay.classList.toggle('show')}
+  else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}
+});
+overlay.addEventListener('click',()=>{sidebar.classList.remove('open');overlay.classList.remove('show')});
+window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('open');overlay.classList.remove('show')}});
+$('logout').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
+$('helpBtn').addEventListener('click',()=>toast('Choose Customer Unsettled Bills or Business Profit Statement from the hub.'));
+
 (()=>{const page=(location.pathname.split('/').pop()||'Reports.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
 boot();
-</script>
-<script>
-(()=>{const page=(location.pathname.split('/').pop()||'Reports.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
 </script>
 </body>
 </html>
