@@ -1027,6 +1027,7 @@ boot().catch(e=>toast(e.message));
 (()=>{const page=(location.pathname.split('/').pop()||'Reorder.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
 </script>
 
+
 <script>
 (()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client||typeof client.channel!=='function')return;let timer=null;const refreshData=async()=>{await loadSchedulesAndOrders();};const channel=client.channel('fieldflow-realtime-reorder').on('postgres_changes',{event:'*',schema:'public'},()=>{if(document.visibilityState!=='visible')return;clearTimeout(timer);timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450)}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});})();
 </script>
