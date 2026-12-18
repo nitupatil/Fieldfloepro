@@ -340,7 +340,7 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
   .sidebar .nav-link{height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:flex-start!important;padding:0 14px!important;}
 }
 
-</style>
+.live-balances-label{margin:0 0 12px;padding:0;color:var(--muted);font-size:13px;font-weight:700}\n</style>
 </head>
 <body>
 <aside class="sidebar" id="sidebar">
@@ -378,14 +378,7 @@ td strong{font:800 16px Manrope,sans-serif;color:#0b1220}
   </header>
 
   <div class="content">
-    <div class="heading">
-      <div>
-        <div class="eyebrow">STOCK &amp; JAR TRACKING</div>
-        <h1>Inventory &amp; Jar Management</h1>
-        <p>Track filled and empty jars by location. Opening balances plus recorded movements determine current stock.</p>
-      </div>
-      <span class="pill">Live balances</span>
-    </div>
+    <p class="live-balances-label">Live balances</p>
 
     <div id="notice" class="notice hidden"></div>
 
@@ -866,6 +859,23 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='index.ht
 </script>
 <script>
 (()=>{const page=(location.pathname.split('/').pop()||'Inventory.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+</script>
+
+<script>
+(()=>{
+ const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
+ if(!client||typeof client.channel!=='function')return;
+ let timer=null;
+ const refreshData=async()=>{await refresh();await loadCatalogue();};
+ const channel=client.channel('fieldflow-realtime-inventory')
+  .on('postgres_changes',{event:'*',schema:'public'},()=>{
+   if(document.visibilityState!=='visible')return;
+   clearTimeout(timer);
+   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
+  })
+  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
+ window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
+})();
 </script>
 </body>
 </html>
