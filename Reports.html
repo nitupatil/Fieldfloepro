@@ -901,7 +901,7 @@ async function loadStatement(){
   const ids=delivered.map(o=>o.order_id);
   let items=[];
   if(ids.length)items=await fetchRows('order_items',sb.from('order_items').select('order_id,product_id,quantity,unit_cost_at_sale').in('order_id',ids).limit(20000));
-  const productCost=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(i.unit_cost_at_sale??products.find(p=>String(p.product_id)===String(i.product_id))?.cost_price||0),0);
+  const productCost=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(i.unit_cost_at_sale ?? (products.find(p=>String(p.product_id)===String(i.product_id))?.cost_price || 0)),0);
   const sales=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)),0);
   const refundTotal=sum(refunds,'amount');
   const refillTotal=sum(refills.filter(x=>inMonth(x.completed_at||x.refill_date,b)),'total_cost');
