@@ -450,6 +450,26 @@ header.top {
   isolation: isolate;
 }
 </style>
+
+<style>
+/* AQUANIC_FIXED_WORKSPACE_HEADER_V2 */
+/* True viewport-fixed menu/action bar: unaffected by document or inner-panel scrolling. */
+header.topbar, header.top {
+  position: fixed !important;
+  top: 0 !important;
+  left: var(--sidebar, var(--side, 0px)) !important;
+  right: 0 !important;
+  width: auto !important;
+  z-index: 160 !important;
+  flex: 0 0 auto !important;
+  isolation: isolate;
+}
+/* Preserve the original space occupied by the header after taking it out of flow. */
+header.topbar + *, header.top + * { margin-top: 64px !important; }
+@media (max-width: 900px) {
+  header.topbar, header.top { left: 0 !important; }
+}
+</style>
 </head>
 <body data-m-tab="products">
 <aside class="sidebar" id="sidebar">
