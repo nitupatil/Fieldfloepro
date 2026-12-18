@@ -553,6 +553,7 @@ input[type="number"].charge-edit::-webkit-inner-spin-button{
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
@@ -905,15 +906,17 @@ function findCustomers(term){
   box.innerHTML='<div class="new-customer-hint">Searching customers…</div>';
   box.classList.add('show');
   customerSearchTimer=setTimeout(async()=>{
-    const digits=q.replace(/[^0-9]/g,'');
-    let query=db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').eq('status','active').limit(60);
-    query=digits.length>=3?query.or('contact_number.ilike.%'+digits+'%,whatsapp_number.ilike.%'+digits+'%,customer_name.ilike.%'+q+'%'):query.ilike('customer_name','%'+q+'%');
-    const {data,error}=await query;
-    if(run!==customerSearchRun||$('customerName').value.trim()!==q&&$('mobile').value.trim()!==q)return;
-    if(error){console.warn('Customer search failed:',error);box.innerHTML='<div class="new-customer-hint">Could not search. Please try again.</div>';return}
-    customerMatches=(data||[]).sort((a,b)=>customerMatchRank(a,q)-customerMatchRank(b,q)||(a.customer_name||'').localeCompare(b.customer_name||'')).slice(0,12);
-    box.innerHTML=customerMatches.map(x=>'<button type="button" class="suggestion" data-customer-id="'+x.customer_id+'"><strong>'+esc(x.customer_name)+' · #'+x.customer_id+'</strong><small>'+esc(x.contact_number||x.whatsapp_number||'')+'</small></button>').join('')+(customerMatches.length?'':'<div class="new-customer-hint">＋ New customer — will be saved with this order</div>');
-  },120);
+    try{
+      const digits=q.replace(/[^0-9]/g,'');
+      let query=db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').eq('status','active').limit(60);
+      query=digits.length>=3?query.or('contact_number.ilike.%'+digits+'%,whatsapp_number.ilike.%'+digits+'%,customer_name.ilike.%'+q+'%'):query.ilike('customer_name','%'+q+'%');
+      const {data,error}=await query;
+      if(run!==customerSearchRun||$('customerName').value.trim()!==q&&$('mobile').value.trim()!==q)return;
+      if(error)throw error;
+      customerMatches=(data||[]).sort((a,b)=>customerMatchRank(a,q)-customerMatchRank(b,q)||(a.customer_name||'').localeCompare(b.customer_name||'')).slice(0,12);
+      box.innerHTML=customerMatches.map(x=>'<button type="button" class="suggestion" data-customer-id="'+x.customer_id+'"><strong>'+esc(x.customer_name)+' · #'+x.customer_id+'</strong><small>'+esc(x.contact_number||x.whatsapp_number||'')+'</small></button>').join('')+(customerMatches.length?'':'<div class="new-customer-hint">＋ New customer — will be saved with this order</div>');
+    }catch(e){if(run===customerSearchRun){console.error('Customer search failed:',e);box.innerHTML='<div class="new-customer-hint">Customer search failed: '+esc(e.message||'Please retry.')+'</div>'}}
+  },180);
 }
 
 let customerSelectRun=0;
@@ -1016,7 +1019,24 @@ window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classLis
 $('helpBtn').onclick=()=>toast('Tap products to add them to the cart, select or type a customer, and place the order.');
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='index.html'};
 
-(async()=>{try{if(await guard()){await loadJarSettings();await loadProducts();renderCart()}}catch(e){notice('POS could not load: '+e.message)}})();
+(async()=>{
+  try{
+    if(!(await guard()))return;
+    // Catalogue must not depend on optional settings; load both independently.
+    const results=await Promise.allSettled([loadProducts(),loadJarSettings()]);
+    const productResult=results[0],settingsResult=results[1];
+    if(productResult.status==='rejected'){
+      console.error('POS catalogue failed:',productResult.reason);
+      $('products').innerHTML='<div class="empty">Could not load products. '+esc(productResult.reason?.message||'Check your connection and refresh.')+'</div>';
+      notice('Product catalogue failed to load: '+(productResult.reason?.message||'Unknown error'));
+    }
+    if(settingsResult.status==='rejected'){
+      console.error('POS settings failed:',settingsResult.reason);
+      notice('Catalogue is available, but jar settings could not load: '+(settingsResult.reason?.message||'Unknown error'));
+    }
+    renderCart();
+  }catch(e){console.error('POS startup failed:',e);notice('POS could not start: '+(e.message||'Check connection and refresh.'));$('products').innerHTML='<div class="empty">POS startup failed. '+esc(e.message||'Please refresh.')+'</div>'}
+})();
 </script>
 <script>
 (()=>{const page=(location.pathname.split('/').pop()||'POS.html').toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
