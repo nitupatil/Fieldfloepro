@@ -9,6 +9,7 @@ import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
 import android.view.View;
 import android.graphics.Color;
+import androidx.core.view.WindowCompat;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -17,6 +18,8 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        // Keep the website below Android's status bar instead of drawing underneath it.
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
         getWindow().setStatusBarColor(Color.rgb(11, 18, 32));
         getWindow().setNavigationBarColor(Color.BLACK);
         webView = new WebView(this);
