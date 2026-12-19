@@ -80,7 +80,7 @@ public class MainActivity extends Activity {
         });
         setContentView(webView);
         requestAppPermissions();
-        if (savedInstanceState == null) webView.loadUrl(HOME);
+        if (savedInstanceState == null) webView.loadUrl(getLaunchUrl(getIntent()));
         else { webView.restoreState(savedInstanceState); captureSupabaseSession(); }
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
             if (task.isSuccessful() && task.getResult() != null) {
