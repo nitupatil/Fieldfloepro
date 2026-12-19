@@ -968,7 +968,7 @@ async function loadStatement(){
       const cls=x.type==='subtotal'?'subtotal-row':x.type==='net'?'net-row':'';
       return '<tr class="'+cls+'"><td><span>'+esc(x.label)+'</span>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</td><td class="amount-col">'+money(x.amount)+'</td></tr>';
     }).join('');
-    $('calculationNote').textContent='Backend accounting: sales are recognised on successful delivery, including unpaid invoices. Refundable jar deposits are excluded. Customer payments are shown separately as collections; receivables are unpaid delivered sales. Refill purchases are not added separately to expenses because the order-item cost snapshot is used for cost of goods sold.';
+    $('calculationNote').textContent='Backend accounting: delivered order total_amount is the sale value (refundable jar deposits are tracked separately in customer deposit ledger). Receivables equal delivered order total less recorded payments and refunds. Collections are shown separately and are not added again to sales revenue.';
   }catch(error){
     console.error('Profit & Loss report failed:',error);
     $('dataStatus').textContent='Backend error';
