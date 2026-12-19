@@ -624,7 +624,6 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
         <button type="button" class="active" data-order-filter="all">All</button>
         <button type="button" data-order-filter="pending">Pending</button>
         <button type="button" data-order-filter="in_progress">In process</button>
-        <button type="button" data-order-filter="completed">Completed</button>
         <button type="button" data-order-filter="cancelled">Cancelled</button>
       </div>
       <div class="muted" id="resultCount" style="margin:0 4px 12px;font-weight:700">0 orders</div>
@@ -777,7 +776,6 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       <input id="collectReference" class="search" type="text" placeholder="Transaction ID / reference (optional)" style="width:100%;margin-top:6px;font-size:16px">
     </label>
     <div class="muted" style="margin-top:8px">Enter the amount actually received. Choose Credit / unpaid if the customer has not paid. A remaining balance stays in receivables.</div>
-    <button type="button" class="pos-submit" id="saveCollection" style="width:100%;margin-top:14px">Record customer collection</button>
     <div id="orderActionMessage" class="muted" style="margin-top:9px;font-weight:700"></div>
   </div>
 </div>
@@ -995,7 +993,7 @@ function render(){
     const c=o.customer,a=o.address;
     const hay=[o.order_id,c.customer_name,c.contact_number,c.whatsapp_number,a.full_address,o.order_description,o.basic_requirements,o.delivery_person_name].join(' ').toLowerCase();
     const isDelivered=o.order_status==='delivered'||!!o.delivered_at;
-    const done=['delivered','cancelled','refunded'].includes(o.order_status);
+    const done=['delivered','cancelled','refunded'].includes(o.order_status)||!!o.delivered_at;
     const deliveredDate=o.delivered_at||o.order_date;
     const dateOk=(!historyFrom||new Date(deliveredDate)>=new Date(historyFrom+'T00:00:00'))&&(!historyTo||new Date(deliveredDate)<new Date(historyTo+'T23:59:59.999'));
     if(showingHistory)return isDelivered&&dateOk&&(!q||hay.includes(q));
@@ -1053,6 +1051,11 @@ $('startDeliveryAction').onclick=async()=>{
   await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 };
 let deliveryPaymentRecordedFor=null;
+$('collectMode').addEventListener('change',()=>{
+  const due=Math.max(0,Number(activeActionOrder?.total_amount||0)-Number(activeActionOrder?.amount_received||0));
+  if($('collectMode').value==='credit')$('collectAmount').value='0';
+  else if(Number($('collectAmount').value||0)===0&&due>0)$('collectAmount').value=due;
+});
 $('markDeliveredAction').onclick=async()=>{
   if(!activeActionOrder)return;
   const orderId=activeActionOrder.order_id;
@@ -1079,7 +1082,7 @@ $('markDeliveredAction').onclick=async()=>{
   }catch(error){$('orderActionMessage').textContent='Could not complete delivery: '+(error.message||error)}
   finally{button.disabled=false;button.textContent='Confirm delivery'}
 };
-$('saveCollection').onclick=()=>{$('orderActionMessage').textContent='Payment is recorded together with delivery. Use Confirm delivery to save both steps.'};
+
 
 let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null;
 async function loadPosProducts(){
