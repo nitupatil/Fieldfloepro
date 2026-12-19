@@ -1124,6 +1124,7 @@ $('markDeliveredAction').onclick=async()=>{
   if((mode==='credit'||mode==='already_paid')&&amount!==0){$('orderActionMessage').textContent='For Credit / unpaid or Already paid earlier, the collection amount must be ₹0.';return}
   if(amount===0&&due>0&&mode!=='credit'){$('orderActionMessage').textContent='Choose Credit / unpaid if no payment was received.';return}
   if(mode==='already_paid'&&due>0){$('orderActionMessage').textContent='This order still has an outstanding balance. Choose Credit / unpaid if it was not collected.';return}
+  if(mode==='credit'&&due===0){$('orderActionMessage').textContent='This order has no outstanding balance. Choose Already paid earlier.';return}
   if(mode!=='credit'&&mode!=='already_paid'&&amount===0&&due===0){$('orderActionMessage').textContent='Select Already paid earlier because this order has no outstanding balance.';return}
   const button=$('markDeliveredAction');button.disabled=true;button.textContent='Saving delivery…';
   try{
@@ -1137,7 +1138,7 @@ $('markDeliveredAction').onclick=async()=>{
     }
     const {error:completeError}=await db.rpc('complete_delivery_order',{p_order_id:orderId,p_empty_jars_received:emptyQty});
     if(completeError)throw completeError;
-    toast('Order delivered · '+(amount>0?money(amount)+' collected by '+mode:'balance kept as receivable')+' · '+emptyQty+' empty jars recorded');
+    toast('Order delivered · '+(amount>0?money(amount)+' collected by '+mode:(mode==='credit'?'balance kept as receivable':'payment already recorded'))+' · '+emptyQty+' empty jars recorded');
     closeOrderActions();
     await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
   }catch(error){$('orderActionMessage').textContent='Could not complete delivery: '+(error.message||error)}
