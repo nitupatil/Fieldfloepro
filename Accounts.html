@@ -486,7 +486,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       <div class="kpi"><small>Refunds</small><strong id="refunds">₹0.00</strong><span>Refunded payments</span></div>
       <div class="kpi"><small>Staff commission pending</small><strong id="staffDue">₹0.00</strong><span>Successful deliveries</span></div>
       <div class="kpi"><small>Cashbook net movement</small><strong id="cashNet">₹0.00</strong><span>Recorded cash/bank entries</span></div>
-      <div class="kpi"><small>Estimated operating result</small><strong id="profit">₹0.00</strong><span>Net sales less estimated costs</span></div>
+      <div class="kpi"><small>Net profit / (loss)</small><strong id="profit">₹0.00</strong><span>Net sales less estimated costs</span></div>
     </div>
 
     <div class="grid">
@@ -539,7 +539,7 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).forma
 const start=s=>new Date(s+'T00:00:00+05:30').toISOString();
 const end=s=>new Date(new Date(s+'T00:00:00+05:30').getTime()+86400000).toISOString();
 const safeLabel=s=>String(s||'').replaceAll('_',' ');
-let user=null,data={},active='';
+let user=null,data={},active='',accountPnlSummary=null,accountPnlPeriod={from:null,to:null};
 
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3300)}
 function modal(id,on){$(id).classList.toggle('show',on)}
@@ -595,22 +595,27 @@ async function load(){
     if(x.error){data[spec[i][0]]=[];loadErrors.push(spec[i][0]+': '+x.error.message)}
     else data[spec[i][0]]=x.data||[];
   });
+  accountPnlPeriod=r;
+  const pnlResult=await db.rpc('fieldflow_profit_loss_summary',{p_from_date:r.from||null,p_to_date:r.to||null});
+  if(pnlResult.error){accountPnlSummary=null;loadErrors.push('profit statement: '+pnlResult.error.message)}
+  else accountPnlSummary=Array.isArray(pnlResult.data)?(pnlResult.data[0]||null):pnlResult.data;
   renderKpis();
   if(active)renderSection(active);
   if(loadErrors.length)toast('Some account data could not load: '+loadErrors.join(' | '));
 }
 
 function renderKpis(){
-  const delivered=(data.orders||[]).filter(x=>x.order_status==='delivered');
-  const sales=total(delivered,'total_amount'),refund=total(data.order_refunds,'amount'),payments=total(data.order_payments,'amount'),expenses=total(data.business_expenses,'amount');
-  const costs=(data.order_items||[]).filter(i=>delivered.some(o=>o.order_id===i.order_id)).reduce((n,i)=>n+Number(i.quantity||0)*Number((data.products||[]).find(p=>p.product_id===i.product_id)?.cost_price||0),0);
-  const refill=total((data.jar_refills||[]).filter(x=>x.status==='completed'),'total_cost'),commission=total(delivered,'delivery_commission_amount');
+  const p=accountPnlSummary||{};
+  const refund=Number(p.refunds||0);
+  const payments=Number(p.cash_collected||0);
   const pending=total((data.delivery_commission_report||[]).filter(x=>x.commission_status==='pending'),'delivery_commission_amount');
-  const due=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
   const cash=(data.business_cash_entries||[]).reduce((n,x)=>n+(x.direction==='in'?1:-1)*Number(x.amount||0),0);
-  const profit=sales-refund-costs-refill-expenses-commission;
+  const sales=Number(p.gross_sales||0);
+  const due=Number(p.receivables||0);
+  const expenses=Number(p.total_expenses||0);
+  const profit=Number(p.net_profit||0);
   $('sales').textContent=money(sales);
-  $('collections').textContent=money(payments-refund);
+  $('collections').textContent=money(payments);
   $('receivable').textContent=money(due);
   $('expenses').textContent=money(expenses);
   $('refunds').textContent=money(refund);
@@ -619,7 +624,6 @@ function renderKpis(){
   $('profit').textContent=money(profit);
   $('profit').style.color=profit>=0?'var(--green)':'var(--red)';
 }
-
 const titles={transactions:'Transactions',customers:'Customer ledger',collections:'Collections',expenses:'Expenses',staff:'Staff accounts',suppliers:'Supplier accounts',deposits:'Jar deposits',cash:'Cash & bank',reports:'Financial reports'};
 function openSection(k){
   active=k;
@@ -759,11 +763,20 @@ function renderSection(k){
     body=(pills?'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'+pills+'</div>':'')+toolbar('<div class="pill">Balance = opening balance + money in − money out.</div>','<button type="button" class="btn primary" id="addCash">＋ Add cash / bank entry</button>')+table(['Date','Account','Type','Direction','Amount','Reference'],rows);
   }
   if(k==='reports'){
-    const del=data.orders.filter(x=>x.order_status==='delivered'),sales=total(del,'total_amount'),refund=total(data.order_refunds,'amount');
-    const cost=del.reduce((n,o)=>n+data.order_items.filter(i=>i.order_id===o.order_id).reduce((m,i)=>m+Number(i.quantity||0)*Number(data.products.find(p=>p.product_id===i.product_id)?.cost_price||0),0),0);
-    const refill=total(data.jar_refills.filter(x=>x.status==='completed'),'total_cost'),expense=total(data.business_expenses,'amount'),commission=total(del,'delivery_commission_amount'),profit=sales-refund-cost-refill-expense-commission;
-    body='<div class="kpis"><div class="kpi"><small>Delivered sales</small><strong>'+money(sales)+'</strong></div><div class="kpi"><small>Refunds</small><strong>'+money(refund)+'</strong></div><div class="kpi"><small>Net sales</small><strong>'+money(sales-refund)+'</strong></div><div class="kpi"><small>Product cost estimate</small><strong>'+money(cost)+'</strong></div><div class="kpi"><small>Refill cost</small><strong>'+money(refill)+'</strong></div><div class="kpi"><small>Operating expenses</small><strong>'+money(expense)+'</strong></div><div class="kpi"><small>Commission earned</small><strong>'+money(commission)+'</strong></div><div class="kpi"><small>Estimated operating result</small><strong>'+money(profit)+'</strong></div></div><div class="notice">Formula: delivered sales − refunds − estimated product cost − completed refill cost − operating expenses − earned delivery commission. Product costs use the current products.cost_price, not historical cost snapshots. This is a management estimate, not an audited profit &amp; loss or balance sheet.</div><button type="button" class="btn" id="exportBtn">↓ Export CSV</button>';
-    window.exportData=[{delivered_sales:sales,refunds:refund,product_cost_estimate:cost,refill_cost:refill,operating_expenses:expense,commission_earned:commission,estimated_operating_result:profit}];
+    const p=accountPnlSummary;
+    if(!p){
+      body='<div class="notice">Business Profit Statement could not be loaded from the accounting backend. Refresh the Accounts page and check the error message.</div>';
+      window.exportData=[];
+    }else{
+      const sales=Number(p.gross_sales||0),other=Number(p.other_income||0),refund=Number(p.refunds||0);
+      const income=Number(p.total_income||0),cost=Number(p.cost_of_goods_sold||0);
+      const expense=Number(p.operating_expenses||0),commission=Number(p.delivery_commissions||0);
+      const totalExpenses=Number(p.total_expenses||0),profit=Number(p.net_profit||0);
+      const cash=Number(p.cash_collected||0),receivable=Number(p.receivables||0);
+      const period=(accountPnlPeriod.from||'Beginning')+' to '+(accountPnlPeriod.to||'Present');
+      body='<div class="kpis"><div class="kpi"><small>Delivered sales</small><strong>'+money(sales)+'</strong></div><div class="kpi"><small>Other income</small><strong>'+money(other)+'</strong></div><div class="kpi"><small>Refunds</small><strong>'+money(refund)+'</strong></div><div class="kpi"><small>Net income</small><strong>'+money(income)+'</strong></div><div class="kpi"><small>Cost of goods sold</small><strong>'+money(cost)+'</strong></div><div class="kpi"><small>Operating expenses</small><strong>'+money(expense)+'</strong></div><div class="kpi"><small>Delivery commission</small><strong>'+money(commission)+'</strong></div><div class="kpi"><small>Total expenses</small><strong>'+money(totalExpenses)+'</strong></div><div class="kpi"><small>Net profit / (loss)</small><strong>'+money(profit)+'</strong></div><div class="kpi"><small>Cash collected · '+esc(period)+'</small><strong>'+money(cash)+'</strong></div><div class="kpi"><small>Outstanding receivables</small><strong>'+money(receivable)+'</strong></div><div class="kpi"><small>Delivered orders</small><strong>'+Number(p.delivered_orders||0)+'</strong></div></div><div class="notice">Revenue is recognised only after successful delivery, even when unpaid. Refundable jar deposits are excluded. Refunds reduce income. Cost of goods sold uses the cost snapshot on each order item; water / inventory purchases are not expensed a second time. Cash collected and outstanding receivables are shown separately and do not change net profit.</div><button type="button" class="btn" id="exportBtn">↓ Export CSV</button>';
+      window.exportData=[{period,delivered_sales:sales,other_income:other,refunds:refund,net_income:income,cost_of_goods_sold:cost,operating_expenses:expense,delivery_commission:commission,total_expenses:totalExpenses,net_profit:profit,cash_collected:cash,outstanding_receivables:receivable,delivered_orders:Number(p.delivered_orders||0)}];
+    }
   }
   $('screenBody').innerHTML=body;
   const search=$('screenBody').querySelector('#search');
