@@ -294,7 +294,10 @@ button{cursor:pointer}
 .pos-product .placeholder{height:110px;display:grid;place-items:center;background:#eef3ff;border-radius:12px;font-size:38px}
 .pos-product b{font-size:14px;color:var(--ink)}
 .pos-product small{color:var(--muted);font-size:11px;font-weight:600}
-.pos-product strong{color:var(--orange-dark);font:800 16px Manrope}
+ .pos-product strong{color:var(--orange-dark);font:800 16px Manrope}
+.pos-product.deposit-tile{border:1.5px solid #fdba74;background:linear-gradient(180deg,#fffaf5 0%,#fff1e6 100%)}
+.pos-product.deposit-tile:hover{border-color:var(--orange);box-shadow:0 14px 28px rgba(255,107,34,.18)}
+.pos-product.deposit-tile .placeholder{background:#ffedd5;color:var(--orange-dark);font-weight:900}
 .pos-cart{position:sticky;top:92px}
 .pos-cart-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding-bottom:14px}
 .cart-count{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;font-weight:800;border-radius:999px;padding:6px 13px;font-size:12px}
@@ -1146,17 +1149,25 @@ $('markDeliveredAction').onclick=async()=>{
 };
 
 
-let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null;
+let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null,posJarDepositEnabled=false,posJarDepositRate=0;
 async function loadPosProducts(){
   if(posProducts.length)return;
   const {data,error}=await db.from('products').select('product_id,product_name,jar_type,selling_price,image_url,is_active,display_order').eq('is_active',true).order('display_order',{ascending:true});
   if(error){$('posProducts').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
-  posProducts=data||[];renderPosProducts();
+  posProducts=data||[];
+  const {data:settings,error:settingsError}=await db.from('app_settings').select('setting_key,setting_value').in('setting_key',['jar_deposit_enabled','extended_settings']);
+  if(settingsError)console.warn('Jar deposit settings unavailable:',settingsError.message);
+  const values={};(settings||[]).forEach(x=>values[x.setting_key]=x.setting_value);
+  posJarDepositEnabled=values.jar_deposit_enabled===true;
+  posJarDepositRate=Math.max(0,Number(values.extended_settings?.inventory?.jar_deposit_amount||0));
+  renderPosProducts();
 }
 function renderPosProducts(){
   const q=$('posProductSearch').value.trim().toLowerCase();
   const list=posProducts.filter(p=>(p.product_name||p.jar_type||'').toLowerCase().includes(q));
-  $('posProducts').innerHTML=list.map(p=>'<button type="button" class="pos-product" data-pos-add="'+p.product_id+'">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.product_name)+'">':'<div class="placeholder">💧</div>')+'<b>'+esc(p.product_name||p.jar_type)+'</b><small>'+esc(p.jar_type||'Product')+'</small><strong>'+money(p.selling_price)+'</strong></button>').join('')||'<div class="finance-empty">No products found.</div>';
+  const productsHtml=list.map(p=>'<button type="button" class="pos-product" data-pos-add="'+p.product_id+'">'+(p.image_url?'<img src="'+esc(p.image_url)+'" alt="'+esc(p.product_name)+'">':'<div class="placeholder">💧</div>')+'<b>'+esc(p.product_name||p.jar_type)+'</b><small>'+esc(p.jar_type||'Product')+'</small><strong>'+money(p.selling_price)+'</strong></button>').join('');
+  const depositHtml=posJarDepositEnabled&&posJarDepositRate>0&&(!q||'jar deposit refundable new 20l jar'.includes(q))?'<button type="button" class="pos-product deposit-tile" data-pos-deposit="1"><div class="placeholder">₹</div><b>Jar Deposit (Refundable)</b><small>New 20L jar · Tap to add</small><strong>'+money(posJarDepositRate)+' / jar</strong></button>':'';
+  $('posProducts').innerHTML=productsHtml+depositHtml||'<div class="finance-empty">No products found.</div>';
 }
 function addPosProduct(id){const p=posProducts.find(x=>String(x.product_id)===String(id));if(!p)return;const x=posCart.find(x=>x.product_id===p.product_id);if(x)x.quantity++;else posCart.push({...p,quantity:1,unit_price:Number(posCustomerPrices[p.product_id]??p.selling_price??0)});renderPosCart()}
 function changePosQty(id,delta){const x=posCart.find(x=>String(x.product_id)===String(id));if(!x)return;x.quantity+=delta;if(x.quantity<=0)posCart=posCart.filter(y=>y!==x);renderPosCart()}
@@ -1179,7 +1190,8 @@ async function updatePosCharges(){
     if(token===posCalcToken){posCharge=0;$('posDeliveryCharge').textContent='—';$('posChargeHint').textContent='Could not calculate delivery charge: '+e.message}
   }
   const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0),discount=Math.max(0,Number($('posDiscount').value||0));
-  $('posTotal').textContent=money(Math.max(0,sub+posCharge-discount));
+  const deposit=Number($('posDepositQty').value||0)*posJarDepositRate;
+  $('posTotal').textContent=money(Math.max(0,sub+posCharge-discount)+deposit);
 }
 
 let posCustomerSearchTimer=null,posCustomerSearchSeq=0,posCustomerMatches=[],addrCount=0;
@@ -1199,10 +1211,10 @@ $('posAddAddress').onclick=()=>addPosAddress();$('closePosNewCustomer').onclick=
 $('posNewCustomerModal').addEventListener('click',e=>{if(e.target===$('posNewCustomerModal'))closePosNewCustomer()});
 $('posNewCustomerForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('newPosName').value.trim(),mobile=$('newPosMobile').value.replace(/\D/g,''),wa=$('newPosWhatsapp').value.replace(/\D/g,''),nodes=[...$('posAddresses').querySelectorAll('.address-card')],addr=nodes.map(n=>({full_address:n.querySelector('[data-k=full_address]').value.trim(),google_location_link:n.querySelector('[data-k=google_location_link]').value.trim(),floor_number:Number(n.querySelector('[data-k=floor_number]').value||0),lift_available:n.querySelector('[data-k=lift_available]').value==='true',latitude:n.querySelector('[data-k=latitude]').value?Number(n.querySelector('[data-k=latitude]').value):null,longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null}));if(name.length<2||mobile.length!==10||!addr.length||addr.some(x=>x.full_address.length<5)){$('posNewCustomerError').textContent='Enter customer name, valid 10-digit mobile and at least one complete delivery address.';return}const btn=$('savePosNewCustomer');btn.disabled=true;btn.textContent='Saving…';try{const {data,error}=await db.rpc('create_delivery_customer',{p_customer_name:name,p_mobile:mobile,p_whatsapp:wa||null,p_status:$('newPosStatus').value,p_notes:$('newPosNotes').value.trim()||null,p_addresses:addr});if(error)throw error;const c=typeof data==='string'?JSON.parse(data):data;choosePosCustomer(c,addr[0]);closePosNewCustomer();toast('Welcome, '+c.customer_name+'! Customer added.')}catch(err){$('posNewCustomerError').textContent=err.message||'Unable to save customer'}finally{btn.disabled=false;btn.textContent='Save customer'}});
 $('posMobile').addEventListener('blur',async()=>{const mobile=$('posMobile').value.replace(/\D/g,'');if(mobile.length!==10)return;const {data:c,error}=await db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();if(error||!c)return;posCustomerId=c.customer_id;if(!$('posCustomerName').value.trim())$('posCustomerName').value=c.customer_name||'';await loadPosCustomerPrices(c.customer_id)});
-$('posProducts').addEventListener('click',e=>{const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
+$('posProducts').addEventListener('click',e=>{const dep=e.target.closest('[data-pos-deposit]');if(dep){const input=$('posDepositQty');input.value=String(Number(input.value||0)+1);updatePosCharges();return}const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
 $('posCartItems').addEventListener('click',e=>{const b=e.target.closest('[data-pos-qty]');if(b)changePosQty(b.dataset.id,Number(b.dataset.posQty))});
 $('posProductSearch').addEventListener('input',renderPosProducts);
-['posFloor','posLift','posDiscount'].forEach(id=>$(id).addEventListener('input',()=>{if(id!=='posDiscount')updatePosCharges();else{const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);$('posTotal').textContent=money(Math.max(0,sub+posCharge-Number($('posDiscount').value||0)))}}));
+['posFloor','posLift','posDiscount'].forEach(id=>$(id).addEventListener('input',()=>{if(id!=='posDiscount')updatePosCharges();else updatePosCharges()}));
 $('posSubmit').onclick=async()=>{
   const name=$('posCustomerName').value.trim(),mobile=$('posMobile').value.replace(/\D/g,''),address=$('posAddress').value.trim(),floor=Number($('posFloor').value),lift=$('posLift').value==='true',discount=Number($('posDiscount').value||0);
   if(!name||mobile.length!==10||address.length<5||!posCart.length||discount<0){$('posError').textContent='Enter customer name, valid mobile, full address and at least one product.';return}
@@ -1211,6 +1223,7 @@ $('posSubmit').onclick=async()=>{
     const items=posCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
     const depositQty=Number($('posDepositQty').value||0);
     if(!Number.isInteger(depositQty)||depositQty<0)throw new Error('Enter a valid new-jar deposit quantity.');
+    if(depositQty>0&&(!posJarDepositEnabled||posJarDepositRate<=0))throw new Error('Jar deposit is disabled or its rate is not configured in Settings.');
     const available20=items.filter(x=>posProducts.find(p=>p.product_id===x.product_id)?.jar_type==='20L').reduce((n,x)=>n+x.quantity,0);
     if(depositQty>available20)throw new Error('Deposit quantity cannot exceed the 20L jars in this order.');
     const {data,error}=await db.rpc('create_delivery_order_with_deposit',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount,p_deposit_quantity:depositQty});
