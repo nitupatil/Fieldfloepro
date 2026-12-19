@@ -1128,6 +1128,8 @@ $('markDeliveredAction').onclick=async()=>{
       if(paymentError)throw paymentError;
       deliveryPaymentRecordedFor=orderId;
       activeActionOrder.amount_received=Number(activeActionOrder.amount_received||0)+amount;
+      $('collectAmount').value='0';
+      $('collectMode').value='credit';
     }
     const {error:completeError}=await db.rpc('complete_delivery_order',{p_order_id:orderId,p_empty_jars_received:emptyQty});
     if(completeError)throw completeError;
