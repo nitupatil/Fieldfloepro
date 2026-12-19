@@ -731,7 +731,8 @@ function changeDeposit(delta){
 }
 
 function emptyJarCount(){return Math.max(0,Number($('empty20').value||0))}
-function emptyJarReturnCredit(){return emptyJarCount()*jarReturnCreditRate}
+function filled20JarCount(){return cart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+Number(x.quantity||0),0)}
+function emptyJarReturnCredit(){return Math.max(0,emptyJarCount()-filled20JarCount())*jarReturnCreditRate}
 function jarDepositAmount(){return Math.max(0,depositItem.qty)*Math.max(0,Number(depositItem.rate||0))}
 
 function refreshJarUI(){
@@ -849,7 +850,8 @@ function buildBillMarkup(info,logoMarkup){
 function getCurrentDraftBillInfo(){
   if(!cart.length&&depositItem.qty===0)return null;
   const sub=cart.reduce((s,x)=>s+x.unit_price*x.quantity,0),del=Math.max(0,Number($('deliveryCharge').value||0)),disc=Math.max(0,Number($('discount').value||0)),deposit=jarDepositAmount(),empty20=emptyJarCount();
-  const returnCredit=empty20*jarReturnCreditRate;
+  const filled20=cart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+Number(x.quantity||0),0);
+    const returnCredit=Math.max(0,empty20-filled20)*jarReturnCreditRate;
   const orderTotal=Math.max(0,sub+del-disc-returnCredit);
   return {orderId:'QUOTE',date:new Date().toLocaleDateString('en-IN'),name:$('customerName').value.trim()||'Walk-in Customer',mobile:$('mobile').value.replace(/\D/g,'')||'—',address:$('address').value.trim()||'Counter Sale',floor:Number($('floor').value||0),lift:$('lift').value==='true',items:cart.map(x=>({...x})),subtotal:sub,delivery:del,deposit,depositQuantity:depositItem.qty,depositRate:depositItem.rate,returnCredit,discount:disc,orderTotal,total:orderTotal+deposit};
 }
