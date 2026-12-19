@@ -9,7 +9,8 @@ android {
 
     defaultConfig {
         applicationId 'space.aquanic.app'
-        minSdk 23
+        // Firebase Messaging 26.x requires Android API 24 or newer.
+        minSdk 24
         targetSdk 35
         versionCode 2
         versionName '1.1.0'
