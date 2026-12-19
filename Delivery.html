@@ -1083,8 +1083,15 @@ $('adminAssignOrder').onclick=async()=>{
   try{const {error}=await db.rpc('assign_order',{p_order_id:activeActionOrder.order_id,p_employee_id:employee});if(error)throw error;toast('Delivery person assigned');closeOrderActions();await loadOrders(window.__fieldflowUid)}
   catch(e){$('orderActionMessage').textContent=e.message||'Unable to assign delivery person'}finally{btn.disabled=false;btn.textContent='Assign delivery person'}
 };
-$('adminCancelOrder').onclick=()=>{$('cancelNoteWrap').style.display='block';$('cancelOrderNote').focus()};
-$('staffCancelOrder').onclick=()=>{$('cancelNoteWrap').style.display='block';$('cancelOrderNote').focus()};
+function showCancelForm(){
+  $('cancelNoteWrap').style.display='block';
+  ['actualEmptyJarsWrap','collectAmountWrap','collectModeWrap','collectReferenceWrap'].forEach(id=>$(id).style.display='none');
+  $('staffOrderActions').style.display='none';
+  $('adminOrderActions').style.display='none';
+  $('cancelOrderNote').focus();
+}
+$('adminCancelOrder').onclick=showCancelForm;
+$('staffCancelOrder').onclick=showCancelForm;
 $('submitCancelOrder').onclick=async()=>{
   if(!activeActionOrder)return;const note=$('cancelOrderNote').value.trim();if(!note){$('orderActionMessage').textContent='Enter a cancellation note';return}
   const btn=$('submitCancelOrder');btn.disabled=true;btn.textContent='Cancelling…';
