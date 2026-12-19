@@ -906,71 +906,82 @@ async function fetchRows(table,queryBuilder){
 
 async function loadStatement(){
   const selected=$('month').value;
-  if(!/^\d{4}-\d{2}$/.test(selected)){showNotice('Please select a valid month.',true);return}
-  const b=monthBounds(selected);
+  if(!/^\\d{4}-\\d{2}$/.test(selected)){showNotice('Please select a valid month.',true);return}
+  const [year,month]=selected.split('-').map(Number);
+  const lastDay=String(new Date(year,month,0).getDate()).padStart(2,'0');
+  const fromDate=selected+'-01';
+  const toDate=year+'-'+String(month).padStart(2,'0')+'-'+lastDay;
   $('dataStatus').textContent='Loading…';
-  $('statementRows').innerHTML='<tr><td colspan="2" class="empty">Fetching income and expenses…</td></tr>';
-  loadWarnings=[];
-  const [orders,refunds,expenses,refills,products,otherIncome]=await Promise.all([
-    fetchRows('orders',sb.from('orders').select('order_id,order_date,delivered_at,order_status,subtotal,delivery_charge,discount,total_amount,jar_deposit_amount,delivery_commission_amount').eq('order_status','delivered').limit(10000)),
-    fetchRows('order_refunds',sb.from('order_refunds').select('refund_id,amount,refunded_at').gte('refunded_at',b.start).lt('refunded_at',b.end).limit(10000)),
-    fetchRows('business_expenses',sb.from('business_expenses').select('expense_id,expense_date,category,description,amount').gte('expense_date',b.start).lt('expense_date',b.end).order('expense_date').limit(10000)),
-    fetchRows('jar_refills',sb.from('jar_refills').select('refill_id,refill_date,completed_at,status,total_cost').eq('status','completed').limit(10000)),
-    fetchRows('products',sb.from('products').select('product_id,product_name,cost_price').limit(10000)),
-    fetchRows('business_cash_entries',sb.from('business_cash_entries').select('cash_entry_id,entry_date,entry_type,direction,amount,related_table,related_id').gte('entry_date',b.start).lt('entry_date',b.end).in('direction',['in']).limit(10000))
-  ]);
-  const delivered=orders.filter(o=>inMonth(o.delivered_at||o.order_date,b));
-  const ids=delivered.map(o=>o.order_id);
-  let items=[];
-  if(ids.length)items=await fetchRows('order_items',sb.from('order_items').select('order_id,product_id,quantity,unit_cost_at_sale').in('order_id',ids).limit(20000));
-  const productCost=items.reduce((n,i)=>n+Number(i.quantity||0)*Number(i.unit_cost_at_sale ?? (products.find(p=>String(p.product_id)===String(i.product_id))?.cost_price || 0)),0);
-  const sales=delivered.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)),0);
-  const refundTotal=sum(refunds,'amount');
-  const refillTotal=sum(refills.filter(x=>inMonth(x.completed_at||x.refill_date,b)),'total_cost');
-  const commission=sum(delivered,'delivery_commission_amount');
-  const expenseGroups={};
-  expenses.forEach(x=>{const key=String(x.category||'Other expenses').trim()||'Other expenses';expenseGroups[key]=(expenseGroups[key]||0)+Number(x.amount||0)});
-  const operatingExpense=sum(expenses,'amount');
-  const other=otherIncome.filter(x=>['other_income','income'].includes(String(x.entry_type||'').toLowerCase())&&!x.related_table&&!x.related_id);
-  const otherTotal=sum(other,'amount');
-  const incomeTotal=sales+otherTotal;
-  const expenseTotal=productCost+commission+operatingExpense+refundTotal;
-  const profit=incomeTotal-expenseTotal;
-  const rows=[];
-  rows.push({label:'INCOME',type:'section'});
-  rows.push({label:'Sales from delivered orders',amount:sales,detail:'Delivered orders · excludes refundable jar deposits'});
-  if(otherTotal)rows.push({label:'Other income',amount:otherTotal});
-  rows.push({label:'Total income',amount:incomeTotal,type:'subtotal'});
-  rows.push({label:'EXPENSES',type:'section'});
-  if(refundTotal)rows.push({label:'Sales returns / refunds',amount:refundTotal,detail:'Refunds recorded in the selected month'});
-  if(productCost)rows.push({label:'Product cost (estimated)',amount:productCost,detail:'Quantity sold × historical cost snapshot; older rows use current cost estimate'});
-  // Refill purchases are inventory replenishment; COGS is recognised when those units are sold.
-  Object.keys(expenseGroups).sort((a,b)=>a.localeCompare(b)).forEach(k=>rows.push({label:k,amount:expenseGroups[k]}));
-  if(commission)rows.push({label:'Delivery commission earned',amount:commission,detail:'Commission on successful deliveries'});
-  rows.push({label:'Total expenses',amount:expenseTotal,type:'subtotal'});
-  rows.push({label:'NET PROFIT / (LOSS)',amount:profit,type:'net'});
-  statementData=rows.filter(x=>x.type!=='section');
-
-  $('totalIncome').textContent=money(incomeTotal);
-  $('totalExpenses').textContent=money(expenseTotal);
-  $('netProfit').textContent=money(profit);
-  $('netProfit').style.color=profit>=0?'#047857':'#b91c1c';
-  $('statementNet').textContent=money(profit);
-  $('statementNet').style.color=profit>=0?'#34d399':'#f87171';
-  $('statementTitle').textContent='Profit & Loss Statement';
-  $('statementPeriod').textContent=fmtMonth(selected);
-  $('dataStatus').textContent=loadWarnings.length?'Data warnings':'Live data loaded';
-  $('dataStatus').style.color=loadWarnings.length?'#b45309':'#047857';
-  $('statementRows').innerHTML=rows.map(x=>{
-    if(x.type==='section')return '<tr class="section-row"><th colspan="2">'+esc(x.label)+'</th></tr>';
-    const cls=x.type==='subtotal'?'subtotal-row':x.type==='net'?'net-row':'';
-    return '<tr class="'+cls+'"><td><span>'+esc(x.label)+'</span>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</td><td class="amount-col">'+money(x.amount)+'</td></tr>';
-  }).join('');
-  $('calculationNote').textContent='Revenue is recognised from delivered orders in this month. Cash collections, refundable jar deposits, bank transfers and opening balances are not counted as income.';
-  if(loadWarnings.length)showNotice('Some financial data could not be loaded: '+loadWarnings.join(' · '),true);
-  else $('notice').classList.remove('show');
+  $('statementRows').innerHTML='<tr><td colspan="2" class="empty">Calculating from verified backend records…</td></tr>';
+  $('notice').classList.remove('show');
+  try{
+    const {data,error}=await sb.rpc('fieldflow_profit_loss_summary',{
+      p_from_date:fromDate,
+      p_to_date:toDate
+    });
+    if(error)throw error;
+    const row=Array.isArray(data)?data[0]:data;
+    if(!row)throw new Error('The profit statement returned no summary row.');
+    const grossSales=Number(row.gross_sales||0);
+    const otherIncome=Number(row.other_income||0);
+    const refunds=Number(row.refunds||0);
+    const income=Number(row.total_income||0);
+    const cogs=Number(row.cost_of_goods_sold||0);
+    const operating=Number(row.operating_expenses||0);
+    const commission=Number(row.delivery_commissions||0);
+    const expenses=Number(row.total_expenses||0);
+    const profit=Number(row.net_profit||0);
+    const cashCollected=Number(row.cash_collected||0);
+    const receivables=Number(row.receivables||0);
+    const deliveredOrders=Number(row.delivered_orders||0);
+    const rows=[
+      {label:'INCOME',type:'section'},
+      {label:'Sales from successfully delivered orders',amount:grossSales,detail:'Recognised on delivery, whether paid or still receivable; refundable jar deposits excluded'},
+      ...(otherIncome?[{label:'Other business income',amount:otherIncome,detail:'Manual income entries not linked to customer/order collections'}]:[]),
+      {label:'Gross income',amount:grossSales+otherIncome,type:'subtotal'},
+      {label:'Less: sales returns / refunds',amount:-refunds,detail:'Refunds recorded during the selected month'},
+      {label:'NET INCOME',amount:income,type:'subtotal'},
+      {label:'EXPENSES',type:'section'},
+      {label:'Cost of goods sold',amount:cogs,detail:'Quantity delivered × cost snapshot captured on the order; current product cost is fallback only'},
+      {label:'Operating expenses',amount:operating,detail:'Expenses recorded in the selected month'},
+      {label:'Delivery commission earned',amount:commission,detail:'Commission accrued only on successfully delivered orders'},
+      {label:'TOTAL EXPENSES',amount:expenses,type:'subtotal'},
+      {label:'NET PROFIT / (LOSS)',amount:profit,type:'net'},
+      {label:'COLLECTIONS & RECEIVABLES · NOT PART OF PROFIT',type:'section'},
+      {label:'Cash collected during selected month',amount:cashCollected,detail:'Payment receipts by received date; not added again to sales revenue'},
+      {label:'Outstanding receivables',amount:receivables,detail:'Current unpaid balance on all successfully delivered orders'},
+      {label:'Delivered orders',amount:deliveredOrders,detail:'Number of orders recognised in the selected month'}
+    ];
+    statementData=rows.filter(x=>x.type!=='section');
+    $('totalIncome').textContent=money(income);
+    $('totalExpenses').textContent=money(expenses);
+    $('netProfit').textContent=money(profit);
+    $('netProfit').style.color=profit>=0?'#047857':'#b91c1c';
+    $('statementNet').textContent=money(profit);
+    $('statementNet').style.color=profit>=0?'#34d399':'#f87171';
+    $('statementTitle').textContent='Business Profit & Loss Statement';
+    $('statementPeriod').textContent=fmtMonth(selected)+' · '+deliveredOrders+' delivered order(s)';
+    $('dataStatus').textContent='Live backend data';
+    $('dataStatus').style.color='#047857';
+    $('statementRows').innerHTML=rows.map(x=>{
+      if(x.type==='section')return '<tr class="section-row"><th colspan="2">'+esc(x.label)+'</th></tr>';
+      const cls=x.type==='subtotal'?'subtotal-row':x.type==='net'?'net-row':'';
+      return '<tr class="'+cls+'"><td><span>'+esc(x.label)+'</span>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</td><td class="amount-col">'+money(x.amount)+'</td></tr>';
+    }).join('');
+    $('calculationNote').textContent='Backend accounting: sales are recognised on successful delivery, including unpaid invoices. Refundable jar deposits are excluded. Customer payments are shown separately as collections; receivables are unpaid delivered sales. Refill purchases are not added separately to expenses because the order-item cost snapshot is used for cost of goods sold.';
+  }catch(error){
+    console.error('Profit & Loss report failed:',error);
+    $('dataStatus').textContent='Backend error';
+    $('dataStatus').style.color='#b91c1c';
+    $('statementRows').innerHTML='<tr><td colspan="2" class="empty">Unable to load the Business Profit Statement: '+esc(error.message||'Unknown error')+'</td></tr>';
+    showNotice('The Business Profit Statement could not be loaded. '+(error.message||''),true);
+    statementData=[];
+    $('totalIncome').textContent=money(0);
+    $('totalExpenses').textContent=money(0);
+    $('netProfit').textContent=money(0);
+    $('statementNet').textContent=money(0);
+  }
 }
-
 function exportCsv(){
   if(!statementData.length){toast('No statement data to export.');return}
   const rows=[['Monthly Profit & Loss Statement',fmtMonth($('month').value)],['Particulars','Amount (INR)'],...statementData.map(x=>[x.label,Number(x.amount||0).toFixed(2)])];
