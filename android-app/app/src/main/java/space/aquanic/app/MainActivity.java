@@ -11,6 +11,10 @@ import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
 import android.content.SharedPreferences;
 import android.util.Log;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 
 import androidx.core.view.WindowCompat;
 import com.google.firebase.messaging.FirebaseMessaging;
@@ -29,6 +33,7 @@ public class MainActivity extends Activity {
     private static final String SUPABASE_URL = "https://pldwrbjolcytodqedrqc.supabase.co";
     private static final String SUPABASE_KEY = "sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77";
     private static final ExecutorService network = Executors.newSingleThreadExecutor();
+    private static final int NOTIFICATION_PERMISSION_REQUEST = 4102;
 
     public class AquanicBridge {
         @JavascriptInterface
@@ -72,6 +77,7 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(webView);
+        requestNotificationPermission();
         if (savedInstanceState == null) webView.loadUrl(HOME);
         else { webView.restoreState(savedInstanceState); captureSupabaseSession(); }
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
@@ -82,6 +88,12 @@ public class MainActivity extends Activity {
                 registerToken(p.getString("access_token", ""), task.getResult());
             } else if (!task.isSuccessful()) Log.w("AquanicFCM", "Unable to get FCM token", task.getException());
         });
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
+        }
     }
 
     private void captureSupabaseSession() {
@@ -120,7 +132,10 @@ public class MainActivity extends Activity {
                 byte[] bytes = body.toString().getBytes(StandardCharsets.UTF_8);
                 try (OutputStream out = c.getOutputStream()) { out.write(bytes); }
                 int code = c.getResponseCode();
-                Log.i("AquanicFCM", "Token registration HTTP " + code);
+                java.io.InputStream stream = code >= 200 && code < 400 ? c.getInputStream() : c.getErrorStream();
+                StringBuilder responseBody = new StringBuilder();
+                if (stream != null) { try (java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(stream, StandardCharsets.UTF_8))) { String line; while ((line = reader.readLine()) != null) responseBody.append(line); } }
+                Log.i("AquanicFCM", "Token registration HTTP " + code + " response=" + responseBody);
             } catch (Exception e) {
                 Log.e("AquanicFCM", "Token registration failed", e);
             } finally { if (c != null) c.disconnect(); }
