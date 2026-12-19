@@ -536,6 +536,13 @@ button{cursor:pointer}
   #balanceCustomerDetail>.balance-account-dialog{padding:16px;border-radius:18px;max-height:90dvh}
   .admin-order-finance{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* ===== DELIVERY HISTORY FILTERS ===== */
+.history-filter-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;gap:10px;align-items:end;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin:0 0 16px;box-shadow:var(--shadow-3d)}
+.history-filter-bar label{display:grid;gap:6px;color:#52627c;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.history-filter-bar input{height:44px;min-width:0;border:1px solid #dfe6f2;border-radius:12px;background:#f9fbff;padding:0 12px;color:var(--ink);font-weight:700}
+.history-filter-actions{display:flex;gap:8px}
+@media(max-width:640px){.history-filter-bar{grid-template-columns:1fr 1fr}.history-filter-actions{grid-column:1/-1}.history-filter-actions .btn{flex:1}}
 </style>
 
 <style>
@@ -628,7 +635,13 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     <section class="delivery-view" id="historyView">
       <div class="eyebrow">COMPLETED WORK</div>
       <h2 style="font:800 26px Manrope;margin:4px 0 14px">Delivery history</h2>
-      <div class="muted" style="margin-bottom:12px">Completed deliveries and their collection / credit status.</div>
+      <div class="muted" style="margin-bottom:12px">All successfully delivered orders, with payment and outstanding balance details.</div>
+      <div class="history-filter-bar">
+        <label>From date<input type="date" id="historyFrom"></label>
+        <label>To date<input type="date" id="historyTo"></label>
+        <div class="history-filter-actions"><button type="button" class="btn primary" id="applyHistoryFilter">Apply</button><button type="button" class="btn" id="clearHistoryFilter">Clear</button></div>
+      </div>
+      <div class="muted" id="historyCount" style="margin:0 4px 12px;font-weight:700">0 completed deliveries</div>
       <div class="mobile-orders" id="historyOrders"></div>
     </section>
     <!-- POS VIEW -->
@@ -747,7 +760,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     </div>
     <div class="finance-actions" style="flex-wrap:wrap">
       <button type="button" class="btn soft" id="startDeliveryAction">Start delivery</button>
-      <button type="button" class="btn primary" id="markDeliveredAction">Mark delivered</button>
+      <button type="button" class="btn primary" id="markDeliveredAction">Confirm delivery</button>
     </div>
     <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:12px">Actual empty 20L jars collected
       <input id="actualEmptyJars" class="search" type="number" min="0" step="1" value="0" style="width:100%;margin-top:6px;font-size:16px">
@@ -757,9 +770,13 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     </label>
     <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">Payment mode
       <select id="collectMode" class="filter" style="width:100%;margin-top:6px;font-size:16px">
-        <option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option>
+        <option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="credit">Credit / unpaid</option>
       </select>
     </label>
+    <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">UPI / bank reference (if applicable)
+      <input id="collectReference" class="search" type="text" placeholder="Transaction ID / reference (optional)" style="width:100%;margin-top:6px;font-size:16px">
+    </label>
+    <div class="muted" style="margin-top:8px">Enter the amount actually received. Choose Credit / unpaid if the customer has not paid. A remaining balance stays in receivables.</div>
     <button type="button" class="pos-submit" id="saveCollection" style="width:100%;margin-top:14px">Record customer collection</button>
     <div id="orderActionMessage" class="muted" style="margin-top:9px;font-weight:700"></div>
   </div>
@@ -895,9 +912,9 @@ async function boot(){
   window.__fieldflowRole=p.role;
   window.__fieldflowUid=session.user.id;
   if(p.role==='delivery_boy'){
-    $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
+    $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html">🚚　Delivery</a>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -972,22 +989,27 @@ function orderMatchesFilter(o){
 function render(){
   const q=$('search').value.trim().toLowerCase();
   const showingHistory=$('historyView').classList.contains('active');
+  const historyFrom=$('historyFrom')?.value||'';
+  const historyTo=$('historyTo')?.value||'';
   const filtered=orders.filter(o=>{
     const c=o.customer,a=o.address;
     const hay=[o.order_id,c.customer_name,c.contact_number,c.whatsapp_number,a.full_address,o.order_description,o.basic_requirements,o.delivery_person_name].join(' ').toLowerCase();
+    const isDelivered=o.order_status==='delivered'||!!o.delivered_at;
     const done=['delivered','cancelled','refunded'].includes(o.order_status);
-    return (showingHistory?done:(!done||window.__fieldflowRole==='admin'))&&(!q||hay.includes(q))&&(window.__fieldflowRole!=='admin'||orderMatchesFilter(o));
+    const deliveredDate=o.delivered_at||o.order_date;
+    const dateOk=(!historyFrom||new Date(deliveredDate)>=new Date(historyFrom+'T00:00:00'))&&(!historyTo||new Date(deliveredDate)<new Date(historyTo+'T23:59:59.999'));
+    if(showingHistory)return isDelivered&&dateOk&&(!q||hay.includes(q));
+    return !done&&(!q||hay.includes(q))&&(window.__fieldflowRole!=='admin'||orderMatchesFilter(o));
   });
   if(window.__fieldflowRole==='admin'){
-    const stats=[['Total orders',orders.length],['Pending',orders.filter(o=>['pending','confirmed','assigned'].includes(o.order_status)).length],['In process',orders.filter(o=>['out_for_delivery','in_progress'].includes(o.order_status)).length],['Completed',orders.filter(o=>o.order_status==='delivered').length]];
+    const stats=[['Active orders',orders.filter(o=>!['delivered','cancelled','refunded'].includes(o.order_status)).length],['Pending',orders.filter(o=>['pending','confirmed','assigned'].includes(o.order_status)).length],['In process',orders.filter(o=>['out_for_delivery','in_progress'].includes(o.order_status)).length],['Completed',orders.filter(o=>o.order_status==='delivered'||o.delivered_at).length]];
     $('adminDeliverySummary').innerHTML=stats.map(x=>'<div class="admin-delivery-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
   }
-  if(currentLocation){
-    filtered.sort((a,b)=>(distanceKm(a.address)??Infinity)-(distanceKm(b.address)??Infinity));
-  }
+  if(currentLocation&&!showingHistory)filtered.sort((a,b)=>(distanceKm(a.address)??Infinity)-(distanceKm(b.address)??Infinity));
   const target=showingHistory?'historyOrders':'mobileOrders';
-  if(showingHistory&&window.__fieldflowRole!=='admin')filtered.sort((a,b)=>new Date(b.delivered_at||b.order_date)-new Date(a.delivered_at||a.order_date));
+  if(showingHistory)filtered.sort((a,b)=>new Date(b.delivered_at||b.order_date)-new Date(a.delivered_at||a.order_date));
   if(!showingHistory)$('resultCount').textContent=filtered.length+' active orders'+(currentLocation?' · Sorted nearby first':'');
+  else $('historyCount').textContent=filtered.length+' completed deliveries';
   $(target).innerHTML=filtered.length?filtered.map(o=>{
     const c=o.customer,a=o.address;
     const items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join(' · ')||'—';
@@ -998,13 +1020,11 @@ function render(){
       (window.__fieldflowRole==='admin'?'<div class="admin-order-staff">Assigned delivery boy: <b>'+esc(o.delivery_person_name)+'</b></div>':'')+
       '<div class="mobile-order-top"><div><div class="mobile-order-name">'+esc(c.customer_name||'Customer #'+o.customer_id)+'</div><div class="muted">Order #'+o.order_id+' · '+dateText(o.order_date)+'</div></div><span class="status '+esc(o.order_status)+'">'+esc((o.order_status||'').replaceAll('_',' '))+'</span></div>'+
       stepperHTML(o.order_status)+
-      '<div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'<br><span class="muted">'+(a.floor_number!=null?'Floor '+esc(a.floor_number):'')+(a.lift_available?' · Lift available':'')+'</span></div>'+
-      '<div class="muted" style="font-weight:700">'+items+'</div>'+
-      '<div class="mobile-order-meta"><div><small>Order amount</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Jar deposit</small><strong>'+money(o.jar_deposit_amount)+'</strong></div><div><small>Empty jars to collect</small><strong>'+Number(o.empty_jars_received||0)+'</strong></div><div><small>Distance</small><strong class="distance">'+(dist==null?'Location unavailable':dist.toFixed(1)+' km away')+'</strong></div><div><small>Customer mobile</small><strong>'+esc(c.contact_number||'—')+'</strong></div><div><small>Payment status</small><strong>'+esc(o.payment_status||'Pending')+'</strong></div></div>'+
-      (window.__fieldflowRole==='admin'?'<div class="admin-order-finance"><div><small>Amount received</small><strong>'+money(received)+'</strong></div><div><small>Balance due</small><strong>'+money(due)+'</strong></div><div><small>Delivery commission</small><strong>'+money(commission)+'</strong><small class="admin-commission-state">'+esc(o.commission_status||(commission>0?'pending':'not earned'))+(o.commission_paid_at?' · paid':'')+'</small></div></div>':'')+
+      '<div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'</div>'+
+      '<div class="mobile-order-meta"><div><small>Items</small><strong>'+esc(items)+'</strong></div><div><small>Order total</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Received</small><strong>'+money(received)+'</strong></div><div><small>Outstanding</small><strong>'+money(due)+'</strong></div>'+(dist!==null?'<div><small>Distance</small><strong class="distance">'+dist.toFixed(1)+' km</strong></div>':'')+'<div><small>Delivery commission</small><strong>'+money(commission)+'</strong></div></div>'+
       '<div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a>'+(showingHistory?'':'<button type="button" class="primary" onclick="openOrderActions('+o.order_id+')">Actions</button>')+'</div>'+
       '</article>';
-  }).join(''):'<div class="empty">'+(showingHistory?'No completed deliveries yet.':'No active assigned deliveries.')+'</div>';
+  }).join(''):'<div class="empty">'+(showingHistory?'No delivered orders match this date range.':'No active assigned deliveries.')+'</div>';
 }
 
 let activeActionOrder=null;
@@ -1017,6 +1037,8 @@ function openOrderActions(id){
   $('collectAmount').value=due>0?due:'';
   $('actualEmptyJars').value=Number(activeActionOrder.empty_jars_received||0);
   $('collectAmount').max=due;
+  $('collectMode').value=due>0?'cash':'credit';
+  $('collectReference').value='';
   $('orderActionMessage').textContent='';
   $('startDeliveryAction').style.display=activeActionOrder.order_status==='assigned'?'inline-flex':'none';
   $('markDeliveredAction').style.display=['assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none';
@@ -1030,32 +1052,34 @@ $('startDeliveryAction').onclick=async()=>{
   toast('Delivery started');closeOrderActions();
   await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 };
+let deliveryPaymentRecordedFor=null;
 $('markDeliveredAction').onclick=async()=>{
   if(!activeActionOrder)return;
+  const orderId=activeActionOrder.order_id;
   const emptyQty=Number($('actualEmptyJars').value||0);
   if(!Number.isInteger(emptyQty)||emptyQty<0){$('orderActionMessage').textContent='Enter a valid non-negative empty jar quantity.';return}
-  const {error}=await db.rpc('complete_delivery_order',{p_order_id:activeActionOrder.order_id,p_empty_jars_received:emptyQty});
-  if(error){$('orderActionMessage').textContent=error.message;return}
-  toast('Order delivered · '+emptyQty+' empty 20L jars recorded');closeOrderActions();
-  await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
-};
-$('saveCollection').onclick=async()=>{
-  if(!activeActionOrder)return;
-  const mode=$('collectMode').value;
   const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
-  if(mode==='credit'){
-    if(due<=0){$('orderActionMessage').textContent='This order has no outstanding balance.';return}
-    toast('Outstanding balance kept as customer credit. It will appear in the customer ledger after delivery.');
-    closeOrderActions();
-    return;
-  }
-  const amount=Number($('collectAmount').value);
-  if(!Number.isFinite(amount)||amount<=0||amount>due){$('orderActionMessage').textContent='Enter an amount within the outstanding balance.';return}
-  const {error}=await db.rpc('record_order_payment',{p_order_id:activeActionOrder.order_id,p_amount:amount,p_payment_mode:mode,p_reference:null,p_notes:'Collected by delivery staff'});
-  if(error){$('orderActionMessage').textContent=error.message;return}
-  toast('Payment recorded and added to your cash ledger');closeOrderActions();
-  await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
+  const amount=Number($('collectAmount').value||0),mode=$('collectMode').value;
+  if(!Number.isFinite(amount)||amount<0||amount>due){$('orderActionMessage').textContent='Enter a valid amount between ₹0 and the outstanding balance.';return}
+  if(mode==='credit'&&amount!==0){$('orderActionMessage').textContent='For Credit / unpaid, set the collection amount to ₹0.';return}
+  if(amount===0&&due>0&&mode!=='credit'){$('orderActionMessage').textContent='Choose Credit / unpaid if no payment was received.';return}
+  const button=$('markDeliveredAction');button.disabled=true;button.textContent='Saving delivery…';
+  try{
+    if(amount>0&&deliveryPaymentRecordedFor!==orderId){
+      const {error:paymentError}=await db.rpc('record_order_payment',{p_order_id:orderId,p_amount:amount,p_payment_mode:mode,p_reference:$('collectReference').value.trim()||null,p_notes:'Collected by delivery staff during delivery completion'});
+      if(paymentError)throw paymentError;
+      deliveryPaymentRecordedFor=orderId;
+      activeActionOrder.amount_received=Number(activeActionOrder.amount_received||0)+amount;
+    }
+    const {error:completeError}=await db.rpc('complete_delivery_order',{p_order_id:orderId,p_empty_jars_received:emptyQty});
+    if(completeError)throw completeError;
+    toast('Order delivered · '+(amount>0?money(amount)+' collected by '+mode:'balance kept as receivable')+' · '+emptyQty+' empty jars recorded');
+    deliveryPaymentRecordedFor=null;closeOrderActions();
+    await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
+  }catch(error){$('orderActionMessage').textContent='Could not complete delivery: '+(error.message||error)}
+  finally{button.disabled=false;button.textContent='Confirm delivery'}
 };
+$('saveCollection').onclick=()=>{$('orderActionMessage').textContent='Payment is recorded together with delivery. Use Confirm delivery to save both steps.'};
 
 let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null;
 async function loadPosProducts(){
@@ -1164,6 +1188,9 @@ async function loadDeliveryProfile(){
 }
 
 $('search').addEventListener('input',render);
+$('applyHistoryFilter').addEventListener('click',render);
+$('clearHistoryFilter').addEventListener('click',()=>{$('historyFrom').value='';$('historyTo').value='';render()});
+
 $('refreshBtn').onclick=()=>{requestUserLocation();db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id))};
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('index.html')};
 boot().catch(e=>{console.error(e);$('notice').textContent=e.message||'Unable to load delivery workspace';$('notice').classList.add('show')});
