@@ -403,6 +403,16 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
+
+<style>
+/* AQUANIC_CUSTOM_DATE_MODAL */
+.date-modal-backdrop{position:fixed;inset:0;z-index:3000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(11,18,32,.48);backdrop-filter:blur(7px)}
+.date-modal-backdrop.show{display:flex}
+.date-modal{width:min(460px,100%);background:#fff;border:1px solid #dce4f0;border-radius:22px;padding:22px;box-shadow:0 24px 70px rgba(11,18,32,.28);animation:dateModalIn .18s ease-out}
+@keyframes dateModalIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.date-modal-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.date-modal-kicker{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#e45b19}.date-modal-head h2{margin:7px 0 5px;color:#0b1220;font-size:22px}.date-modal-head p{margin:0;color:#64748b;font-size:13px;line-height:1.5}.date-modal-close{width:36px;height:36px;border:1px solid #dce4f0;border-radius:11px;background:#f8fafc;color:#334155;font-size:24px;line-height:1;cursor:pointer}.date-modal-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.date-modal-fields label{display:grid;gap:8px;font-size:12px;font-weight:800;color:#334155}.date-modal-fields input{width:100%;height:46px;border:1.5px solid #cbd5e1;border-radius:12px;padding:0 10px;background:#fff;color:#0b1220;font:600 14px 'DM Sans',sans-serif;outline:none}.date-modal-fields input:focus{border-color:#2554e8;box-shadow:0 0 0 4px rgba(37,84,232,.12)}.date-modal-error{min-height:20px;margin-top:8px;color:#b91c1c;font-size:12px;font-weight:700}.date-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}.date-cancel-btn,.date-apply-btn{height:44px;border-radius:12px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer}.date-cancel-btn{border:1px solid #cbd5e1;background:#fff;color:#334155}.date-apply-btn{border:0;background:linear-gradient(135deg,#ff7a2f,#f05a16);color:#fff;box-shadow:0 7px 16px rgba(255,107,34,.25)}
+@media(max-width:480px){.date-modal{padding:18px;border-radius:18px}.date-modal-fields{grid-template-columns:1fr}.date-modal-actions>*{flex:1}}
+</style>
 </head>
 <body>
 <div class="app">
@@ -526,6 +536,24 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     </div>
   </div>
 </main>
+
+<div class="date-modal-backdrop" id="customDateModal" aria-hidden="true">
+  <section class="date-modal" role="dialog" aria-modal="true" aria-labelledby="customDateTitle">
+    <div class="date-modal-head">
+      <div><span class="date-modal-kicker">DASHBOARD FILTER</span><h2 id="customDateTitle">Choose date range</h2><p>Select the start and end dates for your overview.</p></div>
+      <button type="button" class="date-modal-close" id="customDateCancel" aria-label="Close">×</button>
+    </div>
+    <div class="date-modal-fields">
+      <label>From date<input type="date" id="customDateFrom"></label>
+      <label>To date<input type="date" id="customDateTo"></label>
+    </div>
+    <div class="date-modal-error" id="customDateError" role="alert"></div>
+    <div class="date-modal-actions">
+      <button type="button" class="date-cancel-btn" id="customDateCancelAlt" onclick="document.getElementById('customDateCancel').click()">Cancel</button>
+      <button type="button" class="date-apply-btn" id="customDateApply">Apply date range</button>
+    </div>
+  </section>
+</div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </div>
 
@@ -621,7 +649,39 @@ const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
 $('menuBtn').addEventListener('click',()=>{if(window.innerWidth<=860){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}});
 overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('index.html')});
-$('dateRange').addEventListener('change',async e=>{if(e.target.value==='custom'){const from=prompt('Start date (YYYY-MM-DD)');if(!from||!/^\d{4}-\d{2}-\d{2}$/.test(from)){e.target.value='month';return}const to=prompt('End date (YYYY-MM-DD)',localDate(new Date()));if(!to||!/^\d{4}-\d{2}-\d{2}$/.test(to)||to<from){toast('Please enter a valid date range.');e.target.value='month';return}customDates={from,to}}await loadDashboard()});
+let lastNonCustomRange='month';
+function openCustomDateModal(){
+  const now=localDate(new Date());
+  $('customDateFrom').value=customDates?.from||now.slice(0,8)+'01';
+  $('customDateTo').value=customDates?.to||now;
+  $('customDateError').textContent='';
+  $('customDateModal').classList.add('show');
+  $('customDateModal').setAttribute('aria-hidden','false');
+}
+function closeCustomDateModal(){
+  $('customDateModal').classList.remove('show');
+  $('customDateModal').setAttribute('aria-hidden','true');
+}
+$('customDateCancel').addEventListener('click',()=>{
+  closeCustomDateModal();
+  $('dateRange').value=lastNonCustomRange;
+});
+$('customDateModal').addEventListener('click',e=>{if(e.target===$('customDateModal'))$('customDateCancel').click()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('customDateModal').classList.contains('show'))$('customDateCancel').click()});
+$('customDateApply').addEventListener('click',async()=>{
+  const from=$('customDateFrom').value,to=$('customDateTo').value;
+  if(!from||!to){$('customDateError').textContent='Please select both dates.';return}
+  if(to<from){$('customDateError').textContent='End date must be on or after the start date.';return}
+  customDates={from,to};
+  closeCustomDateModal();
+  await loadDashboard();
+});
+$('dateRange').addEventListener('change',async e=>{
+  if(e.target.value==='custom'){openCustomDateModal();return}
+  lastNonCustomRange=e.target.value;
+  customDates=null;
+  await loadDashboard();
+});
 $('refreshBtn').addEventListener('click',loadDashboard);
 $('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Total sales',d.sales],['Total orders',d.orders.length],['Total customers',d.customers],['Active customers',d.active],['Total collections',d.collections],['Outstanding payments',d.outstanding],['Total expenses',d.expenseTotal]];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
 $('helpBtn').addEventListener('click',()=>toast('Overview is now reading live orders and customer records from Supabase.'));
