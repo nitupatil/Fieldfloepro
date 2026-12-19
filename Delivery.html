@@ -1214,7 +1214,7 @@ $('posMobile').addEventListener('blur',async()=>{const mobile=$('posMobile').val
 $('posProducts').addEventListener('click',e=>{const dep=e.target.closest('[data-pos-deposit]');if(dep){const input=$('posDepositQty');input.value=String(Number(input.value||0)+1);updatePosCharges();return}const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
 $('posCartItems').addEventListener('click',e=>{const b=e.target.closest('[data-pos-qty]');if(b)changePosQty(b.dataset.id,Number(b.dataset.posQty))});
 $('posProductSearch').addEventListener('input',renderPosProducts);
-['posFloor','posLift','posDiscount'].forEach(id=>$(id).addEventListener('input',()=>{if(id!=='posDiscount')updatePosCharges();else updatePosCharges()}));
+['posFloor','posLift','posDiscount','posDepositQty'].forEach(id=>$(id).addEventListener('input',updatePosCharges));
 $('posSubmit').onclick=async()=>{
   const name=$('posCustomerName').value.trim(),mobile=$('posMobile').value.replace(/\D/g,''),address=$('posAddress').value.trim(),floor=Number($('posFloor').value),lift=$('posLift').value==='true',discount=Number($('posDiscount').value||0);
   if(!name||mobile.length!==10||address.length<5||!posCart.length||discount<0){$('posError').textContent='Enter customer name, valid mobile, full address and at least one product.';return}
