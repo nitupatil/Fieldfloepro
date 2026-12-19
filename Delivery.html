@@ -774,18 +774,18 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       <textarea id="cancelOrderNote" class="search" rows="3" placeholder="Enter reason for cancellation" style="width:100%;height:auto;min-height:78px;margin-top:6px;padding:10px"></textarea>
       <button type="button" class="btn" id="submitCancelOrder" style="margin-top:8px">Confirm cancellation</button>
     </label>
-    <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:12px">Actual empty 20L jars collected
+    <label id="actualEmptyJarsWrap" style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:12px">Actual empty 20L jars collected
       <input id="actualEmptyJars" class="search" type="number" min="0" step="1" value="0" style="width:100%;margin-top:6px;font-size:16px">
     </label>
-    <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:14px">Collect payment amount (₹)
+    <label id="collectAmountWrap" style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:14px">Collect payment amount (₹)
       <input id="collectAmount" class="search" type="number" min=".01" step=".01" style="width:100%;margin-top:6px;font-size:16px">
     </label>
-    <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">Payment mode
+    <label id="collectModeWrap" style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">Payment mode
       <select id="collectMode" class="filter" style="width:100%;margin-top:6px;font-size:16px">
         <option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="credit">Credit / unpaid</option>
       </select>
     </label>
-    <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">UPI / bank reference (if applicable)
+    <label id="collectReferenceWrap" style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">UPI / bank reference (if applicable)
       <input id="collectReference" class="search" type="text" placeholder="Transaction ID / reference (optional)" style="width:100%;margin-top:6px;font-size:16px">
     </label>
     <div class="muted" style="margin-top:8px">Enter the amount actually received. Choose Credit / unpaid if the customer has not paid. A remaining balance stays in receivables.</div>
@@ -1053,6 +1053,7 @@ function openOrderActions(id){
   $('collectReference').value='';
   $('orderActionMessage').textContent='';
   const isAdmin=window.__fieldflowRole==='admin';
+  ['actualEmptyJarsWrap','collectAmountWrap','collectModeWrap','collectReferenceWrap'].forEach(id=>$(id).style.display=isAdmin?'none':'block');
   $('adminOrderActions').style.display=isAdmin?'flex':'none';
   $('staffOrderActions').style.display=isAdmin?'none':'flex';
   $('cancelNoteWrap').style.display='none';$('cancelOrderNote').value='';
