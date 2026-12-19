@@ -2,6 +2,7 @@ package space.aquanic.app;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.os.Build;
 import android.graphics.Color;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -33,7 +34,7 @@ public class MainActivity extends Activity {
     private static final String SUPABASE_URL = "https://pldwrbjolcytodqedrqc.supabase.co";
     private static final String SUPABASE_KEY = "sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77";
     private static final ExecutorService network = Executors.newSingleThreadExecutor();
-    private static final int NOTIFICATION_PERMISSION_REQUEST = 4102;
+    private static final int APP_PERMISSION_REQUEST = 4102;
 
     public class AquanicBridge {
         @JavascriptInterface
@@ -49,8 +50,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
-        getWindow().setStatusBarColor(Color.rgb(11, 18, 32));
-        getWindow().setNavigationBarColor(Color.BLACK);
+        getWindow().setStatusBarColor(Color.rgb(0, 126, 167));
+        getWindow().setNavigationBarColor(Color.rgb(7, 30, 45));
+        getWindow().getDecorView().setSystemUiVisibility(0);
         webView = new WebView(this);
         webView.setBackgroundColor(Color.WHITE);
         WebSettings settings = webView.getSettings();
@@ -77,7 +79,7 @@ public class MainActivity extends Activity {
             }
         });
         setContentView(webView);
-        requestNotificationPermission();
+        requestAppPermissions();
         if (savedInstanceState == null) webView.loadUrl(HOME);
         else { webView.restoreState(savedInstanceState); captureSupabaseSession(); }
         FirebaseMessaging.getInstance().getToken().addOnCompleteListener(task -> {
@@ -90,10 +92,12 @@ public class MainActivity extends Activity {
         });
     }
 
-    private void requestNotificationPermission() {
-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, NOTIFICATION_PERMISSION_REQUEST);
-        }
+    private void requestAppPermissions() {
+        java.util.ArrayList<String> needed = new java.util.ArrayList<>();
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.POST_NOTIFICATIONS);
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) needed.add(Manifest.permission.ACCESS_FINE_LOCATION);
+        if (!needed.isEmpty()) ActivityCompat.requestPermissions(this, needed.toArray(new String[0]), APP_PERMISSION_REQUEST);
     }
 
     private void captureSupabaseSession() {
