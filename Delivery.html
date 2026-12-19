@@ -757,10 +757,23 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       <div><div class="eyebrow">ORDER ACTIONS</div><h2 id="actionOrderTitle">Order</h2><p id="actionOrderDue" class="muted">Outstanding balance</p></div>
       <button type="button" class="btn" onclick="closeOrderActions()">✕</button>
     </div>
-    <div class="finance-actions" style="flex-wrap:wrap">
-      <button type="button" class="btn soft" id="startDeliveryAction">Start delivery</button>
-      <button type="button" class="btn primary" id="markDeliveredAction">Confirm delivery</button>
+    <div class="finance-actions" id="adminOrderActions" style="flex-wrap:wrap;display:none">
+      <button type="button" class="btn primary" id="adminConfirmOrder">Confirm order</button>
+      <button type="button" class="btn" id="adminCancelOrder">Cancel order</button>
+      <label id="adminAssignWrap" style="display:none;width:100%;font-size:12px;font-weight:700;color:#52627c">Assign delivery person
+        <select id="adminDeliveryPerson" class="filter" style="width:100%;margin-top:6px"></select>
+        <button type="button" class="btn primary" id="adminAssignOrder" style="margin-top:8px;width:100%">Assign delivery person</button>
+      </label>
     </div>
+    <div class="finance-actions" id="staffOrderActions" style="flex-wrap:wrap">
+      <button type="button" class="btn soft" id="startDeliveryAction">Start delivery</button>
+      <button type="button" class="btn primary" id="markDeliveredAction">Confirm delivered</button>
+      <button type="button" class="btn" id="staffCancelOrder">Cancel order</button>
+    </div>
+    <label id="cancelNoteWrap" style="display:none;font-size:12px;font-weight:700;color:#52627c;margin-top:12px">Cancellation note
+      <textarea id="cancelOrderNote" class="search" rows="3" placeholder="Enter reason for cancellation" style="width:100%;height:auto;min-height:78px;margin-top:6px;padding:10px"></textarea>
+      <button type="button" class="btn" id="submitCancelOrder" style="margin-top:8px">Confirm cancellation</button>
+    </label>
     <label style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:12px">Actual empty 20L jars collected
       <input id="actualEmptyJars" class="search" type="number" min="0" step="1" value="0" style="width:100%;margin-top:6px;font-size:16px">
     </label>
@@ -909,6 +922,7 @@ async function boot(){
   if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
   window.__fieldflowRole=p.role;
   window.__fieldflowUid=session.user.id;
+  if(p.role==='admin'){const {data:staffRows,error:staffError}=await db.from('profiles').select('id,full_name').eq('role','delivery_boy').eq('is_active',true).order('full_name');if(staffError)console.warn('Could not load delivery staff',staffError);deliveryStaff=staffRows||[];}
   if(p.role==='delivery_boy'){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
@@ -1025,7 +1039,7 @@ function render(){
   }).join(''):'<div class="empty">'+(showingHistory?'No delivered orders match this date range.':'No active assigned deliveries.')+'</div>';
 }
 
-let activeActionOrder=null;
+let activeActionOrder=null,deliveryStaff=[];
 function openOrderActions(id){
   activeActionOrder=orders.find(x=>String(x.order_id)===String(id));
   if(!activeActionOrder)return;
@@ -1038,11 +1052,44 @@ function openOrderActions(id){
   $('collectMode').value=due>0?'cash':'credit';
   $('collectReference').value='';
   $('orderActionMessage').textContent='';
-  $('startDeliveryAction').style.display=activeActionOrder.order_status==='assigned'?'inline-flex':'none';
-  $('markDeliveredAction').style.display=['assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none';
+  const isAdmin=window.__fieldflowRole==='admin';
+  $('adminOrderActions').style.display=isAdmin?'flex':'none';
+  $('staffOrderActions').style.display=isAdmin?'none':'flex';
+  $('cancelNoteWrap').style.display='none';$('cancelOrderNote').value='';
+  if(isAdmin){
+    $('adminConfirmOrder').style.display=activeActionOrder.order_status==='pending'?'inline-flex':'none';
+    $('adminCancelOrder').style.display=['pending','confirmed'].includes(activeActionOrder.order_status)?'inline-flex':'none';
+    $('adminAssignWrap').style.display=activeActionOrder.order_status==='confirmed'?'block':'none';
+    $('adminDeliveryPerson').innerHTML='<option value="">Select delivery person</option>'+deliveryStaff.map(x=>'<option value="'+x.id+'">'+esc(x.full_name||'Delivery staff')+'</option>').join('');
+    if(activeActionOrder.assigned_delivery_person)$('adminDeliveryPerson').value=activeActionOrder.assigned_delivery_person;
+  }else{
+    $('startDeliveryAction').style.display=activeActionOrder.order_status==='assigned'?'inline-flex':'none';
+    $('markDeliveredAction').style.display=['assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none';
+    $('staffCancelOrder').style.display=['assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none';
+  }
   $('orderActionModal').style.display='flex';
 }
-function closeOrderActions(){$('orderActionModal').style.display='none';activeActionOrder=null}
+function closeOrderActions(){$('orderActionModal').style.display='none';activeActionOrder=null;deliveryPaymentRecordedFor=null}
+
+$('adminConfirmOrder').onclick=async()=>{
+  if(!activeActionOrder)return;const id=activeActionOrder.order_id,btn=$('adminConfirmOrder');btn.disabled=true;btn.textContent='Confirming…';
+  try{const {error}=await db.from('orders').update({order_status:'confirmed',updated_at:new Date().toISOString()}).eq('order_id',id).eq('order_status','pending');if(error)throw error;toast('Order confirmed');closeOrderActions();await loadOrders(window.__fieldflowUid)}
+  catch(e){$('orderActionMessage').textContent=e.message||'Unable to confirm order'}finally{btn.disabled=false;btn.textContent='Confirm order'}
+};
+$('adminAssignOrder').onclick=async()=>{
+  if(!activeActionOrder)return;const employee=$('adminDeliveryPerson').value;if(!employee){$('orderActionMessage').textContent='Select a delivery person';return}
+  const btn=$('adminAssignOrder');btn.disabled=true;btn.textContent='Assigning…';
+  try{const {error}=await db.rpc('assign_order',{p_order_id:activeActionOrder.order_id,p_employee_id:employee});if(error)throw error;toast('Delivery person assigned');closeOrderActions();await loadOrders(window.__fieldflowUid)}
+  catch(e){$('orderActionMessage').textContent=e.message||'Unable to assign delivery person'}finally{btn.disabled=false;btn.textContent='Assign delivery person'}
+};
+$('adminCancelOrder').onclick=()=>{$('cancelNoteWrap').style.display='block';$('cancelOrderNote').focus()};
+$('staffCancelOrder').onclick=()=>{$('cancelNoteWrap').style.display='block';$('cancelOrderNote').focus()};
+$('submitCancelOrder').onclick=async()=>{
+  if(!activeActionOrder)return;const note=$('cancelOrderNote').value.trim();if(!note){$('orderActionMessage').textContent='Enter a cancellation note';return}
+  const btn=$('submitCancelOrder');btn.disabled=true;btn.textContent='Cancelling…';
+  try{const {error}=await db.rpc('cancel_delivery_order',{p_order_id:activeActionOrder.order_id,p_note:note});if(error)throw error;toast('Order cancelled');closeOrderActions();await loadOrders(window.__fieldflowUid)}
+  catch(e){$('orderActionMessage').textContent=e.message||'Unable to cancel order'}finally{btn.disabled=false;btn.textContent='Confirm cancellation'}
+};
 $('startDeliveryAction').onclick=async()=>{
   if(!activeActionOrder)return;
   const {error}=await db.rpc('start_order_delivery',{p_order_id:activeActionOrder.order_id});
@@ -1077,10 +1124,10 @@ $('markDeliveredAction').onclick=async()=>{
     const {error:completeError}=await db.rpc('complete_delivery_order',{p_order_id:orderId,p_empty_jars_received:emptyQty});
     if(completeError)throw completeError;
     toast('Order delivered · '+(amount>0?money(amount)+' collected by '+mode:'balance kept as receivable')+' · '+emptyQty+' empty jars recorded');
-    deliveryPaymentRecordedFor=null;closeOrderActions();
+    closeOrderActions();
     await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
   }catch(error){$('orderActionMessage').textContent='Could not complete delivery: '+(error.message||error)}
-  finally{button.disabled=false;button.textContent='Confirm delivery'}
+  finally{button.disabled=false;button.textContent='Confirm delivered'}
 };
 
 
@@ -1255,7 +1302,7 @@ $('balanceSearchResults').addEventListener('click',e=>{const b=e.target.closest(
 $('balanceCustomerDetail').addEventListener('click',e=>{
   if(e.target===$('balanceCustomerDetail')||e.target.closest('#closeBalanceAccount')){$('balanceCustomerDetail').classList.remove('open');return}
   const adjust=e.target.closest('[data-customer-adjust]');
-  if(adjust){const dir=adjust.dataset.customerAdjust,form=$('balanceAdjustForm');form.dataset.direction=dir;form.classList.add('open');form.innerHTML='<h3 style="margin:0 0 6px">'+(dir==='received'?'＋ Receive money':'− Record money given')+'</h3>'+'<label>'+(dir==='received'?'Received for':'Given for')+'<select id="balanceAdjustType"><option value="water_charge">Water charges</option><option value="deposit">Jar deposit</option></select></label>'+'<label>Amount (₹)<input id="balanceAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></label><label>Description<input id="balanceAdjustDescription" maxlength="250" placeholder="e.g. Water charges / refundable jar deposit"></label><label>Payment mode<select id="balanceAdjustMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></label><div class="form-actions"><button type="button" class="save" id="saveBalanceAdjust">Save transaction</button><button type="button" class="cancel" id="cancelBalanceAdjust">Cancel</button></div><div class="order-error" id="balanceAdjustError"></div>';return}
+  if(adjust){const dir=adjust.dataset.customerAdjust,form=$('balanceAdjustForm');form.dataset.direction=dir;form.classList.add('open');form.innerHTML='<h3 style="margin:0 0 6px">'+(dir==='received'?'＋ Receive money':'− Record money given')+'</h3>'+'<label>'+(dir==='received'?'Received for':'Given for')+'<select id="balanceAdjustType"><option value="water_charge">Water charges</option><option value="deposit">Jar deposit</option></select></label>'+'<label>Amount (₹)<input id="balanceAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></label><label>Description<input id="balanceAdjustDescription" maxlength="250" placeholder="e.g. Water charges / refundable jar deposit"></label><label>Payment mode<select id="balanceAdjustMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label><div class="form-actions"><button type="button" class="save" id="saveBalanceAdjust">Save transaction</button><button type="button" class="cancel" id="cancelBalanceAdjust">Cancel</button></div><div class="order-error" id="balanceAdjustError"></div>';return}
   if(e.target.closest('#cancelBalanceAdjust')){$('balanceAdjustForm').classList.remove('open');return}
   if(e.target.closest('#saveBalanceAdjust')){saveBalanceAdjustment();return}
   const collect=e.target.closest('[data-collect-order]');if(collect)openBalanceCollection(collect.dataset.collectOrder);
