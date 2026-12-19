@@ -781,8 +781,8 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       <input id="collectAmount" class="search" type="number" min=".01" step=".01" style="width:100%;margin-top:6px;font-size:16px">
     </label>
     <label id="collectModeWrap" style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">Payment mode
-      <select id="collectMode" class="filter" style="width:100%;margin-top:6px;font-size:16px">
-        <option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="credit">Credit / unpaid</option>
+      <select id="collectMode" class="filter" required style="width:100%;margin-top:6px;font-size:16px">
+        <option value="">Select payment method *</option><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="credit">Credit / unpaid</option><option value="already_paid">Already paid earlier</option>
       </select>
     </label>
     <label id="collectReferenceWrap" style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">UPI / bank reference (if applicable)
@@ -1049,7 +1049,7 @@ function openOrderActions(id){
   $('collectAmount').value=due>0?due:'';
   $('actualEmptyJars').value=Number(activeActionOrder.empty_jars_received||0);
   $('collectAmount').max=due;
-  $('collectMode').value=due>0?'cash':'credit';
+  $('collectMode').value='';
   $('collectReference').value='';
   $('orderActionMessage').textContent='';
   const isAdmin=window.__fieldflowRole==='admin';
@@ -1108,7 +1108,7 @@ $('startDeliveryAction').onclick=async()=>{
 let deliveryPaymentRecordedFor=null;
 $('collectMode').addEventListener('change',()=>{
   const due=Math.max(0,Number(activeActionOrder?.total_amount||0)-Number(activeActionOrder?.amount_received||0));
-  if($('collectMode').value==='credit')$('collectAmount').value='0';
+  if($('collectMode').value==='credit'||$('collectMode').value==='already_paid')$('collectAmount').value='0';
   else if(Number($('collectAmount').value||0)===0&&due>0)$('collectAmount').value=due;
 });
 $('markDeliveredAction').onclick=async()=>{
@@ -1117,10 +1117,14 @@ $('markDeliveredAction').onclick=async()=>{
   const emptyQty=Number($('actualEmptyJars').value||0);
   if(!Number.isInteger(emptyQty)||emptyQty<0){$('orderActionMessage').textContent='Enter a valid non-negative empty jar quantity.';return}
   const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
-  const amount=Number($('collectAmount').value||0),mode=$('collectMode').value;
+  const amountText=$('collectAmount').value.trim(),amount=Number(amountText),mode=$('collectMode').value;
+  if(!mode){$('orderActionMessage').textContent='Select the payment method before confirming delivery.';$('collectMode').focus();return}
+  if(amountText===''){$('orderActionMessage').textContent='Enter the amount collected. Enter 0 only for Credit / unpaid or Already paid earlier.';$('collectAmount').focus();return}
   if(!Number.isFinite(amount)||amount<0||amount>due){$('orderActionMessage').textContent='Enter a valid amount between ₹0 and the outstanding balance.';return}
-  if(mode==='credit'&&amount!==0){$('orderActionMessage').textContent='For Credit / unpaid, set the collection amount to ₹0.';return}
+  if((mode==='credit'||mode==='already_paid')&&amount!==0){$('orderActionMessage').textContent='For Credit / unpaid or Already paid earlier, the collection amount must be ₹0.';return}
   if(amount===0&&due>0&&mode!=='credit'){$('orderActionMessage').textContent='Choose Credit / unpaid if no payment was received.';return}
+  if(mode==='already_paid'&&due>0){$('orderActionMessage').textContent='This order still has an outstanding balance. Choose Credit / unpaid if it was not collected.';return}
+  if(mode!=='credit'&&mode!=='already_paid'&&amount===0&&due===0){$('orderActionMessage').textContent='Select Already paid earlier because this order has no outstanding balance.';return}
   const button=$('markDeliveredAction');button.disabled=true;button.textContent='Saving delivery…';
   try{
     if(amount>0&&deliveryPaymentRecordedFor!==orderId){
@@ -1129,7 +1133,7 @@ $('markDeliveredAction').onclick=async()=>{
       deliveryPaymentRecordedFor=orderId;
       activeActionOrder.amount_received=Number(activeActionOrder.amount_received||0)+amount;
       $('collectAmount').value='0';
-      $('collectMode').value='credit';
+      $('collectMode').value='already_paid';
     }
     const {error:completeError}=await db.rpc('complete_delivery_order',{p_order_id:orderId,p_empty_jars_received:emptyQty});
     if(completeError)throw completeError;
