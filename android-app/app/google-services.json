@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "533981360550",
+    "project_id": "aquanic-delivery",
+    "storage_bucket": "aquanic-delivery.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:533981360550:android:4f38b6c97c842dab341f67",
+        "android_client_info": {
+          "package_name": "space.aquanic.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBrqHOttj8EdC48z0f__b0ym9vywR0mNj4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
