@@ -14,6 +14,11 @@ import com.google.firebase.messaging.FirebaseMessagingService;
 import com.google.firebase.messaging.RemoteMessage;
 
 import java.util.Map;
+import org.json.JSONObject;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 public class DeliveryMessagingService extends FirebaseMessagingService {
     private static final String CHANNEL_ID = "delivery_orders";
@@ -23,10 +28,37 @@ public class DeliveryMessagingService extends FirebaseMessagingService {
         super.onNewToken(token);
         getSharedPreferences("aquanic_delivery", MODE_PRIVATE).edit().putString("fcm_token", token).apply();
         String accessToken = getSharedPreferences("aquanic_delivery", MODE_PRIVATE).getString("access_token", "");
-        if (!accessToken.isEmpty()) {
-            // MainActivity refreshes registration whenever an authenticated session is opened.
-            Log.i("AquanicFCM", "FCM token refreshed; it will be registered on next app session.");
-        }
+        if (!accessToken.isEmpty()) registerRefreshedToken(accessToken, token);
+    }
+
+
+    private void registerRefreshedToken(String accessToken, String token) {
+        new Thread(() -> {
+            HttpURLConnection connection = null;
+            try {
+                URL url = new URL("https://pldwrbjolcytodqedrqc.supabase.co/functions/v1/delivery-push");
+                connection = (HttpURLConnection) url.openConnection();
+                connection.setRequestMethod("POST");
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json");
+                connection.setRequestProperty("Authorization", "Bearer " + accessToken);
+                connection.setRequestProperty("apikey", "sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77");
+                JSONObject body = new JSONObject();
+                body.put("action", "register-token");
+                body.put("fcm_token", token);
+                body.put("device_label", Build.MANUFACTURER + " " + Build.MODEL);
+                try (OutputStream out = connection.getOutputStream()) {
+                    out.write(body.toString().getBytes(StandardCharsets.UTF_8));
+                }
+                Log.i("AquanicFCM", "Refreshed token registration HTTP " + connection.getResponseCode());
+            } catch (Exception e) {
+                Log.e("AquanicFCM", "Refreshed token registration failed", e);
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        }).start();
     }
 
     @Override
