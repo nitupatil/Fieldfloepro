@@ -772,7 +772,7 @@ async function generateCustomerBill(){
     const fromIso=from+'T00:00:00+05:30',end=new Date(to+'T00:00:00+05:30');end.setDate(end.getDate()+1);
     const toIso=localDateISO(end)+'T00:00:00+05:30';
     const [or,ar]=await Promise.all([
-      sb.from('orders').select('order_id,customer_id,address_id,order_date,order_status,subtotal,delivery_charge,discount,total_amount,amount_received,payment_status,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,delivered_at').eq('customer_id',customer.customer_id).gte('order_date',fromIso).lt('order_date',toIso).neq('order_status','cancelled').order('order_date'),
+      sb.from('orders').select('order_id,customer_id,address_id,order_date,order_status,subtotal,delivery_charge,discount,total_amount,amount_received,payment_status,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,delivered_at').eq('customer_id',customer.customer_id).gte('order_date',fromIso).lt('order_date',toIso).eq('order_status','delivered').order('order_date'),
       sb.from('customer_account_entries').select('entry_id,entry_date,entry_type,debit,credit,reference,notes').eq('customer_id',customer.customer_id).gte('entry_date',fromIso).lt('entry_date',toIso).order('entry_date')
     ]);
     if(or.error)throw or.error;if(ar.error)throw ar.error;
