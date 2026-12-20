@@ -522,7 +522,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <div class="fields">
           <div class="field"><label for="jarDeposit">Mandatory deposit per new jar (₹)</label><input id="jarDeposit" type="number" min="0" step=".01"></div>
           <div class="field"><label for="jarDamage">Jar damage charge (₹)</label><input id="jarDamage" type="number" min="0" step=".01"></div>
-          <div class="field"><label for="jarReturnCredit">Credit per empty jar collected (₹)</label><input id="jarReturnCredit" type="number" min="0" step=".01" value="0"></div>
+          <div class="field"><label for="jarReturnCredit">Credit per extra empty jar returned (₹)</label><input id="jarReturnCredit" type="number" min="0" step=".01" value="0"></div>
         </div>
         <div class="toggle-row">
           <div>
@@ -531,8 +531,8 @@ header.topbar + *, header.top + * {margin-top:64px!important}
           </div>
           <button class="switch" id="depositEnabled" type="button" aria-pressed="false"></button>
         </div>
-        <div class="preview" id="jarChargePreview"><b>How it works:</b> New jar deposit = new jars required × deposit per jar. Empty-jar return credit = empty jars collected × credit per jar. Both values are shown separately on the POS quotation. Existing customer jars do not attract another deposit.</div>
-        <p class="hint">Both amounts are editable here. POS starts empty-jar collection at 0 for each quotation; staff can enter the actual 20L/5L quantities. POS always uses this configured per-jar deposit rate; change it here in Settings when needed.</p>
+        <div class="preview" id="jarChargePreview"><b>How it works:</b> New jar deposit = new jars required × deposit per jar. Jar exchange = filled 20L jars delivered − empty jars collected. Equal quantities have zero net change. Return credit applies only when empty jars collected exceed filled jars delivered, and only the excess is credited. New jar deposits remain separate.</div>
+        <p class="hint">Both amounts are editable here. POS starts empty-jar collection at 0 for each quotation; staff can enter the actual 20L empty-jar quantity. POS always uses this configured per-jar deposit rate; change it here in Settings when needed.</p>
       </div>
     </div>
 
