@@ -404,6 +404,11 @@ header.topbar + *, header.top + * {margin-top:64px!important}
 
     <div id="notice" class="notice"></div>
 
+    <div class="toggle-row" style="margin:0 0 18px;max-width:720px;background:#fff;box-shadow:0 8px 22px rgba(11,18,32,.05)">
+      <div><strong>Show entry editor badges</strong><small>When enabled, show who created and last edited records across Fieldflow. Turn off to keep the usual interface.</small></div>
+      <button class="switch" id="auditBadges" type="button" aria-pressed="false" aria-label="Show entry editor badges"></button>
+    </div>
+
     <div class="cards">
       <button type="button" class="setting-card" data-open="pricing">
         <span class="card-icon">₹</span>
@@ -620,6 +625,9 @@ async function load(){
     const missing=keys.filter(k=>!(k in vals));
     if(missing.length)throw new Error('Missing editable settings: '+missing.join(', '));
     original=structuredClone(vals);
+    const {data:auditSetting,error:auditError}=await sb.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();
+    if(auditError)throw auditError;
+    toggle('auditBadges',auditSetting?.setting_value===true);
     populate(vals);
     await loadProductPrices();
     notice('Editable settings loaded from Supabase.',true);
@@ -718,6 +726,18 @@ document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',(
 ['liftCommission','depositEnabled'].forEach(id=>$(id).addEventListener('click',()=>{toggle(id,!$(id).classList.contains('on'));preview()}));
 document.querySelectorAll('.field input,.rate-table input').forEach(el=>el.addEventListener('input',preview));
 $('save').addEventListener('click',save);
+$('auditBadges').addEventListener('click',async()=>{
+  if(!profile)return notice('Admin session unavailable. Reload and sign in again.',false);
+  const next=!$('auditBadges').classList.contains('on');
+  $('auditBadges').disabled=true;
+  try{
+    const {data,error}=await sb.from('app_settings').update({setting_value:next,updated_by:profile.id,updated_at:new Date().toISOString()}).eq('setting_key','show_entry_editor_badges').eq('is_editable',true).select('setting_key');
+    if(error)throw error;
+    if(!data||data.length!==1)throw new Error('Setting was not saved.');
+    toggle('auditBadges',next);toast(next?'Entry editor badges enabled.':'Entry editor badges hidden.');
+  }catch(e){notice('Could not save badge setting: '+e.message,false)}
+  finally{$('auditBadges').disabled=false}
+});
 $('cancel').addEventListener('click',closePanel);
 $('closeModal').addEventListener('click',closePanel);
 $('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closePanel()});
