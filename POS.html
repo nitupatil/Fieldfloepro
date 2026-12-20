@@ -911,7 +911,8 @@ async function placeOrder(){
     const items=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,filled_jars_delivered:x.quantity,empty_jars_received:0}));
     const orderNotes=[$('notes').value.trim(),empty20?'Empty 20L collected: '+empty20:''].filter(Boolean).join(' | ')||null;
     const finalSubtotal=cart.reduce((sum,x)=>sum+x.unit_price*x.quantity,0);
-    const returnCredit=empty20*jarReturnCreditRate;
+    const filled20=filled20JarCount();
+    const returnCredit=Math.max(0,empty20-filled20)*jarReturnCreditRate;
     const finalTotal=Math.max(0,finalSubtotal+deliveryCharge-discount-returnCredit);
     const financialItems=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,unit_price:x.unit_price}));
     const {data,error}=await db.rpc('create_fieldflow_order_finalized',{
