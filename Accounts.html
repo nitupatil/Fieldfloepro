@@ -859,7 +859,7 @@ async function staffLedger(id){
     const err=cashRes.error||ordersRes.error||settleRes.error;if(err){$('staffStatementContent').innerHTML='<div class="notice">Unable to load staff statement: '+esc(err.message)+'</div>';return}
     const entries=[];
     (cashRes.data||[]).forEach(x=>{let sign=1,label=safeLabel(x.entry_type);if(x.entry_type==='customer_collection'||x.entry_type==='received_from_admin')sign=-1;entries.push({date:x.entry_date,particular:label+(x.notes?' · '+x.notes:''),reference:x.reference||(x.related_order_id?'Order #'+x.related_order_id:x.related_refill_id?'Refill #'+x.related_refill_id:'Ledger #'+x.entry_id),mode:x.payment_mode||'—',amount:sign*Number(x.amount||0)})});
-    (ordersRes.data||[]).forEach(x=>entries.push({date:x.delivered_at||x.commission_paid_at,particular:'Commission earned · Order #'+x.order_id,reference:'Order #'+x.order_id,mode:'—',amount:Number(x.delivery_commission_amount||0)}));
+    (ordersRes.data||[]).forEach(x=>{const commission=Number(x.delivery_commission_amount||0);if(commission>0)entries.push({date:x.delivered_at||x.commission_paid_at,particular:'Commission earned · Order #'+x.order_id,reference:'Order #'+x.order_id,mode:'—',amount:commission})});
     (settleRes.data||[]).forEach(x=>entries.push({date:x.paid_at,particular:'Commission settled to staff'+(x.notes?' · '+x.notes:''),reference:x.reference||'Settlement #'+x.settlement_id,mode:x.payment_mode||'—',amount:-Number(x.amount||0)}));
     entries.sort((x,y)=>new Date(x.date||0)-new Date(y.date||0));
     const fromTs=from?new Date(from+'T00:00:00+05:30').getTime():-Infinity,toTs=to?new Date(to+'T00:00:00+05:30').getTime()+86400000:Infinity;
