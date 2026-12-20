@@ -574,7 +574,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
             <div class="sum-item"><label for="deliveryCharge">Uplifting (₹)</label><input class="num-mini" id="deliveryCharge" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
             <div class="sum-item"><span>Deposit</span><strong id="depositLine">₹0.00</strong></div>
             <div class="sum-item"><label for="discount">Discount (₹)</label><input class="num-mini" id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
-            <div class="sum-item green" id="returnCreditRow" style="display:none"><span>Empty credit</span><strong id="emptyJarCredit">−₹0.00</strong></div>
+            <div class="sum-item green" id="returnCreditRow" style="display:none"><span>Extra empty-jar credit</span><strong id="emptyJarCredit">−₹0.00</strong></div>
           </div>
           <div class="sum-total">
             <span>Total</span>
@@ -753,7 +753,7 @@ function updateBillTotals(){
   const grand=orderTotal+dep;
   $('subtotal').textContent=money(sub);
   $('depositLine').textContent=money(dep);
-  $('returnCreditRow').style.display=retCred>0?'flex':'none';
+  $('returnCreditRow').style.display=(emptyJarCount()>0||filled20JarCount()>0)?'flex':'none';
   $('emptyJarCredit').textContent='−'+money(retCred);
   $('total').textContent=money(grand);
   if($('mBarTotal'))$('mBarTotal').textContent=money(grand);
@@ -843,7 +843,7 @@ function buildBillMarkup(info,logoMarkup){
     '<div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #2554e8;padding-bottom:14px;margin-bottom:16px"><div>'+logoMarkup+'</div><div style="text-align:right;font-size:12.5px;line-height:1.65"><div style="font-size:21px;font-weight:800;color:#173db8">QUOTATION</div><div><b>Ref:</b> AQ-'+esc(info.orderId)+'</div><div><b>Date:</b> '+esc(info.date)+'</div></div></div>'+
     '<div style="display:grid;grid-template-columns:1.25fr 1fr;gap:14px;margin-bottom:16px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px"><div><b>PREPARED FOR</b><div style="font-size:15px;font-weight:800;margin-top:4px">'+esc(info.name)+'</div><div>'+esc(info.mobile)+'</div><div style="font-size:12px;color:#334155;margin-top:3px">'+esc(info.address)+' · Floor '+esc(info.floor)+' · Lift: '+(info.lift?'Yes':'No')+'</div></div><div style="text-align:right"><b>FROM</b><div style="font-size:15px;font-weight:800;margin-top:4px">Aquanic</div><div style="font-size:12px;color:#334155">Freshness in Every Drop.</div></div></div>'+
     '<table style="width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:13px"><thead><tr style="background:#e8eef8"><th style="padding:9px;border:1px solid #94a3b8">#</th><th style="padding:9px;border:1px solid #94a3b8;text-align:left">Product</th><th style="padding:9px;border:1px solid #94a3b8;text-align:right">Qty</th><th style="padding:9px;border:1px solid #94a3b8;text-align:right">Rate</th><th style="padding:9px;border:1px solid #94a3b8;text-align:right">Amount</th></tr></thead><tbody>'+rows+'</tbody></table>'+
-    '<table style="width:340px;margin:8px 0 0 auto;border-collapse:collapse;font-size:13.5px">'+row('Subtotal',info.subtotal)+row('Uplifting charges',info.delivery)+(info.returnCredit?row('Empty jar credit',-info.returnCredit):'')+(info.discount?row('Discount',-info.discount):'')+(info.deposit?row('Refundable jar deposit ('+info.depositQuantity+' × '+money(info.depositRate)+')',info.deposit):'')+'<tr><td style="padding:10px 8px;border-top:2px solid #2554e8;font-size:17px;font-weight:800;color:#173db8">Grand Total</td><td style="padding:10px 8px;border-top:2px solid #2554e8;text-align:right;font-size:17px;font-weight:800;color:#173db8">'+money(info.total)+'</td></tr></table>'+
+    '<table style="width:340px;margin:8px 0 0 auto;border-collapse:collapse;font-size:13.5px">'+row('Subtotal',info.subtotal)+row('Uplifting charges',info.delivery)+(info.filled20||info.empty20?row('Jar exchange · '+info.filled20+' filled delivered / '+info.empty20+' empty returned · net customer jars '+(info.netJarChange>0?'+':'')+info.netJarChange,0):'')+(info.returnCredit?row('Extra empty-jar return credit',-info.returnCredit):'')+(info.discount?row('Discount',-info.discount):'')+(info.deposit?row('Refundable jar deposit ('+info.depositQuantity+' × '+money(info.depositRate)+')',info.deposit):'')+'<tr><td style="padding:10px 8px;border-top:2px solid #2554e8;font-size:17px;font-weight:800;color:#173db8">Grand Total</td><td style="padding:10px 8px;border-top:2px solid #2554e8;text-align:right;font-size:17px;font-weight:800;color:#173db8">'+money(info.total)+'</td></tr></table>'+
     '<div style="border-top:1px solid #cbd5e1;margin-top:22px;padding-top:10px;text-align:center;font-size:11.5px;color:#475569"><b>Aquanic · Freshness in Every Drop.</b> · Quotation only, payment collected upon delivery.</div></div>';
 }
 
@@ -853,7 +853,7 @@ function getCurrentDraftBillInfo(){
   const filled20=cart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+Number(x.quantity||0),0);
     const returnCredit=Math.max(0,empty20-filled20)*jarReturnCreditRate;
   const orderTotal=Math.max(0,sub+del-disc-returnCredit);
-  return {orderId:'QUOTE',date:new Date().toLocaleDateString('en-IN'),name:$('customerName').value.trim()||'Walk-in Customer',mobile:$('mobile').value.replace(/\D/g,'')||'—',address:$('address').value.trim()||'Counter Sale',floor:Number($('floor').value||0),lift:$('lift').value==='true',items:cart.map(x=>({...x})),subtotal:sub,delivery:del,deposit,depositQuantity:depositItem.qty,depositRate:depositItem.rate,returnCredit,discount:disc,orderTotal,total:orderTotal+deposit};
+  return {orderId:'QUOTE',date:new Date().toLocaleDateString('en-IN'),name:$('customerName').value.trim()||'Walk-in Customer',mobile:$('mobile').value.replace(/\D/g,'')||'—',address:$('address').value.trim()||'Counter Sale',floor:Number($('floor').value||0),lift:$('lift').value==='true',items:cart.map(x=>({...x})),subtotal:sub,delivery:del,deposit,depositQuantity:depositItem.qty,depositRate:depositItem.rate,filled20,empty20,netJarChange:filled20-empty20,returnCredit,discount:disc,orderTotal,total:orderTotal+deposit};
 }
 
 async function downloadAquanicPdf(info){
