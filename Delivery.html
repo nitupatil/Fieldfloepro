@@ -1059,7 +1059,7 @@ function refreshDeliveryJarSettlement(updateAmount=false){
   if(!activeActionOrder)return;
   const q=Math.max(0,Number($('actualEmptyJars').value||0));
   const x=deliveryJarSettlement(q);
-  $('actionOrderDue').textContent='Outstanding after jar exchange: '+money(x.due)+' · Extra jars: '+x.extra+' · Return credit: '+money(x.credit)+(x.customerCredit>0?' · Customer credit: '+money(x.customerCredit):'');
+  $('actionOrderDue').textContent='Filled delivered: '+x.filled+' · Empty returned: '+q+' · Net customer jar change: '+(x.filled-q>0?'+':'')+(x.filled-q)+' · Due after exchange: '+money(x.due)+' · Extra-jar credit: '+money(x.credit)+(x.customerCredit>0?' · Additional customer credit: '+money(x.customerCredit):'');
   $('collectAmount').max=String(x.due);
   if(updateAmount)$('collectAmount').value=x.due>0?x.due:'0';
   else if(Number($('collectAmount').value||0)>x.due)$('collectAmount').value=x.due;
