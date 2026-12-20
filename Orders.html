@@ -604,7 +604,7 @@ function renderOrders(){
       '<td><select class="cell-select status-select" data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></td>'+
       '<td>'+assignHtml+'</td>'+
       '<td><div class="address-cell">'+esc(a.full_address||'—')+'</div><span class="muted">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+'</span>'+(a.google_location_link?'<span class="muted"><a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a></span>':'')+'<div class="order-desc">'+esc(o.order_description||'—')+'</div><span class="muted">'+esc(o.basic_requirements||'')+'</span></td>'+
-      '<td><span class="muted" style="color:#0b1220">Filled delivered: '+items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)+'<br>Empty received: '+items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)+'<br>Net jars returned: '+(items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)-items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0))+'</span><span class="muted">'+(o.reservations||[]).map(r=>esc(r.jar_type)+': '+esc(r.status)+' ('+r.quantity+')').join('<br>')+'</span></td>'+
+      '<td><span class="muted" style="color:#0b1220">Filled delivered: '+items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)+'<br>Empty received: '+items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)+'<br>Net customer jar change: '+(items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)-items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0))+'</span><span class="muted">'+(o.reservations||[]).map(r=>esc(r.jar_type)+': '+esc(r.status)+' ('+r.quantity+')').join('<br>')+'</span></td>'+
     '</tr>';
   }).join('');
 
