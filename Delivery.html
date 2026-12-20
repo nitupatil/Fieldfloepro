@@ -921,12 +921,13 @@ async function boot(){
   const {data:{session}}=await db.auth.getSession();
   if(!session){location.replace('index.html');return}
   const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
-  if(error||!p||!p.is_active){await db.auth.signOut();location.replace('index.html');return}
-  if(!['delivery_boy','admin'].includes(p.role)){location.replace('Dashboard.html');return}
-  window.__fieldflowRole=p.role;
+  const role=String(p?.role||'').trim().toLowerCase();
+  if(error||!p||p.is_active!==true){await db.auth.signOut();location.replace('index.html');return}
+  if(!['delivery_boy','delivery_staff','admin','administrator'].includes(role)){location.replace('Dashboard.html');return}
+  window.__fieldflowRole=['admin','administrator'].includes(role)?'admin':'delivery_boy';
   window.__fieldflowUid=session.user.id;
-  if(p.role==='admin'){const {data:staffRows,error:staffError}=await db.from('profiles').select('id,full_name').eq('role','delivery_boy').eq('is_active',true).order('full_name');if(staffError)console.warn('Could not load delivery staff',staffError);deliveryStaff=staffRows||[];}
-  if(p.role==='delivery_boy'){
+  if(['admin','administrator'].includes(role)){const {data:staffRows,error:staffError}=await db.from('profiles').select('id,full_name').eq('role','delivery_boy').eq('is_active',true).order('full_name');if(staffError)console.warn('Could not load delivery staff',staffError);deliveryStaff=staffRows||[];}
+  if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
     $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
