@@ -579,7 +579,11 @@ header.topbar, header.top {
 /* Preserve the original space occupied by the header after taking it out of flow. */
 header.topbar + *, header.top + * { margin-top: 64px !important; }
 @media (max-width: 900px) {
-  header.topbar, header.top { left: 0 !important; }
+  header.topbar, header.top { left: 0 !important; z-index: 1000 !important; }
+  /* Keep the opened navigation drawer and its Aquanic logo above the fixed header. */
+  #overlay { z-index: 1050 !important; }
+  #sidebar { z-index: 1060 !important; padding-top: 18px; }
+  #sidebar.open { transform: translateX(0); }
 }
 </style>
 </head>
