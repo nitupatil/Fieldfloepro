@@ -1061,7 +1061,9 @@ function refreshDeliveryJarSettlement(updateAmount=false){
   const x=deliveryJarSettlement(q);
   $('actionOrderDue').textContent='Filled delivered: '+x.filled+' · Empty returned: '+q+' · Net customer jar change: '+(x.filled-q>0?'+':'')+(x.filled-q)+' · Due after exchange: '+money(x.due)+' · Extra-jar credit: '+money(x.credit)+(x.customerCredit>0?' · Additional customer credit: '+money(x.customerCredit):'');
   $('collectAmount').max=String(x.due);
-  if(updateAmount)$('collectAmount').value=x.due>0?x.due:'0';
+  const mode=$('collectMode').value;
+  if(mode==='credit'||mode==='already_paid')$('collectAmount').value='0';
+  else if(updateAmount)$('collectAmount').value=x.due>0?x.due:'0';
   else if(Number($('collectAmount').value||0)>x.due)$('collectAmount').value=x.due;
 }
 function openOrderActions(id){
@@ -1069,9 +1071,9 @@ function openOrderActions(id){
   if(!activeActionOrder)return;
   $('actionOrderTitle').textContent='Order #'+id+' · '+(activeActionOrder.customer?.customer_name||'Customer');
   $('actualEmptyJars').value=Number(activeActionOrder.empty_jars_received||0);
+  $('collectMode').value='';
   $('collectAmount').value='';
   refreshDeliveryJarSettlement(true);
-  $('collectMode').value='';
   $('collectReference').value='';
   $('orderActionMessage').textContent='';
   const isAdmin=window.__fieldflowRole==='admin';
