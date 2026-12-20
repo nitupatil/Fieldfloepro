@@ -557,7 +557,7 @@ async function requireAdmin(){
   if(sessionError||!session){location.replace('index.html');return false}
   currentUserId=session.user.id;
   const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
-  if(error||!p||p.role!=='admin'||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return false}
+  const role=String(p?.role||'').trim().toLowerCase();if(error||!p||!['admin','administrator'].includes(role)||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return false}
   const name=p.full_name||session.user.email?.split('@')[0]||'Administrator';
   $('userName').textContent=name;
   $('avatar').textContent=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
