@@ -584,9 +584,9 @@ async function boot(){
   if(sessionError||!session){location.replace('index.html');return}
   const {data:profile,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
   if(error||!profile||profile.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}
-  const role=String(profile.role||'').toLowerCase();
+  const role=String(profile.role||'').trim().toLowerCase();
   if(role==='delivery_boy'||role==='delivery_staff'){location.replace('Delivery.html');return}
-  if(role!=='admin'){await sb.auth.signOut();location.replace('index.html');return}
+  if(role!=='admin'&&role!=='administrator'){await sb.auth.signOut();location.replace('index.html');return}
   currentProfile=profile;
   const name=profile.full_name||session.user.email?.split('@')[0]||'Administrator';
   $('userName').textContent=name;$('greetingName').textContent=name.split(/\s+/)[0];$('avatar').textContent=initials(name);
