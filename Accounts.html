@@ -682,7 +682,11 @@ function renderSection(k){
     rows=data.customers.map(c=>{
       const o=data.orders.filter(x=>String(x.customer_id)===String(c.customer_id)&&x.order_status==='delivered');
       const e=data.customer_account_entries.filter(x=>String(x.customer_id)===String(c.customer_id));
-      const debit=total(o,'total_amount')+total(e,'debit'),credit=total(o,'amount_received')+total(e,'credit'),balance=debit-credit;
+      const orderIds=o.map(x=>String(x.order_id));
+      const receipts=(data.order_payments||[]).filter(x=>orderIds.includes(String(x.order_id)));
+      const paidByOrders=receipts.reduce((n,x)=>n+Number(x.amount||0),0);
+      const legacyPaid=o.filter(x=>!(data.order_payments||[]).some(p=>String(p.order_id)===String(x.order_id))).reduce((n,x)=>n+Number(x.amount_received||0),0);
+      const debit=total(o,'total_amount')+total(e,'debit'),credit=paidByOrders+legacyPaid+total(e,'credit'),balance=debit-credit;
       exportRows.push({customer:c.customer_name,mobile:c.contact_number,debit,credit,balance});
       return '<tr><td><b>#'+c.customer_id+' '+esc(c.customer_name)+'</b></td><td>'+esc(c.contact_number||'—')+'</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num '+(balance>0?'neg':'pos')+'">'+money(balance)+'</td><td><button type="button" class="btn soft" data-ledger="'+c.customer_id+'">Statement</button></td></tr>';
     });
@@ -817,7 +821,16 @@ async function customerLedger(id){
     if(to){oq=oq.lt('order_date',end(to));eq=eq.lt('entry_date',end(to))}
     const [or,er]=await Promise.all([oq,eq]);
     if(or.error||er.error){$('statementContent').innerHTML='<div class="notice">Could not load statement: '+esc(or.error?.message||er.error?.message)+'</div>';return}
-    const entries=(or.data||[]).map(x=>({date:x.order_date,ref:'Order #'+x.order_id,kind:'Delivered order',debit:+x.total_amount||0,credit:+x.amount_received||0})).concat((er.data||[]).map(x=>({date:x.entry_date,ref:x.reference||'Entry #'+x.entry_id,kind:safeLabel(x.entry_type)+(x.notes?' — '+x.notes:''),debit:+x.debit||0,credit:+x.credit||0}))).sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
+    const orders=or.data||[];
+    const orderIds=orders.map(x=>x.order_id);
+    let paymentRows=[];
+    if(orderIds.length){let pq=db.from('order_payments').select('payment_id,order_id,amount,payment_mode,payment_reference,received_at,notes').in('order_id',orderIds).order('received_at',{ascending:true}).limit(5000);if(from)pq=pq.gte('received_at',start(from));if(to)pq=pq.lt('received_at',end(to));const pr=await pq;if(pr.error){$('statementContent').innerHTML='<div class="notice">Could not load payment history: '+esc(pr.error.message)+'</div>';return}paymentRows=pr.data||[];}
+    const entries=orders.map(x=>({date:x.order_date,ref:'Order #'+x.order_id,kind:'Delivered order',debit:+x.total_amount||0,credit:0}));
+    const paymentsByOrder=new Set(paymentRows.map(x=>String(x.order_id)));
+    paymentRows.forEach(x=>entries.push({date:x.received_at,ref:'Receipt #'+x.payment_id,kind:'Payment received · '+safeLabel(x.payment_mode)+(x.payment_reference?' · '+x.payment_reference:''),debit:0,credit:+x.amount||0}));
+    orders.filter(x=>!paymentsByOrder.has(String(x.order_id))&&Number(x.amount_received||0)>0).forEach(x=>entries.push({date:x.order_date,ref:'Order #'+x.order_id+' · payment',kind:'Previously recorded payment',debit:0,credit:+x.amount_received||0}));
+    entries.push(...(er.data||[]).map(x=>({date:x.entry_date,ref:x.reference||'Entry #'+x.entry_id,kind:safeLabel(x.entry_type)+(x.notes?' — '+x.notes:''),debit:+x.debit||0,credit:+x.credit||0})));
+    entries.sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
     let balance=0;const debit=entries.reduce((n,x)=>n+x.debit,0),credit=entries.reduce((n,x)=>n+x.credit,0);
     const rows=entries.map(x=>{balance+=x.debit-x.credit;return '<tr><td>'+fmt(x.date)+'</td><td><strong>'+esc(x.ref)+'</strong></td><td>'+esc(x.kind)+'</td><td class="num">'+money(x.debit)+'</td><td class="num pos">'+money(x.credit)+'</td><td class="num '+(balance>0?'neg':'pos')+'">'+money(balance)+'</td></tr>'});
     $('statementContent').innerHTML='<div class="statement-print-head"><img src="assets/aquanic-logo.svg" alt="Aquanic"><div><strong>ACCOUNT STATEMENT</strong><br>Generated: '+fmt(new Date())+'<br>Period: '+(from?fmt(from):'Beginning')+' to '+(to?fmt(to):'Present')+'</div></div><div class="statement-summary"><div class="statement-stat"><small>Customer</small><strong>'+esc(c?.customer_name||'—')+'</strong></div><div class="statement-stat"><small>Total debit</small><strong>'+money(debit)+'</strong></div><div class="statement-stat"><small>Total credit</small><strong>'+money(credit)+'</strong></div><div class="statement-stat"><small>Closing balance</small><strong style="color:'+(balance>0?'var(--red)':'var(--green)')+'">'+money(balance)+'</strong></div></div><p class="statement-note">Customer #'+esc(id)+' · '+esc(c?.contact_number||'No mobile number')+' · Debit increases amount due; credit reduces amount due.</p><div class="statement-table-wrap"><table class="statement-table"><thead><tr><th>Date</th><th>Reference</th><th>Particulars</th><th>Debit (₹)</th><th>Credit (₹)</th><th>Running balance (₹)</th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="6">No ledger entries in the selected period.</td></tr>')+'</tbody><tfoot><tr><td colspan="3">TOTAL / CLOSING BALANCE</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num">'+money(balance)+'</td></tr></tfoot></table></div><div class="statement-footer">Aquanic · Freshness in Every Drop. This statement is generated from recorded transactions. Please contact us if you notice any discrepancy.</div>';
