@@ -603,8 +603,8 @@
         await supabaseClient.auth.signOut();
         throw new Error('Your account is inactive. Please contact your administrator.');
       }
-      const role = String(profile.role || '').toLowerCase();
-      if (role === 'admin') {
+      const role = String(profile.role || '').trim().toLowerCase();
+      if (role === 'admin' || role === 'administrator') {
         window.location.replace('Dashboard.html');
         return;
       }
