@@ -460,15 +460,14 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
             <tr>
               <th>Customer ID</th>
               <th>Customer name</th>
-              <th>Filled jars</th>
-              <th>Empty jars</th>
+              <th>Jars with customer (net)</th>
               <th>Receivable</th>
               <th>Payable</th>
               <th>Actions</th>
             </tr>
           </thead>
           <tbody id="rows">
-            <tr><td colspan="7" class="empty">Loading customers…</td></tr>
+            <tr><td colspan="6" class="empty">Loading customers…</td></tr>
           </tbody>
         </table>
       </div>
@@ -564,7 +563,7 @@ async function load(){
   customers=(c.data||[]).map(x=>{
     const s=sums[x.customer_id]||{};
     const net=(s.debit||0)-(s.credit||0);
-    return {...x,_filled:s.filled||0,_empty:s.empty||0,_receivable:Math.max(0,net),_payable:Math.max(0,-net),_orders:s.orders||0};
+    return {...x,_jarBalance:Math.max(0,(s.filled||0)+(s.empty||0)),_receivable:Math.max(0,net),_payable:Math.max(0,-net),_orders:s.orders||0};
   });
   render();
 }
@@ -583,8 +582,7 @@ function render(){
     '<tr>'+
       '<td class="id">#'+x.customer_id+'</td>'+
       '<td><div class="name">'+esc(x.customer_name)+'</div><div class="sub">'+esc(x.contact_number||'No mobile')+'</div></td>'+
-      '<td class="jar">'+x._filled+'</td>'+
-      '<td class="jar">'+x._empty+'</td>'+
+      '<td class="jar">'+x._jarBalance+'</td>'+
       '<td class="positive">'+money(x._receivable)+'</td>'+
       '<td class="negative">'+money(x._payable)+'</td>'+
       '<td><div class="actions">'+
@@ -592,7 +590,7 @@ function render(){
         '<button type="button" class="iconbtn" title="Edit customer" data-edit="'+x.customer_id+'">✎ Edit</button>'+
       '</div></td>'+
     '</tr>'
-  ).join('')||'<tr><td colspan="7" class="empty">No customers found.</td></tr>';
+  ).join('')||'<tr><td colspan="6" class="empty">No customers found.</td></tr>';
 
   $('mobileCards').innerHTML=list.map(x=>
     '<article class="customer-card">'+
@@ -601,8 +599,7 @@ function render(){
         '<span class="id">#'+x.customer_id+'</span>'+
       '</div>'+
       '<div class="customer-card-meta">'+
-        '<div><small>Filled jars</small><strong>'+x._filled+'</strong></div>'+
-        '<div><small>Empty jars</small><strong>'+x._empty+'</strong></div>'+
+        '<div><small>Jars with customer (net)</small><strong>'+x._jarBalance+'</strong></div>'+
         '<div><small>Receivable</small><strong class="positive">'+money(x._receivable)+'</strong></div>'+
         '<div><small>Payable</small><strong class="negative">'+money(x._payable)+'</strong></div>'+
       '</div>'+
@@ -763,14 +760,18 @@ function openForm(id=null){
 async function details(id){
   const c=customers.find(x=>String(x.customer_id)===String(id));
   if(!c)return;
-  const [a,o,e]=await Promise.all([
+  const [a,o,e,p]=await Promise.all([
     db.from('customer_addresses').select('*').eq('customer_id',id).order('is_default',{ascending:false}),
     db.from('orders').select('order_id,order_date,total_amount,amount_received,payment_status').eq('customer_id',id).order('order_date',{ascending:false}),
-    db.from('customer_account_entries').select('*').eq('customer_id',id).order('entry_date',{ascending:false})
+    db.from('customer_account_entries').select('*').eq('customer_id',id).order('entry_date',{ascending:false}),
+    db.from('order_payments').select('payment_id,order_id,amount,payment_mode,received_at,payment_reference').in('order_id',(await db.from('orders').select('order_id').eq('customer_id',id)).data?.map(x=>x.order_id)||[])
   ]);
-  for(const x of [a,o,e])if(x.error)throw x.error;
+  for(const x of [a,o,e,p])if(x.error)throw x.error;
+  const paidOrderIds=new Set((p.data||[]).map(x=>String(x.order_id)));
   const ledger=[
-    ...(o.data||[]).map(x=>({date:x.order_date,ref:'Order #'+x.order_id,desc:'Order invoice',debit:+x.total_amount||0,credit:+x.amount_received||0})),
+    ...(o.data||[]).map(x=>({date:x.order_date,ref:'Order #'+x.order_id,desc:'Delivered order',debit:+x.total_amount||0,credit:0})),
+    ...(p.data||[]).map(x=>({date:x.received_at,ref:'Receipt #'+x.payment_id,desc:'Payment received · '+(x.payment_mode||'payment')+(x.payment_reference?' · '+x.payment_reference:''),debit:0,credit:+x.amount||0})),
+    ...(o.data||[]).filter(x=>!paidOrderIds.has(String(x.order_id))&&Number(x.amount_received||0)>0).map(x=>({date:x.order_date,ref:'Order #'+x.order_id+' · payment',desc:'Previously recorded payment',debit:0,credit:+x.amount_received||0})),
     ...(e.data||[]).map(x=>({date:x.entry_date,ref:x.reference||'Entry #'+x.entry_id,desc:x.entry_type+(x.notes?' · '+x.notes:''),debit:+x.debit||0,credit:+x.credit||0}))
   ].sort((x,y)=>new Date(y.date)-new Date(x.date));
 
@@ -778,8 +779,7 @@ async function details(id){
   $('detailBody').innerHTML=
     '<div class="stats">'+
       '<div class="stat"><small>Total orders</small><strong>'+c._orders+'</strong></div>'+
-      '<div class="stat"><small>Filled jars</small><strong>'+c._filled+'</strong></div>'+
-      '<div class="stat"><small>Empty jars</small><strong>'+c._empty+'</strong></div>'+
+      '<div class="stat"><small>Jars with customer (net)</small><strong>'+c._jarBalance+'</strong></div>'+
       '<div class="stat"><small>Receivable</small><strong class="positive">'+money(c._receivable)+'</strong></div>'+
       '<div class="stat"><small>Payable</small><strong class="negative">'+money(c._payable)+'</strong></div>'+
     '</div>'+
