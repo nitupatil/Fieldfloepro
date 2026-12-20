@@ -708,7 +708,7 @@ function renderBalances(){
   }).join('');
   const groups={};
   balances.forEach(x=>{const k=x.location_type+'|'+x.location_id+'|'+x.jar_type;(groups[k]??={type:x.location_type,id:x.location_id,jar:x.jar_type,filled:0,empty:0})[x.jar_condition]=Number(x.balance||0)});
-  $('locationTable').innerHTML=Object.values(groups).filter(x=>x.filled||x.empty).sort((a,b)=>a.type.localeCompare(b.type)||a.jar.localeCompare(b.jar)).map(x=>'<tr><td><strong>'+esc(holderName(x.type,x.id))+'</strong></td><td><span class="pill">'+esc(x.type)+'</span></td><td><strong>'+x.jar+'</strong></td><td>'+num(x.filled)+'</td><td>'+num(x.empty)+'</td><td><strong>'+num(x.filled+x.empty)+'</strong></td></tr>').join('')||'<tr><td colspan="6" class="empty">No opening balances or jar movements recorded yet.</td></tr>';
+  $('locationTable').innerHTML=Object.values(groups).filter(x=>x.filled||x.empty).sort((a,b)=>a.type.localeCompare(b.type)||a.jar.localeCompare(b.jar)).map(x=>'<tr><td><strong>'+esc(holderName(x.type,x.id))+'</strong></td><td><span class="pill">'+esc(x.type)+'</span></td><td><strong>'+x.jar+'</strong></td><td>'+(x.type==='customer'?'—':num(x.filled))+'</td><td>'+(x.type==='customer'?'—':num(x.empty))+'</td><td><strong>'+num(x.filled+x.empty)+'</strong></td></tr>').join('')||'<tr><td colspan="6" class="empty">No opening balances or jar movements recorded yet.</td></tr>';
 }
 
 async function loadLedger(){
