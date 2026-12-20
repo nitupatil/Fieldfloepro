@@ -736,7 +736,7 @@ function renderSection(k){
   if(k==='suppliers'){
     rows=data.business_suppliers.map(s=>{
       const e=data.supplier_account_entries.filter(x=>String(x.supplier_id)===String(s.supplier_id)),debit=total(e,'debit'),credit=total(e,'credit');
-      return '<tr><td><b>'+esc(s.supplier_name)+'</b></td><td>'+esc(s.contact_number||'—')+'</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num '+(debit>credit?'neg':'pos')+'">'+money(debit-credit)+'</td><td><button type="button" class="btn soft" data-supplier="'+s.supplier_id+'">Statement</button></td></tr>';
+      return '<tr data-audit-table="business_suppliers" data-audit-id="'+s.supplier_id+'"><td><b>'+esc(s.supplier_name)+'</b></td><td>'+esc(s.contact_number||'—')+'</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num '+(debit>credit?'neg':'pos')+'">'+money(debit-credit)+'</td><td><button type="button" class="btn soft" data-supplier="'+s.supplier_id+'">Statement</button></td></tr>';
     });
     window.exportData=data.business_suppliers;
     const entryBtn=data.business_suppliers.length?'<button type="button" class="btn soft" id="addSupplierEntry">＋ Purchase / payment</button>':'';
@@ -753,7 +753,7 @@ function renderSection(k){
       const customer=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));
       const debit=Number(x.debit||0),credit=Number(x.credit||0);
       const kind=x.entry_type==='refund'?'Deposit refunded':debit>0?'Deposit charged / due':credit>0?'Deposit received':'Deposit adjustment';
-      return '<tr><td>'+fmt(x.entry_date)+'</td><td>'+esc(customer?.customer_name||'Customer #'+x.customer_id)+'</td><td>'+kind+'</td><td>'+esc(x.reference||x.notes||'—')+'</td><td class="num">'+(debit?money(debit):'—')+'</td><td class="num pos">'+(credit?money(credit):'—')+'</td></tr>';
+      return '<tr data-audit-table="customer_account_entries" data-audit-id="'+x.entry_id+'"><td>'+fmt(x.entry_date)+'</td><td>'+esc(customer?.customer_name||'Customer #'+x.customer_id)+'</td><td>'+kind+'</td><td>'+esc(x.reference||x.notes||'—')+'</td><td class="num">'+(debit?money(debit):'—')+'</td><td class="num pos">'+(credit?money(credit):'—')+'</td></tr>';
     });
     window.exportData=depRows;
     const summary='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><span class="pill">Deposit charged <strong>'+money(charged)+'</strong></span><span class="pill">Deposit received <strong>'+money(received)+'</strong></span><span class="pill">Outstanding deposit <strong>'+money(outstanding)+'</strong></span><span class="pill">Refunds paid <strong>'+money(refunded)+'</strong></span></div>';
