@@ -550,7 +550,7 @@ async function guard(){
 async function load(){
   const [c,o,e,j]=await Promise.all([
     db.from('customers').select('*').order('customer_id',{ascending:false}),
-    db.from('orders').select('customer_id,total_amount,amount_received'),
+    db.from('orders').select('customer_id,total_amount,amount_received,order_status').eq('order_status','delivered'),
     db.from('customer_account_entries').select('customer_id,debit,credit'),
     db.from('jar_location_balances').select('location_id,jar_type,jar_condition,balance').eq('location_type','customer')
   ]);
@@ -762,7 +762,7 @@ async function details(id){
   if(!c)return;
   const [a,o,e,p]=await Promise.all([
     db.from('customer_addresses').select('*').eq('customer_id',id).order('is_default',{ascending:false}),
-    db.from('orders').select('order_id,order_date,total_amount,amount_received,payment_status').eq('customer_id',id).order('order_date',{ascending:false}),
+    db.from('orders').select('order_id,order_date,total_amount,amount_received,payment_status').eq('customer_id',id).eq('order_status','delivered').order('order_date',{ascending:false}),
     db.from('customer_account_entries').select('*').eq('customer_id',id).order('entry_date',{ascending:false}),
     db.from('order_payments').select('payment_id,order_id,amount,payment_mode,received_at,payment_reference').in('order_id',(await db.from('orders').select('order_id').eq('customer_id',id)).data?.map(x=>x.order_id)||[])
   ]);
