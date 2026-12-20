@@ -596,7 +596,7 @@ function renderOrders(){
       ?'<select class="cell-select assign-select" data-staff="'+o.order_id+'"><option value="">Assign delivery staff</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-id="'+o.order_id+'">Assign</button>'
       :'<strong>'+esc(o.delivery_staff_name||'Not assigned')+'</strong>'+(o.assigned_delivery_person?'<span class="muted">ID: '+esc(o.assigned_delivery_person.slice(0,8))+'</span>':'');
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
-    return '<tr>'+
+    return '<tr data-audit-table="orders" data-audit-id="'+o.order_id+'">'+
       '<td><strong style="color:var(--blue-dark)">#'+o.order_id+'</strong><span class="muted">'+dateText(o.order_date||o.created_at)+'</span></td>'+
       '<td><strong>'+esc(c.customer_name||'—')+'</strong><span class="muted">'+esc(c.contact_number||c.whatsapp_number||'No contact')+' · #'+esc(c.customer_id||'—')+'</span></td>'+
       '<td>'+itemsHtml+'</td>'+
@@ -614,7 +614,7 @@ function renderOrders(){
     const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),due=Math.max(total-paid,0);
     const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
-    return '<article class="m-order-card">'+
+    return '<article class="m-order-card" data-audit-table="orders" data-audit-id="'+o.order_id+'">'+
       '<div class="m-card-top"><div><div class="m-card-title">#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</div><div class="m-card-sub">'+dateText(o.order_date||o.created_at)+' · '+esc(c.contact_number||c.whatsapp_number||'No contact')+'</div></div><span class="status-pill '+paymentClass(o.payment_status)+'">'+esc(o.payment_status||'unpaid')+'</span></div>'+
       '<div class="m-card-box">'+esc(itemsText)+'</div>'+
       '<div class="m-card-grid"><div><small>Received</small><strong>'+money(paid)+'</strong></div><div><small>Jar deposit</small><strong>'+money(o.jar_deposit_amount||0)+'</strong></div></div>'+
@@ -715,5 +715,7 @@ boot();
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
+<style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style>
+<script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
 </body>
 </html>
