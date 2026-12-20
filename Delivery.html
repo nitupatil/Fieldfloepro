@@ -943,13 +943,15 @@ async function boot(){
   const name=p.full_name||session.user.email||'Delivery staff';
   $('userName').textContent=name;
   $('avatar').textContent=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  const {data:jarSettings}=await db.from('app_settings').select('setting_value').eq('setting_key','extended_settings').maybeSingle();
+  deliveryJarReturnRate=Math.max(0,Number(jarSettings?.setting_value?.inventory?.empty_jar_return_credit_per_jar||0));
   requestUserLocation();
   await loadOrders(session.user.id);
 }
 
 async function loadOrders(uid){
   $('ordersBody').innerHTML='<tr><td>Loading deliveries…</td></tr>';
-  let orderQuery=db.from('orders').select('order_id,customer_id,address_id,order_date,order_status,total_amount,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,amount_received,payment_status,payment_mode,order_description,basic_requirements,assigned_delivery_person,delivery_commission_amount,commission_status,commission_paid_at,delivered_at,created_at').order('order_date',{ascending:false}).limit(1000);
+  let orderQuery=db.from('orders').select('order_id,customer_id,address_id,order_date,order_status,total_amount,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,amount_received,payment_status,jar_return_credit_amount,jar_return_credit_applied,payment_mode,order_description,basic_requirements,assigned_delivery_person,delivery_commission_amount,commission_status,commission_paid_at,delivered_at,created_at').order('order_date',{ascending:false}).limit(1000);
   if(window.__fieldflowRole!=='admin')orderQuery=orderQuery.eq('assigned_delivery_person',uid);
   const {data:base,error}=await orderQuery;
   if(error){
@@ -1042,16 +1044,33 @@ function render(){
   }).join(''):'<div class="empty">'+(showingHistory?'No delivered orders match this date range.':'No active assigned deliveries.')+'</div>';
 }
 
-let activeActionOrder=null,deliveryStaff=[];
+let activeActionOrder=null,deliveryStaff=[],deliveryJarReturnRate=0;
+function deliveryJarSettlement(emptyQty){
+  const filled=(activeActionOrder?.items||[]).filter(x=>String(x.products?.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+Number(x.quantity||0),0);
+  const oldApplied=Math.max(0,Number(activeActionOrder?.jar_return_credit_applied||0));
+  const baseTotal=Math.max(0,Number(activeActionOrder?.total_amount||0)+oldApplied);
+  const extra=Math.max(0,Number(emptyQty||0)-filled);
+  const credit=extra*deliveryJarReturnRate;
+  const adjustedTotal=Math.max(0,baseTotal-credit);
+  const due=Math.max(0,adjustedTotal-Number(activeActionOrder?.amount_received||0));
+  return {filled,extra,credit,adjustedTotal,due,customerCredit:Math.max(0,credit-baseTotal)};
+}
+function refreshDeliveryJarSettlement(updateAmount=false){
+  if(!activeActionOrder)return;
+  const q=Math.max(0,Number($('actualEmptyJars').value||0));
+  const x=deliveryJarSettlement(q);
+  $('actionOrderDue').textContent='Outstanding after jar exchange: '+money(x.due)+' · Extra jars: '+x.extra+' · Return credit: '+money(x.credit)+(x.customerCredit>0?' · Customer credit: '+money(x.customerCredit):'');
+  $('collectAmount').max=String(x.due);
+  if(updateAmount)$('collectAmount').value=x.due>0?x.due:'0';
+  else if(Number($('collectAmount').value||0)>x.due)$('collectAmount').value=x.due;
+}
 function openOrderActions(id){
   activeActionOrder=orders.find(x=>String(x.order_id)===String(id));
   if(!activeActionOrder)return;
-  const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
-  $('actionOrderTitle').textContent='Order #'+id;
-  $('actionOrderDue').textContent='Outstanding: '+money(due)+' · '+(activeActionOrder.customer?.customer_name||'Customer');
-  $('collectAmount').value=due>0?due:'';
+  $('actionOrderTitle').textContent='Order #'+id+' · '+(activeActionOrder.customer?.customer_name||'Customer');
   $('actualEmptyJars').value=Number(activeActionOrder.empty_jars_received||0);
-  $('collectAmount').max=due;
+  $('collectAmount').value='';
+  refreshDeliveryJarSettlement(true);
   $('collectMode').value='';
   $('collectReference').value='';
   $('orderActionMessage').textContent='';
@@ -1109,8 +1128,9 @@ $('startDeliveryAction').onclick=async()=>{
   await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 };
 let deliveryPaymentRecordedFor=null;
+$('actualEmptyJars').addEventListener('input',()=>refreshDeliveryJarSettlement(true));
 $('collectMode').addEventListener('change',()=>{
-  const due=Math.max(0,Number(activeActionOrder?.total_amount||0)-Number(activeActionOrder?.amount_received||0));
+  const due=deliveryJarSettlement(Number($('actualEmptyJars').value||0)).due;
   if($('collectMode').value==='credit'||$('collectMode').value==='already_paid')$('collectAmount').value='0';
   else if(Number($('collectAmount').value||0)===0&&due>0)$('collectAmount').value=due;
 });
@@ -1119,7 +1139,8 @@ $('markDeliveredAction').onclick=async()=>{
   const orderId=activeActionOrder.order_id;
   const emptyQty=Number($('actualEmptyJars').value||0);
   if(!Number.isInteger(emptyQty)||emptyQty<0){$('orderActionMessage').textContent='Enter a valid non-negative empty jar quantity.';return}
-  const due=Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
+  const settlement=deliveryJarSettlement(emptyQty);
+  const due=settlement.due;
   const amountText=$('collectAmount').value.trim(),amount=Number(amountText),mode=$('collectMode').value;
   if(!mode){$('orderActionMessage').textContent='Select the payment method before confirming delivery.';$('collectMode').focus();return}
   if(amountText===''){$('orderActionMessage').textContent='Enter the amount collected. Enter 0 only for Credit / unpaid or Already paid earlier.';$('collectAmount').focus();return}
@@ -1141,7 +1162,7 @@ $('markDeliveredAction').onclick=async()=>{
     }
     const {error:completeError}=await db.rpc('complete_delivery_order',{p_order_id:orderId,p_empty_jars_received:emptyQty});
     if(completeError)throw completeError;
-    toast('Order delivered · '+(amount>0?money(amount)+' collected by '+mode:(mode==='credit'?'balance kept as receivable':'payment already recorded'))+' · '+emptyQty+' empty jars recorded');
+    toast('Order delivered · '+(amount>0?money(amount)+' collected by '+mode:(mode==='credit'?'balance kept as receivable':'payment already recorded'))+' · '+emptyQty+' empty jars · extra return credit '+money(settlement.credit));
     closeOrderActions();
     await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
   }catch(error){$('orderActionMessage').textContent='Could not complete delivery: '+(error.message||error)}
