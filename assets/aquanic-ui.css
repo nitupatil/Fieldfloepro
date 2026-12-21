@@ -1,0 +1,415 @@
+/* ============================================================
+   AQUANIC SHARED UI LAYER  (assets/aquanic-ui.css)
+   Loaded LAST on every page. UI only — no logic lives here.
+     body.aq-shell        ERP pages: desktop ERP / mobile app
+     body.aq-login        index.html sign-in
+     body.aq-shop         publicorder.html + shop/index.html
+     body.aq-transitions  Delivery.html (already redesigned;
+                          page transitions only, no shell rules)
+   ============================================================ */
+
+/* ---------- Smooth page change (all pages) ---------- */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: aq-vt-out .16s ease both; }
+::view-transition-new(root) { animation: aq-vt-in .22s cubic-bezier(.22,1,.36,1) both; }
+@keyframes aq-vt-out { to { opacity: 0; transform: translateY(-5px); } }
+@keyframes aq-vt-in  { from { opacity: 0; transform: translateY(7px); } }
+body.aq-shell .sidebar   { view-transition-name: aq-sidebar; }
+body.aq-shell header.topbar, body.aq-shell header.top { view-transition-name: aq-topbar; }
+#aqBottomNav { view-transition-name: aq-bottomnav; }
+
+body.aq-shell, body.aq-login, body.aq-shop, body.aq-transitions {
+  -webkit-tap-highlight-color: transparent;
+}
+body.aq-shell button, body.aq-shell a, body.aq-shell input, body.aq-shell select,
+body.aq-login button, body.aq-login input,
+body.aq-shop button, body.aq-shop input, body.aq-shop select { touch-action: manipulation; }
+body.aq-shell :focus-visible, body.aq-login :focus-visible, body.aq-shop :focus-visible {
+  outline: 2px solid #2e62f7; outline-offset: 2px;
+}
+/* Only the shared shell nav starts hidden; Delivery.html has its own
+   #aqBottomNav styling which must not be overridden. */
+body.aq-shell #aqBottomNav { display: none; }
+.aq-app-title { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  body.aq-shell *, body.aq-login *, body.aq-shop * {
+    animation-duration: .01ms !important; transition-duration: .01ms !important;
+  }
+}
+
+/* ============================================================
+   DESKTOP — ERP SOFTWARE  (>900px)
+   ============================================================ */
+@media (min-width: 901px) {
+  body.aq-shell {
+    --sidebar: 248px; --side: 248px;
+    background: #edf0f6; font-size: 14px;
+  }
+  /* Dark ERP sidebar */
+  body.aq-shell .sidebar {
+    width: 248px !important; min-width: 248px !important;
+    background: linear-gradient(180deg, #0d1b36 0%, #13294f 100%) !important;
+    color: #dbe4f5 !important; border-right: 0; backdrop-filter: none;
+    padding: 18px 14px; box-shadow: 8px 0 28px rgba(13,27,54,.18);
+    overflow-y: auto; scrollbar-width: thin;
+    transition: transform .22s cubic-bezier(.22,1,.36,1), width .22s ease;
+  }
+  body.aq-shell .sidebar::-webkit-scrollbar { width: 6px; }
+  body.aq-shell .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 6px; }
+  body.aq-shell .brand-name { color: #fff; }
+  body.aq-shell .brand-name span { color: #ff8a4d; }
+  body.aq-shell .workspace {
+    background: rgba(255,255,255,.08) !important;
+    border: 1px solid rgba(255,255,255,.14) !important; color: #bcd0ff; border-radius: 8px;
+  }
+  body.aq-shell .workspace-copy strong { color: #fff; }
+  body.aq-shell .workspace-copy small { color: #93a5c4; }
+  body.aq-shell .nav-label { color: #7f90b3; }
+  body.aq-shell .nav { gap: 3px; }
+  body.aq-shell .nav-link {
+    height: 42px; min-height: 42px; padding: 0 12px; border-radius: 8px;
+    color: #c3cfe6; font-size: 13.5px; font-weight: 600;
+    transition: background .15s ease, color .15s ease;
+  }
+  body.aq-shell .nav-link svg { width: 19px; height: 19px; flex: 0 0 auto; }
+  body.aq-shell .nav-link:hover { background: rgba(255,255,255,.09); color: #fff; transform: none; }
+  body.aq-shell .nav-link.active {
+    background: #2e62f7; color: #fff; box-shadow: inset 3px 0 0 #ff6b22;
+  }
+  body.aq-shell .sidebar-bottom { border-top: 1px solid rgba(255,255,255,.14); }
+  body.aq-shell .profile-text { color: #fff; }
+  body.aq-shell .profile-text small { color: #93a5c4; }
+  body.aq-shell .help-card {
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); color: #c3cfe6;
+  }
+  body.aq-shell .help-card strong, body.aq-shell .help-card b { color: #fff; }
+  body.aq-shell .logout {
+    background: transparent; border: 1px solid rgba(255,255,255,.25); color: #c3cfe6; border-radius: 8px;
+  }
+  body.aq-shell .logout:hover { background: rgba(239,68,68,.16); color: #fca5a5; border-color: rgba(239,68,68,.4); }
+  /* Collapsed icon rail (existing desktop toggle) */
+  body.aq-shell .sidebar.collapsed { width: 76px !important; min-width: 76px !important; padding: 18px 10px; }
+  body.aq-shell .main, body.aq-shell .main-wrap { margin-left: 248px; transition: margin .22s ease; }
+  body.aq-shell .main.expanded, body.aq-shell .main-wrap.expanded { margin-left: 76px; }
+  body.aq-shell:has(.sidebar.collapsed) header.topbar,
+  body.aq-shell:has(.sidebar.collapsed) header.top { left: 76px !important; }
+
+  /* ERP top toolbar */
+  body.aq-shell header.topbar, body.aq-shell header.top {
+    height: 60px; padding: 0 20px; gap: 12px;
+    background: #fff; backdrop-filter: none;
+    border-bottom: 1px solid #dde3ee; box-shadow: 0 1px 4px rgba(16,25,45,.05);
+  }
+  body.aq-shell header.topbar + *, body.aq-shell header.top + * { margin-top: 60px !important; }
+  body.aq-shell .crumb { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: #8a97ad; }
+  body.aq-shell .crumb strong, body.aq-shell .crumb b {
+    display: block; font-size: 16px; letter-spacing: 0; text-transform: none; color: #141e33;
+  }
+  body.aq-shell .menu-btn, body.aq-shell .menu, body.aq-shell .ff-menu-toggle,
+  body.aq-shell .icon-btn { width: 38px; height: 38px; border-radius: 8px; box-shadow: none; }
+
+  body.aq-shell .content { padding: 20px 22px 40px; }
+  body.aq-shell .order-content, body.aq-shell .wrap { padding-bottom: 40px; }
+
+  /* Dense ERP components */
+  body.aq-shell .panel, body.aq-shell .kpi, body.aq-shell .stat {
+    border: 1px solid #dde3ee; border-radius: 12px;
+    box-shadow: 0 1px 3px rgba(16,25,45,.07);
+  }
+  body.aq-shell .kpi, body.aq-shell .stat { padding: 15px 16px; }
+  body.aq-shell .kpi:hover, body.aq-shell .stat:hover { transform: translateY(-2px); }
+  body.aq-shell .btn, body.aq-shell .smallbtn {
+    height: 38px; min-height: 38px; border-radius: 8px; padding: 0 14px;
+    font-size: 13px; box-shadow: none;
+  }
+  body.aq-shell .btn:hover, body.aq-shell .smallbtn:hover { transform: none; box-shadow: 0 4px 12px rgba(16,25,45,.1); }
+  body.aq-shell input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),
+  body.aq-shell select, body.aq-shell .search, body.aq-shell .date-select {
+    height: 40px; border-radius: 8px; font-size: 14px;
+  }
+  body.aq-shell textarea { border-radius: 8px; font-size: 14px; }
+  body.aq-shell table th {
+    background: #f3f6fb; padding: 10px 12px; font-size: 11px;
+    text-transform: uppercase; letter-spacing: .5px;
+  }
+  body.aq-shell table td { padding: 10px 12px; font-size: 13px; }
+  body.aq-shell table tbody tr:hover { background: #f8faff; }
+  body.aq-shell .pill, body.aq-shell .badge, body.aq-shell .status, body.aq-shell .count-pill {
+    border-radius: 6px; padding: 3px 8px; font-size: 11px;
+  }
+  body.aq-shell .dialog, body.aq-shell .modal .dialog { border-radius: 14px; }
+  body.aq-shell .toast { border-radius: 8px; }
+  body.aq-shell ::-webkit-scrollbar { width: 10px; height: 10px; }
+  body.aq-shell ::-webkit-scrollbar-thumb { background: #c3cbdb; border-radius: 8px; border: 2px solid #edf0f6; }
+  body.aq-shell ::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* ============================================================
+   MOBILE — ANDROID APP SHELL  (<=900px)
+   ============================================================ */
+@media (max-width: 900px) {
+  body.aq-shell { background: #eaf0fa; overscroll-behavior-y: none; }
+  body.aq-shell .main, body.aq-shell .main-wrap,
+  body.aq-shell .main.expanded, body.aq-shell .main-wrap.expanded { margin-left: 0; }
+
+  /* Blue app bar */
+  body.aq-shell header.topbar, body.aq-shell header.top {
+    height: calc(60px + env(safe-area-inset-top)) !important;
+    padding: env(safe-area-inset-top) 12px 0 !important;
+    left: 0 !important; gap: 8px;
+    background: linear-gradient(135deg, #1d4ed8 0%, #2e62f7 70%, #4b7bff 100%) !important;
+    backdrop-filter: none; border-bottom: 0; border-radius: 0 0 18px 18px;
+    box-shadow: 0 10px 26px -8px rgba(29,78,216,.55);
+    color: #fff;
+  }
+  body.aq-shell header.topbar + *, body.aq-shell header.top + * {
+    margin-top: calc(60px + env(safe-area-inset-top)) !important;
+  }
+  body.aq-shell .top-left, body.aq-shell header .left {
+    display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0;
+  }
+  body.aq-shell .crumb { display: none; }
+  body.aq-shell .aq-app-title {
+    display: block; flex: 1 1 auto; min-width: 0;
+    font: 800 18px/1.2 Manrope, 'DM Sans', sans-serif; color: #fff;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  body.aq-shell .menu-btn, body.aq-shell .menu, body.aq-shell .ff-menu-toggle,
+  body.aq-shell #menuBtn, body.aq-shell #menu, body.aq-shell #ffMenuToggle {
+    display: grid !important; place-items: center; flex: 0 0 auto;
+    width: 44px; height: 44px; border: 0; border-radius: 13px;
+    background: rgba(255,255,255,.18); color: #fff; box-shadow: none; font-size: 20px;
+  }
+  body.aq-shell .menu-btn:active, body.aq-shell .menu:active,
+  body.aq-shell .ff-menu-toggle:active { background: rgba(255,255,255,.32); }
+  body.aq-shell .top-actions, body.aq-shell .top-right {
+    display: flex; align-items: center; gap: 6px; flex: 0 0 auto;
+  }
+  body.aq-shell header .btn, body.aq-shell header .smallbtn, body.aq-shell header .icon-btn {
+    height: 40px; min-height: 40px; padding: 0 12px; border-radius: 999px;
+    background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.28);
+    color: #fff; font-size: 12.5px; white-space: nowrap; box-shadow: none;
+  }
+  body.aq-shell header .btn.primary, body.aq-shell header .smallbtn.primary {
+    background: #fff; border-color: transparent; color: #1d4ed8;
+  }
+  body.aq-shell header .icon-btn { width: 40px; padding: 0; }
+  /* Duplicate shortcuts the bottom nav already covers */
+  body.aq-shell header .top-actions a.btn, body.aq-shell header .top-actions a.smallbtn { display: none; }
+  body.aq-shell header .date-select {
+    height: 40px; max-width: 132px; border: 0; border-radius: 999px;
+    padding: 0 12px; font-size: 14px; font-weight: 700; color: #1d4ed8; background: #fff;
+  }
+
+  /* Drawer (existing sidebar) */
+  body.aq-shell .sidebar {
+    width: min(84vw, 300px) !important; min-width: 0 !important;
+    transform: translateX(-105%) !important; z-index: 180 !important;
+    background: linear-gradient(180deg, #0d1b36 0%, #13294f 100%) !important;
+    color: #dbe4f5 !important; border-right: 0; border-radius: 0 24px 24px 0;
+    backdrop-filter: none;
+    padding: calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 16px) !important;
+    overflow-y: auto;
+    transition: transform .26s cubic-bezier(.22,1,.36,1);
+  }
+  body.aq-shell .sidebar.mobile-open, body.aq-shell .sidebar.open {
+    transform: translateX(0) !important; box-shadow: 24px 0 70px rgba(11,18,32,.42);
+  }
+  body.aq-shell .sidebar.collapsed { width: min(84vw, 300px) !important; }
+  body.aq-shell .sidebar.collapsed .brand-name, body.aq-shell .sidebar.collapsed .nav-label,
+  body.aq-shell .sidebar.collapsed .nav-link .nav-text, body.aq-shell .sidebar.collapsed .profile-text,
+  body.aq-shell .sidebar.collapsed .logout { display: initial; }
+  body.aq-shell .sidebar.collapsed .workspace, body.aq-shell .sidebar.collapsed .profile-mini,
+  body.aq-shell .sidebar.collapsed .help-card { display: flex; }
+  body.aq-shell .sidebar.collapsed .nav-link { justify-content: flex-start; padding: 0 14px; }
+  body.aq-shell .brand-name { color: #fff; }
+  body.aq-shell .brand-name span { color: #ff8a4d; }
+  body.aq-shell .workspace {
+    background: rgba(255,255,255,.08) !important;
+    border: 1px solid rgba(255,255,255,.14) !important; color: #bcd0ff;
+  }
+  body.aq-shell .workspace-copy strong { color: #fff; }
+  body.aq-shell .workspace-copy small { color: #93a5c4; }
+  body.aq-shell .nav-label { color: #7f90b3; }
+  body.aq-shell .nav-link {
+    height: 52px; min-height: 52px; border-radius: 14px; color: #c3cfe6; font-size: 15px;
+  }
+  body.aq-shell .nav-link:hover { background: rgba(255,255,255,.09); color: #fff; transform: none; }
+  body.aq-shell .nav-link.active { background: #2e62f7; color: #fff; box-shadow: inset 3px 0 0 #ff6b22; }
+  body.aq-shell .sidebar-bottom { border-top: 1px solid rgba(255,255,255,.14); }
+  body.aq-shell .profile-text { color: #fff; }
+  body.aq-shell .profile-text small { color: #93a5c4; }
+  body.aq-shell .help-card { background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.12); color: #c3cfe6; }
+  body.aq-shell .help-card strong, body.aq-shell .help-card b { color: #fff; }
+  body.aq-shell .logout {
+    background: transparent; border: 1px solid rgba(255,255,255,.25); color: #c3cfe6;
+    min-height: 44px; border-radius: 10px;
+  }
+  body.aq-shell .mobile-overlay.show, body.aq-shell #overlay.show, body.aq-shell .overlay.show,
+  body.aq-shell .ff-menu-shade.show, body.aq-shell #ffMenuShade.show {
+    display: block; position: fixed; inset: 0; z-index: 170;
+    background: rgba(11,18,32,.52); backdrop-filter: none;
+  }
+
+  /* Bottom navigation */
+  body.aq-shell #aqBottomNav {
+    display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 165;
+    background: rgba(255,255,255,.98);
+    border-top: 1px solid #e2e8f5; border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 28px rgba(16,25,45,.14);
+    padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  body.aq-shell .aq-tab {
+    flex: 1 1 0; min-width: 0; border: 0; background: transparent; color: #7c8aa5;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 52px; padding: 4px 2px; border-radius: 14px; text-decoration: none;
+    font: 700 11px/1.1 'DM Sans', sans-serif; cursor: pointer;
+    transition: color .15s ease, background .15s ease;
+  }
+  body.aq-shell .aq-tab svg { width: 23px; height: 23px; flex: 0 0 auto; }
+  body.aq-shell .aq-tab:active { background: #eef3ff; }
+  body.aq-shell .aq-tab.active { color: #2e62f7; }
+  body.aq-shell .aq-tab .aq-fab {
+    width: 52px; height: 52px; margin-top: -26px; border-radius: 50%;
+    background: linear-gradient(135deg, #ff6b22, #ff8542); color: #fff;
+    display: grid; place-items: center;
+    box-shadow: 0 10px 22px -6px rgba(255,107,34,.6), 0 0 0 5px #eaf0fa;
+  }
+  body.aq-shell .aq-tab .aq-fab svg { width: 26px; height: 26px; }
+  body.aq-shell .aq-tab.aq-tab-fab { color: #52627c; }
+  body.aq-shell .aq-tab.aq-tab-fab.active { color: #e0520d; }
+
+  /* Content clear of bottom nav */
+  body.aq-shell .content { padding: 14px 12px calc(104px + env(safe-area-inset-bottom)); }
+  body.aq-shell .order-content, body.aq-shell .wrap {
+    padding-left: 12px; padding-right: 12px;
+    padding-bottom: calc(104px + env(safe-area-inset-bottom));
+  }
+  body.aq-shell .main-wrap { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
+  body.aq-shell .fab {
+    right: 16px; bottom: calc(92px + env(safe-area-inset-bottom));
+    width: 56px; height: 56px; z-index: 166;
+  }
+  body.aq-shell .m-cart-bar { bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 166; }
+  body.aq-shell .m-tabs { top: calc(60px + env(safe-area-inset-top)); }
+  body.aq-shell .pos-wrap { padding-bottom: calc(176px + env(safe-area-inset-bottom)); }
+
+  /* App cards & controls */
+  body.aq-shell .panel, body.aq-shell .kpi, body.aq-shell .stat { border-radius: 18px; }
+  body.aq-shell .kpi, body.aq-shell .stat { padding: 15px; }
+  body.aq-shell .kpi:hover, body.aq-shell .stat:hover, body.aq-shell .panel:hover { transform: none; }
+  body.aq-shell .btn, body.aq-shell .smallbtn { min-height: 46px; border-radius: 13px; font-size: 14px; }
+  body.aq-shell input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]):not([type=hidden]),
+  body.aq-shell select, body.aq-shell .search {
+    min-height: 50px; border-radius: 13px; font-size: 16px;
+  }
+  body.aq-shell textarea { border-radius: 13px; font-size: 16px; }
+  body.aq-shell .table-wrap, body.aq-shell .tablewrap, body.aq-shell .statement-table-wrap {
+    overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%;
+  }
+  body.aq-shell .filters, body.aq-shell .filter-row, body.aq-shell .tabs {
+    overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  body.aq-shell .filters::-webkit-scrollbar, body.aq-shell .tabs::-webkit-scrollbar { display: none; }
+  body.aq-shell .heading h1, body.aq-shell .heading h2 { font-size: 24px; }
+
+  /* Bottom-sheet modals */
+  body.aq-shell .modal { align-items: flex-end !important; padding: 0 !important; backdrop-filter: none; }
+  body.aq-shell .modal .dialog, body.aq-shell .dialog {
+    width: 100% !important; max-width: 100%;
+    max-height: calc(100dvh - 84px - env(safe-area-inset-top));
+    border-radius: 24px 24px 0 0; margin: 0;
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+  body.aq-shell .toast {
+    left: 16px; right: 16px; max-width: none; text-align: center;
+    bottom: calc(96px + env(safe-area-inset-bottom)); border-radius: 14px;
+  }
+}
+@media (max-width: 640px) {
+  body.aq-shell .kpis, body.aq-shell .stats { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+}
+
+/* ============================================================
+   LOGIN  (index.html)
+   ============================================================ */
+body.aq-login .form-panel { background: #f4f7fc; }
+body.aq-login .login-form {
+  padding: 32px;
+  background: #fff; border: 1px solid #dde3ee; border-radius: 16px;
+  box-shadow: 0 18px 44px -18px rgba(13,27,54,.28);
+}
+body.aq-login input:not([type=checkbox]):not([type=radio]) { min-height: 50px; border-radius: 11px; font-size: 16px; }
+body.aq-login .submit { min-height: 52px; border-radius: 12px; }
+@media (max-width: 900px) {
+  body.aq-login { background: #eaf0fa; }
+  body.aq-login .brand-panel {
+    background: linear-gradient(160deg, #1d4ed8 0%, #2e62f7 70%, #4b7bff 100%);
+    border-radius: 0 0 26px 26px; color: #fff;
+    padding-top: calc(env(safe-area-inset-top) + 18px);
+  }
+  body.aq-login .float-pill, body.aq-login .brand-foot { display: none; }
+  body.aq-login .form-panel { background: transparent; padding-bottom: calc(24px + env(safe-area-inset-bottom)); }
+  body.aq-login .login-form { border-radius: 20px; padding: 24px 20px; }
+}
+
+/* ============================================================
+   CUSTOMER ORDER  (publicorder.html, shop/index.html)
+   ============================================================ */
+body.aq-shop header {
+  position: sticky; top: 0; z-index: 50;
+  padding-top: calc(env(safe-area-inset-top) + 14px);
+  background: linear-gradient(135deg, #1d4ed8 0%, #2e62f7 70%, #4b7bff 100%);
+  color: #fff; border-bottom: 0; border-radius: 0 0 18px 18px;
+  box-shadow: 0 10px 26px -8px rgba(29,78,216,.5);
+}
+body.aq-shop header .brand, body.aq-shop header .tag { color: #fff; }
+body.aq-shop .card { border: 1px solid #dde3ee; border-radius: 16px; box-shadow: 0 1px 3px rgba(16,25,45,.07); }
+body.aq-shop input, body.aq-shop select { min-height: 50px; border-radius: 12px; font-size: 16px; }
+body.aq-shop .qty button { width: 46px; height: 46px; border-radius: 13px; }
+body.aq-shop .choice button { min-height: 48px; border-radius: 12px; }
+body.aq-shop .btn { min-height: 52px; border-radius: 13px; }
+@media (min-width: 901px) {
+  body.aq-shop .wrap { max-width: 820px; }
+  body.aq-shop header { border-radius: 0; }
+}
+@media (max-width: 900px) {
+  body.aq-shop { background: #eaf0fa; }
+  body.aq-shop .wrap { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
+  body.aq-shop .card { border-radius: 20px; }
+}
+
+@media print {
+  #aqBottomNav { display: none !important; }
+  body.aq-shell .sidebar, body.aq-shell header.topbar, body.aq-shell header.top { display: none !important; }
+  body.aq-shell .main, body.aq-shell .main-wrap { margin: 0 !important; }
+  body.aq-shell .content { padding: 0 !important; }
+}
+
+/* Sidebar text: several pages pin dark text with !important (white sidebar
+   era) — the dark ERP/app sidebar needs light text in both layouts. */
+body.aq-shell .sidebar .brand-name { color: #fff !important; }
+body.aq-shell .sidebar .brand-name span { color: #ff8a4d !important; }
+body.aq-shell .sidebar .workspace { color: #bcd0ff !important; }
+body.aq-shell .sidebar .workspace-copy strong { color: #fff !important; }
+body.aq-shell .sidebar .workspace-copy small { color: #93a5c4 !important; }
+body.aq-shell .sidebar .nav-label { color: #7f90b3 !important; }
+body.aq-shell .sidebar .nav-link { color: #c3cfe6 !important; }
+body.aq-shell .sidebar .nav-link:hover { background: rgba(255,255,255,.09) !important; color: #fff !important; }
+body.aq-shell .sidebar .nav-link.active { background: #2e62f7 !important; color: #fff !important; }
+body.aq-shell .sidebar .profile-text { color: #fff !important; }
+body.aq-shell .sidebar .profile-text small { color: #93a5c4 !important; }
+body.aq-shell .sidebar .help-card { color: #c3cfe6 !important; }
+body.aq-shell .sidebar .help-card p, body.aq-shell .sidebar .help-card small { color: #93a5c4 !important; }
+body.aq-shell .sidebar .logout { color: #c3cfe6 !important; }
+@media (min-width: 901px) {
+  body.aq-shell .sidebar .nav-link { height: 42px !important; min-height: 42px !important; flex: 0 0 42px !important; }
+  body.aq-shell .sidebar.collapsed .nav-link { justify-content: center !important; padding: 0 !important; }
+}
+@media (max-width: 900px) {
+  body.aq-shell .sidebar .nav-link { height: 52px !important; min-height: 52px !important; flex: 0 0 52px !important; }
+}
+body.aq-shell .sidebar .profile-text strong, body.aq-shell .sidebar .profile-text b,
+body.aq-shell .sidebar .profile-mini strong, body.aq-shell .sidebar .profile-mini b { color: #fff !important; }
