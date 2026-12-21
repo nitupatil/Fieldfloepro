@@ -1333,18 +1333,18 @@ function requestUserLocation(){
 
 async function boot(){
   const {data:{session}}=await db.auth.getSession();
-  if(!session){location.replace('index.html');return}
+  if(!session){location.replace('./');return}
   const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
   const role=String(p?.role||'').trim().toLowerCase();
-  if(error||!p||p.is_active!==true){await db.auth.signOut();location.replace('index.html');return}
-  if(!['delivery_boy','delivery_staff','admin','administrator'].includes(role)){location.replace('Dashboard.html');return}
+  if(error||!p||p.is_active!==true){await db.auth.signOut();location.replace('./');return}
+  if(!['delivery_boy','delivery_staff','admin','administrator'].includes(role)){location.replace('Dashboard');return}
   window.__fieldflowRole=['admin','administrator'].includes(role)?'admin':'delivery_boy';
   window.__fieldflowUid=session.user.id;
   if(['admin','administrator'].includes(role)){const {data:staffRows,error:staffError}=await db.from('profiles').select('id,full_name').eq('role','delivery_boy').eq('is_active',true).order('full_name');if(staffError)console.warn('Could not load delivery staff',staffError);deliveryStaff=staffRows||[];}
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -1708,7 +1708,7 @@ $('applyHistoryFilter').addEventListener('click',render);
 $('clearHistoryFilter').addEventListener('click',()=>{$('historyFrom').value='';$('historyTo').value='';render()});
 
 $('refreshBtn').onclick=()=>{requestUserLocation();db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id))};
-$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('index.html')};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('./')};
 boot().catch(e=>{console.error(e);$('notice').textContent=e.message||'Unable to load delivery workspace';$('notice').classList.add('show')});
 
 let balanceCustomers=[],activeBalanceCustomer=null,balanceOrders=[],balanceSearchTimer=null,balanceSearchRequest=0;
@@ -1760,7 +1760,7 @@ function closeBalanceCollection(){$('balanceCollectModal').classList.remove('ope
 function printCustomerReceipt(r){
   const w=window.open('','_blank','width=460,height=720');if(!w){toast('Allow pop-ups to print receipt');return}
   const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const html='<!doctype html><html><head><title>Aquanic Payment Receipt</title><style>body{font:14px Arial;padding:28px;color:#17233d}.receipt{max-width:380px;margin:auto;border:1px solid #dbe2ee;padding:24px;border-radius:12px}.brand{font-size:25px;font-weight:bold;color:#2e62f7}.muted{color:#66738a;font-size:12px}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}.line{border-top:1px dashed #bbc5d5;margin:16px 0}.amount{text-align:center;font-size:24px;font-weight:bold;margin:20px 0}.foot{text-align:center;margin-top:24px;font-size:11px;color:#66738a}@media print{body{padding:0}.receipt{border:0}}</style></head><body><div class="receipt"><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div><div class="line"></div><h2>Payment receipt</h2><div class="row"><span>Receipt no.</span><b>'+safe(r.paymentId)+'</b></div><div class="row"><span>Date</span><b>'+safe(r.date)+'</b></div><div class="row"><span>Customer</span><b>'+safe(r.customer)+'</b></div><div class="row"><span>Mobile</span><b>'+safe(r.mobile||'—')+'</b></div><div class="row"><span>Order</span><b>#'+safe(r.orderId)+'</b></div><div class="row"><span>Mode</span><b>'+safe(r.mode.toUpperCase())+'</b></div><div class="amount">'+safe(money(r.amount))+'</div><div class="line"></div><div class="foot">Payment received successfully. Thank you for choosing Aquanic!</div></div></body></html>';
+  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquanic Payment Receipt</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:14px Arial,sans-serif;padding:28px;margin:0;color:#17233d}.receipt{width:100%;max-width:420px;margin:auto;border:1px solid #dbe2ee;padding:24px;border-radius:12px;break-inside:avoid;page-break-inside:avoid}.brand{font-size:25px;font-weight:bold;color:#2e62f7}.muted{color:#66738a;font-size:12px}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}.line{border-top:1px dashed #bbc5d5;margin:16px 0}.amount{text-align:center;font-size:24px;font-weight:bold;margin:20px 0}.foot{text-align:center;margin-top:24px;font-size:11px;color:#66738a}@media print{body{padding:0}.receipt{border:0;padding:8px}.no-print{display:none!important}}</style></head><body><div class="receipt"><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div><div class="line"></div><h2>Payment receipt</h2><div class="row"><span>Receipt no.</span><b>'+safe(r.paymentId)+'</b></div><div class="row"><span>Date</span><b>'+safe(r.date)+'</b></div><div class="row"><span>Customer</span><b>'+safe(r.customer)+'</b></div><div class="row"><span>Mobile</span><b>'+safe(r.mobile||'—')+'</b></div><div class="row"><span>Order</span><b>#'+safe(r.orderId)+'</b></div><div class="row"><span>Mode</span><b>'+safe(r.mode.toUpperCase())+'</b></div><div class="amount">'+safe(money(r.amount))+'</div><div class="line"></div><div class="foot">Payment received successfully. Thank you for choosing Aquanic!</div></div><div class="no-print" style="text-align:center;margin:16px"><button onclick="window.print()" style="background:#2e62f7;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print / Save PDF</button></div></body></html>';
   w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print();
 }
 $('balanceSearch').addEventListener('input',()=>{clearTimeout(balanceSearchTimer);balanceSearchTimer=setTimeout(searchBalanceCustomers,220)});
@@ -1828,7 +1828,7 @@ $('confirmBalanceCollection').onclick=async()=>{
   };
 
   function isAdmin() {
-    return !!workspaceNav.querySelector('a.nav-link[href="Dashboard.html"]');
+    return !!workspaceNav.querySelector('a.nav-link[href="Dashboard"]');
   }
   function currentView() {
     var active = document.querySelector('.delivery-view.active');
@@ -1850,8 +1850,8 @@ $('confirmBalanceCollection').onclick=async()=>{
       nav.innerHTML =
         tab('ordersView', 'truck', 'Delivery') +
         tab('historyView', 'clock', 'History') +
-        linkTab('Dashboard.html', 'grid', 'Overview') +
-        linkTab('Orders.html', 'wallet', 'All orders') +
+        linkTab('Dashboard', 'grid', 'Overview') +
+        linkTab('Orders', 'wallet', 'All orders') +
         moreTab();
     } else {
       nav.innerHTML =

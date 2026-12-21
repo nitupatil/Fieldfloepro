@@ -27,6 +27,26 @@ body.aq-shop button, body.aq-shop input, body.aq-shop select { touch-action: man
 body.aq-shell :focus-visible, body.aq-login :focus-visible, body.aq-shop :focus-visible {
   outline: 2px solid #2e62f7; outline-offset: 2px;
 }
+/* Page scrolling must always work (touch + wheel). Inner scrollers
+   (drawer, modals, tables) contain their own overscroll instead. */
+html:has(body.aq-shell), html:has(body.aq-login), html:has(body.aq-shop),
+html:has(body.aq-transitions) {
+  overflow-y: auto; overscroll-behavior-y: auto; height: auto;
+}
+body.aq-shell, body.aq-login, body.aq-shop, body.aq-transitions {
+  overflow-y: auto; overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y;
+}
+body.aq-shell .sidebar, body.aq-shell .modal .dialog, body.aq-shell .dialog,
+body.aq-shell #detailBody, body.aq-shell .modal-body, body.aq-shell .dialog-body {
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
+  touch-action: pan-x pan-y;
+}
+body.aq-shell .table-wrap, body.aq-shell .tablewrap, body.aq-shell .statement-table-wrap {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain; overscroll-behavior-y: auto;
+  touch-action: pan-x pan-y;
+}
 /* Only the shared shell nav starts hidden; Delivery.html has its own
    #aqBottomNav styling which must not be overridden. */
 body.aq-shell #aqBottomNav { display: none; }
@@ -150,7 +170,10 @@ body.aq-shell #aqBottomNav { display: none; }
    MOBILE — ANDROID APP SHELL  (<=900px)
    ============================================================ */
 @media (max-width: 900px) {
-  body.aq-shell { background: #eaf0fa; overscroll-behavior-y: none; }
+  body.aq-shell {
+    background: #eaf0fa; overscroll-behavior-y: auto;
+    overflow-y: auto; height: auto; min-height: 100dvh;
+  }
   body.aq-shell .main, body.aq-shell .main-wrap,
   body.aq-shell .main.expanded, body.aq-shell .main-wrap.expanded { margin-left: 0; }
 
@@ -306,11 +329,15 @@ body.aq-shell #aqBottomNav { display: none; }
     min-height: 50px; border-radius: 13px; font-size: 16px;
   }
   body.aq-shell textarea { border-radius: 13px; font-size: 16px; }
-  body.aq-shell .table-wrap, body.aq-shell .tablewrap, body.aq-shell .statement-table-wrap {
-    overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%;
+  body.aq-shell .table-wrap, body.aq-shell .tablewrap, body.aq-shell .statement-table-wrap,
+  body.aq-shell .profit-table-wrap, body.aq-shell .history-scroll {
+    overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+    max-width: 100%; touch-action: pan-x pan-y; overscroll-behavior-x: contain; overscroll-behavior-y: auto;
   }
-  body.aq-shell .filters, body.aq-shell .filter-row, body.aq-shell .tabs {
+  body.aq-shell .filters, body.aq-shell .filter-row, body.aq-shell .tabs,
+  body.aq-shell .admin-delivery-filters, body.aq-shell .chips {
     overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    touch-action: pan-x pan-y; overscroll-behavior-x: contain; overscroll-behavior-y: auto;
   }
   body.aq-shell .filters::-webkit-scrollbar, body.aq-shell .tabs::-webkit-scrollbar { display: none; }
   body.aq-shell .heading h1, body.aq-shell .heading h2 { font-size: 24px; }
@@ -322,6 +349,15 @@ body.aq-shell #aqBottomNav { display: none; }
     max-height: calc(100dvh - 84px - env(safe-area-inset-top));
     border-radius: 24px 24px 0 0; margin: 0;
     padding-bottom: calc(18px + env(safe-area-inset-bottom));
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; touch-action: pan-y;
+  }
+  /* Full-screen statement sheet (Accounts) keeps its own inner scroller */
+  body.aq-shell #detailModal .dialog { max-height: none; overflow: hidden; }
+  body.aq-shell #detailModal #detailBody {
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain; touch-action: pan-y;
+    padding-bottom: calc(96px + env(safe-area-inset-bottom));
   }
   body.aq-shell .toast {
     left: 16px; right: 16px; max-width: none; text-align: center;
@@ -343,8 +379,23 @@ body.aq-login .login-form {
 }
 body.aq-login input:not([type=checkbox]):not([type=radio]) { min-height: 50px; border-radius: 11px; font-size: 16px; }
 body.aq-login .submit { min-height: 52px; border-radius: 12px; }
+@media (min-width: 901px) and (max-height: 700px) {
+  html:has(body.aq-login), body.aq-login {
+    height: auto !important; min-height: 100dvh; overflow-y: auto !important;
+  }
+  body.aq-login .shell { height: auto !important; min-height: calc(100dvh - 36px); }
+}
 @media (max-width: 900px) {
-  body.aq-login { background: #eaf0fa; }
+  html:has(body.aq-login), body.aq-login {
+    height: auto !important; min-height: 100dvh;
+    overflow-y: auto !important; overflow-x: hidden;
+    overscroll-behavior-y: auto;
+  }
+  body.aq-login { background: #eaf0fa; display: block; padding: 0; }
+  body.aq-login .shell {
+    height: auto !important; min-height: 100dvh; overflow: visible !important;
+  }
+  body.aq-login .form-panel { overflow: visible !important; flex: none; }
   body.aq-login .brand-panel {
     background: linear-gradient(160deg, #1d4ed8 0%, #2e62f7 70%, #4b7bff 100%);
     border-radius: 0 0 26px 26px; color: #fff;
@@ -376,16 +427,99 @@ body.aq-shop .btn { min-height: 52px; border-radius: 13px; }
   body.aq-shop header { border-radius: 0; }
 }
 @media (max-width: 900px) {
+  html:has(body.aq-shop), body.aq-shop {
+    height: auto !important; min-height: 100dvh;
+    overflow-y: auto !important; overflow-x: hidden;
+    overscroll-behavior-y: auto;
+  }
   body.aq-shop { background: #eaf0fa; }
   body.aq-shop .wrap { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
   body.aq-shop .card { border-radius: 20px; }
 }
 
+/* ============================================================
+   PRINT / PDF  (in-page window.print: statements, P&L, lists)
+   Print windows (quotation/bill/receipts) carry their own CSS.
+   ============================================================ */
 @media print {
-  #aqBottomNav { display: none !important; }
-  body.aq-shell .sidebar, body.aq-shell header.topbar, body.aq-shell header.top { display: none !important; }
-  body.aq-shell .main, body.aq-shell .main-wrap { margin: 0 !important; }
-  body.aq-shell .content { padding: 0 !important; }
+  @page { size: A4 portrait; margin: 10mm; }
+  html, body {
+    height: auto !important; min-height: 0 !important;
+    overflow: visible !important; background: #fff !important;
+    margin: 0 !important; padding: 0 !important;
+  }
+  body.aq-shell .main, body.aq-shell .main-wrap, body.aq-shell .content,
+  body.aq-shell .view-section, body.aq-shell .layout {
+    min-height: 0 !important; height: auto !important;
+  }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  #aqBottomNav, .aq-tab, body.aq-shell .sidebar, body.aq-shell header.topbar,
+  body.aq-shell header.top, body.aq-shell .toast, body.aq-shell .fab,
+  body.aq-shell .m-cart-bar, body.aq-shell .m-tabs, body.aq-shell .mobile-overlay,
+  body.aq-shell #overlay, body.aq-shell .ff-menu-shade,
+  body.aq-shell .toolbar, body.aq-shell .filters, body.aq-shell .filter-row,
+  body.aq-shell .view-bar, body.aq-shell .report-actions, body.aq-shell .hub-head,
+  body.aq-shell .hub-grid, body.aq-shell .notice,
+  body.aq-shop header { display: none !important; }
+  body.aq-shell button, body.aq-shell .btn, body.aq-shell .smallbtn,
+  body.aq-shell input, body.aq-shell select, body.aq-shell textarea { display: none !important; }
+  body.aq-shell .main, body.aq-shell .main-wrap {
+    margin: 0 !important; padding: 0 !important;
+    width: 100% !important; max-width: none !important;
+  }
+  body.aq-shell .content, body.aq-shell .order-content, body.aq-shell .wrap,
+  body.aq-shop .wrap { padding: 0 !important; max-width: none !important; }
+  body.aq-shell .view-section:not(.active) { display: none !important; }
+  body.aq-shell .panel, body.aq-shell .kpi, body.aq-shell .stat,
+  body.aq-shell .profit-card, body.aq-shell .statement-card, body.aq-shop .card {
+    box-shadow: none !important; border: 1px solid #cbd5e1 !important;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  body.aq-shell .table-wrap, body.aq-shell .tablewrap, body.aq-shell .statement-table-wrap,
+  body.aq-shell .profit-table-wrap, body.aq-shell .history-scroll {
+    overflow: visible !important; max-width: none !important;
+    border: 0 !important; box-shadow: none !important;
+  }
+  body.aq-shell table, body.aq-shell .profit-table, body.aq-shell .statement-table {
+    width: 100% !important; min-width: 0 !important;
+    border-collapse: collapse !important; font-size: 11px !important;
+  }
+  body.aq-shell table th, body.aq-shell table td { padding: 6px 8px !important; }
+  /* 6-column account statement must fit A4 width */
+  body.aq-shell .statement-table {
+    font-size: 9.5px !important; table-layout: fixed !important;
+  }
+  body.aq-shell .statement-table th, body.aq-shell .statement-table td {
+    padding: 5px 6px !important; overflow-wrap: break-word;
+  }
+  body.aq-shell thead { display: table-header-group; }
+  body.aq-shell tfoot { display: table-row-group; }
+  body.aq-shell tr { break-inside: avoid; page-break-inside: avoid; }
+  body.aq-shell img { max-width: 100% !important; }
+  body.aq-shell a { color: inherit !important; text-decoration: none !important; }
+  /* Modals don't print — except the Accounts statement sheet, which is
+     the print target. It must flow (static) so long statements paginate
+     instead of clipping / leaving blank pages. */
+  body.aq-shell .modal { display: none !important; }
+  body.aq-shell:has(#detailModal.show) .main,
+  body.aq-shell:has(#detailModal.show) .main-wrap { display: none !important; }
+  body.aq-shell #detailModal.show {
+    display: block !important; position: static !important; inset: auto !important;
+    background: #fff !important; padding: 0 !important; visibility: visible !important;
+  }
+  body.aq-shell #detailModal.show * { visibility: visible !important; }
+  body.aq-shell #detailModal.show .dialog {
+    position: static !important; width: 100% !important; max-width: none !important;
+    height: auto !important; max-height: none !important; overflow: visible !important;
+    border: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    padding: 0 !important; background: #fff !important;
+  }
+  body.aq-shell #detailModal.show #detailBody {
+    overflow: visible !important; height: auto !important; padding: 0 !important;
+  }
+  body.aq-shell #detailModal.show .dialoghead button,
+  body.aq-shell #detailModal.show .statement-filter-toggle,
+  body.aq-shell #detailModal.show .statement-filterbar { display: none !important; }
 }
 
 /* Sidebar text: several pages pin dark text with !important (white sidebar

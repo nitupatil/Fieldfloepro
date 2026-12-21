@@ -606,11 +606,11 @@
       }
       const role = String(profile.role || '').trim().toLowerCase();
       if (role === 'admin' || role === 'administrator') {
-        window.location.replace('Dashboard.html');
+        window.location.replace('Dashboard');
         return;
       }
       if (role === 'delivery_boy' || role === 'delivery_staff') {
-        window.location.replace('Delivery.html');
+        window.location.replace('Delivery');
         return;
       }
       await supabaseClient.auth.signOut();
