@@ -579,11 +579,13 @@ header.topbar, header.top {
 /* Preserve the original space occupied by the header after taking it out of flow. */
 header.topbar + *, header.top + * { margin-top: 64px !important; }
 @media (max-width: 900px) {
-  header.topbar, header.top { left: 0 !important; z-index: 1000 !important; }
-  /* Keep the opened navigation drawer and its Aquanic logo above the fixed header. */
-  #overlay { z-index: 1050 !important; }
-  #sidebar { z-index: 1060 !important; padding-top: 18px; }
+  header.topbar, header.top { left: 0 !important; z-index: 1700 !important; }
+  /* Keep menu controls above the dimmer; the drawer remains the top layer. */
+  #overlay { z-index: 1600 !important; pointer-events: auto; }
+  #sidebar { z-index: 1800 !important; padding-top: 18px; pointer-events: auto; }
   #sidebar.open { transform: translateX(0); }
+  #workspaceNav, #workspaceNav .nav-link, #sidebar .logout { pointer-events: auto !important; position: relative; z-index: 1801; }
+  #menuBtn { pointer-events: auto !important; position: relative; z-index: 1701 !important; }
 }
 </style>
 </head>
