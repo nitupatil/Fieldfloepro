@@ -70,7 +70,7 @@ function chooseLift(v){lift=v;$("liftYes").classList.toggle("selected",v);$("lif
 function initAddresses(){
  const box=$("savedAddresses"),list=data.addresses||[];
  if(!list.length){setMode("new");$("useSaved").disabled=true;return;}
- const first=list.find(a=>a.is_default)||list[0];
+ const first=list.find(a=>a.is_default&&a.latitude!=null&&a.longitude!=null)||list.find(a=>a.latitude!=null&&a.longitude!=null)||list.find(a=>a.is_default)||list[0];
  box.innerHTML='<label class="address"><input type="radio" name="savedAddress" checked disabled><span><b>Default address</b><small>'+String(first.full_address||"")+'</small><small>Floor '+first.floor_number+' · Lift '+(first.lift_available?"available":"not available")+'</small></span></label>';
  addressId=first.address_id;
  $("floor").value=first.floor_number;chooseLift(!!first.lift_available);
