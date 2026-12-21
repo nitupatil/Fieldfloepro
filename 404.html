@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1d4ed8">
+<title>Page not found | Aquanic Fieldflow</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script>
+/* Clean URLs: /Dashboard.html -> /Dashboard, /index.html -> /,
+   /shop/index.html -> /shop/ (query string and hash preserved). */
+(function () {
+  if (/\.html$/i.test(location.pathname)) {
+    var clean = location.pathname.replace(/index\.html$/i, '').replace(/\.html$/i, '');
+    location.replace(clean + location.search + location.hash);
+  }
+})();
+</script>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100dvh;display:flex;align-items:center;justify-content:center;
+    padding:20px;font-family:'DM Sans',Arial,sans-serif;color:#141e33;
+    background:linear-gradient(160deg,#1d4ed8 0%,#2e62f7 55%,#eaf0fa 55.2%,#eaf0fa 100%)}
+  .card{width:min(440px,100%);background:#fff;border:1px solid #dde3ee;border-radius:22px;
+    box-shadow:0 24px 54px -18px rgba(13,27,54,.35);padding:34px 28px;text-align:center}
+  .logo{height:52px;max-width:200px;object-fit:contain}
+  .code{font:800 54px/1 Manrope,Arial,sans-serif;color:#2e62f7;margin:18px 0 4px}
+  h1{font:800 22px Manrope,Arial,sans-serif;margin:0 0 8px}
+  p{color:#52627c;font-size:14.5px;line-height:1.55;margin:0 0 22px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;
+    padding:0 26px;border-radius:13px;background:linear-gradient(135deg,#ff6b22,#ff8542);
+    color:#fff;font-weight:800;font-size:15px;text-decoration:none;
+    box-shadow:0 10px 22px -6px rgba(255,107,34,.55)}
+  .foot{margin-top:18px;font-size:12px;color:#8a97ad}
+</style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="/assets/aquanic-logo.svg" alt="Aquanic"
+         onerror="this.outerHTML='&lt;div style=&quot;font:900 26px Arial;color:#1d4ed8&quot;&gt;AQUANIC&lt;/div&gt;'">
+    <div class="code">404</div>
+    <h1>Page not found</h1>
+    <p>This page may have moved, or the link is incorrect.<br>
+       Head back to your Aquanic workspace to continue.</p>
+    <a class="btn" href="/">Go to Aquanic home</a>
+    <div class="foot">Aquanic · Freshness in Every Drop.</div>
+  </main>
+</body>
+</html>

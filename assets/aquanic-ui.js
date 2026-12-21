@@ -9,7 +9,16 @@
   'use strict';
   var body = document.body;
   if (!body) return;
-  var page = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  /* Clean URLs: hide .html in the address bar without reloading.
+     /Dashboard.html -> /Dashboard, /index.html -> /, /shop/index.html -> /shop/ */
+  try {
+    if (/\.html$/i.test(location.pathname)) {
+      var cleanPath = location.pathname.replace(/index\.html$/i, '').replace(/\.html$/i, '');
+      history.replaceState(null, '', cleanPath + location.search + location.hash);
+    }
+  } catch (e) {}
+  var page = (location.pathname.split('/').pop() || 'index')
+    .replace(/\.html$/i, '').toLowerCase();
   var prefetched = Object.create(null);
 
   /* ---------- Prefetch internal pages (all page types) ---------- */
@@ -19,7 +28,8 @@
     try { url = new URL(href, location.href); } catch (e) { return; }
     if (!/^https?:$/.test(location.protocol)) return;
     if (url.origin !== location.origin) return;
-    if (!/\.html$/i.test(url.pathname)) return;
+    var lastSeg = url.pathname.split('/').pop() || '';
+    if (lastSeg && lastSeg.indexOf('.') !== -1 && !/\.html$/i.test(lastSeg)) return;
     if (url.pathname === location.pathname) return;
     prefetched[href] = true;
     var link = document.createElement('link');
@@ -43,17 +53,17 @@
   });
 
   /* Only ERP shell pages get the bottom nav / app-bar title.
-     Delivery.html (aq-transitions, has its own #aqBottomNav),
+     The Delivery page (aq-transitions, has its own #aqBottomNav),
      login and shop pages stop here — transitions + prefetch only. */
   if (!body.classList.contains('aq-shell')) return;
   if (document.getElementById('aqBottomNav')) return;
 
   var TITLES = {
-    'dashboard.html': 'Overview', 'orders.html': 'Orders', 'pos.html': 'Point of sale',
-    'customers.html': 'Customers', 'map.html': 'Live map', 'inventory.html': 'Inventory & jars',
-    'accounts.html': 'Accounts', 'reorder.html': 'Repeated Orders',
-    'employeesetup.html': 'Employees', 'coupons.html': 'Coupons',
-    'reports.html': 'Reports', 'settings.html': 'Settings', 'delivery.html': 'Delivery'
+    'dashboard': 'Overview', 'orders': 'Orders', 'pos': 'Point of sale',
+    'customers': 'Customers', 'map': 'Live map', 'inventory': 'Inventory & jars',
+    'accounts': 'Accounts', 'reorder': 'Repeated Orders',
+    'employeesetup': 'Employees', 'coupons': 'Coupons',
+    'reports': 'Reports', 'settings': 'Settings', 'delivery': 'Delivery'
   };
 
   /* ---------- App-bar title (mobile) ---------- */
@@ -78,10 +88,10 @@
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
   };
   var TABS = [
-    { href: 'Dashboard.html', icon: 'home', label: 'Home' },
-    { href: 'Orders.html', icon: 'orders', label: 'Orders' },
-    { href: 'POS.html', icon: 'plus', label: 'POS', fab: true },
-    { href: 'Customers.html', icon: 'customers', label: 'Customers' }
+    { href: 'Dashboard', icon: 'home', label: 'Home' },
+    { href: 'Orders', icon: 'orders', label: 'Orders' },
+    { href: 'POS', icon: 'plus', label: 'POS', fab: true },
+    { href: 'Customers', icon: 'customers', label: 'Customers' }
   ];
   var nav = document.createElement('nav');
   nav.id = 'aqBottomNav';
