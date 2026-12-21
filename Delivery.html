@@ -712,6 +712,232 @@ header.top .actions { flex:0 0 auto !important; }
   }
 }
 </style>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style id="aquanic-responsive-ui">
+/* ============================================================
+   AQUANIC RESPONSIVE UI  (UI-only layer — no logic changed)
+   Desktop  (>900px) : ERP software shell
+   Mobile   (<=900px): Android-app (APK) shell
+   This block is loaded last so it restyles the existing markup.
+   ============================================================ */
+:root{--side:248px;--erp-navy:#0d1b36;--erp-navy-2:#13294f;--erp-line:#dde3ee;--app-bar-h:62px}
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,select,textarea{touch-action:manipulation}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* ---------- Shared: ERP heading (injected in header) ---------- */
+.erp-heading{min-width:0;flex:0 1 auto;pointer-events:auto}
+.erp-breadcrumb{font-size:10.5px;font-weight:800;letter-spacing:1.1px;text-transform:uppercase;color:#8a97ad;white-space:nowrap}
+.erp-breadcrumb span{color:#c3cbdb;margin:0 2px}
+.erp-title-row{display:flex;align-items:center;gap:9px;min-width:0}
+#erpPageTitle{font:800 17px/1.25 Manrope,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.erp-live{flex:0 0 auto;font-size:10px;font-weight:800;letter-spacing:.6px;color:#059669;background:#e7f9f2;border:1px solid #b9ecd9;padding:2px 8px;border-radius:999px}
+#aqBottomNav{display:none}
+/* Respect showDeliveryView() hiding the search bar outside Orders
+   (an older !important rule in the file was overriding the inline style). */
+header.top #topSearch[style*="none"]{display:none !important}
+
+/* ============================================================
+   DESKTOP — ERP SOFTWARE
+   ============================================================ */
+@media(min-width:901px){
+  body{background:#edf0f6;font-size:14px}
+  /* Dark ERP sidebar */
+  .sidebar{background:linear-gradient(180deg,var(--erp-navy) 0%,var(--erp-navy-2) 100%);border-right:0;color:#dbe4f5;padding:18px 14px;box-shadow:8px 0 28px rgba(13,27,54,.18)}
+  .brand{padding:0 2px 16px}
+  .brand img{background:#fff;border-radius:10px;padding:6px 10px;height:50px;max-width:100%}
+  .workspace{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#bcd0ff;border-radius:8px;margin-bottom:18px;padding:9px 12px}
+  .nav-label{color:#7f90b3;padding:0 10px 8px}
+  .nav{gap:3px}
+  .nav-link{height:42px;padding:0 12px;border-radius:8px;color:#c3cfe6;font-size:13.5px;font-weight:600}
+  .nav-link:hover{background:rgba(255,255,255,.09);color:#fff;transform:none}
+  .nav-link.active{background:var(--blue);color:#fff;box-shadow:inset 3px 0 0 var(--orange)}
+  .bottom{border-top:1px solid rgba(255,255,255,.14)}
+  .avatar{border-radius:10px;width:38px;height:38px}
+  .profile b{color:#fff}
+  .profile small{color:#93a5c4}
+  .logout{background:transparent;border:1px solid rgba(255,255,255,.25);color:#c3cfe6;border-radius:8px}
+  .logout:hover{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.4)}
+
+  /* ERP top toolbar */
+  header.top{height:60px;padding:0 20px;justify-content:flex-start;background:#fff;border-bottom:1px solid var(--erp-line);box-shadow:0 1px 4px rgba(16,25,45,.05)}
+  header.top + *{margin-top:60px !important}
+  .erp-heading{flex:0 0 230px}
+  header.top #topSearch{margin:0 16px !important;max-width:560px !important}
+  header.top #topSearch input{height:38px !important;border-radius:8px;font-size:13.5px;background:#f3f6fb;border-color:var(--erp-line);padding:0 14px}
+  header.top .actions{margin-left:auto}
+  header.top .actions .btn{height:38px;padding:0 16px;border-radius:8px;font-size:13px}
+  .content{padding:20px 22px 40px;max-width:1560px}
+
+  /* Dense ERP cards & panels */
+  .mobile-orders{grid-template-columns:repeat(auto-fill,minmax(355px,1fr));gap:14px}
+  .mobile-order{border-radius:12px;padding:16px;gap:10px;box-shadow:0 1px 3px rgba(16,25,45,.07);animation:none}
+  .mobile-order:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(16,25,45,.12);border-color:#c7d6fe}
+  .mobile-order-name{font-size:17px}
+  .mobile-order-address{border-radius:8px;padding:9px 12px;font-size:13px}
+  .mobile-order-meta>div{border-radius:8px;padding:9px 11px;box-shadow:none}
+  .mobile-order-meta strong{font-size:14.5px}
+  .status{border-radius:6px;padding:4px 9px}
+  .mobile-order-actions a,.mobile-order-actions button{min-height:40px;border-radius:8px;font-size:12.5px;box-shadow:none}
+  .admin-delivery-summary{gap:12px}
+  .admin-delivery-stat{border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(16,25,45,.07);border-top:3px solid var(--blue);animation:none}
+  .admin-delivery-stat:nth-child(2){border-top-color:var(--amber)}
+  .admin-delivery-stat:nth-child(3){border-top-color:var(--orange)}
+  .admin-delivery-stat:nth-child(4){border-top-color:var(--green)}
+  .admin-delivery-stat strong{font-size:25px;margin-top:3px}
+  .admin-delivery-filters button{border-radius:8px;padding:8px 15px;box-shadow:none}
+  .btn{border-radius:8px;padding:9px 15px;box-shadow:none}
+  .btn:hover{transform:none;box-shadow:0 4px 12px rgba(16,25,45,.1)}
+  .pos-catalog,.pos-cart,.simple-panel{border-radius:12px;padding:18px;box-shadow:0 1px 3px rgba(16,25,45,.07)}
+  .pos-layout{gap:16px}
+  .pos-products{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+  .pos-product{border-radius:10px;box-shadow:none}
+  .pos-product img,.pos-product .placeholder{height:92px;border-radius:8px}
+  .pos-cart{top:76px}
+  .pos-customer input,.pos-customer select,.refill-form input,.refill-form select,
+  .order-fields input,.order-fields select,
+  .pos-new-customer-form .field input,.pos-new-customer-form .field select{height:40px;border-radius:8px;font-size:14px}
+  .search,.filter{border-radius:8px}
+  .pos-submit{border-radius:8px;height:46px;font-size:15px}
+  .profile-kpi{border-radius:12px;padding:15px 16px;box-shadow:0 1px 3px rgba(16,25,45,.07)}
+  .profile-kpi strong{font-size:23px}
+  .history-filter-bar{border-radius:12px;box-shadow:0 1px 3px rgba(16,25,45,.07)}
+  .history-table th{background:#f3f6fb}
+  .history-table tbody tr:hover{background:#f8faff}
+  .balance-result{border-radius:10px;padding:12px 14px;box-shadow:none}
+  .order-dialog,.pos-new-customer-dialog{border-radius:14px}
+  #balanceCustomerDetail>.balance-account-dialog{border-radius:14px}
+  .toast{border-radius:8px}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-thumb{background:#c3cbdb;border-radius:8px;border:2px solid #edf0f6}
+  ::-webkit-scrollbar-track{background:transparent}
+}
+
+/* ============================================================
+   MOBILE — ANDROID APP (APK) SHELL
+   ============================================================ */
+@media(max-width:900px){
+  body{background:#eaf0fa;padding-top:calc(var(--app-bar-h) + 56px + env(safe-area-inset-top)) !important;overscroll-behavior-y:none}
+  body.aq-no-search{padding-top:calc(var(--app-bar-h) + env(safe-area-inset-top)) !important}
+  body:has(#topSearch[style*="none"]){padding-top:calc(var(--app-bar-h) + env(safe-area-inset-top)) !important}
+
+  /* App bar: title row + search row, like a native app */
+  header.top{
+    height:auto !important;min-height:calc(var(--app-bar-h) + env(safe-area-inset-top));
+    flex-wrap:wrap;align-content:flex-start;row-gap:10px;
+    padding:calc(env(safe-area-inset-top) + 9px) 12px 12px 64px !important;
+    background:linear-gradient(135deg,#1d4ed8 0%,#2e62f7 70%,#4b7bff 100%) !important;
+    border-bottom:0;border-radius:0 0 20px 20px;
+    box-shadow:0 10px 26px -8px rgba(29,78,216,.55);
+  }
+  header.top .left{order:1}
+  .erp-heading{order:2;flex:1 1 auto}
+  .erp-breadcrumb{display:none}
+  #erpPageTitle{color:#fff;font-size:18px}
+  .erp-live{color:#d9fff0;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}
+  header.top .actions{order:3}
+  header.top .actions .btn{height:40px;padding:0 13px;border-radius:999px;font-size:12.5px;background:#fff;color:var(--blue-dark);box-shadow:0 4px 12px rgba(13,27,54,.25)}
+  header.top #topSearch{order:4;flex:0 0 auto;width:calc(100% + 52px);margin:0 0 0 -52px !important;max-width:none !important}
+  header.top #topSearch input{height:46px !important;border:0;border-radius:14px;font-size:16px !important;padding:0 16px !important;box-shadow:0 6px 16px rgba(13,27,54,.22)}
+  #menuBtn{
+    top:calc(env(safe-area-inset-top) + 9px) !important;left:12px !important;
+    width:44px !important;height:44px !important;border:0;border-radius:13px;
+    background:rgba(255,255,255,.18);color:#fff;font-size:20px;box-shadow:none;
+  }
+  #menuBtn:active{background:rgba(255,255,255,.32)}
+  body:has(#sidebar.open) #menuBtn{opacity:0 !important;pointer-events:none !important}
+  header.top + .content{margin-top:0 !important}
+  .content{padding:14px 12px calc(104px + env(safe-area-inset-bottom)) !important}
+
+  /* App drawer (More) */
+  #sidebar{background:linear-gradient(180deg,var(--erp-navy) 0%,var(--erp-navy-2) 100%);border-right:0;border-radius:0 24px 24px 0;color:#dbe4f5;padding:calc(env(safe-area-inset-top) + 18px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+  .brand img{background:#fff;border-radius:12px;padding:6px 10px;height:52px}
+  .workspace{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);color:#bcd0ff}
+  .nav-label{color:#7f90b3}
+  .nav-link{height:52px;border-radius:14px;color:#c3cfe6;font-size:15px}
+  .nav-link:hover{background:rgba(255,255,255,.09);color:#fff;transform:none}
+  .nav-link.active{background:var(--blue);color:#fff;box-shadow:inset 3px 0 0 var(--orange)}
+  .bottom{border-top:1px solid rgba(255,255,255,.14)}
+  .profile b{color:#fff}
+  .profile small{color:#93a5c4}
+  .logout{background:transparent;border:1px solid rgba(255,255,255,.25);color:#c3cfe6;min-height:40px;padding:8px 14px;border-radius:10px}
+
+  /* Bottom navigation bar */
+  #aqBottomNav{
+    display:flex;position:fixed;left:0;right:0;bottom:0;z-index:170;
+    background:rgba(255,255,255,.97);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);border-radius:20px 20px 0 0;
+    box-shadow:0 -8px 28px rgba(16,25,45,.14);
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));
+  }
+  .aq-tab{
+    flex:1 1 0;min-width:0;border:0;background:transparent;color:#7c8aa5;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    min-height:52px;padding:4px 2px;border-radius:14px;text-decoration:none;
+    font-size:11px;font-weight:700;line-height:1.1;
+  }
+  .aq-tab svg{width:23px;height:23px;flex:0 0 auto}
+  .aq-tab:active{background:#eef3ff}
+  .aq-tab.active{color:var(--blue)}
+  .aq-tab .aq-fab{
+    width:52px;height:52px;margin-top:-26px;border-radius:50%;
+    background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;
+    display:grid;place-items:center;box-shadow:0 10px 22px -6px rgba(255,107,34,.6),0 0 0 5px #eaf0fa;
+  }
+  .aq-tab .aq-fab svg{width:26px;height:26px}
+  .aq-tab.aq-tab-fab{color:#52627c}
+  .aq-tab.aq-tab-fab.active{color:var(--orange-dark)}
+
+  /* App cards & lists */
+  .mobile-orders{gap:14px}
+  .mobile-order{border-radius:20px;padding:16px}
+  .mobile-order:hover{transform:none}
+  .mobile-order-name{font-size:19px}
+  .mobile-order-actions a,.mobile-order-actions button{min-height:50px;border-radius:14px;font-size:13.5px}
+  .admin-delivery-summary{gap:10px;margin:0 0 12px}
+  .admin-delivery-stat{border-radius:16px;padding:14px}
+  .admin-delivery-stat strong{font-size:24px}
+  .admin-delivery-filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:2px 12px 6px}
+  .admin-delivery-filters::-webkit-scrollbar{display:none}
+  .admin-delivery-filters button{flex:0 0 auto;border-radius:999px;min-height:42px;padding:9px 18px}
+  .pos-catalog,.pos-cart,.simple-panel{border-radius:20px;padding:16px}
+  .pos-products{gap:10px}
+  .pos-product{border-radius:16px;padding:10px}
+  .pos-product img,.pos-product .placeholder{height:84px;border-radius:12px}
+  .pos-customer input,.pos-customer select,.refill-form input,.refill-form select{min-height:50px;border-radius:13px}
+  #posSubmit,#completeRefill{position:sticky;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5;height:54px;border-radius:15px}
+  .profile-kpi{border-radius:16px;padding:15px}
+  .history-filter-bar{border-radius:18px;padding:14px}
+  .balance-result{border-radius:16px;min-height:64px}
+  .btn{min-height:44px;border-radius:12px}
+  .notice{border-radius:14px}
+  .empty,.finance-empty{border-radius:18px}
+  .toast{left:16px;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));text-align:center;border-radius:14px}
+
+  /* Bottom-sheet dialogs */
+  #orderActionModal{align-items:flex-end !important;justify-content:center;padding:0 !important}
+  #orderActionModal>.finance-item{width:100% !important;max-height:calc(100dvh - 132px);overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom));animation:aqSheetUp .3s cubic-bezier(.22,1,.36,1) both}
+  .order-modal,.pos-new-customer-modal{align-items:flex-end;padding:0}
+  .order-dialog,.pos-new-customer-dialog{width:100%;max-height:calc(100dvh - 132px);border-radius:24px 24px 0 0;animation:aqSheetUp .3s cubic-bezier(.22,1,.36,1) both}
+  .order-dialog-foot{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  #balanceCustomerDetail{align-items:flex-end !important;padding:0 !important}
+  #balanceCustomerDetail>.balance-account-dialog{width:100% !important;max-height:calc(100dvh - 132px) !important;border-radius:24px 24px 0 0 !important;margin:0 !important;padding:18px 16px calc(18px + env(safe-area-inset-bottom)) !important;animation:aqSheetUp .3s cubic-bezier(.22,1,.36,1) both}
+}
+@keyframes aqSheetUp{from{transform:translateY(48px);opacity:.4}to{transform:translateY(0);opacity:1}}
+
+@media(prefers-reduced-motion:reduce){
+  .mobile-order,.admin-delivery-stat,.delivery-view,#orderActionModal>.finance-item,.order-dialog,.pos-new-customer-dialog{animation:none !important;transition:none !important}
+}
+@media print{
+  .sidebar,header.top,#aqBottomNav,#overlay,.toast{display:none !important}
+  .main{margin-left:0}
+  body{padding-top:0 !important;background:#fff}
+  .content{padding:0 !important}
+}
+
+</style>
 </head>
 <body>
 <aside class="sidebar" id="sidebar">
@@ -739,6 +965,7 @@ header.top .actions { flex:0 0 auto !important; }
     <div class="left">
       <button type="button" class="menu" id="menuBtn" aria-label="Open menu">☰</button>
     </div>
+    <div class="erp-heading"><div class="erp-breadcrumb">Aquanic ERP <span>/</span> Delivery</div><div class="erp-title-row"><span id="erpPageTitle">My orders</span><span class="erp-live">&#9679; Live</span></div></div>
     <div class="top-search" id="topSearch">
       <input class="search" id="search" type="search" placeholder="Search customer, mobile, order # or address…" aria-label="Search deliveries">
     </div>
@@ -879,6 +1106,7 @@ header.top .actions { flex:0 0 auto !important; }
     </section>
   </section>
 </main>
+<nav id="aqBottomNav" aria-label="Primary"></nav>
 
 <!-- CHECK BALANCE PROPER POPUP MODAL -->
 <div id="balanceCustomerDetail" role="dialog" aria-modal="true"></div>
@@ -1533,6 +1761,134 @@ $('confirmBalanceCollection').onclick=async()=>{
   .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
+</script>
+<script>
+/* AQUANIC RESPONSIVE UI — navigation chrome only.
+   Reuses the page's existing showDeliveryView()/openMenu() and the
+   existing sidebar buttons; it does not touch any data or business logic. */
+(function () {
+  var nav = document.getElementById('aqBottomNav');
+  var title = document.getElementById('erpPageTitle');
+  var search = document.getElementById('search');
+  var topSearch = document.getElementById('topSearch');
+  var workspaceNav = document.getElementById('workspaceNav');
+  if (!nav || !workspaceNav) return;
+
+  var ICONS = {
+    truck: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+    wallet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7a2 2 0 0 1 2-2h12v3"/><path d="M4 7v11a2 2 0 0 0 2 2h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H6a2 2 0 0 1-2-2z"/><circle cx="16.5" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg>',
+    grid: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+    menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
+  };
+
+  function isAdmin() {
+    return !!workspaceNav.querySelector('a.nav-link[href="Dashboard.html"]');
+  }
+  function currentView() {
+    var active = document.querySelector('.delivery-view.active');
+    return active ? active.id : 'ordersView';
+  }
+  function tab(view, icon, label) {
+    return '<button type="button" class="aq-tab" data-aq-view="' + view + '">' + ICONS[icon] + '<span>' + label + '</span></button>';
+  }
+  function linkTab(href, icon, label) {
+    return '<a class="aq-tab" href="' + href + '">' + ICONS[icon] + '<span>' + label + '</span></a>';
+  }
+  function moreTab() {
+    return '<button type="button" class="aq-tab" data-aq-more="1" aria-label="Open menu">' + ICONS.menu + '<span>More</span></button>';
+  }
+
+  function buildBottomNav() {
+    if (isAdmin()) {
+      /* Admin keeps exactly the destinations the ERP sidebar offers. */
+      nav.innerHTML =
+        tab('ordersView', 'truck', 'Delivery') +
+        tab('historyView', 'clock', 'History') +
+        linkTab('Dashboard.html', 'grid', 'Overview') +
+        linkTab('Orders.html', 'wallet', 'All orders') +
+        moreTab();
+    } else {
+      nav.innerHTML =
+        tab('ordersView', 'truck', 'Orders') +
+        tab('historyView', 'clock', 'History') +
+        '<button type="button" class="aq-tab aq-tab-fab" data-aq-view="posView" aria-label="Create order"><span class="aq-fab">' + ICONS.plus + '</span><span>Create</span></button>' +
+        tab('balanceView', 'wallet', 'Balance') +
+        moreTab();
+    }
+    sync();
+  }
+
+  var TITLES = {
+    ordersView: function () { return isAdmin() ? 'Delivery orders' : 'My orders'; },
+    historyView: function () { return 'Delivery history'; },
+    posView: function () { return 'Create order'; },
+    refillView: function () { return 'Refill jars'; },
+    profileView: function () { return 'My profile'; },
+    balanceView: function () { return 'Check balance'; }
+  };
+
+  function sync() {
+    var view = currentView();
+    if (title && TITLES[view]) title.textContent = TITLES[view]();
+    document.body.classList.toggle('aq-no-search', !!topSearch && topSearch.style.display === 'none');
+    nav.querySelectorAll('[data-aq-view]').forEach(function (el) {
+      var on = el.getAttribute('data-aq-view') === view;
+      el.classList.toggle('active', on);
+      if (on) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+    });
+    var more = nav.querySelector('[data-aq-more]');
+    if (more) more.classList.toggle('active', view === 'refillView' || view === 'profileView');
+  }
+
+  nav.addEventListener('click', function (e) {
+    var moreBtn = e.target.closest('[data-aq-more]');
+    if (moreBtn) {
+      if (navigator.vibrate) navigator.vibrate(8);
+      if (typeof openMenu === 'function') openMenu();
+      return;
+    }
+    var btn = e.target.closest('[data-aq-view]');
+    if (!btn) return;
+    var view = btn.getAttribute('data-aq-view');
+    if (navigator.vibrate) navigator.vibrate(8);
+    if (view !== currentView()) window.scrollTo({ top: 0, behavior: 'smooth' });
+    /* Prefer the existing sidebar button so behaviour stays identical. */
+    var existing = workspaceNav.querySelector('[data-menu-view="' + view + '"]');
+    if (existing) { existing.click(); return; }
+    if (typeof showDeliveryView === 'function') {
+      showDeliveryView(view);
+      if (view === 'ordersView' && typeof render === 'function') render();
+    }
+    sync();
+  });
+
+  /* Keep the chrome in step with the app: role-based sidebar rebuild,
+     view switches and the search bar showing/hiding. */
+  new MutationObserver(function () { buildBottomNav(); })
+    .observe(workspaceNav, { childList: true });
+  document.querySelectorAll('.delivery-view').forEach(function (el) {
+    new MutationObserver(sync).observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+  if (topSearch) {
+    new MutationObserver(sync).observe(topSearch, { attributes: true, attributeFilter: ['style'] });
+  }
+
+  /* Shorter search hint on small screens (same search, same behaviour). */
+  if (search) {
+    var fullHint = search.getAttribute('placeholder') || '';
+    var applyHint = function () {
+      search.setAttribute('placeholder',
+        window.innerWidth <= 900 ? 'Search customer, mobile or order…' : fullHint);
+    };
+    applyHint();
+    window.addEventListener('resize', applyHint);
+  }
+
+  buildBottomNav();
+})();
+
 </script>
 </body>
 </html>
