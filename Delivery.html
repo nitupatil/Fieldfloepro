@@ -815,6 +815,49 @@ header.top #topSearch[style*="none"]{display:none !important}
   ::-webkit-scrollbar-track{background:transparent}
 }
 
+/* AQUANIC_MOBILE_VERTICAL_SCROLL_FIX */
+@media(max-width:900px) {
+  html {
+    height:auto !important;
+    min-height:100% !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    touch-action:pan-y !important;
+  }
+  body {
+    height:auto !important;
+    min-height:100dvh !important;
+    max-height:none !important;
+    overflow-x:hidden !important;
+    overflow-y:auto !important;
+    position:relative !important;
+    overscroll-behavior-y:auto !important;
+    -webkit-overflow-scrolling:touch !important;
+    touch-action:pan-y !important;
+  }
+  .main {
+    min-height:100dvh !important;
+    height:auto !important;
+    overflow:visible !important;
+  }
+  .content {
+    height:auto !important;
+    min-height:calc(100dvh - 64px) !important;
+    max-height:none !important;
+    overflow:visible !important;
+    touch-action:pan-y !important;
+    padding-bottom:calc(112px + env(safe-area-inset-bottom)) !important;
+  }
+  #ordersView, #mobileOrders, #historyView, #historyOrders,
+  #balanceView, #posView, #refillView, #profileView {
+    overflow:visible !important;
+    touch-action:pan-y !important;
+  }
+  /* Keep the bottom navigation fixed without locking the page scroll. */
+  #aqBottomNav { touch-action:pan-x !important; }
+}
+
 /* ============================================================
    MOBILE — ANDROID APP (APK) SHELL
    ============================================================ */
