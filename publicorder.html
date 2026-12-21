@@ -14,7 +14,7 @@ header{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur
 .card{background:#fff;border:1px solid #e4eaf3;border-radius:20px;padding:19px;margin-bottom:14px;box-shadow:0 12px 28px -20px #152b50}.title{font:800 22px Manrope,sans-serif;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
 .product{display:flex;gap:14px;align-items:center}.product img{width:90px;height:100px;object-fit:contain;border-radius:14px;background:#f5f8ff}.product .name{font-weight:800;font-size:17px}.price{font-weight:800;color:#173db8;margin-top:6px}
 .qty{display:flex;align-items:center;gap:13px;margin-left:auto}.qty button,.smallbtn{width:38px;height:38px;border:1px solid #d7e1f1;background:#f7f9ff;border-radius:12px;font-size:21px;font-weight:800;color:var(--blue)}.qty strong{font-size:20px;min-width:20px;text-align:center}
-label{display:block;font-weight:700;font-size:13px;margin:13px 0 7px}input,select{width:100%;height:46px;border:1px solid #d6dfec;border-radius:12px;padding:0 13px;font:inherit;background:#fff;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2554e81a}
+label{display:block;font-weight:700;font-size:13px;margin:13px 0 7px}input,select{width:100%;height:46px;border:1px solid #d6dfec;border-radius:12px;padding:0 13px;font:inherit;font-size:16px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2554e81a}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice{display:flex;gap:9px}.choice button{flex:1;border:1px solid #d8e1ee;background:#fff;border-radius:12px;padding:12px 8px;font-weight:700;color:#334155}.choice button.selected{border-color:var(--blue);background:#eff4ff;color:var(--blue)}
 .btn{border:0;border-radius:13px;padding:14px 17px;font:800 15px 'DM Sans';background:var(--blue);color:white;width:100%;box-shadow:0 8px 16px #2554e82e}.btn.secondary{background:#eef3fb;color:#1e40af;box-shadow:none}.btn:disabled{opacity:.55}
 .location{display:flex;align-items:center;gap:12px;padding:13px;border:1px dashed #b9c9e3;border-radius:14px;background:#f8faff}.location strong{display:block}.location small{color:var(--muted)}
@@ -42,9 +42,9 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <label for="area">Area / Locality and PIN code</label><input id="area" placeholder="Area, Pune - PIN">
 <label for="landmark">Nearby landmark (optional)</label><input id="landmark" placeholder="Near…">
 </div>
-<div class="grid"><div><label for="floor">Floor</label><input id="floor" type="number" min="0" max="60" value="0"></div><div><label>Lift available?</label><div class="choice"><button id="liftYes" class="selected" type="button">Yes</button><button id="liftNo" type="button">No</button></div></div></div>
-<label>Delivery location</label><div class="location"><div style="font-size:25px">📍</div><div style="flex:1"><strong id="locTitle">Location not shared</strong><small id="locDesc">Share your current location to check delivery availability.</small></div><button id="getLocation" class="smallbtn" type="button" style="width:auto;padding:0 12px;font-size:13px">Share</button></div>
-<p class="note">We deliver within 5 km of our Shivajinagar service point. Your location is used only to check delivery availability and guide our delivery team.</p>
+<div id="buildingDetails"><div class="grid"><div><label for="floor">Floor</label><input id="floor" type="number" min="0" max="60" value="0"></div><div><label>Lift available?</label><div class="choice"><button id="liftYes" class="selected" type="button">Yes</button><button id="liftNo" type="button">No</button></div></div></div></div>
+<div id="locationFields"><label>Delivery location</label><div class="location"><div style="font-size:25px">📍</div><div style="flex:1"><strong id="locTitle">Location not shared</strong><small id="locDesc">Share your current location to check delivery availability.</small></div><button id="getLocation" class="smallbtn" type="button" style="width:auto;padding:0 12px;font-size:13px">Share</button></div>
+<p class="note">We deliver within 5 km of our Shivajinagar service point. Your location is used only to check delivery availability and guide our delivery team.</p></div>
 </section>
 <section class="card"><h2 class="title" style="font-size:17px">Order summary</h2><div class="summary"><span>20L jars × <b id="sumQty">1</b></span><b id="subtotal">₹50</b></div><div class="summary"><span>Delivery charge</span><b id="delivery">₹0</b></div><div class="summary total"><span>Total</span><span id="total">₹50</span></div><p class="note">Final delivery charge is calculated using Aquanic's configured floor and lift rates.</p><button id="submit" class="btn" type="button">Place order request →</button><p class="note" style="text-align:center;margin:10px 0 0">Your order will be sent to Aquanic for confirmation. No payment is taken on this page.</p></section>
 </div>
@@ -66,7 +66,7 @@ function deliveryRate(){
  return Number(rules.without_lift_base||0)+Math.max(0,f-1)*Number(rules.extra_per_floor||0);
 }
 function renderTotal(){const sub=Number(data.product.selling_price)*qty,del=deliveryRate()*qty;$("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent=money(del);$("total").textContent=money(sub+del);}
-function setMode(v){mode=v;$("useSaved").classList.toggle("selected",v==="saved");$("newAddress").classList.toggle("selected",v==="new");$("newAddressFields").classList.toggle("hidden",v!=="new");$("savedAddresses").classList.toggle("hidden",v!=="saved");}
+function setMode(v){mode=v;$("useSaved").classList.toggle("selected",v==="saved");$("newAddress").classList.toggle("selected",v==="new");$("newAddressFields").classList.toggle("hidden",v!=="new");$("savedAddresses").classList.toggle("hidden",v!=="saved");$("buildingDetails").classList.toggle("hidden",v==="saved");$("locationFields").classList.toggle("hidden",v==="saved");}
 function chooseLift(v){lift=v;$("liftYes").classList.toggle("selected",v);$("liftNo").classList.toggle("selected",!v);renderTotal();}
 function initAddresses(){
  const box=$("savedAddresses"),list=data.addresses||[];
@@ -75,7 +75,7 @@ function initAddresses(){
  box.innerHTML='<label class="address"><input type="radio" name="savedAddress" checked disabled><span><b>Default address</b><small>'+String(first.full_address||"")+'</small><small>Floor '+first.floor_number+' · Lift '+(first.lift_available?"available":"not available")+'</small></span></label>';
  addressId=first.address_id;
  $("floor").value=first.floor_number;chooseLift(!!first.lift_available);
- if(first.latitude&&first.longitude){coords={latitude:first.latitude,longitude:first.longitude};$("locTitle").textContent="Saved location selected";$("locDesc").textContent="Location saved with this address.";}
+ if(first.latitude!=null&&first.longitude!=null){coords={latitude:Number(first.latitude),longitude:Number(first.longitude)};}else{coords=null;}
 }
 async function start(){
  if(!token){throw new Error("This order link is incomplete. Please request a new link on WhatsApp.");}
@@ -94,7 +94,8 @@ $("getLocation").onclick=()=>{if(!navigator.geolocation){alertMsg("Location shar
 $("submit").onclick=async()=>{
  const b=$("submit");b.disabled=true;b.textContent="Submitting…";
  try{
-  if(!coords)throw new Error("Please share your current location first.");
+  if(mode==="new"&&!coords)throw new Error("Please share your current location first.");
+  if(mode==="saved"&&!coords)throw new Error("The saved address does not have a map location yet. Please choose New address and share the location once.");
   if(mode==="saved"&&!addressId)throw new Error("Please select a saved address or add a new one.");
   if(mode==="new"&&(!$("flat").value.trim()||$("building").value.trim().length<2||$("area").value.trim().length<3))throw new Error("Please complete your flat, building and area details.");
   const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,latitude:coords.latitude,longitude:coords.longitude,address_id:mode==="saved"?addressId:null,flat:$("flat").value,building:$("building").value,area:$("area").value,landmark:$("landmark").value});
