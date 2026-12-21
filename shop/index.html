@@ -37,10 +37,12 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <div id="knownCustomer" class="alert success hidden">Welcome back! Would you like delivery at your default address or a new address?</div>
 <div id="newCustomerName"><label for="customerName">Your name</label><input id="customerName" autocomplete="name" placeholder="Full name"></div>
 <div id="savedAddresses"></div>
-<div class="choice" style="margin-top:12px"><button id="useSaved" class="selected" type="button">Default address</button><button id="newAddress" type="button">＋ New address</button></div>
+<div class="choice" style="margin-top:12px"><button id="useSaved" class="selected" type="button">Saved addresses</button><button id="newAddress" type="button">＋ Add address</button></div>
 <div id="newAddressFields" class="hidden">
-<label for="address">Delivery address</label>
-<textarea id="address" rows="3" placeholder="Flat / house, building, street, area and PIN code" style="width:100%;border:1px solid #d6dfec;border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;resize:vertical"></textarea>
+<label for="addressLabel">Address name</label><input id="addressLabel" placeholder="Home / Office / Shop">
+<label for="address">Full delivery address</label>
+<textarea id="address" rows="3" placeholder="Flat, building, street, area and PIN code" style="width:100%;border:1px solid #d6dfec;border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;resize:vertical"></textarea>
+<label for="mapLink">Google Maps link <span class="note">(optional)</span></label><input id="mapLink" type="url" placeholder="Paste Google Maps link">
 </div>
 <div id="buildingDetails"><div class="grid"><div><label for="floor">Floor</label><select id="floor"></select></div><div><label>Lift available?</label><div class="choice"><button id="liftYes" class="selected" type="button">Yes</button><button id="liftNo" type="button">No</button></div></div></div></div>
 <div id="locationFields" class="alert success hidden"></div>
@@ -65,17 +67,41 @@ function deliveryRate(){
  return Number(rules.without_lift_base||0)+Math.max(0,f-1)*Number(rules.extra_per_floor||0);
 }
 function renderTotal(){const sub=Number(data.product.selling_price)*qty,del=deliveryRate()*qty;$("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent=money(del);$("total").textContent=money(sub+del);}
-function setMode(v){mode=v;$("useSaved").classList.toggle("selected",v==="saved");$("newAddress").classList.toggle("selected",v==="new");$("newAddressFields").classList.toggle("hidden",v!=="new");$("savedAddresses").classList.toggle("hidden",v!=="saved");$("buildingDetails").classList.toggle("hidden",v==="saved");$("locationFields").classList.add("hidden");}
+function setMode(v){
+ mode=v;
+ $("useSaved").classList.toggle("selected",v==="saved");
+ $("newAddress").classList.toggle("selected",v==="new");
+ $("newAddressFields").classList.toggle("hidden",v!=="new");
+ $("savedAddresses").classList.toggle("hidden",v!=="saved");
+ $("buildingDetails").classList.toggle("hidden",v==="saved");
+ $("locationFields").classList.toggle("hidden",v!=="saved"||!!coords);
+}
 function chooseLift(v){lift=v;$("liftYes").classList.toggle("selected",v);$("liftNo").classList.toggle("selected",!v);renderTotal();}
+function selectAddress(a){
+ addressId=Number(a.address_id);
+ $("floor").value=String(a.floor_number??0);chooseLift(!!a.lift_available);
+ coords=a.latitude!=null&&a.longitude!=null?{latitude:Number(a.latitude),longitude:Number(a.longitude)}:null;
+ const loc=$("locationFields");
+ if(coords){loc.classList.add("hidden");}
+ else{loc.textContent="📍 या पत्त्याचे लोकेशन अजून सेव्ह नाही. ऑर्डरनंतर WhatsApp वर एकदाच लोकेशन पाठवा.";loc.classList.remove("hidden");}
+ renderTotal();
+}
 function initAddresses(){
  const box=$("savedAddresses"),list=data.addresses||[];
- if(!list.length){setMode("new");$("useSaved").disabled=true;return;}
- const first=list.find(a=>a.is_default&&a.latitude!=null&&a.longitude!=null)||list.find(a=>a.latitude!=null&&a.longitude!=null)||list.find(a=>a.is_default)||list[0];
- box.innerHTML='<label class="address"><input type="radio" name="savedAddress" checked disabled><span><b>Default address</b><small>'+String(first.full_address||"")+'</small><small>Floor '+first.floor_number+' · Lift '+(first.lift_available?"available":"not available")+'</small></span></label>';
- addressId=first.address_id;
- $("floor").value=first.floor_number;chooseLift(!!first.lift_available);
- if(first.latitude!=null&&first.longitude!=null){coords={latitude:Number(first.latitude),longitude:Number(first.longitude)};}else{coords=null;$("locationFields").textContent="Your saved default address has no map location yet. Submit your order and Aquanic will ask you on WhatsApp to share the delivery location. You can send your current location or search the exact delivery place on WhatsApp's map.";}
- setMode("saved");
+ box.innerHTML="";
+ if(!list.length){$("useSaved").disabled=true;setMode("new");return;}
+ $("useSaved").disabled=false;
+ list.forEach((a,i)=>{
+  const label=document.createElement("label");label.className="address";
+  const radio=document.createElement("input");radio.type="radio";radio.name="savedAddress";radio.value=a.address_id;radio.checked=i===0;
+  const content=document.createElement("span");
+  const title=document.createElement("b");title.textContent=(a.address_label||"Saved address")+(a.is_default?" · Default":"");
+  const detail=document.createElement("small");detail.textContent=a.full_address||"";
+  const meta=document.createElement("small");meta.textContent="Floor "+(a.floor_number??0)+" · Lift "+(a.lift_available?"available":"not available")+(a.google_location_link?" · 📍 Map saved":" · Map not saved");
+  content.append(title,detail,meta);label.append(radio,content);box.append(label);
+  radio.addEventListener("change",()=>selectAddress(a));
+ });
+ selectAddress(list[0]);setMode("saved");
 }
 async function start(){
  if(!token){throw new Error("This order link is incomplete. Please request a new link on WhatsApp.");}
@@ -89,15 +115,16 @@ async function start(){
  initAddresses();renderTotal();
 }
 $("minus").onclick=()=>{qty=Math.max(1,qty-1);renderTotal()};$("plus").onclick=()=>{qty=Math.min(100,qty+1);renderTotal()};
-$("useSaved").onclick=()=>setMode("saved");$("newAddress").onclick=()=>{setMode("new");$("floor").value="0";chooseLift(true);$("address").value="";};
+$("useSaved").onclick=()=>{if(data.addresses?.length){setMode("saved");const selected=Number(document.querySelector('input[name="savedAddress"]:checked')?.value);const a=data.addresses.find(x=>Number(x.address_id)===selected)||data.addresses[0];selectAddress(a);}};
+$("newAddress").onclick=()=>{setMode("new");addressId=null;coords=null;$("floor").value="0";chooseLift(true);$("address").value="";$("addressLabel").value="";$("mapLink").value="";};
 $("liftYes").onclick=()=>chooseLift(true);$("liftNo").onclick=()=>chooseLift(false);$("floor").oninput=renderTotal;
 
 $("submit").onclick=async()=>{
  const b=$("submit");b.disabled=true;b.textContent="Submitting…";
  try{
-  if(mode==="saved"&&!addressId)throw new Error("Please select a saved address or add a new one.");
-  if(mode==="new"&&$("address").value.trim().length<5)throw new Error("Please enter your complete delivery address.");
-  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,address_id:mode==="saved"?addressId:null,address:$("address").value});
+  if(mode==="saved"&&!addressId)throw new Error("कृपया सेव्ह केलेला पत्ता निवडा किंवा नवीन पत्ता जोडा.");
+  if(mode==="new"&&$("address").value.trim().length<5)throw new Error("कृपया पूर्ण डिलिव्हरी पत्ता लिहा.");
+  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,address_id:mode==="saved"?addressId:null,address:$("address").value,address_label:$("addressLabel").value,google_location_link:$("mapLink").value});
   $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div>"+(result.location_required?"<div class='alert success'>Order is pending location verification. Please share the delivery location in WhatsApp. You can send your current location or search the exact address on the map.</div>":"<div class='alert success'>Saved address selected ✓. Your order is pending Aquanic team confirmation.</div>");document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));window.scrollTo({top:0,behavior:"smooth"});
  }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
 };
