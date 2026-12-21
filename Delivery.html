@@ -548,6 +548,24 @@ button{cursor:pointer}
 @media(max-width:640px){.history-filter-bar{grid-template-columns:1fr 1fr}.history-filter-actions{grid-column:1/-1}.history-filter-actions .btn{flex:1}}
 </style>
 
+</style>
+<style>
+/* AQUANIC_FIXED_DELIVERY_SEARCH */
+.top-search{display:flex;align-items:center;flex:1;min-width:0;max-width:680px;margin:0 22px;pointer-events:auto}
+.top-search .search{height:44px;border-radius:14px;padding:0 16px;font-size:14px;background:#fff}
+header.top .actions{flex:0 0 auto;pointer-events:auto}
+@media(max-width:900px){
+  header.top .top-search{margin:0 8px 0 62px;max-width:none;min-width:0}
+  header.top .top-search .search{height:42px;padding:0 12px;font-size:13px;border-radius:13px}
+  header.top .actions{margin-left:4px}
+  header.top .actions .btn{height:42px;padding:0 11px;font-size:12px;white-space:nowrap}
+}
+@media(max-width:420px){
+  header.top .top-search{margin-left:60px;margin-right:5px}
+  header.top .top-search .search{font-size:12px;padding:0 9px}
+  header.top .actions .btn{padding:0 8px;font-size:11px}
+}
+</style>
 <style>
 /* AQUANIC_FIXED_WORKSPACE_HEADER */
 /* Keep the hamburger/menu header visible while the page content scrolls. */
@@ -655,6 +673,9 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     <div class="left">
       <button type="button" class="menu" id="menuBtn" aria-label="Open menu">☰</button>
     </div>
+    <div class="top-search" id="topSearch">
+      <input class="search" id="search" type="search" placeholder="Search customer, mobile, order # or address…" aria-label="Search deliveries">
+    </div>
     <div class="actions">
       <button type="button" class="btn primary" id="refreshBtn">↻ Refresh</button>
     </div>
@@ -665,9 +686,6 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 
     <!-- ORDERS VIEW -->
     <section class="delivery-view active" id="ordersView">
-      <div class="main-search">
-        <input class="search" id="search" type="search" placeholder="Search customer, mobile, order # or address…">
-      </div>
       <div class="admin-delivery-summary" id="adminDeliverySummary" style="display:none"></div>
       <div class="admin-delivery-filters" id="adminDeliveryFilters" style="display:none">
         <button type="button" class="active" data-order-filter="all">All</button>
@@ -908,6 +926,7 @@ function toggleMenu(){
   $('overlay').classList.toggle('show',isOpen);
 }
 function showDeliveryView(id){
+  $('topSearch').style.display=id==='ordersView'?'flex':'none';
   document.querySelectorAll('.delivery-view').forEach(x=>x.classList.toggle('active',x.id===id));
   document.querySelectorAll('[data-menu-view]').forEach(x=>x.classList.toggle('active',x.dataset.menuView===id));
   closeMenu();
