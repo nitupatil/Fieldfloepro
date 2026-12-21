@@ -61,8 +61,8 @@ function alertMsg(s,type="error"){const el=$("message");el.textContent=s;el.clas
 async function api(body){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"Something went wrong");return j.data;}
 function deliveryRate(){
  const rules=data?.pricing?.["20L"]||{},f=Math.max(0,Number($("floor").value||0));
- if(lift)return Number(rules.with_lift||0);
  if(f===0)return Number(rules.ground_floor||0);
+ if(lift)return Number(rules.with_lift||0);
  return Number(rules.without_lift_base||0)+Math.max(0,f-1)*Number(rules.extra_per_floor||0);
 }
 function renderTotal(){const sub=Number(data.product.selling_price)*qty,del=deliveryRate()*qty;$("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent=money(del);$("total").textContent=money(sub+del);}
