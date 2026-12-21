@@ -516,6 +516,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
           <div class="field"><label for="editName">Employee full name *</label><input id="editName" required maxlength="100" placeholder="Full name"></div>
           <div class="field"><label for="editEmail">Login email *</label><input id="editEmail" type="email" required maxlength="254" placeholder="employee@example.com"></div>
           <div class="field"><label for="editMobile">Mobile number</label><input id="editMobile" type="tel" maxlength="20" placeholder="+91 9876543210"></div>
+          <div class="field"><label for="editWhatsapp">WhatsApp number (WP No.)</label><input id="editWhatsapp" type="tel" inputmode="tel" maxlength="20" placeholder="+91 9876543210"><span class="small">Include country code. Used for Aquanic order alerts.</span></div>
           <div class="field"><label for="editRole">Role *</label><select id="editRole"><option value="delivery_boy">Delivery staff</option><option value="admin">Administrator</option></select></div>
           <div class="field" style="grid-column:1/-1">
             <label for="editStatus">Account status *</label>
@@ -585,7 +586,7 @@ async function invoke(body){
 function renderEmployees(){
   const q=($('searchInput').value||'').trim().toLowerCase();
   const data=employeesList.filter(p=>{
-    const hay=[p.full_name,p.email,p.mobile_number,p.role,p.is_active?'active':'inactive'].join(' ').toLowerCase();
+    const hay=[p.full_name,p.email,p.mobile_number,p.whatsapp_number,p.role,p.is_active?'active':'inactive'].join(' ').toLowerCase();
     return !q||hay.includes(q);
   });
   $('employeeCount').textContent=employeesList.length+' account'+(employeesList.length===1?'':'s');
@@ -593,7 +594,7 @@ function renderEmployees(){
   $('employeeRows').innerHTML=data.map(p=>{
     const isSelf=p.id===currentUserId;
     return '<tr>'+
-      '<td><strong>'+esc(p.full_name||'Unnamed employee')+'</strong>'+(p.mobile_number?'<span class="sub">'+esc(p.mobile_number)+'</span>':'')+'</td>'+
+      '<td><strong>'+esc(p.full_name||'Unnamed employee')+'</strong>'+(p.mobile_number?'<span class="sub">Mobile: '+esc(p.mobile_number)+'</span>':'')+(p.whatsapp_number?'<span class="sub">WP: '+esc(p.whatsapp_number)+'</span>':'<span class="sub">WP: Not set</span>')+'</td>'+
       '<td>'+esc(p.email||p.id)+'</td>'+
       '<td><span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span></td>'+
       '<td><span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span></td>'+
@@ -608,7 +609,7 @@ function renderEmployees(){
     const isSelf=p.id===currentUserId;
     return '<article class="emp-card">'+
       '<div class="emp-card-top">'+
-        '<div><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+(p.mobile_number?' · '+esc(p.mobile_number):'')+'</div></div>'+
+        '<div><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+(p.mobile_number?' · '+esc(p.mobile_number):'')+(p.whatsapp_number?' · WP: '+esc(p.whatsapp_number):' · WP: Not set')+'</div></div>'+
       '</div>'+
       '<div class="emp-card-badges">'+
         '<span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span>'+
@@ -653,6 +654,7 @@ function openEditModal(id){
   $('editName').value=p.full_name||'';
   $('editEmail').value=p.email||'';
   $('editMobile').value=p.mobile_number||'';
+  $('editWhatsapp').value=p.whatsapp_number||'';
   $('editRole').value=p.role||'delivery_boy';
   $('editStatus').value=String(Boolean(p.is_active));
   $('editSubtitle').textContent='Updating '+(p.full_name||p.email||'employee');
@@ -670,6 +672,7 @@ async function updateEmployeeRecord(payload){
       full_name:payload.full_name,
       email:payload.email,
       mobile_number:payload.mobile_number,
+      whatsapp_number:payload.whatsapp_number,
       role:payload.role,
       is_active:payload.is_active
     });
@@ -729,6 +732,7 @@ $('editForm').addEventListener('submit',async e=>{
       full_name:newName,
       email:newEmail,
       mobile_number:newMobile,
+      whatsapp_number:$('editWhatsapp').value.trim(),
       role:newRole,
       is_active:newActive,
       emailChanged:orig&&(orig.email||'')!==newEmail
