@@ -65,7 +65,7 @@ function deliveryRate(){
  return Number(rules.without_lift_base||0)+Math.max(0,f-1)*Number(rules.extra_per_floor||0);
 }
 function renderTotal(){const sub=Number(data.product.selling_price)*qty,del=deliveryRate()*qty;$("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent=money(del);$("total").textContent=money(sub+del);}
-function setMode(v){mode=v;$("useSaved").classList.toggle("selected",v==="saved");$("newAddress").classList.toggle("selected",v==="new");$("newAddressFields").classList.toggle("hidden",v!=="new");$("savedAddresses").classList.toggle("hidden",v!=="saved");$("buildingDetails").classList.remove("hidden");$("locationFields").classList.add("hidden");}
+function setMode(v){mode=v;$("useSaved").classList.toggle("selected",v==="saved");$("newAddress").classList.toggle("selected",v==="new");$("newAddressFields").classList.toggle("hidden",v!=="new");$("savedAddresses").classList.toggle("hidden",v!=="saved");$("buildingDetails").classList.toggle("hidden",v==="saved");$("locationFields").classList.add("hidden");}
 function chooseLift(v){lift=v;$("liftYes").classList.toggle("selected",v);$("liftNo").classList.toggle("selected",!v);renderTotal();}
 function initAddresses(){
  const box=$("savedAddresses"),list=data.addresses||[];
@@ -89,7 +89,7 @@ async function start(){
  initAddresses();renderTotal();
 }
 $("minus").onclick=()=>{qty=Math.max(1,qty-1);renderTotal()};$("plus").onclick=()=>{qty=Math.min(100,qty+1);renderTotal()};
-$("useSaved").onclick=()=>setMode("saved");$("newAddress").onclick=()=>setMode("new");
+$("useSaved").onclick=()=>setMode("saved");$("newAddress").onclick=()=>{setMode("new");$("floor").value="0";chooseLift(true);$("address").value="";};
 $("liftYes").onclick=()=>chooseLift(true);$("liftNo").onclick=()=>chooseLift(false);$("floor").oninput=renderTotal;
 
 $("submit").onclick=async()=>{
