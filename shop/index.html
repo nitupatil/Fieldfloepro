@@ -37,6 +37,7 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <div id="knownCustomer" class="alert success hidden">Welcome back! Would you like delivery at your default address or a new address?</div>
 <div id="newCustomerName"><label for="customerName">Your name</label><input id="customerName" autocomplete="name" placeholder="Full name"></div>
 <div id="savedAddresses"></div>
+<label style="display:flex;align-items:center;gap:9px;font-weight:600;margin:10px 0"><input id="makeDefault" type="checkbox" style="width:18px;height:18px;margin:0"> Make this my default address</label>
 <div class="choice" style="margin-top:12px"><button id="useSaved" class="selected" type="button">Saved addresses</button><button id="newAddress" type="button">＋ Add address</button></div>
 <div id="newAddressFields" class="hidden">
 <label for="addressLabel">Address name</label><input id="addressLabel" placeholder="Home / Office / Shop">
@@ -83,7 +84,9 @@ function selectAddress(a){
  coords=a.latitude!=null&&a.longitude!=null?{latitude:Number(a.latitude),longitude:Number(a.longitude)}:null;
  const loc=$("locationFields");
  if(coords){loc.classList.add("hidden");}
- else{loc.textContent="📍 या पत्त्याचे लोकेशन अजून सेव्ह नाही. ऑर्डरनंतर WhatsApp वर एकदाच लोकेशन पाठवा.";loc.classList.remove("hidden");}
+ else if(a.google_location_link){loc.textContent="📍 Google Maps link saved. You won't need to share this location again.";loc.classList.remove("hidden");}
+ else{loc.textContent="📍 Location not saved yet. After placing the order, share it once in WhatsApp.";loc.classList.remove("hidden");}
+ $("makeDefault").checked=!!a.is_default;
  renderTotal();
 }
 function initAddresses(){
@@ -116,7 +119,7 @@ async function start(){
 }
 $("minus").onclick=()=>{qty=Math.max(1,qty-1);renderTotal()};$("plus").onclick=()=>{qty=Math.min(100,qty+1);renderTotal()};
 $("useSaved").onclick=()=>{if(data.addresses?.length){setMode("saved");const selected=Number(document.querySelector('input[name="savedAddress"]:checked')?.value);const a=data.addresses.find(x=>Number(x.address_id)===selected)||data.addresses[0];selectAddress(a);}};
-$("newAddress").onclick=()=>{setMode("new");addressId=null;coords=null;$("floor").value="0";chooseLift(true);$("address").value="";$("addressLabel").value="";$("mapLink").value="";};
+$("newAddress").onclick=()=>{setMode("new");addressId=null;coords=null;$("floor").value="0";chooseLift(true);$("address").value="";$("addressLabel").value="";$("mapLink").value="";$("makeDefault").checked=false;};
 $("liftYes").onclick=()=>chooseLift(true);$("liftNo").onclick=()=>chooseLift(false);$("floor").oninput=renderTotal;
 
 $("submit").onclick=async()=>{
@@ -124,8 +127,8 @@ $("submit").onclick=async()=>{
  try{
   if(mode==="saved"&&!addressId)throw new Error("कृपया सेव्ह केलेला पत्ता निवडा किंवा नवीन पत्ता जोडा.");
   if(mode==="new"&&$("address").value.trim().length<5)throw new Error("कृपया पूर्ण डिलिव्हरी पत्ता लिहा.");
-  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,address_id:mode==="saved"?addressId:null,address:$("address").value,address_label:$("addressLabel").value,google_location_link:$("mapLink").value});
-  $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div>"+(result.location_required?"<div class='alert success'>Order is pending location verification. Please share the delivery location in WhatsApp. You can send your current location or search the exact address on the map.</div>":"<div class='alert success'>Saved address selected ✓. Your order is pending Aquanic team confirmation.</div>");document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));window.scrollTo({top:0,behavior:"smooth"});
+  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,address_id:mode==="saved"?addressId:null,address:$("address").value,address_label:$("addressLabel").value,google_location_link:$("mapLink").value,make_default:$("makeDefault").checked});
+  $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div>"+(result.location_required?"<div class='alert success'><b>Order pending 📍</b><br>Send your delivery location in WhatsApp to complete the address.</div><a class='btn' style='display:block;text-align:center;text-decoration:none;margin-top:10px' href='https://wa.me/919067505161?text=Please%20help%20me%20share%20my%20Aquanic%20delivery%20location' target='_blank' rel='noopener'>Open WhatsApp to share location ↗</a>":"<div class='alert success'>Order submitted ✓<br>Your saved address is on file. Aquanic will confirm your order shortly.</div>");document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));window.scrollTo({top:0,behavior:"smooth"});
  }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
 };
 start().catch(e=>{ $("loading").classList.add("hidden");alertMsg(e.message);});
