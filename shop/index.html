@@ -43,8 +43,7 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <label for="landmark">Nearby landmark (optional)</label><input id="landmark" placeholder="Near…">
 </div>
 <div id="buildingDetails"><div class="grid"><div><label for="floor">Floor</label><input id="floor" type="number" min="0" max="60" value="0"></div><div><label>Lift available?</label><div class="choice"><button id="liftYes" class="selected" type="button">Yes</button><button id="liftNo" type="button">No</button></div></div></div></div>
-<div id="locationFields"><label>Delivery location</label><div class="location"><div style="font-size:25px">📍</div><div style="flex:1"><strong id="locTitle">Location not shared</strong><small id="locDesc">Share your current location to check delivery availability.</small></div><button id="getLocation" class="smallbtn" type="button" style="width:auto;padding:0 12px;font-size:13px">Share</button></div>
-<p class="note">We deliver within 5 km of our Shivajinagar service point. Your location is used only to check delivery availability and guide our delivery team.</p></div>
+<div id="locationFields" class="alert success hidden">After you submit this new address, Aquanic will ask you on WhatsApp to share its delivery location. You can search for the actual delivery place on WhatsApp's map.</div>
 </section>
 <section class="card"><h2 class="title" style="font-size:17px">Order summary</h2><div class="summary"><span>20L jars × <b id="sumQty">1</b></span><b id="subtotal">₹50</b></div><div class="summary"><span>Delivery charge</span><b id="delivery">₹0</b></div><div class="summary total"><span>Total</span><span id="total">₹50</span></div><p class="note">Final delivery charge is calculated using Aquanic's configured floor and lift rates.</p><button id="submit" class="btn" type="button">Place order request →</button><p class="note" style="text-align:center;margin:10px 0 0">Your order will be sent to Aquanic for confirmation. No payment is taken on this page.</p></section>
 </div>
@@ -90,16 +89,14 @@ async function start(){
 $("minus").onclick=()=>{qty=Math.max(1,qty-1);renderTotal()};$("plus").onclick=()=>{qty=Math.min(100,qty+1);renderTotal()};
 $("useSaved").onclick=()=>setMode("saved");$("newAddress").onclick=()=>setMode("new");
 $("liftYes").onclick=()=>chooseLift(true);$("liftNo").onclick=()=>chooseLift(false);$("floor").oninput=renderTotal;
-$("getLocation").onclick=()=>{if(!navigator.geolocation){alertMsg("Location sharing is not supported on this device.");return;}$("getLocation").disabled=true;$("locTitle").textContent="Getting your location…";navigator.geolocation.getCurrentPosition(p=>{coords={latitude:p.coords.latitude,longitude:p.coords.longitude};$("locTitle").textContent="Location captured ✓";$("locDesc").textContent="Accuracy ±"+Math.round(p.coords.accuracy)+" m";$("getLocation").disabled=false;},e=>{$("getLocation").disabled=false;$("locTitle").textContent="Could not get location";alertMsg(e.message||"Please allow location access and try again.");},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});};
+
 $("submit").onclick=async()=>{
  const b=$("submit");b.disabled=true;b.textContent="Submitting…";
  try{
-  if(mode==="new"&&!coords)throw new Error("Please share your current location first.");
-  if(mode==="saved"&&!coords)throw new Error("The saved address does not have a map location yet. Please choose New address and share the location once.");
   if(mode==="saved"&&!addressId)throw new Error("Please select a saved address or add a new one.");
   if(mode==="new"&&(!$("flat").value.trim()||$("building").value.trim().length<2||$("area").value.trim().length<3))throw new Error("Please complete your flat, building and area details.");
-  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,latitude:coords.latitude,longitude:coords.longitude,address_id:mode==="saved"?addressId:null,flat:$("flat").value,building:$("building").value,area:$("area").value,landmark:$("landmark").value});
-  $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div><div class='summary'><span>Delivery area check</span><b>"+result.distance_km+" km ✓</b></div>";document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));window.scrollTo({top:0,behavior:"smooth"});
+  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,address_id:mode==="saved"?addressId:null,flat:$("flat").value,building:$("building").value,area:$("area").value,landmark:$("landmark").value});
+  $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div>"+(result.location_required?"<div class='alert success'>Please check WhatsApp. We have sent a message asking you to share the delivery location for this new address.</div>":"<div class='summary'><span>Saved default address</span><b>Selected ✓</b></div>");document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));window.scrollTo({top:0,behavior:"smooth"});
  }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
 };
 start().catch(e=>{ $("loading").classList.add("hidden");alertMsg(e.message);});
