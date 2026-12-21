@@ -678,7 +678,7 @@ async function updateEmployeeRecord(payload){
     });
     return {via:'function'};
   }catch(fnErr){
-    const profilePatch={full_name:payload.full_name,role:payload.role,is_active:payload.is_active};
+    const profilePatch={full_name:payload.full_name,mobile_number:payload.mobile_number||null,whatsapp_number:payload.whatsapp_number||null,role:payload.role,is_active:payload.is_active};
     const {error}=await sb.from('profiles').update(profilePatch).eq('id',payload.id);
     if(error)throw new Error(fnErr.message||error.message);
     return {via:'profile',emailChanged:payload.emailChanged};
