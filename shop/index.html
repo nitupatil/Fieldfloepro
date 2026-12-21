@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#eef3fb"><title>Order Water | Aquanic</title>
+<link rel="icon" href="../favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2554e8;--navy:#0b1220;--ink:#14213a;--muted:#64748b;--line:#e2e8f0;--bg:#eef3fb;--green:#047857;--orange:#ff6b22}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#e1ebfc 0,#eef3fb 45%,#e8effa 100%);font:15px 'DM Sans',sans-serif;color:var(--ink);min-height:100vh}
+header{position:sticky;top:0;z-index:5;background:#ffffffed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:13px 18px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:800 21px Manrope,sans-serif;color:#173db8;letter-spacing:.5px}.tag{font-size:11px;color:var(--muted)}
+.wrap{max-width:760px;margin:22px auto;padding:0 14px 44px}.steps{display:flex;gap:7px;margin-bottom:16px}.step{height:5px;flex:1;border-radius:10px;background:#dbe4f2}.step.active{background:var(--blue)}
+.card{background:#fff;border:1px solid #e4eaf3;border-radius:20px;padding:19px;margin-bottom:14px;box-shadow:0 12px 28px -20px #152b50}.title{font:800 22px Manrope,sans-serif;margin:0 0 5px}.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+.product{display:flex;gap:14px;align-items:center}.product img{width:90px;height:100px;object-fit:contain;border-radius:14px;background:#f5f8ff}.product .name{font-weight:800;font-size:17px}.price{font-weight:800;color:#173db8;margin-top:6px}
+.qty{display:flex;align-items:center;gap:13px;margin-left:auto}.qty button,.smallbtn{width:38px;height:38px;border:1px solid #d7e1f1;background:#f7f9ff;border-radius:12px;font-size:21px;font-weight:800;color:var(--blue)}.qty strong{font-size:20px;min-width:20px;text-align:center}
+label{display:block;font-weight:700;font-size:13px;margin:13px 0 7px}input,select{width:100%;height:46px;border:1px solid #d6dfec;border-radius:12px;padding:0 13px;font:inherit;font-size:16px;background:#fff;color:var(--ink);outline:none}input:focus,select:focus{border-color:var(--blue);box-shadow:0 0 0 3px #2554e81a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.choice{display:flex;gap:9px}.choice button{flex:1;border:1px solid #d8e1ee;background:#fff;border-radius:12px;padding:12px 8px;font-weight:700;color:#334155}.choice button.selected{border-color:var(--blue);background:#eff4ff;color:var(--blue)}
+.btn{border:0;border-radius:13px;padding:14px 17px;font:800 15px 'DM Sans';background:var(--blue);color:white;width:100%;box-shadow:0 8px 16px #2554e82e}.btn.secondary{background:#eef3fb;color:#1e40af;box-shadow:none}.btn:disabled{opacity:.55}
+.location{display:flex;align-items:center;gap:12px;padding:13px;border:1px dashed #b9c9e3;border-radius:14px;background:#f8faff}.location strong{display:block}.location small{color:var(--muted)}
+.summary{display:flex;justify-content:space-between;padding:8px 0;color:#475569}.summary.total{border-top:1px solid var(--line);margin-top:8px;padding-top:13px;font-weight:800;font-size:18px;color:var(--ink)}
+.note{font-size:12px;color:var(--muted);line-height:1.5}.alert{padding:12px;border-radius:12px;background:#fff7ed;color:#9a3412;font-size:13px;margin:10px 0}.success{background:#ecfdf5;color:#065f46}.error{background:#fef2f2;color:#991b1b}
+.hidden{display:none!important}.address{padding:12px;border:1px solid var(--line);border-radius:13px;margin:8px 0;display:flex;gap:9px;align-items:flex-start}.address input{width:18px;height:18px;margin:2px 0}.address small{display:block;color:var(--muted);margin-top:3px}
+footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
+@media(max-width:520px){.wrap{margin:14px auto}.card{padding:16px;border-radius:17px}.title{font-size:20px}.grid{grid-template-columns:1fr}.product img{width:76px;height:86px}}
+</style></head><body>
+<header><div><div class="brand">AQUANIC</div><div class="tag">Freshness in Every Drop.</div></div><div class="tag">Secure order link 💧</div></header>
+<main class="wrap">
+<div class="steps"><i class="step active"></i><i class="step"></i><i class="step"></i></div>
+<div id="message" class="alert hidden"></div>
+<section id="loading" class="card"><h1 class="title">Preparing your order…</h1><p class="sub">Please wait while we load your Aquanic details.</p></section>
+<div id="order" class="hidden">
+<section class="card"><h1 class="title">Order your water</h1><p class="sub">A quick, simple way to get Aquanic delivered to your doorstep.</p>
+<div class="product"><img id="productImage" alt="Aquanic 20L water jar"><div><div class="name" id="productName">20L Water Jar</div><div class="price" id="unitPrice">₹50 / jar</div><div class="note">Fresh drinking water · 20 litres</div></div><div class="qty"><button id="minus" aria-label="Decrease">−</button><strong id="qty">1</strong><button id="plus" aria-label="Increase">+</button></div></div></section>
+<section class="card"><h2 class="title" style="font-size:17px">Delivery details</h2>
+<div id="knownCustomer" class="alert success hidden">Welcome back! Would you like delivery at your default address or a new address?</div>
+<div id="newCustomerName"><label for="customerName">Your name</label><input id="customerName" autocomplete="name" placeholder="Full name"></div>
+<div id="savedAddresses"></div>
+<div class="choice" style="margin-top:12px"><button id="useSaved" class="selected" type="button">Default address</button><button id="newAddress" type="button">＋ New address</button></div>
+<div id="newAddressFields" class="hidden">
+<div class="grid"><div><label for="flat">Flat / House no.</label><input id="flat" placeholder="e.g. A-203"></div><div><label for="building">Building / Society</label><input id="building" placeholder="Building name"></div></div>
+<label for="area">Area / Locality and PIN code</label><input id="area" placeholder="Area, Pune - PIN">
+<label for="landmark">Nearby landmark (optional)</label><input id="landmark" placeholder="Near…">
+</div>
+<div id="buildingDetails"><div class="grid"><div><label for="floor">Floor</label><input id="floor" type="number" min="0" max="60" value="0"></div><div><label>Lift available?</label><div class="choice"><button id="liftYes" class="selected" type="button">Yes</button><button id="liftNo" type="button">No</button></div></div></div></div>
+<div id="locationFields"><label>Delivery location</label><div class="location"><div style="font-size:25px">📍</div><div style="flex:1"><strong id="locTitle">Location not shared</strong><small id="locDesc">Share your current location to check delivery availability.</small></div><button id="getLocation" class="smallbtn" type="button" style="width:auto;padding:0 12px;font-size:13px">Share</button></div>
+<p class="note">We deliver within 5 km of our Shivajinagar service point. Your location is used only to check delivery availability and guide our delivery team.</p></div>
+</section>
+<section class="card"><h2 class="title" style="font-size:17px">Order summary</h2><div class="summary"><span>20L jars × <b id="sumQty">1</b></span><b id="subtotal">₹50</b></div><div class="summary"><span>Delivery charge</span><b id="delivery">₹0</b></div><div class="summary total"><span>Total</span><span id="total">₹50</span></div><p class="note">Final delivery charge is calculated using Aquanic's configured floor and lift rates.</p><button id="submit" class="btn" type="button">Place order request →</button><p class="note" style="text-align:center;margin:10px 0 0">Your order will be sent to Aquanic for confirmation. No payment is taken on this page.</p></section>
+</div>
+<section id="done" class="card hidden"><div style="font-size:42px">✓</div><h1 class="title">Order request received!</h1><p class="sub">Thank you for choosing Aquanic.</p><div id="doneDetails"></div><p class="note">Our team will review and confirm your order shortly. This is not yet a delivery confirmation.</p></section>
+<footer>© Aquanic · Freshness in Every Drop. · Need help? Call 9922512641</footer>
+</main>
+<script>
+const API="https://pldwrbjolcytodqedrqc.supabase.co/functions/v1/public-order";
+const token=new URLSearchParams(location.search).get("t");
+const $=id=>document.getElementById(id);
+let data=null,qty=1,lift=true,mode="saved",addressId=null,coords=null;
+const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
+function alertMsg(s,type="error"){const el=$("message");el.textContent=s;el.className="alert "+type;el.classList.remove("hidden");el.scrollIntoView({behavior:"smooth",block:"center"});}
+async function api(body){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"Something went wrong");return j.data;}
+function deliveryRate(){
+ const rules=data?.pricing?.["20L"]||{},f=Math.max(0,Number($("floor").value||0));
+ if(f===0)return Number(rules.ground_floor||0);
+ if(lift)return Number(rules.with_lift||0);
+ return Number(rules.without_lift_base||0)+Math.max(0,f-1)*Number(rules.extra_per_floor||0);
+}
+function renderTotal(){const sub=Number(data.product.selling_price)*qty,del=deliveryRate()*qty;$("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent=money(del);$("total").textContent=money(sub+del);}
+function setMode(v){mode=v;$("useSaved").classList.toggle("selected",v==="saved");$("newAddress").classList.toggle("selected",v==="new");$("newAddressFields").classList.toggle("hidden",v!=="new");$("savedAddresses").classList.toggle("hidden",v!=="saved");$("buildingDetails").classList.toggle("hidden",v==="saved");$("locationFields").classList.toggle("hidden",v==="saved");}
+function chooseLift(v){lift=v;$("liftYes").classList.toggle("selected",v);$("liftNo").classList.toggle("selected",!v);renderTotal();}
+function initAddresses(){
+ const box=$("savedAddresses"),list=data.addresses||[];
+ if(!list.length){setMode("new");$("useSaved").disabled=true;return;}
+ const first=list.find(a=>a.is_default)||list[0];
+ box.innerHTML='<label class="address"><input type="radio" name="savedAddress" checked disabled><span><b>Default address</b><small>'+String(first.full_address||"")+'</small><small>Floor '+first.floor_number+' · Lift '+(first.lift_available?"available":"not available")+'</small></span></label>';
+ addressId=first.address_id;
+ $("floor").value=first.floor_number;chooseLift(!!first.lift_available);
+ if(first.latitude!=null&&first.longitude!=null){coords={latitude:Number(first.latitude),longitude:Number(first.longitude)};}else{coords=null;}
+}
+async function start(){
+ if(!token){throw new Error("This order link is incomplete. Please request a new link on WhatsApp.");}
+ data=await api({action:"load"});
+ $("loading").classList.add("hidden");$("order").classList.remove("hidden");
+ $("productName").textContent=data.product.product_name;$("unitPrice").textContent=money(data.product.selling_price)+" / jar";
+ if(data.product.image_url)$("productImage").src=data.product.image_url;
+ if(data.customer){$("knownCustomer").classList.remove("hidden");$("newCustomerName").classList.add("hidden");$("customerName").value=data.customer.customer_name||"";}
+ else{$("newCustomerName").classList.remove("hidden");$("useSaved").disabled=true;setMode("new");}
+ initAddresses();renderTotal();
+}
+$("minus").onclick=()=>{qty=Math.max(1,qty-1);renderTotal()};$("plus").onclick=()=>{qty=Math.min(100,qty+1);renderTotal()};
+$("useSaved").onclick=()=>setMode("saved");$("newAddress").onclick=()=>setMode("new");
+$("liftYes").onclick=()=>chooseLift(true);$("liftNo").onclick=()=>chooseLift(false);$("floor").oninput=renderTotal;
+$("getLocation").onclick=()=>{if(!navigator.geolocation){alertMsg("Location sharing is not supported on this device.");return;}$("getLocation").disabled=true;$("locTitle").textContent="Getting your location…";navigator.geolocation.getCurrentPosition(p=>{coords={latitude:p.coords.latitude,longitude:p.coords.longitude};$("locTitle").textContent="Location captured ✓";$("locDesc").textContent="Accuracy ±"+Math.round(p.coords.accuracy)+" m";$("getLocation").disabled=false;},e=>{$("getLocation").disabled=false;$("locTitle").textContent="Could not get location";alertMsg(e.message||"Please allow location access and try again.");},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});};
+$("submit").onclick=async()=>{
+ const b=$("submit");b.disabled=true;b.textContent="Submitting…";
+ try{
+  if(mode==="new"&&!coords)throw new Error("Please share your current location first.");
+  if(mode==="saved"&&!coords)throw new Error("The saved address does not have a map location yet. Please choose New address and share the location once.");
+  if(mode==="saved"&&!addressId)throw new Error("Please select a saved address or add a new one.");
+  if(mode==="new"&&(!$("flat").value.trim()||$("building").value.trim().length<2||$("area").value.trim().length<3))throw new Error("Please complete your flat, building and area details.");
+  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,latitude:coords.latitude,longitude:coords.longitude,address_id:mode==="saved"?addressId:null,flat:$("flat").value,building:$("building").value,area:$("area").value,landmark:$("landmark").value});
+  $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div><div class='summary'><span>Delivery area check</span><b>"+result.distance_km+" km ✓</b></div>";document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));window.scrollTo({top:0,behavior:"smooth"});
+ }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
+};
+start().catch(e=>{ $("loading").classList.add("hidden");alertMsg(e.message);});
+</script></body></html>
