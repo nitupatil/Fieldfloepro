@@ -607,6 +607,38 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 }
 </style>
 <style>
+/* AQUANIC_FIXED_HEADER_SEARCH_V2 */
+/* Keep delivery search in the fixed header, immediately beside Refresh, and tappable on mobile. */
+header.top #topSearch {
+  display:flex !important;
+  flex:1 1 auto !important;
+  min-width:0 !important;
+  max-width:680px !important;
+  margin:0 12px 0 18px !important;
+  pointer-events:auto !important;
+  position:relative !important;
+  z-index:4901 !important;
+}
+header.top #topSearch input {
+  width:100% !important;
+  min-width:0 !important;
+  pointer-events:auto !important;
+  touch-action:auto !important;
+}
+header.top .actions { flex:0 0 auto !important; }
+@media(max-width:900px) {
+  header.top #topSearch {
+    max-width:none !important;
+    margin:0 8px 0 58px !important;
+  }
+  header.top #topSearch input { height:42px !important; }
+}
+@media(max-width:420px) {
+  header.top #topSearch { margin-left:56px !important; margin-right:5px !important; }
+  header.top #topSearch input { font-size:11px !important; padding:0 7px !important; }
+  header.top #refreshBtn { padding:0 7px !important; font-size:10px !important; }
+}
+
 /* AQUANIC_MENU_HARD_FIX_V3 */
 /* Force the mobile menu control into the viewport's top hit-testing layer. */
 @media (max-width: 900px) {
