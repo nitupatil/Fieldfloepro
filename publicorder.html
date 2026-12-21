@@ -33,10 +33,10 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <section class="card"><h1 class="title">Order your water</h1><p class="sub">A quick, simple way to get Aquanic delivered to your doorstep.</p>
 <div class="product"><img id="productImage" alt="Aquanic 20L water jar"><div><div class="name" id="productName">20L Water Jar</div><div class="price" id="unitPrice">₹50 / jar</div><div class="note">Fresh drinking water · 20 litres</div></div><div class="qty"><button id="minus" aria-label="Decrease">−</button><strong id="qty">1</strong><button id="plus" aria-label="Increase">+</button></div></div></section>
 <section class="card"><h2 class="title" style="font-size:17px">Delivery details</h2>
-<div id="knownCustomer" class="alert success hidden">Welcome back! Your saved details are ready. Choose a saved address or add a new one.</div>
-<label for="customerName">Your name</label><input id="customerName" autocomplete="name" placeholder="Full name">
+<div id="knownCustomer" class="alert success hidden">Welcome back! Would you like delivery at your default address or a new address?</div>
+<div id="newCustomerName"><label for="customerName">Your name</label><input id="customerName" autocomplete="name" placeholder="Full name"></div>
 <div id="savedAddresses"></div>
-<div class="choice" style="margin-top:12px"><button id="useSaved" class="selected" type="button">Saved address</button><button id="newAddress" type="button">＋ New address</button></div>
+<div class="choice" style="margin-top:12px"><button id="useSaved" class="selected" type="button">Default address</button><button id="newAddress" type="button">＋ New address</button></div>
 <div id="newAddressFields" class="hidden">
 <div class="grid"><div><label for="flat">Flat / House no.</label><input id="flat" placeholder="e.g. A-203"></div><div><label for="building">Building / Society</label><input id="building" placeholder="Building name"></div></div>
 <label for="area">Area / Locality and PIN code</label><input id="area" placeholder="Area, Pune - PIN">
@@ -71,10 +71,10 @@ function chooseLift(v){lift=v;$("liftYes").classList.toggle("selected",v);$("lif
 function initAddresses(){
  const box=$("savedAddresses"),list=data.addresses||[];
  if(!list.length){setMode("new");$("useSaved").disabled=true;return;}
- box.innerHTML=list.map((a,i)=>'<label class="address"><input type="radio" name="savedAddress" value="'+a.address_id+'" '+(i===0?'checked':'')+'><span><b>'+String(a.address_label||"Saved address")+'</b><small>'+String(a.full_address||"")+'</small><small>Floor '+a.floor_number+' · Lift '+(a.lift_available?"available":"not available")+'</small></span></label>').join("");
- addressId=list[0].address_id;
- box.querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{addressId=Number(x.value);const a=list.find(z=>z.address_id===addressId);if(a){$("floor").value=a.floor_number;chooseLift(!!a.lift_available);if(a.latitude&&a.longitude){coords={latitude:a.latitude,longitude:a.longitude};$("locTitle").textContent="Saved location selected";$("locDesc").textContent="Location saved with this address.";}}}));
- const first=list[0];$("floor").value=first.floor_number;chooseLift(!!first.lift_available);
+ const first=list.find(a=>a.is_default)||list[0];
+ box.innerHTML='<label class="address"><input type="radio" name="savedAddress" checked disabled><span><b>Default address</b><small>'+String(first.full_address||"")+'</small><small>Floor '+first.floor_number+' · Lift '+(first.lift_available?"available":"not available")+'</small></span></label>';
+ addressId=first.address_id;
+ $("floor").value=first.floor_number;chooseLift(!!first.lift_available);
  if(first.latitude&&first.longitude){coords={latitude:first.latitude,longitude:first.longitude};$("locTitle").textContent="Saved location selected";$("locDesc").textContent="Location saved with this address.";}
 }
 async function start(){
@@ -83,8 +83,8 @@ async function start(){
  $("loading").classList.add("hidden");$("order").classList.remove("hidden");
  $("productName").textContent=data.product.product_name;$("unitPrice").textContent=money(data.product.selling_price)+" / jar";
  if(data.product.image_url)$("productImage").src=data.product.image_url;
- if(data.customer){$("knownCustomer").classList.remove("hidden");$("customerName").value=data.customer.customer_name||"";}
- else{$("useSaved").disabled=true;setMode("new");}
+ if(data.customer){$("knownCustomer").classList.remove("hidden");$("newCustomerName").classList.add("hidden");$("customerName").value=data.customer.customer_name||"";}
+ else{$("newCustomerName").classList.remove("hidden");$("useSaved").disabled=true;setMode("new");}
  initAddresses();renderTotal();
 }
 $("minus").onclick=()=>{qty=Math.max(1,qty-1);renderTotal()};$("plus").onclick=()=>{qty=Math.min(100,qty+1);renderTotal()};
@@ -97,7 +97,7 @@ $("submit").onclick=async()=>{
   if(!coords)throw new Error("Please share your current location first.");
   if(mode==="saved"&&!addressId)throw new Error("Please select a saved address or add a new one.");
   if(mode==="new"&&(!$("flat").value.trim()||$("building").value.trim().length<2||$("area").value.trim().length<3))throw new Error("Please complete your flat, building and area details.");
-  const result=await api({action:"submit",name:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,latitude:coords.latitude,longitude:coords.longitude,address_id:mode==="saved"?addressId:null,flat:$("flat").value,building:$("building").value,area:$("area").value,landmark:$("landmark").value});
+  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,latitude:coords.latitude,longitude:coords.longitude,address_id:mode==="saved"?addressId:null,flat:$("flat").value,building:$("building").value,area:$("area").value,landmark:$("landmark").value});
   $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div><div class='summary'><span>Delivery area check</span><b>"+result.distance_km+" km ✓</b></div>";document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));window.scrollTo({top:0,behavior:"smooth"});
  }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
 };
