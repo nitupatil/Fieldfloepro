@@ -39,12 +39,11 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <div id="savedAddresses"></div>
 <div class="choice" style="margin-top:12px"><button id="useSaved" class="selected" type="button">Default address</button><button id="newAddress" type="button">＋ New address</button></div>
 <div id="newAddressFields" class="hidden">
-<div class="grid"><div><label for="flat">Flat / House no.</label><input id="flat" placeholder="e.g. A-203"></div><div><label for="building">Building / Society</label><input id="building" placeholder="Building name"></div></div>
-<label for="area">Area / Locality and PIN code</label><input id="area" placeholder="Area, Pune - PIN">
-<label for="landmark">Nearby landmark (optional)</label><input id="landmark" placeholder="Near…">
+<label for="address">Delivery address</label>
+<textarea id="address" rows="3" placeholder="Flat / house, building, street, area and PIN code" style="width:100%;border:1px solid #d6dfec;border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;resize:vertical"></textarea>
 </div>
-<div id="buildingDetails"><div class="grid"><div><label for="floor">Floor</label><input id="floor" type="number" min="0" max="60" value="0"></div><div><label>Lift available?</label><div class="choice"><button id="liftYes" class="selected" type="button">Yes</button><button id="liftNo" type="button">No</button></div></div></div></div>
-<div id="locationFields" class="alert success hidden">A map location is required. After you submit, Aquanic will ask you on WhatsApp to share the delivery location. You can send your current location or search for the exact delivery place on WhatsApp's map.</div>
+<div id="buildingDetails"><div class="grid"><div><label for="floor">Floor</label><select id="floor"></select></div><div><label>Lift available?</label><div class="choice"><button id="liftYes" class="selected" type="button">Yes</button><button id="liftNo" type="button">No</button></div></div></div></div>
+<div id="locationFields" class="alert success hidden"></div>
 </section>
 <section class="card"><h2 class="title" style="font-size:17px">Order summary</h2><div class="summary"><span>20L jars × <b id="sumQty">1</b></span><b id="subtotal">₹50</b></div><div class="summary"><span>Delivery charge</span><b id="delivery">₹0</b></div><div class="summary total"><span>Total</span><span id="total">₹50</span></div><p class="note">Final delivery charge is calculated using Aquanic's configured floor and lift rates.</p><button id="submit" class="btn" type="button">Place order request →</button><p class="note" style="text-align:center;margin:10px 0 0">Your order will be sent to Aquanic for confirmation. No payment is taken on this page.</p></section>
 </div>
@@ -66,7 +65,7 @@ function deliveryRate(){
  return Number(rules.without_lift_base||0)+Math.max(0,f-1)*Number(rules.extra_per_floor||0);
 }
 function renderTotal(){const sub=Number(data.product.selling_price)*qty,del=deliveryRate()*qty;$("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent=money(del);$("total").textContent=money(sub+del);}
-function setMode(v){mode=v;$("useSaved").classList.toggle("selected",v==="saved");$("newAddress").classList.toggle("selected",v==="new");$("newAddressFields").classList.toggle("hidden",v!=="new");$("savedAddresses").classList.toggle("hidden",v!=="saved");$("buildingDetails").classList.toggle("hidden",v==="saved");$("locationFields").classList.toggle("hidden",v==="saved");}
+function setMode(v){mode=v;$("useSaved").classList.toggle("selected",v==="saved");$("newAddress").classList.toggle("selected",v==="new");$("newAddressFields").classList.toggle("hidden",v!=="new");$("savedAddresses").classList.toggle("hidden",v!=="saved");$("buildingDetails").classList.remove("hidden");$("locationFields").classList.add("hidden");}
 function chooseLift(v){lift=v;$("liftYes").classList.toggle("selected",v);$("liftNo").classList.toggle("selected",!v);renderTotal();}
 function initAddresses(){
  const box=$("savedAddresses"),list=data.addresses||[];
@@ -84,6 +83,7 @@ async function start(){
  $("loading").classList.add("hidden");$("order").classList.remove("hidden");
  $("productName").textContent=data.product.product_name;$("unitPrice").textContent=money(data.product.selling_price)+" / jar";
  if(data.product.image_url)$("productImage").src=data.product.image_url;
+ const floor=$("floor");floor.innerHTML='<option value="0">Ground floor</option>'+Array.from({length:30},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+(i===0?'st':i===1?'nd':i===2?'rd':'th')+' floor</option>').join('');
  if(data.customer){$("knownCustomer").classList.remove("hidden");$("newCustomerName").classList.add("hidden");$("customerName").value=data.customer.customer_name||"";}
  else{$("newCustomerName").classList.remove("hidden");$("useSaved").disabled=true;setMode("new");}
  initAddresses();renderTotal();
@@ -96,9 +96,9 @@ $("submit").onclick=async()=>{
  const b=$("submit");b.disabled=true;b.textContent="Submitting…";
  try{
   if(mode==="saved"&&!addressId)throw new Error("Please select a saved address or add a new one.");
-  if(mode==="new"&&(!$("flat").value.trim()||$("building").value.trim().length<2||$("area").value.trim().length<3))throw new Error("Please complete your flat, building and area details.");
-  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,address_id:mode==="saved"?addressId:null,flat:$("flat").value,building:$("building").value,area:$("area").value,landmark:$("landmark").value});
-  $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div>"+(result.location_required?"<div class='alert success'>Please check WhatsApp. We have asked you to share the map location for your selected address. Send your current location or search for the exact delivery place on the WhatsApp map.</div>":"<div class='summary'><span>Saved default address</span><b>Selected ✓</b></div>");document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));window.scrollTo({top:0,behavior:"smooth"});
+  if(mode==="new"&&$("address").value.trim().length<5)throw new Error("Please enter your complete delivery address.");
+  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,address_id:mode==="saved"?addressId:null,address:$("address").value});
+  $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div>"+(result.location_required?"<div class='alert success'>Order is pending location verification. Please share the delivery location in WhatsApp. You can send your current location or search the exact address on the map.</div>":"<div class='alert success'>Saved address selected ✓. Your order is pending Aquanic team confirmation.</div>");document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));window.scrollTo({top:0,behavior:"smooth"});
  }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
 };
 start().catch(e=>{ $("loading").classList.add("hidden");alertMsg(e.message);});
