@@ -311,10 +311,9 @@ body.aq-shell #aqBottomNav { display: none; }
     padding-bottom: calc(104px + env(safe-area-inset-bottom));
   }
   body.aq-shell .main-wrap { padding-bottom: calc(92px + env(safe-area-inset-bottom)); }
-  body.aq-shell .fab {
-    right: 16px; bottom: calc(92px + env(safe-area-inset-bottom));
-    width: 56px; height: 56px; z-index: 166;
-  }
+  /* No floating + button on mobile: the header already has the
+     Add/Create button (Customers, Employees, Coupons, Reorder). */
+  body.aq-shell .fab, body.aq-shell .floating-add { display: none !important; }
   body.aq-shell .m-cart-bar { bottom: calc(84px + env(safe-area-inset-bottom)); z-index: 166; }
   body.aq-shell .m-tabs { top: calc(60px + env(safe-area-inset-top)); }
   body.aq-shell .pos-wrap { padding-bottom: calc(176px + env(safe-area-inset-bottom)); }
