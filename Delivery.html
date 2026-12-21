@@ -917,7 +917,18 @@ function showDeliveryView(id){
   if(id==='balanceView')searchBalanceCustomers();
 }
 
-$('menuBtn').addEventListener('click',e=>{e.preventDefault();e.stopPropagation();toggleMenu()});
+let menuPointerToggleAt=0;
+$('menuBtn').addEventListener('pointerdown',e=>{
+  if(e.button!==undefined&&e.button!==0)return;
+  e.preventDefault();e.stopPropagation();
+  menuPointerToggleAt=Date.now();
+  toggleMenu();
+},{capture:true});
+$('menuBtn').addEventListener('click',e=>{
+  e.preventDefault();e.stopPropagation();
+  if(Date.now()-menuPointerToggleAt<900)return;
+  toggleMenu();
+});
 $('overlay').addEventListener('click',e=>{e.preventDefault();closeMenu()});
 document.addEventListener('click',e=>{
   const btn=e.target.closest('#workspaceNav [data-menu-view]');
