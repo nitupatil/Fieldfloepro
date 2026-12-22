@@ -66,7 +66,7 @@ function deliveryRate(){
  if(lift)return Number(rules.with_lift||0);
  return Number(rules.without_lift_base||0)+Math.max(0,f-1)*Number(rules.extra_per_floor||0);
 }
-function renderTotal(){const sub=Number(data.product.selling_price)*qty,del=deliveryRate()*qty;$("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent=money(del);$("total").textContent=money(sub+del);}
+function renderTotal(){const sub=Number(data.product.selling_price)*qty,handling=deliveryRate()*qty;$("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent="FREE";if($("handling"))$("handling").textContent=money(handling);$("total").textContent=money(sub+handling);}
 function setMode(v){mode=v;$("useSaved").classList.toggle("selected",v==="saved");$("newAddress").classList.toggle("selected",v==="new");$("newAddressFields").classList.toggle("hidden",v!=="new");$("savedAddresses").classList.toggle("hidden",v!=="saved");$("buildingDetails").classList.toggle("hidden",v==="saved");$("locationFields").classList.toggle("hidden",v==="saved");}
 function chooseLift(v){lift=v;$("liftYes").classList.toggle("selected",v);$("liftNo").classList.toggle("selected",!v);renderTotal();}
 function initAddresses(){
