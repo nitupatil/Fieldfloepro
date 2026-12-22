@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#eef3fb">
+<title>WhatsApp Centre | Aquanic Fieldflow</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2554e8;--blue-dark:#173db8;--orange:#ff6b22;--ink:#0b1220;--muted:#64748b;--line:#dce4f0;--bg:#eef3fb;--card:#fff;--green:#047857;--red:#b91c1c;--side:264px;--shadow:0 16px 36px -10px rgba(11,18,32,.13),0 4px 12px rgba(11,18,32,.05)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(circle at 0 0,#e1ebfc 0,var(--bg) 46%,#e8effa 100%)}button,input,select,textarea{font:inherit;max-width:100%}button{cursor:pointer}a{text-decoration:none;color:inherit}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);background:#fff;border-right:1px solid var(--line);padding:20px 15px;display:flex;flex-direction:column;z-index:80;overflow:auto;box-shadow:12px 0 40px rgba(11,18,32,.06)}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px;font:800 19px Manrope}.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--orange),#ff9452);display:grid;place-items:center;color:#fff;font-size:20px}.brand-name span{color:var(--blue)}
+.workspace{margin:0 0 18px;padding:11px 14px;border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);border-radius:14px;font-size:12px;font-weight:800;color:var(--blue-dark)}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#93a1b8;font-weight:800;padding:0 12px 10px}.nav{display:grid;gap:5px}.nav-link{height:46px;padding:0 13px;border-radius:13px;display:flex;align-items:center;gap:12px;color:#334155;font-weight:700;font-size:14px}.nav-link:hover{background:#edf2ff}.nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:0 9px 20px rgba(37,84,232,.22)}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 6px 2px;display:flex;align-items:center;gap:10px}.avatar{width:38px;height:38px;border-radius:12px;background:#eaf0ff;color:var(--blue-dark);display:grid;place-items:center;font-weight:800}.profile{min-width:0;flex:1}.profile strong{display:block;font-size:13px}.profile small{color:var(--muted);font-size:11px}.logout{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px}
+.main{margin-left:var(--side);min-height:100vh}.topbar{height:68px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:30}.top-left{display:flex;align-items:center;gap:12px}.menu-btn{display:none;border:1px solid var(--line);background:#fff;border-radius:11px;width:42px;height:42px;font-size:20px}.crumb{font-size:14px;color:var(--muted);font-weight:700}.crumb b{color:var(--ink)}.top-actions{display:flex;gap:8px}
+.content{padding:20px 22px 60px;max-width:1400px;margin:auto}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:17px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.3px;color:#d45212}.heading h1{font:800 30px/1.15 Manrope;margin:4px 0}.heading p{margin:6px 0 0;color:var(--muted);font-weight:500}
+.card{background:var(--card);border:1px solid #dce4f0;border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}.card h2{font:800 17px Manrope;margin:0 0 5px}.sub{color:var(--muted);font-size:12px;line-height:1.45}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:11px;font-weight:800;letter-spacing:.5px;color:#334155;text-transform:uppercase}.field input,.field select,.field textarea{width:100%;min-height:45px;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:12px;padding:10px 12px;color:var(--ink);outline:none}.field textarea{min-height:74px;resize:vertical}.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,84,232,.1)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 15px;font-weight:800;color:#334155}.btn.primary{background:linear-gradient(135deg,var(--blue),#4b7bff);border:0;color:#fff;box-shadow:0 8px 18px rgba(37,84,232,.22)}.btn.orange{background:linear-gradient(135deg,var(--orange),#ff8b4b);border:0;color:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;background:#eef2ff;color:#1d4ed8}.pill.green{background:#ecfdf5;color:#047857}.pill.orange{background:#fff7ed;color:#c2410c}.pill.red{background:#fef2f2;color:#b91c1c}
+.notice{padding:11px 13px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:14px;display:none}.notice.show{display:block}.notice.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}.notice.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.checkline{display:flex;gap:10px;align-items:flex-start;background:#f8fafc;padding:12px;border:1px solid var(--line);border-radius:12px}.checkline input{margin-top:3px;width:18px;height:18px}.checkline span{font-size:13px;font-weight:600;color:#334155}.var-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hint{font-size:11px;color:var(--muted);line-height:1.4}.hidden{display:none!important}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid #e8edf5;font-size:12px;vertical-align:top}th{font-size:10px;text-transform:uppercase;letter-spacing:.6px;color:#64748b;background:#f8fafc}td strong{font-size:12px}
+.empty{padding:22px;text-align:center;border:1px dashed #cbd5e1;border-radius:14px;color:var(--muted);font-size:13px}
+#toast{position:fixed;right:18px;bottom:18px;z-index:200;background:#0b1220;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);display:none;max-width:min(420px,calc(100vw - 36px));font-size:13px;font-weight:700}#toast.show{display:block}
+@media(max-width:900px){.sidebar{transform:translateX(-105%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block}.content{padding:16px 13px 45px}.topbar{padding:0 13px}.form-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.heading h1{font-size:25px}.card{padding:14px;border-radius:15px}.var-grid{grid-template-columns:1fr}.topbar{height:60px}.crumb{font-size:12px}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="brand-mark">A</div><div class="brand-name">FIELD<span>FLOW</span></div></div>
+  <div class="workspace">AQUANIC · BUSINESS WORKSPACE</div>
+  <div class="nav-label">Workspace</div>
+  <nav class="nav">
+    <a class="nav-link" href="Dashboard">▦ <span>Overview</span></a>
+    <a class="nav-link" href="Orders">▤ <span>Orders</span></a>
+    <a class="nav-link" href="POS">▦ <span>Point of sale</span></a>
+    <a class="nav-link" href="Customers">♙ <span>Customers</span></a>
+    <a class="nav-link" href="Map">⌖ <span>Live map</span></a>
+    <a class="nav-link" href="Inventory">▣ <span>Inventory &amp; jars</span></a>
+    <a class="nav-link" href="Accounts">₹ <span>Accounts</span></a>
+    <a class="nav-link" href="Reorder">▦ <span>Repeated Orders</span></a>
+    <a class="nav-link active" href="WhatsApp">▣ <span>WhatsApp Centre</span></a>
+    <a class="nav-link" href="Calendar">▦ <span>Settlement Calendar</span></a>
+    <a class="nav-link" href="EmployeeSetup">♙ <span>Employees</span></a>
+    <a class="nav-link" href="Coupons">◇ <span>Coupons</span></a>
+    <a class="nav-link" href="Reports">▥ <span>Reports</span></a>
+    <a class="nav-link" href="Settings">⚙ <span>Settings</span></a>
+  </nav>
+  <div class="sidebar-bottom"><div class="avatar" id="avatar">A</div><div class="profile"><strong id="userName">Administrator</strong><small>Workspace admin</small></div><button class="logout" id="logoutBtn">Logout</button></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn">☰</button><div class="crumb">Workspace / <b>WhatsApp Centre</b></div></div><div class="top-actions"><button class="btn" id="refreshBtn">↻ Refresh</button></div></header>
+<div class="content">
+  <div class="heading"><div><div class="eyebrow">CUSTOMER COMMUNICATION</div><h1>WhatsApp Centre</h1><p>Send approved templates, receipts, settlement statements and review requests.</p></div><span class="pill green" id="optinCount">Loading opted-in customers</span></div>
+  <div id="notice" class="notice"></div>
+  <section class="card">
+    <h2>Send a WhatsApp message</h2><p class="sub">Choose a customer and template. Settlement and payment receipt templates automatically generate their matching PDF attachment.</p>
+    <div class="form-grid" style="margin-top:15px">
+      <div class="field"><label>Recipients</label><select id="recipientMode"><option value="single">One customer</option><option value="all_opted_in">All marketing-opted-in customers (Google review only)</option></select></div>
+      <div class="field" id="customerField"><label>Customer</label><select id="customerSelect"><option value="">Loading customers…</option></select></div>
+      <div class="field"><label>WhatsApp template</label><select id="templateSelect">
+        <option value="aquanic_order_booked">Order booked confirmation · Utility</option>
+        <option value="aquanic_delivery_assigned">Delivery person assigned · Utility</option>
+        <option value="aquanic_order_delivered">Order delivered + individual bill · Utility</option>
+        <option value="aquanic_payment_reminder">Payment reminder (legacy single-bill template) · Utility</option>
+        <option value="aquanic_customer_settlement">Consolidated account settlement + PDF · Utility</option>
+        <option value="aquanic_payment_received">Payment received + PDF receipt · Utility</option>
+        <option value="aquanic_google_review">Google review request · Marketing</option>
+      </select></div>
+      <div class="field" id="orderField"><label>Related order (optional)</label><select id="orderSelect"><option value="">No order selected</option></select></div>
+      <div class="field full hidden" id="consentField">
+        <div class="checkline"><input id="consentCheck" type="checkbox"><span>I have verified that this customer agreed to receive Aquanic marketing messages on WhatsApp. Consent must be recorded before a review request is sent.</span></div>
+        <div class="row" style="margin-top:8px"><button type="button" class="btn" id="saveConsent">Save marketing consent</button><span class="hint" id="consentStatus"></span></div>
+      </div>
+      <div class="field full hidden" id="bulkInfo"><div class="checkline"><span>Only customers with recorded marketing opt-in will receive this campaign. You can manage a customer's consent from the single-customer option.</span></div></div>
+      <div class="field full hidden" id="settlementFields">
+        <div class="form-grid">
+          <div class="field"><label>Statement from</label><input type="date" id="periodFrom"></div>
+          <div class="field"><label>Statement to</label><input type="date" id="periodTo"></div>
+        </div>
+        <p class="hint">Fieldflow calculates the consolidated outstanding balance and sends the statement PDF separately. This is not an individual delivery bill.</p>
+      </div>
+      <div class="field full hidden" id="paymentFields">
+        <label>Recorded payment / collection</label><select id="paymentSelect"><option value="">Loading payment records…</option></select>
+        <p class="hint">Select an actual recorded payment or customer collection entry. The payment receipt PDF is generated from the ledger.</p>
+      </div>
+      <div class="field full" id="variablesField"><label>Template values</label><div class="var-grid" id="variables"></div><p class="hint" id="variableHint">Select a related order to prefill order-specific fields. Review and edit the values before sending.</p></div>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:15px"><span class="hint" id="templateHint">Templates must be approved and active in Meta before sending.</span><button class="btn primary" type="button" id="sendBtn">Send WhatsApp message</button></div>
+  </section>
+  <section class="card">
+    <div class="row" style="justify-content:space-between"><div><h2>Recent WhatsApp activity</h2><p class="sub">Status and send history for templates and PDF documents.</p></div><button class="btn" id="logsRefresh">Refresh activity</button></div>
+    <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Customer</th><th>Message</th><th>Type</th><th>Status</th><th>Details</th></tr></thead><tbody id="logsBody"><tr><td colspan="6">Loading activity…</td></tr></tbody></table></div>
+  </section>
+</div>
+</main>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
+const counts={aquanic_order_booked:9,aquanic_delivery_assigned:8,aquanic_order_delivered:13,aquanic_payment_reminder:6,aquanic_customer_settlement:9,aquanic_payment_received:8,aquanic_google_review:1};
+const labels={
+ aquanic_order_booked:['Customer name','Order ID','Product / quantity','Quantity','Water charges','Jar deposit','Return deposit credit','Handling charges','Total payable'],
+ aquanic_delivery_assigned:['Customer name','Order ID','Delivery person name','Delivery person contact','Product','Quantity','Delivery address','Amount payable'],
+ aquanic_order_delivered:['Customer name','Order ID','Filled jars delivered','Empty jars returned','Water charges','Jar deposit','Return deposit credit','Handling charges','Discount','Final bill','Amount received','Remaining balance','Payment method'],
+ aquanic_payment_reminder:['Customer name','Bill / order ID','Bill date','Total bill','Amount paid','Outstanding amount'],
+ aquanic_google_review:['Customer name']
+};
+let sessionUser=null,profile=null,customers=[],orders=[],orderItems=[],addresses={},selectedCustomer=null,payments=[];
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),4000)}
+function notice(s,error=false){$('notice').textContent=s;$('notice').className='notice show '+(error?'err':'ok')}
+function hideNotice(){$('notice').className='notice'}
+function show(id,on=true){$(id).classList.toggle('hidden',!on)}
+function fillSelect(id,rows,first){$(id).innerHTML='<option value="">'+esc(first)+'</option>'+rows.map(r=>'<option value="'+r.value+'">'+esc(r.label)+'</option>').join('')}
+async function guard(){
+ const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace('./');return false}
+ const {data:p,error:pe}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+ if(pe||!p||p.is_active!==true||p.role!=='admin'){await db.auth.signOut();location.replace('./');return false}
+ sessionUser=session.user;profile=p;$('userName').textContent=p.full_name||'Administrator';$('avatar').textContent=(p.full_name||'A')[0].toUpperCase();return true;
+}
+async function loadCustomers(){
+ const {data,error}=await db.from('customers').select('customer_id,customer_name,whatsapp_number,contact_number,whatsapp_marketing_opt_in,whatsapp_marketing_opt_in_at').order('customer_name');
+ if(error)throw error;customers=data||[];
+ fillSelect('customerSelect',customers.map(c=>({value:c.customer_id,label:c.customer_name+' · '+(c.whatsapp_number||c.contact_number||'No phone')})),'Select a customer');
+ const n=customers.filter(c=>c.whatsapp_marketing_opt_in).length;$('optinCount').textContent=n+' opted-in customers';
+}
+function renderVariables(values=[]){
+ const name=$('templateSelect').value,fields=labels[name]||Array.from({length:counts[name]||0},(_,i)=>'Variable '+(i+1));
+ $('variables').innerHTML=fields.map((label,i)=>'<div class="field"><label>{{'+(i+1)+'}} · '+esc(label)+'</label><input data-var="'+(i+1)+'" value="'+esc(values[i]??'')+'" placeholder="Enter '+esc(label.toLowerCase())+'"></div>').join('');
+ $('variableHint').textContent='Enter each template variable in order. Samples entered here are used for this send only.';
+}
+async function loadCustomerContext(){
+ selectedCustomer=customers.find(c=>String(c.customer_id)===$('customerSelect').value)||null;
+ $('consentCheck').checked=!!selectedCustomer?.whatsapp_marketing_opt_in;
+ $('consentStatus').textContent=selectedCustomer?.whatsapp_marketing_opt_in?'Marketing consent recorded.':'No marketing consent recorded.';
+ show('consentField',$('templateSelect').value==='aquanic_google_review'&&!!selectedCustomer);
+ orders=[];orderItems=[];addresses={};payments=[];
+ fillSelect('orderSelect',[],'No order selected');$('paymentSelect').innerHTML='<option value="">Select a payment record</option>';
+ if(!selectedCustomer){renderVariables([]);return}
+ const [or,addr,entries]=await Promise.all([
+  db.from('orders').select('order_id,order_date,delivered_at,order_status,subtotal,handling_charge,discount,total_amount,amount_received,payment_status,payment_mode,jar_deposit_amount,jar_deposit_quantity,jar_return_credit_amount,jar_return_credit_applied,empty_jars_received,assigned_delivery_person,address_id').eq('customer_id',selectedCustomer.customer_id).order('order_date',{ascending:false}).limit(100),
+  db.from('customer_addresses').select('address_id,full_address').eq('customer_id',selectedCustomer.customer_id),
+  db.from('customer_account_entries').select('entry_id,entry_date,entry_type,credit,debit,reference,notes').eq('customer_id',selectedCustomer.customer_id).gt('credit',0).order('entry_date',{ascending:false}).limit(100)
+ ]);
+ if(or.error)throw or.error;if(addr.error)throw addr.error;if(entries.error)throw entries.error;
+ orders=or.data||[];addresses=Object.fromEntries((addr.data||[]).map(a=>[a.address_id,a.full_address]));
+ const ids=orders.map(o=>o.order_id);
+ if(ids.length){
+  const [it,op]=await Promise.all([
+   db.from('order_items').select('order_id,quantity,unit_price,line_total,filled_jars_delivered,empty_jars_received,product_id,products(product_name,jar_type)').in('order_id',ids),
+   db.from('order_payments').select('payment_id,order_id,amount,payment_mode,payment_reference,received_at').in('order_id',ids).order('received_at',{ascending:false}).limit(100)
+  ]);
+  if(it.error)throw it.error;if(op.error)throw op.error;orderItems=it.data||[];
+  payments=(op.data||[]).map(p=>({value:'op:'+p.payment_id,label:'Order payment · #'+p.order_id+' · '+money(p.amount)+' · '+p.payment_mode+' · '+new Date(p.received_at).toLocaleDateString('en-IN')}));
+ }
+ (entries.data||[]).forEach(e=>{const allowed=['deposit','water_charge','adjustment_credit'].includes(e.entry_type)&&!String(e.notes||'').toLowerCase().includes('empty jar return credit')&&!(e.entry_type==='adjustment_credit'&&!/money received from customer/i.test(String(e.notes||'')));if(allowed)payments.push({value:'ae:'+e.entry_id,label:'Account collection · '+money(e.credit)+' · '+e.entry_type+' · '+new Date(e.entry_date).toLocaleDateString('en-IN')});});
+ fillSelect('orderSelect',orders.map(o=>({value:o.order_id,label:'AQ-'+o.order_id+' · '+o.order_status+' · '+money(o.total_amount)})),'No order selected');
+ $('paymentSelect').innerHTML='<option value="">Select a recorded payment</option>'+payments.map(p=>'<option value="'+p.value+'">'+esc(p.label)+'</option>').join('');
+ renderVariables([selectedCustomer.customer_name||'Customer']);
+}
+async function fillFromOrder(){
+ const o=orders.find(x=>String(x.order_id)===$('orderSelect').value);if(!o){renderVariables([selectedCustomer?.customer_name||'Customer']);return}
+ const its=orderItems.filter(x=>Number(x.order_id)===Number(o.order_id));
+ const qty=its.reduce((n,x)=>n+Number(x.quantity||0),0);
+ const product=its.map(x=>(x.products?.product_name||('Product '+x.product_id))+' x '+x.quantity).join(', ')||'Aquanic water jars';
+ const filled=its.reduce((n,x)=>n+Number(x.filled_jars_delivered||0),0);
+ const empty=Math.max(Number(o.empty_jars_received||0),its.reduce((n,x)=>n+Number(x.empty_jars_received||0),0));
+ const ret=Number(o.jar_return_credit_applied??o.jar_return_credit_amount??0);
+ const outstanding=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0));
+ const name=selectedCustomer?.customer_name||'Customer';
+ let vals=[];
+ switch($('templateSelect').value){
+  case 'aquanic_order_booked':
+   vals=[name,'AQ-'+o.order_id,product,String(qty),Number(o.subtotal||0).toFixed(2),Number(o.jar_deposit_amount||0).toFixed(2),ret.toFixed(2),Number(o.handling_charge||0).toFixed(2),Number(o.total_amount||0).toFixed(2)];break;
+  case 'aquanic_delivery_assigned':{
+   let riderName='Not assigned',riderPhone='Not available';
+   if(o.assigned_delivery_person){const {data:r}=await db.from('profiles').select('full_name,mobile_number,whatsapp_number').eq('id',o.assigned_delivery_person).maybeSingle();riderName=r?.full_name||riderName;riderPhone=r?.mobile_number||r?.whatsapp_number||riderPhone}
+   vals=[name,'AQ-'+o.order_id,riderName,riderPhone,product,String(qty),addresses[o.address_id]||'Address on order',Number(o.total_amount||0).toFixed(2)];break;
+  }
+  case 'aquanic_order_delivered':
+   vals=[name,'AQ-'+o.order_id,String(filled),String(empty),Number(o.subtotal||0).toFixed(2),Number(o.jar_deposit_amount||0).toFixed(2),ret.toFixed(2),Number(o.handling_charge||0).toFixed(2),Number(o.discount||0).toFixed(2),Number(o.total_amount||0).toFixed(2),Number(o.amount_received||0).toFixed(2),outstanding.toFixed(2),o.payment_mode||'Credit'];break;
+  case 'aquanic_payment_reminder':
+   vals=[name,'AQ-'+o.order_id,new Date(o.order_date).toLocaleDateString('en-IN'),Number(o.total_amount||0).toFixed(2),Number(o.amount_received||0).toFixed(2),outstanding.toFixed(2)];break;
+  default: vals=[name];
+ }
+ renderVariables(vals);
+}
+function refreshTemplateMode(){
+ const mode=$('recipientMode').value,template=$('templateSelect').value;
+ show('customerField',mode==='single');show('orderField',mode==='single'&&!['aquanic_customer_settlement','aquanic_payment_received','aquanic_google_review'].includes(template));
+ show('bulkInfo',mode==='all_opted_in');show('consentField',mode==='single'&&template==='aquanic_google_review'&&!!selectedCustomer);
+ show('settlementFields',mode==='single'&&template==='aquanic_customer_settlement');
+ show('paymentFields',mode==='single'&&template==='aquanic_payment_received');
+ show('variablesField',mode==='single'&&!['aquanic_customer_settlement','aquanic_payment_received'].includes(template));
+ $('sendBtn').textContent=mode==='all_opted_in'?'Send campaign to opted-in customers':'Send WhatsApp message';
+ if(mode==='all_opted_in'&&template!=='aquanic_google_review'){$('templateSelect').value='aquanic_google_review';refreshTemplateMode();return}
+ renderVariables([selectedCustomer?.customer_name||'Customer']);
+}
+async function loadLogs(){
+ $('logsBody').innerHTML='<tr><td colspan="6">Loading activity…</td></tr>';
+ const {data,error}=await db.from('whatsapp_message_log').select('message_log_id,customer_id,recipient_number,template_name,category,trigger_type,status,provider_message_id,error_message,created_at').order('created_at',{ascending:false}).limit(30);
+ if(error){$('logsBody').innerHTML='<tr><td colspan="6">Could not load activity: '+esc(error.message)+'</td></tr>';return}
+ $('logsBody').innerHTML=(data||[]).map(x=>{
+  const c=customers.find(c=>Number(c.customer_id)===Number(x.customer_id));
+  return '<tr><td>'+new Date(x.created_at).toLocaleString('en-IN')+'</td><td><strong>'+esc(c?.customer_name||('Customer #'+x.customer_id))+'</strong><br>'+esc(x.recipient_number)+'</td><td>'+esc(x.template_name)+'</td><td>'+esc(x.trigger_type)+'<br><small>'+esc(x.category)+'</small></td><td><span class="pill '+(x.status==='sent'?'green':x.status==='failed'?'red':'orange')+'">'+esc(x.status)+'</span></td><td>'+esc(x.error_message||x.provider_message_id||'—')+'</td></tr>';
+ }).join('')||'<tr><td colspan="6"><div class="empty">No WhatsApp messages recorded yet.</div></td></tr>';
+}
+async function send(){
+ hideNotice();
+ const mode=$('recipientMode').value,template=$('templateSelect').value;
+ if(mode==='all_opted_in'&&template!=='aquanic_google_review'){notice('Bulk messaging is only enabled for the Google review template.',true);return}
+ const body={action:'send',template_name:template,recipient_mode:mode};
+ if(mode==='single'){
+  const cid=Number($('customerSelect').value);if(!cid){notice('Select a customer first.',true);return}
+  body.customer_id=cid;
+  if(template==='aquanic_google_review'&&!selectedCustomer?.whatsapp_marketing_opt_in){notice('Record the customer marketing consent before sending this review request.',true);return}
+  if(template==='aquanic_customer_settlement'){body.period_from=$('periodFrom').value||'2000-01-01';body.period_to=$('periodTo').value||today()}
+  else if(template==='aquanic_payment_received'){
+   const p=$('paymentSelect').value;if(!p){notice('Select a recorded payment or collection to generate its receipt.',true);return}
+   const [kind,id]=p.split(':');body[kind==='op'?'payment_id':'account_entry_id']=Number(id);
+  }else{
+   body.parameters=[...document.querySelectorAll('[data-var]')].sort((a,b)=>Number(a.dataset.var)-Number(b.dataset.var)).map(x=>x.value.trim());
+   body.order_id=$('orderSelect').value?Number($('orderSelect').value):null;
+   if(body.parameters.length!==counts[template]||body.parameters.some(x=>!x)){notice('Fill all template variables before sending.',true);return}
+  }
+ }else{
+  if(!confirm('Send the Google review request to all customers with recorded marketing opt-in?'))return;
+ }
+ const btn=$('sendBtn');btn.disabled=true;btn.textContent='Sending…';
+ try{
+  const {data,error}=await db.functions.invoke('whatsapp-center',{body});
+  if(error)throw error;
+  if(!data?.ok)throw new Error(data?.error||'WhatsApp request failed');
+  const r=data.result||{};
+  if(r.skipped)notice('Message not sent: '+(r.reason||'Skipped'),true);
+  else if(mode==='all_opted_in')notice('Campaign completed. Sent: '+r.sent+', failed: '+r.failed+', skipped: '+r.skipped);
+  else notice('WhatsApp send request completed. PDF attachment is generated automatically where applicable.');
+  await loadLogs();
+ }catch(e){notice(e.message||String(e),true)}
+ finally{btn.disabled=false;btn.textContent=mode==='all_opted_in'?'Send campaign to opted-in customers':'Send WhatsApp message'}
+}
+async function saveConsent(){
+ if(!selectedCustomer)return;
+ const on=$('consentCheck').checked;
+ if(on&&!confirm('Confirm that the customer has explicitly agreed to receive Aquanic marketing messages?')){$('consentCheck').checked=false;return}
+ const {error}=await db.from('customers').update({whatsapp_marketing_opt_in:on,whatsapp_marketing_opt_in_at:on?new Date().toISOString():null}).eq('customer_id',selectedCustomer.customer_id);
+ if(error){toast('Could not save consent: '+error.message);return}
+ selectedCustomer.whatsapp_marketing_opt_in=on;selectedCustomer.whatsapp_marketing_opt_in_at=on?new Date().toISOString():null;
+ customers=customers.map(c=>c.customer_id===selectedCustomer.customer_id?selectedCustomer:c);
+ $('consentStatus').textContent=on?'Marketing consent recorded.':'Marketing consent removed.';
+ $('optinCount').textContent=customers.filter(c=>c.whatsapp_marketing_opt_in).length+' opted-in customers';toast('Customer marketing consent updated.');
+}
+async function init(){
+ $('periodTo').value=today();const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-1);$('periodFrom').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(d);
+ if(!await guard())return;
+ try{await loadCustomers();refreshTemplateMode();await loadLogs()}catch(e){notice(e.message||String(e),true)}
+}
+$('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();location.replace('./')});
+$('refreshBtn').addEventListener('click',async()=>{try{await loadCustomers();await loadCustomerContext();await loadLogs();toast('WhatsApp centre refreshed.')}catch(e){notice(e.message,true)}});
+$('logsRefresh').addEventListener('click',loadLogs);
+$('customerSelect').addEventListener('change',async()=>{try{await loadCustomerContext();refreshTemplateMode()}catch(e){notice(e.message,true)}});
+$('orderSelect').addEventListener('change',fillFromOrder);
+$('templateSelect').addEventListener('change',()=>{refreshTemplateMode();if(selectedCustomer&&orders.length)fillFromOrder()});
+$('recipientMode').addEventListener('change',refreshTemplateMode);
+$('saveConsent').addEventListener('click',saveConsent);
+$('sendBtn').addEventListener('click',send);
+document.addEventListener('DOMContentLoaded',init);
+if(document.readyState!=='loading')init();
+</script>
+</body></html>
