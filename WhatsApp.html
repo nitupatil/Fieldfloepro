@@ -201,7 +201,9 @@ function refreshTemplateMode(){
  show('bulkInfo',mode==='all_opted_in');show('consentField',mode==='single'&&template==='aquanic_google_review'&&!!selectedCustomer);
  show('settlementFields',mode==='single'&&['aquanic_customer_settlement','aquanic_customer_settlement_pdf'].includes(template));
  show('paymentFields',mode==='single'&&['aquanic_payment_received','aquanic_payment_received_pdf'].includes(template));
- show('variablesField',mode==='single'&&!['aquanic_customer_settlement','aquanic_customer_settlement_pdf','aquanic_payment_received','aquanic_payment_received_pdf'].includes(template));
+ show('variablesField',mode==='single'&&!['aquanic_order_delivered_pdf','aquanic_customer_settlement','aquanic_customer_settlement_pdf','aquanic_payment_received','aquanic_payment_received_pdf'].includes(template));
+ const visibleOrders=template==='aquanic_order_delivered_pdf'?orders.filter(o=>o.order_status==='delivered'):orders;
+ fillSelect('orderSelect',visibleOrders.map(o=>({value:o.order_id,label:'AQ-'+o.order_id+' · '+o.order_status+' · '+money(o.total_amount)})),'No order selected');
  $('sendBtn').textContent=mode==='all_opted_in'?'Send campaign to opted-in customers':'Send WhatsApp message';
  if(mode==='all_opted_in'&&template!=='aquanic_google_review'){$('templateSelect').value='aquanic_google_review';refreshTemplateMode();return}
  renderVariables([selectedCustomer?.customer_name||'Customer']);
@@ -225,6 +227,10 @@ async function send(){
   body.customer_id=cid;
   if(template==='aquanic_google_review'&&!selectedCustomer?.whatsapp_marketing_opt_in){notice('Record the customer marketing consent before sending this review request.',true);return}
   if(['aquanic_customer_settlement','aquanic_customer_settlement_pdf'].includes(template)){body.period_from=$('periodFrom').value||'2000-01-01';body.period_to=$('periodTo').value||today()}
+  else if(template==='aquanic_order_delivered_pdf'){
+   const orderId=$('orderSelect').value;if(!orderId){notice('Select a successfully delivered order for its PDF bill.',true);return}
+   body.order_id=Number(orderId);
+  }
   else if(['aquanic_payment_received','aquanic_payment_received_pdf'].includes(template)){
    const p=$('paymentSelect').value;if(!p){notice('Select a recorded payment or collection to generate its receipt.',true);return}
    const [kind,id]=p.split(':');body[kind==='op'?'payment_id':'account_entry_id']=Number(id);
