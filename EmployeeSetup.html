@@ -487,6 +487,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
           <div class="field"><label for="fullName">Employee full name *</label><input id="fullName" required maxlength="100" placeholder="Full name"></div>
           <div class="field"><label for="email">Login email *</label><input id="email" type="email" required maxlength="254" placeholder="employee@example.com"></div>
           <div class="field"><label for="mobile">Mobile number</label><input id="mobile" type="tel" maxlength="20" placeholder="+91 9876543210"></div>
+          <div class="field"><label for="createWhatsapp">WhatsApp number (WP No.)</label><input id="createWhatsapp" type="tel" inputmode="tel" maxlength="20" placeholder="+91 9876543210"><span class="small">Include country code. Used for Aquanic order alerts.</span></div>
           <div class="field"><label for="role">Role *</label><select id="role"><option value="delivery_boy">Delivery staff</option><option value="admin">Administrator</option></select></div>
           <div class="field"><label for="tempPassword">Temporary password (min 8 chars) *</label><input id="tempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Create a temporary password"></div>
           <div class="field"><label for="confirmTempPassword">Confirm temporary password *</label><input id="confirmTempPassword" type="password" required minlength="8" autocomplete="new-password" placeholder="Re-enter password"></div>
@@ -700,6 +701,7 @@ $('createForm').addEventListener('submit',async e=>{
       full_name:$('fullName').value.trim(),
       email:$('email').value.trim(),
       mobile_number:$('mobile').value.trim(),
+      whatsapp_number:$('createWhatsapp').value.trim(),
       role:$('role').value,
       temporary_password:password
     });
