@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta name="theme-color" content="#eef3fb">
+<title>Settlement Calendar | Aquanic Fieldflow</title><link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2554e8;--blue-dark:#173db8;--orange:#ff6b22;--ink:#0b1220;--muted:#64748b;--line:#dce4f0;--bg:#eef3fb;--card:#fff;--green:#047857;--red:#b91c1c;--side:264px;--shadow:0 16px 36px -10px rgba(11,18,32,.13),0 4px 12px rgba(11,18,32,.05)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:'DM Sans',sans-serif;color:var(--ink);background:radial-gradient(circle at 0 0,#e1ebfc 0,var(--bg) 46%,#e8effa 100%)}button,input,select{font:inherit;max-width:100%}button{cursor:pointer}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--side);background:#fff;border-right:1px solid var(--line);padding:20px 15px;display:flex;flex-direction:column;z-index:80;overflow:auto;box-shadow:12px 0 40px rgba(11,18,32,.06)}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px;font:800 19px Manrope}.brand-mark{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--orange),#ff9452);display:grid;place-items:center;color:#fff;font-size:20px}.brand-name span{color:var(--blue)}
+.workspace{margin:0 0 18px;padding:11px 14px;border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);border-radius:14px;font-size:12px;font-weight:800;color:var(--blue-dark)}
+.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:1.4px;color:#93a1b8;font-weight:800;padding:0 12px 10px}.nav{display:grid;gap:5px}.nav-link{height:46px;padding:0 13px;border-radius:13px;display:flex;align-items:center;gap:12px;color:#334155;font-weight:700;font-size:14px;text-decoration:none}.nav-link:hover{background:#edf2ff}.nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:0 9px 20px rgba(37,84,232,.22)}
+.sidebar-bottom{margin-top:auto;border-top:1px solid var(--line);padding:15px 6px 2px;display:flex;align-items:center;gap:10px}.avatar{width:38px;height:38px;border-radius:12px;background:#eaf0ff;color:var(--blue-dark);display:grid;place-items:center;font-weight:800}.profile{min-width:0;flex:1}.profile strong{display:block;font-size:13px}.profile small{color:var(--muted);font-size:11px}.logout{border:1px solid var(--line);border-radius:10px;background:#fff;padding:8px}
+.main{margin-left:var(--side);min-height:100vh}.topbar{height:68px;background:rgba(255,255,255,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;z-index:30}.top-left{display:flex;align-items:center;gap:12px}.menu-btn{display:none;border:1px solid var(--line);background:#fff;border-radius:11px;width:42px;height:42px;font-size:20px}.crumb{font-size:14px;color:var(--muted);font-weight:700}.crumb b{color:var(--ink)}
+.content{padding:20px 22px 60px;max-width:1400px;margin:auto}.heading{display:flex;align-items:flex-end;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:17px}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.3px;color:#d45212}.heading h1{font:800 30px/1.15 Manrope;margin:4px 0}.heading p{margin:6px 0 0;color:var(--muted)}
+.columns{display:grid;grid-template-columns:minmax(300px,.78fr) minmax(400px,1.22fr);gap:16px;align-items:start}.card{background:var(--card);border:1px solid #dce4f0;border-radius:18px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}.card h2{font:800 17px Manrope;margin:0 0 5px}.sub{color:var(--muted);font-size:12px;line-height:1.45}.field{display:flex;flex-direction:column;gap:6px;margin:12px 0}.field label{font-size:11px;font-weight:800;letter-spacing:.5px;color:#334155;text-transform:uppercase}.field input,.field select{width:100%;min-height:45px;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:12px;padding:10px 12px;color:var(--ink);outline:none}.field input:focus,.field select:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(37,84,232,.1)}
+.btn{border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 13px;font-weight:800;color:#334155}.btn.primary{background:linear-gradient(135deg,var(--blue),#4b7bff);border:0;color:#fff;box-shadow:0 8px 18px rgba(37,84,232,.22)}.btn.danger{color:var(--red);border-color:#fecaca;background:#fff}.btn:disabled{opacity:.55;cursor:not-allowed}
+.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap;justify-content:space-between}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:800;background:#eef2ff;color:#1d4ed8}.pill.green{background:#ecfdf5;color:#047857}.pill.orange{background:#fff7ed;color:#c2410c}.pill.red{background:#fef2f2;color:#b91c1c}
+.notice{padding:11px 13px;border-radius:12px;font-size:13px;font-weight:700;margin-bottom:14px;display:none}.notice.show{display:block}.notice.ok{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46}.notice.err{background:#fef2f2;border:1px solid #fecaca;color:#991b1b}
+.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}.calendar-head strong{font:800 17px Manrope}.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.weekday{text-align:center;font-size:10px;font-weight:800;color:#64748b;padding:7px 0}.day{min-height:68px;border:1px solid #e3eaf4;border-radius:11px;background:#fff;padding:7px;text-align:left;color:var(--ink);position:relative}.day:hover{border-color:var(--blue);background:#f7f9ff}.day.muted{opacity:.35}.day.today{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.day.selected{background:#edf3ff;border-color:var(--blue)}.day b{font-size:12px}.day .dot{display:block;margin-top:7px;font-size:10px;font-weight:800;color:#1d4ed8}.list{display:grid;gap:9px}.reminder{border:1px solid #e2e8f0;border-radius:13px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}.reminder strong{font-size:13px}.reminder small{display:block;color:var(--muted);margin-top:4px;font-size:11px;line-height:1.4}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.actions .btn{font-size:11px;padding:8px 10px}.hint{font-size:11px;color:var(--muted);line-height:1.45}
+#toast{position:fixed;right:18px;bottom:18px;z-index:200;background:#0b1220;color:#fff;padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);display:none;max-width:min(420px,calc(100vw - 36px));font-size:13px;font-weight:700}#toast.show{display:block}
+@media(max-width:1050px){.columns{grid-template-columns:1fr}}@media(max-width:900px){.sidebar{transform:translateX(-105%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block}.content{padding:16px 13px 45px}.topbar{padding:0 13px}}@media(max-width:520px){.heading h1{font-size:25px}.card{padding:14px}.day{min-height:55px;padding:5px}.day .dot{font-size:9px}.reminder{grid-template-columns:1fr}.actions{justify-content:flex-start}}
+</style>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+<div class="brand"><div class="brand-mark">A</div><div class="brand-name">FIELD<span>FLOW</span></div></div>
+<div class="workspace">AQUANIC · BUSINESS WORKSPACE</div><div class="nav-label">Workspace</div>
+<nav class="nav">
+<a class="nav-link" href="Dashboard">▦ <span>Overview</span></a><a class="nav-link" href="Orders">▤ <span>Orders</span></a><a class="nav-link" href="POS">▦ <span>Point of sale</span></a><a class="nav-link" href="Customers">♙ <span>Customers</span></a><a class="nav-link" href="Map">⌖ <span>Live map</span></a><a class="nav-link" href="Inventory">▣ <span>Inventory &amp; jars</span></a><a class="nav-link" href="Accounts">₹ <span>Accounts</span></a><a class="nav-link" href="Reorder">▦ <span>Repeated Orders</span></a><a class="nav-link" href="WhatsApp">▣ <span>WhatsApp Centre</span></a><a class="nav-link active" href="Calendar">▦ <span>Settlement Calendar</span></a><a class="nav-link" href="EmployeeSetup">♙ <span>Employees</span></a><a class="nav-link" href="Coupons">◇ <span>Coupons</span></a><a class="nav-link" href="Reports">▥ <span>Reports</span></a><a class="nav-link" href="Settings">⚙ <span>Settings</span></a>
+</nav>
+<div class="sidebar-bottom"><div class="avatar" id="avatar">A</div><div class="profile"><strong id="userName">Administrator</strong><small>Workspace admin</small></div><button class="logout" id="logoutBtn">Logout</button></div>
+</aside>
+<main class="main">
+<header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn">☰</button><div class="crumb">Workspace / <b>Settlement Calendar</b></div></div><button class="btn" id="refreshBtn">↻ Refresh</button></header>
+<div class="content">
+<div class="heading"><div><div class="eyebrow">PAYMENT FOLLOW-UP</div><h1>Settlement Calendar</h1><p>Schedule consolidated customer statements and reminders with PDF attachments.</p></div><span class="pill green" id="upcomingCount">Loading reminders</span></div>
+<div id="notice" class="notice"></div>
+<div class="columns">
+<section class="card">
+<h2>Schedule a settlement reminder</h2><p class="sub">Choose the customer's reminder date and time. Fieldflow sends the consolidated settlement template and PDF automatically when it is due.</p>
+<form id="scheduleForm">
+<div class="field"><label>Customer</label><select id="customerSelect" required><option value="">Loading customers…</option></select></div>
+<div class="field"><label>Reminder date</label><input type="date" id="reminderDate" required></div>
+<div class="field"><label>Reminder time (India)</label><input type="time" id="reminderTime" value="10:00" required></div>
+<div class="field"><label>Statement period</label><select id="periodType"><option value="all_unsettled">All unsettled bills (full account)</option><option value="previous_month">Previous calendar month</option><option value="last_30_days">Last 30 days</option></select></div>
+<div class="field"><label>Repeat schedule</label><select id="recurrence"><option value="once">One time only</option><option value="weekly">Every week</option><option value="monthly">Every month</option></select></div>
+<p class="hint">The reminder will be skipped automatically when the account has no outstanding balance. Every send is logged.</p>
+<div class="row" style="margin-top:15px"><button class="btn primary" type="submit" id="saveBtn">Save reminder</button><button class="btn" type="reset" id="resetBtn">Clear form</button></div>
+</form>
+</section>
+<section class="card">
+<div class="calendar-head"><button class="btn" id="prevMonth">‹</button><strong id="monthTitle">Calendar</strong><button class="btn" id="nextMonth">›</button></div>
+<div class="calendar-grid" id="calendarGrid"></div>
+<div class="hint" style="margin-top:10px">Blue marker indicates a scheduled reminder. Select a date to filter the reminder list.</div>
+</section>
+</div>
+<section class="card">
+<div class="row"><div><h2 id="listTitle">Upcoming reminders</h2><p class="sub">Review, reschedule or cancel scheduled settlement messages.</p></div><select id="statusFilter" style="max-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px"><option value="upcoming">Upcoming &amp; active</option><option value="all">All reminders</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="cancelled">Cancelled</option></select></div>
+<div class="list" id="reminderList" style="margin-top:14px"><div class="empty">Loading reminders…</div></div>
+</section>
+</div>
+</main><div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
+const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
+let reminders=[],customers=[],monthAnchor=new Date(),selectedDate=null;
+function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),4000)}
+function notice(s,error=false){$('notice').textContent=s;$('notice').className='notice show '+(error?'err':'ok')}
+function dateIndia(v){return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',day:'2-digit',month:'short',year:'numeric'}).format(new Date(v))}
+function timeIndia(v){return new Intl.DateTimeFormat('en-IN',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'}).format(new Date(v))}
+function localDate(d){return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
+async function guard(){const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace('./');return false}const {data:p,error:pe}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();if(pe||!p||p.is_active!==true||p.role!=='admin'){await db.auth.signOut();location.replace('./');return false}$('userName').textContent=p.full_name||'Administrator';$('avatar').textContent=(p.full_name||'A')[0].toUpperCase();return true}
+async function loadCustomers(){const {data,error}=await db.from('customers').select('customer_id,customer_name,whatsapp_number,contact_number').order('customer_name');if(error)throw error;customers=data||[];$('customerSelect').innerHTML='<option value="">Select a customer</option>'+customers.map(c=>'<option value="'+c.customer_id+'">'+esc(c.customer_name)+' · '+esc(c.whatsapp_number||c.contact_number||'No phone')+'</option>').join('')}
+async function loadReminders(){const {data,error}=await db.from('customer_settlement_reminders').select('*').order('next_run_at',{ascending:true}).limit(1000);if(error)throw error;reminders=data||[];renderCalendar();renderList()}
+function renderCalendar(){
+ const y=monthAnchor.getFullYear(),m=monthAnchor.getMonth();$('monthTitle').textContent=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(y,m,1));
+ const first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
+ const byDate={};reminders.filter(r=>r.is_active&&['scheduled','failed','processing'].includes(r.status)).forEach(r=>{const d=localDate(new Date(r.next_run_at));byDate[d]=(byDate[d]||0)+1});
+ let html=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="weekday">'+x+'</div>').join('');
+ for(let i=0;i<offset;i++)html+='<div class="day muted"></div>';
+ for(let d=1;d<=days;d++){const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const count=byDate[key]||0;const cls=['day',key===today()?'today':'',key===selectedDate?'selected':''].filter(Boolean).join(' ');html+='<button type="button" class="'+cls+'" data-date="'+key+'"><b>'+d+'</b>'+(count?'<span class="dot">'+count+' reminder'+(count===1?'':'s')+'</span>':'')+'</button>'}
+ const total=Math.ceil((offset+days)/7)*7-(offset+days);for(let i=0;i<total;i++)html+='<div class="day muted"></div>';
+ $('calendarGrid').innerHTML=html;
+ $('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=selectedDate===b.dataset.date?null:b.dataset.date;renderCalendar();renderList()}));
+ $('upcomingCount').textContent=reminders.filter(r=>r.is_active&&['scheduled','failed','processing'].includes(r.status)).length+' active reminders';
+}
+function customerName(id){return customers.find(c=>Number(c.customer_id)===Number(id))?.customer_name||('Customer #'+id)}
+function periodLabel(v){return ({all_unsettled:'All unsettled bills',previous_month:'Previous month',last_30_days:'Last 30 days'})[v]||v}
+function renderList(){
+ const filter=$('statusFilter').value;
+ let rows=reminders.filter(r=>{
+  if(selectedDate&&localDate(new Date(r.next_run_at))!==selectedDate)return false;
+  if(filter==='upcoming')return r.is_active&&['scheduled','failed','processing'].includes(r.status);
+  if(filter==='all')return true;return r.status===filter;
+ }).sort((a,b)=>new Date(a.next_run_at)-new Date(b.next_run_at));
+ $('listTitle').textContent=selectedDate?'Reminders for '+selectedDate:'Settlement reminders';
+ $('reminderList').innerHTML=rows.map(r=>{
+  const statusClass=r.status==='sent'?'green':r.status==='failed'?'red':r.status==='cancelled'?'':'orange';
+  const recurrence=r.recurrence_type==='once'?'One time':r.recurrence_type[0].toUpperCase()+r.recurrence_type.slice(1);
+  return '<article class="reminder"><div><div class="row" style="justify-content:flex-start"><strong>'+esc(customerName(r.customer_id))+'</strong><span class="pill '+statusClass+'">'+esc(r.status)+'</span></div><small>'+dateIndia(r.next_run_at)+' · '+timeIndia(r.next_run_at)+' IST · '+esc(recurrence)+'<br>'+esc(periodLabel(r.period_type))+(r.last_error?' · '+esc(r.last_error):'')+'</small></div><div class="actions">'+(r.is_active?'<button class="btn" data-reschedule="'+r.reminder_id+'">Reschedule</button><button class="btn danger" data-cancel="'+r.reminder_id+'">Cancel</button>':'')+'</div></article>';
+ }).join('')||'<div class="empty">No reminders match this view.</div>';
+ $('reminderList').querySelectorAll('[data-cancel]').forEach(b=>b.addEventListener('click',()=>cancelReminder(Number(b.dataset.cancel))));
+ $('reminderList').querySelectorAll('[data-reschedule]').forEach(b=>b.addEventListener('click',()=>rescheduleReminder(Number(b.dataset.reschedule))));
+}
+async function cancelReminder(id){if(!confirm('Cancel this settlement reminder?'))return;const {error}=await db.from('customer_settlement_reminders').update({is_active:false,status:'cancelled',updated_at:new Date().toISOString()}).eq('reminder_id',id);if(error){notice(error.message,true);return}notice('Reminder cancelled.');await loadReminders()}
+async function rescheduleReminder(id){const r=reminders.find(x=>Number(x.reminder_id)===id);if(!r)return;const next=prompt('Enter the new reminder date (YYYY-MM-DD):',localDate(new Date(r.next_run_at)));if(!next)return;if(!/^\d{4}-\d{2}-\d{2}$/.test(next)){notice('Use YYYY-MM-DD for the reminder date.',true);return}const time=prompt('Enter reminder time in 24-hour format (HH:MM):',timeIndia(r.next_run_at));if(!time)return;if(!/^\d{2}:\d{2}$/.test(time)){notice('Use HH:MM for the reminder time.',true);return}const at=new Date(next+'T'+time+':00+05:30');if(Number.isNaN(at.getTime())){notice('Invalid reminder date or time.',true);return}const {error}=await db.from('customer_settlement_reminders').update({next_run_at:at.toISOString(),is_active:true,status:'scheduled',last_error:null,updated_at:new Date().toISOString()}).eq('reminder_id',id);if(error){notice(error.message,true);return}notice('Reminder rescheduled.');await loadReminders()}
+async function saveSchedule(e){e.preventDefault();const customerId=Number($('customerSelect').value),date=$('reminderDate').value,time=$('reminderTime').value;if(!customerId||!date||!time){notice('Choose a customer, date and time.',true);return}const at=new Date(date+'T'+time+':00+05:30');if(Number.isNaN(at.getTime())||at.getTime()<=Date.now()){notice('Choose a future reminder date and time.',true);return}const {data:{session}}=await db.auth.getSession();const row={customer_id:customerId,next_run_at:at.toISOString(),recurrence_type:$('recurrence').value,period_type:$('periodType').value,is_active:true,status:'scheduled',created_by:session.user.id,updated_by:session.user.id};$('saveBtn').disabled=true;$('saveBtn').textContent='Saving…';try{const {error}=await db.from('customer_settlement_reminders').insert(row);if(error)throw error;notice('Settlement reminder saved. It will be visible in the calendar and sent automatically when due.');$('scheduleForm').reset();$('reminderTime').value='10:00';$('reminderDate').min=today();await loadReminders()}catch(e){notice(e.message||String(e),true)}finally{$('saveBtn').disabled=false;$('saveBtn').textContent='Save reminder'}}
+async function init(){if(!await guard())return;$('reminderDate').min=today();$('reminderDate').value=today();try{await Promise.all([loadCustomers(),loadReminders()])}catch(e){notice(e.message||String(e),true)}}
+$('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'));
+$('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();location.replace('./')});
+$('refreshBtn').addEventListener('click',async()=>{try{await Promise.all([loadCustomers(),loadReminders()]);toast('Calendar refreshed.')}catch(e){notice(e.message,true)}});
+$('scheduleForm').addEventListener('submit',saveSchedule);
+$('statusFilter').addEventListener('change',renderList);
+$('prevMonth').addEventListener('click',()=>{monthAnchor=new Date(monthAnchor.getFullYear(),monthAnchor.getMonth()-1,1);renderCalendar()});
+$('nextMonth').addEventListener('click',()=>{monthAnchor=new Date(monthAnchor.getFullYear(),monthAnchor.getMonth()+1,1);renderCalendar()});
+init();
+</script>
+</body></html>
