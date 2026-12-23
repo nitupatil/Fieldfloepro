@@ -980,7 +980,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 }
 
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-8">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-9">
 </head>
 <body class="aq-transitions">
 <aside class="sidebar" id="sidebar">
@@ -1068,7 +1068,7 @@ header.top #topSearch[style*="none"]{display:none !important}
             </label>
             <label>Mobile number<input id="posMobile" inputmode="numeric" placeholder="10-digit mobile"></label>
             <label class="wide">Delivery address<input id="posAddress" placeholder="Flat, building, area, landmark"></label>
-            <div class="wide"><button type="button" class="btn soft" id="posMapToggle">⌖ Search exact location on Google Maps</button><div id="posMapBox" style="display:none;margin-top:8px"><div id="posMapHost"></div></div></div>
+            <div class="wide"><button type="button" class="btn soft" id="posMapToggle">⌖ Search exact location (free map)</button><div id="posMapBox" style="display:none;margin-top:8px"><div id="posMapHost"></div></div></div>
             <div class="pos-row">
               <label>Floor<input id="posFloor" type="number" min="0" value="0"></label>
               <label>Lift available<select id="posLift"><option value="false">No</option><option value="true">Yes</option></select></label>
@@ -1241,7 +1241,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/aquanic-maps.js?v=20261224-8"></script>
+<script src="assets/aquanic-maps.js?v=20261224-9"></script>
 <script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
 const $=id=>document.getElementById(id);
@@ -1438,11 +1438,7 @@ function distanceKm(a){
   const v=Math.sin(dLat/2)**2+Math.cos(rad(currentLocation.lat))*Math.cos(rad(lat))*Math.sin(dLon/2)**2;
   return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v));
 }
-function mapUrl(o){
-  const a=o.address;
-  if(a.latitude!=null&&a.longitude!=null)return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a.latitude+','+a.longitude);
-  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.full_address||'');
-}
+function mapUrl(o){return window.AquanicMaps?window.AquanicMaps.directionsUrl(o.address||{},currentLocation):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address?.full_address||'')}
 let adminOrderFilter='all';
 function orderMatchesFilter(o){
   if(adminOrderFilter==='pending')return ['pending','confirmed','assigned'].includes(o.order_status);
@@ -1487,7 +1483,7 @@ function render(){
       stepperHTML(o.order_status)+
       '<div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'</div>'+
       '<div class="mobile-order-meta"><div><small>Items</small><strong>'+esc(items)+'</strong></div><div><small>Order total</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Received</small><strong>'+money(received)+'</strong></div><div><small>Order outstanding</small><strong>'+money(due)+'</strong></div>'+(depositDue>.009?'<div><small>Jar deposit due</small><strong>'+money(depositDue)+'</strong></div><div><small>Total collectable</small><strong>'+money(totalDue)+'</strong></div>':'')+(showingHistory?'<div><small>Payment method</small><strong>'+esc(o.payment_mode|| (due>0?'Credit / unpaid':depositDue>.009?'Deposit due':'Paid'))+'</strong></div>':'')+(dist!==null?'<div><small>Distance</small><strong class="distance">'+dist.toFixed(1)+' km</strong></div>':'')+'<div><small>Delivery commission</small><strong>'+money(commission)+'</strong></div></div>'+
-      '<div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a>'+(showingHistory?(totalDue>.009?'<button type="button" class="primary" data-history-collect="'+o.order_id+'">Receive payment</button>':''):'<button type="button" class="primary" onclick="openOrderActions('+o.order_id+')">Actions</button>')+'</div>'+
+      '<div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Directions</a>'+(showingHistory?(totalDue>.009?'<button type="button" class="primary" data-history-collect="'+o.order_id+'">Receive payment</button>':''):'<button type="button" class="primary" onclick="openOrderActions('+o.order_id+')">Actions</button>')+'</div>'+
       '</article>';
   }).join(''):'<div class="empty">'+(showingHistory?'No delivered orders match this date range.':'No active assigned deliveries.')+'</div>';
 }
@@ -1717,7 +1713,7 @@ function addAddress(a={}){
   d.className='address-card';d.dataset.addressId=a.address_id||'';
   d.innerHTML='<div class="address-top"><span>Address '+id+'</span><button type="button" class="btn removeAddress" title="Remove">×</button></div>'
     +'<div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div>'
-    +'<div class="maprow"><div class="field"><label>Google Maps link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Filled when you select a location, or paste a link"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div>'
+    +'<div class="maprow"><div class="field"><label>Google Maps link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Paste Google Maps link, or filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div>'
     +'<input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'"><input type="hidden" data-k="google_place_id" value="'+esc(a.google_place_id||'')+'">'
     +'<div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div>'
     +'<div class="mapbox"><div class="googlemap-host"></div></div>';
@@ -2155,6 +2151,6 @@ $('confirmBalanceCollection').onclick=async()=>{
 })();
 
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-8" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-9" defer></script>
 </body>
 </html>
