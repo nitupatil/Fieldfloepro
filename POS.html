@@ -470,7 +470,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-4">
 </head>
 <body data-m-tab="products" class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -949,6 +949,25 @@ async function openAquanicPrintBill(info){
   win.document.close();
 }
 
+// Saved-address reuse: the order RPC accepts address TEXT only (no label,
+// no address_id). Never invent/send a label for a saved address -- the
+// server defaults it and migration 202612240004 removes the live
+// label-uniqueness raise; the dedupe trigger keeps one address row.
+function savedAddressSelection(){
+  const opt=$('savedAddress').selectedOptions[0];
+  if(!opt||!opt.value)return null;
+  return {address_id:opt.value,address_label:opt.dataset.label||'',full_address:opt.dataset.address||'',floor_number:intNonNeg(opt.dataset.floor),lift_available:opt.dataset.lift==='true'};
+}
+function buildOrderRpcPayload(o){
+  return {
+    p_customer_name:o.name,p_mobile:o.mobile,p_full_address:o.address,p_floor_number:o.floor,p_lift_available:o.lift,
+    p_items:o.items,p_notes:o.notes,p_delivery_date:null,p_financial_items:o.financialItems,
+    p_subtotal:o.subtotal,p_delivery_charge:o.deliveryCharge,p_discount:o.discount,
+    p_total_amount:o.total,p_jar_deposit_amount:o.deposit,p_jar_deposit_quantity:o.depositQty,
+    p_empty_jars_received:o.emptyJars
+  };
+}
+
 async function placeOrder(){
   if(busy)return;
   depositItem.qty=Math.min(intNonNeg(depositItem.qty),filled20JarCount());
@@ -975,13 +994,13 @@ async function placeOrder(){
     const orderNotes=[$('notes').value.trim(),empty20?'Empty 20L collected: '+empty20:'',capped.excessReturnCredit>0?'Excess empty-jar credit '+money(capped.excessReturnCredit)+' not applied (capped at subtotal + handling)':'',capped.excessDiscount>0?'Excess discount '+money(capped.excessDiscount)+' not applied (capped at subtotal + handling)':''].filter(Boolean).join(' | ')||null;
     const finalTotal=Math.max(0,finalSubtotal+deliveryCharge-capped.discount-capped.returnCredit);
     const financialItems=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,unit_price:finiteNonNeg(x.unit_price)}));
-    const {data,error}=await db.rpc('create_fieldflow_order_finalized',{
-      p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,
-      p_items:items,p_notes:orderNotes,p_delivery_date:null,p_financial_items:financialItems,
-      p_subtotal:finalSubtotal,p_delivery_charge:deliveryCharge,p_discount:capped.discount+capped.returnCredit,
-      p_total_amount:finalTotal,p_jar_deposit_amount:deposit,p_jar_deposit_quantity:depositItem.qty,
-      p_empty_jars_received:empty20
-    });
+    const savedAddr=savedAddressSelection();
+    const {data,error}=await db.rpc('create_fieldflow_order_finalized',buildOrderRpcPayload({
+      name,mobile,address,floor,lift,items,notes:orderNotes,financialItems,
+      subtotal:finalSubtotal,deliveryCharge,discount:capped.discount+capped.returnCredit,
+      total:finalTotal,deposit,depositQty:depositItem.qty,emptyJars:empty20,
+      savedAddressId:savedAddr?savedAddr.address_id:null
+    }));
     if(error)throw error;
     const orderId=data?.order_id;
     if(!orderId)throw new Error('Server did not return an order ID.');
@@ -1003,7 +1022,7 @@ async function placeOrder(){
       else toast('Order saved, but customer jar balance could not be refreshed: '+(jarRes.error.message||'error'));
       customerPrices={};(priceRes.data||[]).forEach(p=>{const v=Number(p.unit_price);if(Number.isFinite(v)&&v>=0)customerPrices[p.product_id]=v});
       const addresses=addrRes.data||[];
-      $('savedAddress').innerHTML='<option value="">New address</option>'+addresses.map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+a.floor_number+'" data-lift="'+a.lift_available+'">'+(a.is_default?'★ ':'')+esc(a.address_label||a.full_address)+'</option>').join('');
+      $('savedAddress').innerHTML='<option value="">New address</option>'+addresses.map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+a.floor_number+'" data-lift="'+a.lift_available+'" data-label="'+esc(a.address_label||'')+'">'+(a.is_default?'★ ':'')+esc(a.address_label||a.full_address)+'</option>').join('');
       const def=addresses.find(a=>a.is_default)||addresses[0];
       if(def){$('savedAddress').value=String(def.address_id);applySavedAddress()}
     }else{
@@ -1073,7 +1092,7 @@ async function chooseCustomer(id){
   applyCustomerPricesToCart();
   refreshJarUI();
   const addresses=addrRes.data||[];
-  $('savedAddress').innerHTML='<option value="">New address</option>'+addresses.map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+a.floor_number+'" data-lift="'+a.lift_available+'">'+(a.is_default?'★ ':'')+esc(a.address_label||a.full_address)+'</option>').join('');
+  $('savedAddress').innerHTML='<option value="">New address</option>'+addresses.map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+a.floor_number+'" data-lift="'+a.lift_available+'" data-label="'+esc(a.address_label||'')+'">'+(a.is_default?'★ ':'')+esc(a.address_label||a.full_address)+'</option>').join('');
   const def=addresses.find(a=>a.is_default)||addresses[0];
   if(def){$('savedAddress').value=String(def.address_id);applySavedAddress()}
   renderCart();
@@ -1093,6 +1112,7 @@ $('customerName').addEventListener('input',()=>{customerSelectRun++;clearCustome
 $('mobile').addEventListener('input',()=>{customerSelectRun++;clearCustomerJarState();renderCart();findCustomers($('mobile').value)});
 $('customerSuggestions').addEventListener('click',e=>{const b=e.target.closest('[data-customer-id]');if(b)chooseCustomer(b.dataset.customerId)});
 $('savedAddress').addEventListener('change',applySavedAddress);
+$('address').addEventListener('input',()=>{const sel=savedAddressSelection();if(sel&&$('address').value.trim()!==sel.full_address.trim())$('savedAddress').value='';});
 document.addEventListener('click',e=>{if(!e.target.closest('#customerName')&&!e.target.closest('#customerSuggestions'))$('customerSuggestions').classList.remove('show')});
 
 $('search').addEventListener('input',renderProducts);
@@ -1167,6 +1187,6 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='./'};
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261224-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-4" defer></script>
 </body>
 </html>
