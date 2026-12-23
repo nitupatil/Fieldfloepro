@@ -23,7 +23,7 @@ label{display:block;font-weight:700;font-size:13px;margin:13px 0 7px}input,selec
 .hidden{display:none!important}.address{padding:12px;border:1px solid var(--line);border-radius:13px;margin:8px 0;display:flex;gap:9px;align-items:flex-start}.address input{width:18px;height:18px;margin:2px 0}.address small{display:block;color:var(--muted);margin-top:3px}
 footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 @media(max-width:520px){.wrap{margin:14px auto}.card{padding:16px;border-radius:17px}.title{font-size:20px}.grid{grid-template-columns:1fr}.product img{width:76px;height:86px}}
-</style><link rel="stylesheet" href="../assets/aquanic-ui.css?v=20261224-6">
+</style><link rel="stylesheet" href="../assets/aquanic-ui.css?v=20261224-7">
 </head><body class="aq-shop">
 <header><div><div class="brand">AQUANIC</div><div class="tag">Freshness in Every Drop.</div></div><div class="tag">Secure order link 💧</div></header>
 <main class="wrap">
@@ -58,6 +58,8 @@ const API="https://pldwrbjolcytodqedrqc.supabase.co/functions/v1/public-order";
 const token=new URLSearchParams(location.search).get("t");
 const $=id=>document.getElementById(id);
 let data=null,qty=1,lift=true,mode="saved",addressId=null,coords=null;
+const GENERIC_ADDRESS_LABELS=new Set(["public order","order delivery","order","pos","delivery","delivery address","new address","default address","address"]);
+function displayAddressLabel(label){const clean=String(label||"").trim();return (!clean||GENERIC_ADDRESS_LABELS.has(clean.toLowerCase()))?"Saved address":clean}
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
 function alertMsg(s,type="error"){const el=$("message");el.textContent=s;el.className="alert "+type;el.classList.remove("hidden");el.scrollIntoView({behavior:"smooth",block:"center"});}
 async function api(body){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"Something went wrong");return j.data;}
@@ -109,7 +111,7 @@ function initAddresses(){
   const label=document.createElement("label");label.className="address";
   const radio=document.createElement("input");radio.type="radio";radio.name="savedAddress";radio.value=a.address_id;radio.checked=i===0;
   const content=document.createElement("span");
-  const title=document.createElement("b");title.textContent=(a.address_label||"Saved address")+(a.is_default?" · Default":"");
+  const title=document.createElement("b");title.textContent=displayAddressLabel(a.address_label)+(a.is_default?" · Default":"");
   const detail=document.createElement("small");detail.textContent=a.full_address||"";
   const meta=document.createElement("small");meta.textContent="Floor "+(a.floor_number??0)+" · Lift "+(a.lift_available?"available":"not available")+(a.google_location_link?" · 📍 Map saved":" · Map not saved");
   content.append(title,detail,meta);label.append(radio,content);box.append(label);
@@ -143,5 +145,5 @@ $("submit").onclick=async()=>{
  }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
 };
 start().catch(e=>{ $("loading").classList.add("hidden");alertMsg(e.message);});
-</script><script src="../assets/aquanic-ui.js?v=20261224-6" defer></script>
+</script><script src="../assets/aquanic-ui.js?v=20261224-7" defer></script>
 </body></html>
