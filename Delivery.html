@@ -981,7 +981,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 }
 
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
 </head>
 <body class="aq-transitions">
 <aside class="sidebar" id="sidebar">
@@ -1104,7 +1104,7 @@ header.top #topSearch[style*="none"]{display:none !important}
             </select>
           </label>
           <label>Quantity<input id="refillQuantity" type="number" min="1" step="1" placeholder="Number of jars"></label>
-          <label>Rate per jar (₹)<input id="refillRate" type="number" min="0" step=".01" placeholder="Rate per jar"></label>
+          <label>Rate per jar (₹, from Settings)<input id="refillRate" type="number" min="0" step=".01" placeholder="Loading from Settings…" readonly></label>
           <label>Paid by
             <select id="refillPaidBy">
               <option value="staff">I paid</option>
@@ -1115,7 +1115,7 @@ header.top #topSearch[style*="none"]{display:none !important}
             <select id="refillPaymentMode">
               <option value="cash">Cash</option>
               <option value="upi">UPI</option>
-              <option value="bank">Bank transfer</option><option value="credit">Credit · Add to customer account</option>
+              <option value="bank">Bank transfer</option>
             </select>
           </label>
           <label class="wide">Supplier / notes<input id="refillRemarks" placeholder="Optional"></label>
@@ -1206,7 +1206,7 @@ header.top #topSearch[style*="none"]{display:none !important}
       <div id="balanceCollectInfo" class="finance-empty"></div>
       <div class="order-fields" style="margin-top:14px">
         <label>Order<select id="balanceCollectOrder"></select></label>
-        <label>Collection amount (₹)<input id="balanceCollectAmount" type="number" min=".01" step=".01"></label>
+        <label>Collection amount — order + jar deposit (₹)<input id="balanceCollectAmount" type="number" min=".01" step=".01"></label>
         <label>Payment mode<select id="balanceCollectMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label>
         <label>Reference / transaction ID<input id="balanceCollectReference" placeholder="Optional"></label>
       </div>
@@ -1271,6 +1271,7 @@ function showDeliveryView(id){
   if(id==='historyView')render();
   if(id==='profileView')loadDeliveryProfile();
   if(id==='posView')loadPosProducts();
+  if(id==='refillView')loadRefillRate();
   if(id==='balanceView')searchBalanceCustomers();
 }
 
@@ -1364,6 +1365,35 @@ async function boot(){
   await loadOrders(session.user.id);
 }
 
+const depositCollectedThisSession=new Map();
+function depositDueByOrder(list,entries){
+  // Order total_amount excludes the jar deposit; the deposit is a separate
+  // debit entry. Deposit credits referencing an order are allocated to that
+  // order first; unreferenced deposit credits are allocated oldest-first.
+  const specific=new Map(),genericByCustomer=new Map();
+  (entries||[]).forEach(e=>{
+    if(e.entry_type!=='deposit'||Number(e.credit||0)<=0)return;
+    const m=String(e.reference||'').match(/Order #(\d+)/);
+    if(m)specific.set(m[1],(specific.get(m[1])||0)+Number(e.credit));
+    else genericByCustomer.set(e.customer_id,(genericByCustomer.get(e.customer_id)||0)+Number(e.credit));
+  });
+  const result=new Map();
+  [...(list||[])].sort((a,b)=>new Date(a.order_date||0)-new Date(b.order_date||0)).forEach(o=>{
+    if(['cancelled','refunded'].includes(o.order_status)){result.set(o.order_id,0);return}
+    let remaining=Math.max(0,Number(o.jar_deposit_amount||0)-(specific.get(String(o.order_id))||0));
+    const pool=genericByCustomer.get(o.customer_id)||0,used=Math.min(pool,remaining);
+    genericByCustomer.set(o.customer_id,pool-used);
+    let due=Math.max(0,remaining-used);
+    // If deposit entries are not readable for this role, a deposit collected
+    // earlier in this session would otherwise reappear as due after refresh.
+    const sessionCollected=depositCollectedThisSession.get(String(o.order_id))||0;
+    const specificAllocated=specific.get(String(o.order_id))||0;
+    if(sessionCollected>specificAllocated)due=Math.max(0,due-(sessionCollected-specificAllocated));
+    result.set(o.order_id,due);
+  });
+  return result;
+}
+function orderDepositDue(o){return Math.max(0,Number(o?.depositDue??o?.jar_deposit_amount??0))}
 async function loadOrders(uid){
   $('ordersBody').innerHTML='<tr><td>Loading deliveries…</td></tr>';
   let orderQuery=db.from('orders').select('order_id,customer_id,address_id,order_date,order_status,total_amount,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,amount_received,payment_status,jar_return_credit_amount,jar_return_credit_applied,payment_mode,order_description,basic_requirements,assigned_delivery_person,delivery_commission_amount,commission_status,commission_paid_at,delivered_at,created_at').order('order_date',{ascending:false}).limit(1000);
@@ -1379,12 +1409,14 @@ async function loadOrders(uid){
   const aids=[...new Set((base||[]).map(x=>x.address_id).filter(Boolean))];
   const oids=(base||[]).map(x=>x.order_id);
   const staffIds=[...new Set((base||[]).map(x=>x.assigned_delivery_person).filter(Boolean))];
-  const [cr,ar,ir,sr]=await Promise.all([
+  const [cr,ar,ir,sr,er]=await Promise.all([
     ids.length?db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').in('customer_id',ids):Promise.resolve({data:[]}),
     aids.length?db.from('customer_addresses').select('address_id,full_address,floor_number,lift_available,latitude,longitude,google_location_link').in('address_id',aids):Promise.resolve({data:[]}),
     oids.length?db.from('order_items').select('order_id,quantity,unit_price,product_id,products(product_name,jar_type)').in('order_id',oids):Promise.resolve({data:[]}),
-    window.__fieldflowRole==='admin'&&staffIds.length?db.from('profiles').select('id,full_name').in('id',staffIds):Promise.resolve({data:[]})
+    window.__fieldflowRole==='admin'&&staffIds.length?db.from('profiles').select('id,full_name').in('id',staffIds):Promise.resolve({data:[]}),
+    ids.length?db.from('customer_account_entries').select('customer_id,entry_type,debit,credit,reference').in('customer_id',ids).eq('entry_type','deposit'):Promise.resolve({data:[]})
   ]);
+  if(er?.error)console.warn('Jar deposit entries unavailable; showing full deposit as due:',er.error.message);
   if(cr.error||ar.error||ir.error){
     $('notice').textContent='Some order details could not be loaded: '+(cr.error?.message||ar.error?.message||ir.error?.message);
     $('notice').classList.add('show');
@@ -1392,7 +1424,8 @@ async function loadOrders(uid){
   const customers=new Map((cr.data||[]).map(x=>[x.customer_id,x]));
   const addresses=new Map((ar.data||[]).map(x=>[x.address_id,x]));
   const staff=new Map((sr.data||[]).map(x=>[x.id,x.full_name]));
-  orders=(base||[]).map(o=>({...o,delivery_person_name:staff.get(o.assigned_delivery_person)||'Not assigned',customer:customers.get(o.customer_id)||{},address:addresses.get(o.address_id)||{},items:(ir.data||[]).filter(i=>i.order_id===o.order_id)}));
+  const depositMap=depositDueByOrder(base||[],er?.error?[]:(er?.data||[]));
+  orders=(base||[]).map(o=>({...o,depositDue:depositMap.get(o.order_id)??Number(o.jar_deposit_amount||0),delivery_person_name:staff.get(o.assigned_delivery_person)||'Not assigned',customer:customers.get(o.customer_id)||{},address:addresses.get(o.address_id)||{},items:(ir.data||[]).filter(i=>i.order_id===o.order_id)}));
   render();
 }
 
@@ -1447,19 +1480,19 @@ function render(){
     const items=o.items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+i.quantity).join(' · ')||'—';
     const dist=distanceKm(a);
     const phone=(c.contact_number||c.whatsapp_number||'').replace(/[^0-9+]/g,'');
-    const received=Number(o.amount_received||0),due=Math.max(0,Number(o.total_amount||0)-received),commission=Number(o.delivery_commission_amount||0);
+    const received=Number(o.amount_received||0),due=Math.max(0,Number(o.total_amount||0)-received),depositDue=orderDepositDue(o),totalDue=due+depositDue,commission=Number(o.delivery_commission_amount||0);
     return '<article class="mobile-order">'+
       (window.__fieldflowRole==='admin'?'<div class="admin-order-staff">Assigned delivery boy: <b>'+esc(o.delivery_person_name)+'</b></div>':'')+
       '<div class="mobile-order-top"><div><div class="mobile-order-name">'+esc(c.customer_name||'Customer #'+o.customer_id)+'</div><div class="muted">Order #'+o.order_id+' · '+dateText(showingHistory?(o.delivered_at||o.order_date):o.order_date)+'</div></div><span class="status '+esc(o.order_status)+'">'+esc((o.order_status||'').replaceAll('_',' '))+'</span></div>'+
       stepperHTML(o.order_status)+
       '<div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'</div>'+
-      '<div class="mobile-order-meta"><div><small>Items</small><strong>'+esc(items)+'</strong></div><div><small>Order total</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Received</small><strong>'+money(received)+'</strong></div><div><small>Outstanding</small><strong>'+money(due)+'</strong></div>'+(showingHistory?'<div><small>Payment method</small><strong>'+esc(o.payment_mode|| (due>0?'Credit / unpaid':'Paid'))+'</strong></div>':'')+(dist!==null?'<div><small>Distance</small><strong class="distance">'+dist.toFixed(1)+' km</strong></div>':'')+'<div><small>Delivery commission</small><strong>'+money(commission)+'</strong></div></div>'+
-      '<div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a>'+(showingHistory?'':'<button type="button" class="primary" onclick="openOrderActions('+o.order_id+')">Actions</button>')+'</div>'+
+      '<div class="mobile-order-meta"><div><small>Items</small><strong>'+esc(items)+'</strong></div><div><small>Order total</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Received</small><strong>'+money(received)+'</strong></div><div><small>Order outstanding</small><strong>'+money(due)+'</strong></div>'+(depositDue>.009?'<div><small>Jar deposit due</small><strong>'+money(depositDue)+'</strong></div><div><small>Total collectable</small><strong>'+money(totalDue)+'</strong></div>':'')+(showingHistory?'<div><small>Payment method</small><strong>'+esc(o.payment_mode|| (due>0?'Credit / unpaid':depositDue>.009?'Deposit due':'Paid'))+'</strong></div>':'')+(dist!==null?'<div><small>Distance</small><strong class="distance">'+dist.toFixed(1)+' km</strong></div>':'')+'<div><small>Delivery commission</small><strong>'+money(commission)+'</strong></div></div>'+
+      '<div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a>'+(showingHistory?(totalDue>.009?'<button type="button" class="primary" data-history-collect="'+o.order_id+'">Receive payment</button>':''):'<button type="button" class="primary" onclick="openOrderActions('+o.order_id+')">Actions</button>')+'</div>'+
       '</article>';
   }).join(''):'<div class="empty">'+(showingHistory?'No delivered orders match this date range.':'No active assigned deliveries.')+'</div>';
 }
 
-let activeActionOrder=null,deliveryStaff=[],deliveryJarReturnRate=0;
+let activeActionOrder=null,deliveryStaff=[],deliveryJarReturnRate=0,deliveryCollectionRecorded=null;
 function deliveryJarSettlement(emptyQty){
   const filled=(activeActionOrder?.items||[]).filter(x=>String(x.products?.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+Number(x.quantity||0),0);
   const oldApplied=Math.max(0,Number(activeActionOrder?.jar_return_credit_applied||0));
@@ -1468,22 +1501,26 @@ function deliveryJarSettlement(emptyQty){
   const credit=extra*deliveryJarReturnRate;
   const adjustedTotal=Math.max(0,baseTotal-credit);
   const due=Math.max(0,adjustedTotal-Number(activeActionOrder?.amount_received||0));
-  return {filled,extra,credit,adjustedTotal,due,customerCredit:Math.max(0,credit-baseTotal)};
+  const depositDue=orderDepositDue(activeActionOrder);
+  return {filled,extra,credit,adjustedTotal,due,depositDue,totalDue:due+depositDue,customerCredit:Math.max(0,Number(activeActionOrder?.amount_received||0)+credit-baseTotal)};
 }
 function refreshDeliveryJarSettlement(updateAmount=false){
   if(!activeActionOrder)return;
   const q=Math.max(0,Number($('actualEmptyJars').value||0));
   const x=deliveryJarSettlement(q);
-  $('actionOrderDue').textContent='Filled delivered: '+x.filled+' · Empty returned: '+q+' · Net customer jar change: '+(x.filled-q>0?'+':'')+(x.filled-q)+' · Due after exchange: '+money(x.due)+' · Extra-jar credit: '+money(x.credit)+(x.customerCredit>0?' · Additional customer credit: '+money(x.customerCredit):'');
-  $('collectAmount').max=String(x.due);
+  const recordedTotal=deliveryCollectionRecorded&&String(deliveryCollectionRecorded.orderId)===String(activeActionOrder.order_id)?deliveryCollectionRecorded.orderPart+deliveryCollectionRecorded.depositPart:0;
+  const maxCollectable=x.totalDue+recordedTotal;
+  $('actionOrderDue').textContent='Filled to deliver: '+x.filled+' · Empty returned: '+q+' · Net customer jar change: '+(x.filled-q>0?'+':'')+(x.filled-q)+' · Order due after exchange: '+money(x.due)+' · Jar deposit due (separate): '+money(x.depositDue)+' · Total collectable: '+money(x.totalDue)+' · Extra-jar credit: '+money(x.credit)+(x.customerCredit>0?' · Additional customer credit: '+money(x.customerCredit):'')+(recordedTotal>0?' · Already recorded in this attempt: '+money(recordedTotal):'');
+  $('collectAmount').max=String(maxCollectable);
   const mode=$('collectMode').value;
-  if(mode==='credit'||mode==='already_paid')$('collectAmount').value='0';
-  else if(updateAmount)$('collectAmount').value=x.due>0?x.due:'0';
-  else if(Number($('collectAmount').value||0)>x.due)$('collectAmount').value=x.due;
+  if((mode==='credit'||mode==='already_paid')&&recordedTotal===0)$('collectAmount').value='0';
+  else if(updateAmount)$('collectAmount').value=maxCollectable>0?maxCollectable:'0';
+  else if(Number($('collectAmount').value||0)>maxCollectable)$('collectAmount').value=maxCollectable;
 }
 function openOrderActions(id){
   activeActionOrder=orders.find(x=>String(x.order_id)===String(id));
   if(!activeActionOrder)return;
+  deliveryCollectionRecorded=null;
   $('actionOrderTitle').textContent='Order #'+id+' · '+(activeActionOrder.customer?.customer_name||'Customer');
   $('actualEmptyJars').value=Number(activeActionOrder.empty_jars_received||0);
   $('collectMode').value='';
@@ -1509,11 +1546,11 @@ function openOrderActions(id){
   }
   $('orderActionModal').style.display='flex';
 }
-function closeOrderActions(){$('orderActionModal').style.display='none';activeActionOrder=null;deliveryPaymentRecordedFor=null}
+function closeOrderActions(){$('orderActionModal').style.display='none';activeActionOrder=null;deliveryCollectionRecorded=null}
 
 $('adminConfirmOrder').onclick=async()=>{
   if(!activeActionOrder)return;const id=activeActionOrder.order_id,btn=$('adminConfirmOrder');btn.disabled=true;btn.textContent='Confirming…';
-  try{const {error}=await db.from('orders').update({order_status:'confirmed',updated_at:new Date().toISOString()}).eq('order_id',id).eq('order_status','pending');if(error)throw error;toast('Order confirmed');closeOrderActions();await loadOrders(window.__fieldflowUid)}
+  try{const {data:updated,error}=await db.from('orders').update({order_status:'confirmed',updated_at:new Date().toISOString()}).eq('order_id',id).eq('order_status','pending').select('order_id');if(error)throw error;if(!updated||!updated.length)throw new Error('Order was not confirmed — it may already have been confirmed, assigned or cancelled. Refresh and check its current status.');toast('Order confirmed');closeOrderActions();await loadOrders(window.__fieldflowUid)}
   catch(e){$('orderActionMessage').textContent=e.message||'Unable to confirm order'}finally{btn.disabled=false;btn.textContent='Confirm order'}
 };
 $('adminAssignOrder').onclick=async()=>{
@@ -1524,6 +1561,7 @@ $('adminAssignOrder').onclick=async()=>{
 };
 function showCancelForm(){
   $('cancelNoteWrap').style.display='block';
+  if(activeActionOrder)$('orderActionMessage').textContent='Cancelling order #'+activeActionOrder.order_id+': paid so far '+money(activeActionOrder.amount_received)+' · jar deposit due '+money(orderDepositDue(activeActionOrder))+' (deposit charged '+money(activeActionOrder.jar_deposit_amount)+'). Check refund/settlement for any paid amount or deposit before cancelling.';
   ['actualEmptyJarsWrap','collectAmountWrap','collectModeWrap','collectReferenceWrap'].forEach(id=>$(id).style.display='none');
   $('staffOrderActions').style.display='none';
   $('adminOrderActions').style.display='none';
@@ -1533,6 +1571,7 @@ $('adminCancelOrder').onclick=showCancelForm;
 $('staffCancelOrder').onclick=showCancelForm;
 $('submitCancelOrder').onclick=async()=>{
   if(!activeActionOrder)return;const note=$('cancelOrderNote').value.trim();if(!note){$('orderActionMessage').textContent='Enter a cancellation note';return}
+  if(!window.confirm('Cancel order #'+activeActionOrder.order_id+'?\nPaid so far: '+money(activeActionOrder.amount_received)+'\nJar deposit due: '+money(orderDepositDue(activeActionOrder))+' (deposit charged: '+money(activeActionOrder.jar_deposit_amount)+')\nCancellation note: '+note))return;
   const btn=$('submitCancelOrder');btn.disabled=true;btn.textContent='Cancelling…';
   try{const {error}=await db.rpc('cancel_delivery_order',{p_order_id:activeActionOrder.order_id,p_note:note});if(error)throw error;toast('Order cancelled');closeOrderActions();await loadOrders(window.__fieldflowUid)}
   catch(e){$('orderActionMessage').textContent=e.message||'Unable to cancel order'}finally{btn.disabled=false;btn.textContent='Confirm cancellation'}
@@ -1544,12 +1583,12 @@ $('startDeliveryAction').onclick=async()=>{
   toast('Delivery started');closeOrderActions();
   await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 };
-let deliveryPaymentRecordedFor=null;
 $('actualEmptyJars').addEventListener('input',()=>refreshDeliveryJarSettlement(true));
 $('collectMode').addEventListener('change',()=>{
-  const due=deliveryJarSettlement(Number($('actualEmptyJars').value||0)).due;
-  if($('collectMode').value==='credit'||$('collectMode').value==='already_paid')$('collectAmount').value='0';
-  else if(Number($('collectAmount').value||0)===0&&due>0)$('collectAmount').value=due;
+  const x=deliveryJarSettlement(Number($('actualEmptyJars').value||0));
+  const recordedTotal=deliveryCollectionRecorded&&String(deliveryCollectionRecorded.orderId)===String(activeActionOrder?.order_id)?deliveryCollectionRecorded.orderPart+deliveryCollectionRecorded.depositPart:0;
+  if(($('collectMode').value==='credit'||$('collectMode').value==='already_paid')&&recordedTotal===0)$('collectAmount').value='0';
+  else if(Number($('collectAmount').value||0)===0&&x.totalDue>0)$('collectAmount').value=x.totalDue+recordedTotal;
 });
 $('markDeliveredAction').onclick=async()=>{
   if(!activeActionOrder)return;
@@ -1557,48 +1596,73 @@ $('markDeliveredAction').onclick=async()=>{
   const emptyQty=Number($('actualEmptyJars').value||0);
   if(!Number.isInteger(emptyQty)||emptyQty<0){$('orderActionMessage').textContent='Enter a valid non-negative empty jar quantity.';return}
   const settlement=deliveryJarSettlement(emptyQty);
-  const due=settlement.due;
+  // Amount entered is the total intended collection for this delivery
+  // (order due + jar deposit due). Anything already recorded in a previous
+  // attempt of this modal is tracked so a retry only records the delta.
+  if(!deliveryCollectionRecorded||String(deliveryCollectionRecorded.orderId)!==String(orderId))deliveryCollectionRecorded={orderId,orderPart:0,depositPart:0};
+  const recorded=deliveryCollectionRecorded,recordedTotal=recorded.orderPart+recorded.depositPart;
+  const orderCap=settlement.due+recorded.orderPart,depositCap=settlement.depositDue+recorded.depositPart,maxCollectable=orderCap+depositCap;
   const amountText=$('collectAmount').value.trim(),amount=Number(amountText),mode=$('collectMode').value;
   if(!mode){$('orderActionMessage').textContent='Select the payment method before confirming delivery.';$('collectMode').focus();return}
-  if(amountText===''){$('orderActionMessage').textContent='Enter the amount collected. Enter 0 only for Credit / unpaid or Already paid earlier.';$('collectAmount').focus();return}
-  if(!Number.isFinite(amount)||amount<0||amount>due){$('orderActionMessage').textContent='Enter a valid amount between ₹0 and the outstanding balance.';return}
-  if((mode==='credit'||mode==='already_paid')&&amount!==0){$('orderActionMessage').textContent='For Credit / unpaid or Already paid earlier, the collection amount must be ₹0.';return}
-  if(amount===0&&due>0&&mode!=='credit'){$('orderActionMessage').textContent='Choose Credit / unpaid if no payment was received.';return}
-  if(mode==='already_paid'&&due>0){$('orderActionMessage').textContent='This order still has an outstanding balance. Choose Credit / unpaid if it was not collected.';return}
-  if(mode==='credit'&&due===0){$('orderActionMessage').textContent='This order has no outstanding balance. Choose Already paid earlier.';return}
-  if(mode!=='credit'&&mode!=='already_paid'&&amount===0&&due===0){$('orderActionMessage').textContent='Select Already paid earlier because this order has no outstanding balance.';return}
+  if(amountText===''){$('orderActionMessage').textContent='Enter the amount collected (order due + jar deposit due). Enter 0 only for Credit / unpaid or Already paid earlier.';$('collectAmount').focus();return}
+  if(!Number.isFinite(amount)||amount<0||amount>maxCollectable+.0001){$('orderActionMessage').textContent='Enter a valid amount between ₹0 and the total collectable (order due '+money(orderCap)+' + jar deposit due '+money(depositCap)+').';return}
+  if(amount<recordedTotal-.0001){$('orderActionMessage').textContent='₹'+recordedTotal+' was already recorded in this attempt and cannot be reduced here. Keep the amount at least '+money(recordedTotal)+' to finish, or ask admin to correct the recorded payment.';return}
+  const intendedOrder=Math.min(amount,orderCap),intendedDeposit=Math.max(0,amount-intendedOrder);
+  const deltaOrder=intendedOrder-recorded.orderPart,deltaDeposit=intendedDeposit-recorded.depositPart;
+  if(deltaOrder<-.0001||deltaDeposit<-.0001){$('orderActionMessage').textContent='Part of this collection was already recorded (order '+money(recorded.orderPart)+' + jar deposit '+money(recorded.depositPart)+') and cannot be reduced here. Increase the amount or ask admin to correct it.';return}
+  if(amount===0){
+    if(settlement.totalDue>0&&mode!=='credit'){$('orderActionMessage').textContent='Choose Credit / unpaid if no payment was received (order due '+money(settlement.due)+' + jar deposit due '+money(settlement.depositDue)+' will stay receivable).';return}
+    if(settlement.totalDue===0&&mode==='credit'){$('orderActionMessage').textContent='This order and its jar deposit have no outstanding balance. Choose Already paid earlier.';return}
+    if(settlement.totalDue===0&&mode!=='already_paid'){$('orderActionMessage').textContent='Select Already paid earlier because there is no outstanding order or jar deposit balance.';return}
+  }
+  if(amount>recordedTotal+.0001&&(mode==='credit'||mode==='already_paid')){$('orderActionMessage').textContent='Choose Cash, UPI or Bank transfer for the amount being collected now. Credit / unpaid and Already paid earlier are only for ₹0 collection.';return}
   const button=$('markDeliveredAction');button.disabled=true;button.textContent='Saving delivery…';
   try{
-    if(amount>0&&deliveryPaymentRecordedFor!==orderId){
-      const {error:paymentError}=await db.rpc('record_order_payment',{p_order_id:orderId,p_amount:amount,p_payment_mode:mode,p_reference:$('collectReference').value.trim()||null,p_notes:'Collected by delivery staff during delivery completion'});
+    if(deltaOrder>.0001){
+      const {error:paymentError}=await db.rpc('record_order_payment',{p_order_id:orderId,p_amount:deltaOrder,p_payment_mode:mode,p_reference:$('collectReference').value.trim()||null,p_notes:'Collected by delivery staff during delivery completion'});
       if(paymentError)throw paymentError;
-      deliveryPaymentRecordedFor=orderId;
-      activeActionOrder.amount_received=Number(activeActionOrder.amount_received||0)+amount;
-      $('collectAmount').value='0';
-      $('collectMode').value='already_paid';
+      recorded.orderPart=intendedOrder;
+      activeActionOrder.amount_received=Number(activeActionOrder.amount_received||0)+deltaOrder;
+    }
+    if(deltaDeposit>.0001){
+      const {error:depositError}=await db.rpc('record_delivery_customer_charge',{p_customer_id:activeActionOrder.customer_id,p_charge_type:'deposit',p_amount:deltaDeposit,p_payment_mode:mode,p_reference:'Jar deposit received · Order #'+orderId,p_notes:'Jar deposit collected during delivery of order #'+orderId,p_direction:'received'});
+      if(depositError)throw depositError;
+      recorded.depositPart=intendedDeposit;
+      depositCollectedThisSession.set(String(orderId),(depositCollectedThisSession.get(String(orderId))||0)+deltaDeposit);
+      activeActionOrder.depositDue=Math.max(0,orderDepositDue(activeActionOrder)-deltaDeposit);
     }
     const {error:completeError}=await db.rpc('complete_delivery_order',{p_order_id:orderId,p_empty_jars_received:emptyQty});
     if(completeError)throw completeError;
-    toast('Order delivered · '+(amount>0?money(amount)+' collected by '+mode:(mode==='credit'?'balance kept as receivable':'payment already recorded'))+' · '+emptyQty+' empty jars · extra return credit '+money(settlement.credit));
+    toast('Order delivered · '+(amount>0?money(amount)+' collected by '+mode+' (order '+money(intendedOrder)+' + jar deposit '+money(intendedDeposit)+')':(mode==='credit'?'balance kept as receivable':'payment already recorded'))+' · '+emptyQty+' empty jars · extra return credit '+money(settlement.credit));
     closeOrderActions();
     await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
-  }catch(error){$('orderActionMessage').textContent='Could not complete delivery: '+(error.message||error)}
+  }catch(error){
+    const done=recorded.orderPart+recorded.depositPart;
+    $('orderActionMessage').textContent='Could not complete delivery: '+(error.message||error)+(done>0?' Already recorded in this attempt: order '+money(recorded.orderPart)+' + jar deposit '+money(recorded.depositPart)+' — retrying will only record any additional difference.':'');
+    refreshDeliveryJarSettlement(false);
+  }
   finally{button.disabled=false;button.textContent='Confirm delivered'}
 };
 
-
-let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null,posJarDepositEnabled=false,posJarDepositRate=0;
+let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null,posJarDepositEnabled=false,posJarDepositRate=0,posChargeError=null,posSettingsError=null,posCustomerPriceSeq=0;
 async function loadPosProducts(){
-  if(posProducts.length)return;
-  const {data,error}=await db.from('products').select('product_id,product_name,jar_type,selling_price,image_url,is_active,display_order').eq('is_active',true).order('display_order',{ascending:true});
-  if(error){$('posProducts').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
-  posProducts=data||[];
+  if(!posProducts.length){
+    const {data,error}=await db.from('products').select('product_id,product_name,jar_type,selling_price,image_url,is_active,display_order').eq('is_active',true).order('display_order',{ascending:true});
+    if(error){$('posProducts').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
+    posProducts=data||[];
+  }
+  // Settings (jar deposit on/off + rate) are refreshed on every POS open so
+  // an admin change is picked up without reloading the page.
   const {data:settings,error:settingsError}=await db.from('app_settings').select('setting_key,setting_value').in('setting_key',['jar_deposit_enabled','extended_settings']);
-  if(settingsError)console.warn('Jar deposit settings unavailable:',settingsError.message);
-  const values={};(settings||[]).forEach(x=>values[x.setting_key]=x.setting_value);
-  posJarDepositEnabled=values.jar_deposit_enabled===true;
-  posJarDepositRate=Math.max(0,Number(values.extended_settings?.inventory?.jar_deposit_amount||0));
+  if(settingsError){posSettingsError=settingsError.message;console.warn('Jar deposit settings unavailable:',settingsError.message)}
+  else{
+    posSettingsError=null;
+    const values={};(settings||[]).forEach(x=>values[x.setting_key]=x.setting_value);
+    posJarDepositEnabled=values.jar_deposit_enabled===true;
+    posJarDepositRate=Math.max(0,Number(values.extended_settings?.inventory?.jar_deposit_amount||0));
+  }
   renderPosProducts();
+  updatePosCharges();
 }
 function renderPosProducts(){
   const q=$('posProductSearch').value.trim().toLowerCase();
@@ -1617,19 +1681,31 @@ function renderPosCart(){
   updatePosCharges();
 }
 async function updatePosCharges(){
-  const token=++posCalcToken,floor=Math.max(0,Number($('posFloor').value||0)),lift=$('posLift').value==='true';
+  const token=++posCalcToken;
+  const floorRaw=Number($('posFloor').value||0),floor=Number.isFinite(floorRaw)?Math.max(0,Math.trunc(floorRaw)):0,lift=$('posLift').value==='true';
+  const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);
+  const available20=posCart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+x.quantity,0);
+  const depositQtyRaw=Number($('posDepositQty').value||0);
+  const depositQty=Number.isFinite(depositQtyRaw)?Math.min(available20,Math.max(0,Math.trunc(depositQtyRaw))):0;
+  $('posDepositQty').max=String(available20);
   try{
     const vals=await Promise.all(posCart.map(async x=>{const {data,error}=await db.rpc('calculate_delivery_charge',{p_jar_type:x.jar_type,p_floor:floor,p_lift_available:lift});if(error)throw error;return Number(data||0)*x.quantity}));
     if(token!==posCalcToken)return;
     posCharge=vals.reduce((a,b)=>a+b,0);
+    posChargeError=null;
     $('posDeliveryCharge').textContent=money(posCharge);
     $('posChargeHint').textContent='Calculated from '+floor+' floor(s) and '+(lift?'lift available':'no lift')+'.';
   }catch(e){
-    if(token===posCalcToken){posCharge=0;$('posDeliveryCharge').textContent='—';$('posChargeHint').textContent='Could not calculate delivery charge: '+e.message}
+    if(token!==posCalcToken)return;
+    posCharge=0;posChargeError=e.message||'Handling charge calculation failed';
+    $('posDeliveryCharge').textContent='—';
+    $('posChargeHint').textContent='Could not calculate handling charges: '+posChargeError+'. The order cannot be created until this is fixed.';
   }
-  const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0),discount=Math.max(0,Number($('posDiscount').value||0));
-  const deposit=Number($('posDepositQty').value||0)*posJarDepositRate;
+  const discountRaw=Number($('posDiscount').value||0);
+  const discount=Number.isFinite(discountRaw)?Math.min(Math.max(0,discountRaw),sub+posCharge):0;
+  const deposit=depositQty*posJarDepositRate;
   $('posTotal').textContent=money(Math.max(0,sub+posCharge-discount)+deposit);
+  if(Number.isFinite(depositQtyRaw)&&depositQtyRaw!==depositQty)$('posChargeHint').textContent+=' Deposit quantity is limited to the '+available20+' new 20L jar(s) in this order.';
 }
 
 let posCustomerSearchTimer=null,posCustomerSearchSeq=0,posCustomerMatches=[],addrCount=0;
@@ -1639,50 +1715,77 @@ function addAddress(a={}){const id=++addrCount,d=document.createElement('div');d
 function openPosNewCustomer(){const q=$('posCustomerName').value.trim();$('newPosName').value=q;$('newPosMobile').value=$('posMobile').value.replace(/\D/g,'');$('newPosWhatsapp').value=$('newPosMobile').value;$('newPosNotes').value='';$('posAddresses').innerHTML='';addPosAddress();$('posNewCustomerError').textContent='';hidePosCustomerSuggestions();$('posNewCustomerModal').classList.add('open')}
 function addPosAddress(a={}){addAddress(a)}
 function closePosNewCustomer(){$('posNewCustomerModal').classList.remove('open')}
-async function loadPosCustomerPrices(id){const {data:prices}=await db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true);posCustomerPrices=Object.fromEntries((prices||[]).map(x=>[x.product_id,Number(x.unit_price)]));posCart.forEach(x=>x.unit_price=Number(posCustomerPrices[x.product_id]??x.selling_price??x.unit_price));renderPosCart()}
+function resetPosCustomerPrices(){posCustomerPriceSeq++;posCustomerId=null;posCustomerPrices={};posCart.forEach(x=>x.unit_price=Number(x.selling_price??x.unit_price));renderPosCart()}
+async function loadPosCustomerPrices(id){const seq=++posCustomerPriceSeq;const {data:prices}=await db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true);if(seq!==posCustomerPriceSeq||String(posCustomerId)!==String(id))return;posCustomerPrices=Object.fromEntries((prices||[]).map(x=>[x.product_id,Number(x.unit_price)]));posCart.forEach(x=>x.unit_price=Number(posCustomerPrices[x.product_id]??x.selling_price??x.unit_price));renderPosCart()}
 function choosePosCustomer(c,address){const a=address||c||{};posCustomerId=c.customer_id;$('posCustomerName').value=c.customer_name||'';$('posMobile').value=c.contact_number||c.whatsapp_number||'';$('posAddress').value=a.full_address||'';$('posFloor').value=a.floor_number??0;$('posLift').value=String(a.lift_available===true||a.lift_available==='true');hidePosCustomerSuggestions();loadPosCustomerPrices(c.customer_id);updatePosCharges()}
 async function searchPosCustomers(){const q=$('posCustomerName').value.trim(),seq=++posCustomerSearchSeq;if(q.length<2){hidePosCustomerSuggestions();return}const {data,error}=await db.rpc('search_delivery_customers_for_order',{p_search:q});if(seq!==posCustomerSearchSeq)return;const box=$('posCustomerSuggestions');if(error){box.innerHTML='<div class="pos-suggestion"><small>'+esc(error.message)+'</small></div>';box.classList.add('open');return}posCustomerMatches=data||[];box.innerHTML=posCustomerMatches.map((c,i)=>'<button type="button" class="pos-suggestion" data-pos-customer="'+i+'"><strong>'+esc(c.customer_name)+'</strong><small>'+esc(c.contact_number||c.whatsapp_number||'No mobile number')+'</small><small>'+esc(c.full_address||'Address not added')+' · Floor '+Number(c.floor_number??0)+' · Lift '+(c.lift_available===true||c.lift_available==='true'?'Yes':'No')+'</small></button>').join('')+'<button type="button" class="pos-suggestion pos-suggestion-new" id="posCreateNewCustomer">＋ Add “'+esc(q)+'” as a new customer</button>';box.classList.add('open')}
-$('posCustomerName').addEventListener('input',()=>{posCustomerId=null;clearTimeout(posCustomerSearchTimer);posCustomerSearchTimer=setTimeout(searchPosCustomers,220)});
+$('posCustomerName').addEventListener('input',()=>{if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();clearTimeout(posCustomerSearchTimer);posCustomerSearchTimer=setTimeout(searchPosCustomers,220)});
+$('posMobile').addEventListener('input',()=>{if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices()});
 $('posCustomerSuggestions').addEventListener('click',async e=>{const b=e.target.closest('[data-pos-customer]');if(b){const c=posCustomerMatches[Number(b.dataset.posCustomer)];choosePosCustomer(c,c);return}if(e.target.closest('#posCreateNewCustomer'))openPosNewCustomer()});
 document.addEventListener('click',e=>{if(!e.target.closest('.pos-name-wrap'))hidePosCustomerSuggestions()});
 $('posAddAddress').onclick=()=>addPosAddress();$('closePosNewCustomer').onclick=closePosNewCustomer;$('cancelPosNewCustomer').onclick=closePosNewCustomer;
 $('posNewCustomerModal').addEventListener('click',e=>{if(e.target===$('posNewCustomerModal'))closePosNewCustomer()});
 $('posNewCustomerForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('newPosName').value.trim(),mobile=$('newPosMobile').value.replace(/\D/g,''),wa=$('newPosWhatsapp').value.replace(/\D/g,''),nodes=[...$('posAddresses').querySelectorAll('.address-card')],addr=nodes.map(n=>({full_address:n.querySelector('[data-k=full_address]').value.trim(),google_location_link:n.querySelector('[data-k=google_location_link]').value.trim(),floor_number:Number(n.querySelector('[data-k=floor_number]').value||0),lift_available:n.querySelector('[data-k=lift_available]').value==='true',latitude:n.querySelector('[data-k=latitude]').value?Number(n.querySelector('[data-k=latitude]').value):null,longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null}));if(name.length<2||mobile.length!==10||!addr.length||addr.some(x=>x.full_address.length<5)){$('posNewCustomerError').textContent='Enter customer name, valid 10-digit mobile and at least one complete delivery address.';return}const btn=$('savePosNewCustomer');btn.disabled=true;btn.textContent='Saving…';try{const {data,error}=await db.rpc('create_delivery_customer',{p_customer_name:name,p_mobile:mobile,p_whatsapp:wa||null,p_status:$('newPosStatus').value,p_notes:$('newPosNotes').value.trim()||null,p_addresses:addr});if(error)throw error;const c=typeof data==='string'?JSON.parse(data):data;choosePosCustomer(c,addr[0]);closePosNewCustomer();toast('Welcome, '+c.customer_name+'! Customer added.')}catch(err){$('posNewCustomerError').textContent=err.message||'Unable to save customer'}finally{btn.disabled=false;btn.textContent='Save customer'}});
-$('posMobile').addEventListener('blur',async()=>{const mobile=$('posMobile').value.replace(/\D/g,'');if(mobile.length!==10)return;const {data:c,error}=await db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();if(error||!c)return;posCustomerId=c.customer_id;if(!$('posCustomerName').value.trim())$('posCustomerName').value=c.customer_name||'';await loadPosCustomerPrices(c.customer_id)});
-$('posProducts').addEventListener('click',e=>{const dep=e.target.closest('[data-pos-deposit]');if(dep){const input=$('posDepositQty');input.value=String(Number(input.value||0)+1);updatePosCharges();return}const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
+$('posMobile').addEventListener('blur',async()=>{const mobile=$('posMobile').value.replace(/\D/g,'');if(mobile.length!==10){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}const {data:c,error}=await db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();if(error||!c){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}posCustomerId=c.customer_id;if(!$('posCustomerName').value.trim())$('posCustomerName').value=c.customer_name||'';await loadPosCustomerPrices(c.customer_id)});
+$('posProducts').addEventListener('click',e=>{const dep=e.target.closest('[data-pos-deposit]');if(dep){const input=$('posDepositQty'),available20=posCart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+x.quantity,0),next=Math.min(available20,Math.max(0,Math.trunc(Number(input.value||0))+1));if(next<=Number(input.value||0))toast(available20?'Deposit already covers all '+available20+' new 20L jar(s) in this order.':'Add a 20L jar to the order before adding its deposit.');input.value=String(next);updatePosCharges();return}const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
 $('posCartItems').addEventListener('click',e=>{const b=e.target.closest('[data-pos-qty]');if(b)changePosQty(b.dataset.id,Number(b.dataset.posQty))});
 $('posProductSearch').addEventListener('input',renderPosProducts);
 ['posFloor','posLift','posDiscount','posDepositQty'].forEach(id=>$(id).addEventListener('input',updatePosCharges));
 $('posSubmit').onclick=async()=>{
-  const name=$('posCustomerName').value.trim(),mobile=$('posMobile').value.replace(/\D/g,''),address=$('posAddress').value.trim(),floor=Number($('posFloor').value),lift=$('posLift').value==='true',discount=Number($('posDiscount').value||0);
-  if(!name||mobile.length!==10||address.length<5||!posCart.length||discount<0){$('posError').textContent='Enter customer name, valid mobile, full address and at least one product.';return}
+  const name=$('posCustomerName').value.trim(),mobile=$('posMobile').value.replace(/\D/g,''),address=$('posAddress').value.trim(),floor=Number($('posFloor').value),lift=$('posLift').value==='true';
+  let discount=Number($('posDiscount').value||0);
+  if(!name||mobile.length!==10||address.length<5||!posCart.length){$('posError').textContent='Enter customer name, valid mobile, full address and at least one product.';return}
+  if(!Number.isInteger(floor)||floor<0){$('posError').textContent='Enter a valid floor number (0 or more).';return}
+  if(!Number.isFinite(discount)||discount<0){$('posError').textContent='Enter a valid discount (₹0 or more).';return}
   const btn=$('posSubmit');btn.disabled=true;btn.textContent='Creating order…';$('posError').textContent='';
   try{
     const items=posCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
     const depositQty=Number($('posDepositQty').value||0);
     if(!Number.isInteger(depositQty)||depositQty<0)throw new Error('Enter a valid new-jar deposit quantity.');
+    if(depositQty>0&&posSettingsError)throw new Error('Jar deposit settings could not be loaded ('+posSettingsError+'). Reopen Create order and try again.');
     if(depositQty>0&&(!posJarDepositEnabled||posJarDepositRate<=0))throw new Error('Jar deposit is disabled or its rate is not configured in Settings.');
-    const available20=items.filter(x=>posProducts.find(p=>p.product_id===x.product_id)?.jar_type==='20L').reduce((n,x)=>n+x.quantity,0);
+    const available20=items.filter(x=>String(posProducts.find(p=>p.product_id===x.product_id)?.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+x.quantity,0);
     if(depositQty>available20)throw new Error('Deposit quantity cannot exceed the 20L jars in this order.');
+    let chargeToken;do{chargeToken=posCalcToken;await updatePosCharges()}while(posCalcToken!==chargeToken+1);
+    if(posChargeError)throw new Error('Handling charges could not be calculated ('+posChargeError+'), so the order was not created. Check the floor/lift details and try again.');
+    const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);
+    discount=Math.min(discount,sub+posCharge);
     const {data,error}=await db.rpc('create_delivery_order_with_deposit',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount,p_deposit_quantity:depositQty});
     if(error)throw error;
     const newOrderId=data?.order_id;if(!newOrderId)throw new Error('Order was created but no order number was returned.');
-    toast('Order #'+newOrderId+' created'+(Number(data?.jar_deposit_amount||0)>0?' · Deposit '+money(data.jar_deposit_amount):''));posCart=[];posCustomerPrices={};posCustomerId=null;renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');hidePosCustomerSuggestions();$('posFloor').value='0';$('posDiscount').value='0';$('posDepositQty').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
+    toast('Order #'+newOrderId+' created'+(Number(data?.jar_deposit_amount||0)>0?' · Deposit '+money(data.jar_deposit_amount):''));posCart=[];posCustomerPrices={};posCustomerId=null;posCustomerPriceSeq++;renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');hidePosCustomerSuggestions();$('posFloor').value='0';$('posDiscount').value='0';$('posDepositQty').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
   }catch(e){$('posError').textContent=e.message||'Unable to create order'}
   finally{btn.disabled=false;btn.textContent='Create order'}
 };
 
-$('refillQuantity').addEventListener('input',updateRefillTotal);$('refillRate').addEventListener('input',updateRefillTotal);
-function updateRefillTotal(){$('refillTotal').textContent=money(Number($('refillQuantity').value||0)*Number($('refillRate').value||0))}
+let refillRates={'20L':null,'5L':null};
+async function loadRefillRate(){
+  const {data,error}=await db.from('app_settings').select('setting_key,setting_value').in('setting_key',['refill_cost_per_jar_20L','refill_cost_per_jar_5L']);
+  if(error){$('refillMessage').textContent='Could not load the refill rate from Settings: '+error.message;return null}
+  (data||[]).forEach(x=>{const v=Number(x.setting_value);refillRates[x.setting_key==='refill_cost_per_jar_20L'?'20L':'5L']=Number.isFinite(v)?v:null});
+  const type=$('refillJarType').value,rate=refillRates[type];
+  $('refillRate').value=rate>0?rate:'';
+  updateRefillTotal();
+  if(!(rate>0))$('refillMessage').textContent='Set a positive '+type+' refill rate in Settings before recording refills.';
+  else if($('refillMessage').textContent.startsWith('Set a positive'))$('refillMessage').textContent='';
+  return rate;
+}
+function updateRefillTotal(){const qty=Math.max(0,Math.trunc(Number($('refillQuantity').value||0))||0),rate=Number($('refillRate').value||0);$('refillTotal').textContent=money(qty*Math.max(0,rate))}
+$('refillQuantity').addEventListener('input',updateRefillTotal);
+$('refillJarType').addEventListener('change',loadRefillRate);
 $('completeRefill').onclick=async()=>{
-  const qty=Number($('refillQuantity').value),rate=$('refillRate').value===''?null:Number($('refillRate').value),paid=$('refillPaidBy').value==='staff',mode=$('refillPaymentMode').value;
-  if(!Number.isInteger(qty)||qty<1||rate!==null&&(!Number.isFinite(rate)||rate<0)){$('refillMessage').textContent='Enter valid quantity and rate.';return}
+  const qty=Number($('refillQuantity').value),paid=$('refillPaidBy').value==='staff',mode=$('refillPaymentMode').value;
+  if(!Number.isInteger(qty)||qty<1){$('refillMessage').textContent='Enter a valid refill quantity.';return}
   const btn=$('completeRefill');btn.disabled=true;btn.textContent='Saving refill…';$('refillMessage').textContent='';
   try{
+    const rate=await loadRefillRate();
+    if(!(rate>0))throw new Error('Set a positive '+$('refillJarType').value+' refill rate in Settings before recording refills.');
     const {error}=await db.rpc('delivery_staff_complete_refill',{p_jar_type:$('refillJarType').value,p_quantity:qty,p_cost_per_refill:rate,p_paid_by_staff:paid,p_payment_mode:mode,p_remarks:$('refillRemarks').value.trim()||null});
     if(error)throw error;
-    $('refillMessage').textContent='Refill recorded successfully. Total: '+money(qty*(rate||0))+'. '+(paid?'Your payment has been added to receivable from admin.':'Recorded as admin-paid.');
-    $('refillQuantity').value='';$('refillRate').value='';$('refillRemarks').value='';updateRefillTotal();loadDeliveryProfile();
+    const total=qty*rate;
+    toast('Refill recorded · Total '+money(total)+' ('+qty+' × '+money(rate)+')');
+    $('refillMessage').textContent='Refill recorded successfully. Total: '+money(total)+' ('+qty+' × '+money(rate)+' from Settings). '+(paid?'Your payment has been added to receivable from admin.':'Recorded as admin-paid.');
+    $('refillQuantity').value='';$('refillRemarks').value='';updateRefillTotal();loadDeliveryProfile();
   }catch(e){$('refillMessage').textContent=e.message||'Unable to record refill.'}
   finally{btn.disabled=false;btn.textContent='Save refill & update jars'}
 };
@@ -1711,7 +1814,7 @@ $('refreshBtn').onclick=()=>{requestUserLocation();db.auth.getSession().then(({d
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('./')};
 boot().catch(e=>{console.error(e);$('notice').textContent=e.message||'Unable to load delivery workspace';$('notice').classList.add('show')});
 
-let balanceCustomers=[],activeBalanceCustomer=null,balanceOrders=[],balanceSearchTimer=null,balanceSearchRequest=0;
+let balanceCustomers=[],activeBalanceCustomer=null,balanceOrders=[],balanceSearchTimer=null,balanceSearchRequest=0,activeBalanceDepositHeld=null,activeBalanceEntriesKnown=false,balanceCollectionRecorded=null;
 async function searchBalanceCustomers(){
   const q=$('balanceSearch').value.trim(),request=++balanceSearchRequest;
   if(window.__fieldflowRole==='delivery_boy'&&q.length<2){$('balanceSearchResults').innerHTML='<div class="finance-empty">Enter at least 2 characters to search customers assigned to your deliveries.</div>';return}
@@ -1723,52 +1826,114 @@ async function searchBalanceCustomers(){
   $('balanceSearchResults').innerHTML=balanceCustomers.length?balanceCustomers.map((c,i)=>{const k=c.balance_type||(Number(c.balance)>0?'receivable':Number(c.balance)<0?'payable':'settled');return '<button type="button" class="balance-result" data-balance-customer="'+i+'"><span><strong>'+esc(c.customer_name)+'</strong><small>'+esc(c.contact_number||c.whatsapp_number||'No mobile')+' · #'+c.customer_id+'</small><small class="balance-address">'+esc(c.address||'Address not added')+'</small></span><span class="balance-pill '+k+'">'+money(Math.abs(Number(c.balance||0)))+'<small>'+k+'</small></span></button>'}).join(''):'<div class="finance-empty">'+(q?'No matching customers found.':'No customers have been added yet.')+'</div>';
 }
 async function openBalanceCustomer(i){
-  const c=balanceCustomers[i];if(!c)return;activeBalanceCustomer=c;
+  const c=(i&&typeof i==='object')?i:balanceCustomers[i];if(!c)return;activeBalanceCustomer=c;
   $('balanceCustomerDetail').classList.add('open');
   $('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><div class="finance-empty">Loading customer account…</div></div>';
   const bal=Number(c.balance||0),kind=c.balance_type||(bal>0?'receivable':bal<0?'payable':'settled');
-  let qBuilder=db.from('orders').select('order_id,order_date,order_status,total_amount,amount_received,payment_status').eq('customer_id',c.customer_id).not('order_status','in','(cancelled,refunded)');
-  if(window.__fieldflowUid)qBuilder=qBuilder.eq('assigned_delivery_person',window.__fieldflowUid);
-  const {data,error}=await qBuilder.order('order_date',{ascending:true});
+  const isAdmin=window.__fieldflowRole==='admin';
+  let qBuilder=db.from('orders').select('order_id,customer_id,order_date,order_status,total_amount,jar_deposit_amount,jar_deposit_quantity,amount_received,payment_status').eq('customer_id',c.customer_id).not('order_status','in','(cancelled,refunded)');
+  if(!isAdmin&&window.__fieldflowUid)qBuilder=qBuilder.eq('assigned_delivery_person',window.__fieldflowUid);
+  const [{data,error},entriesResult]=await Promise.all([
+    qBuilder.order('order_date',{ascending:true}),
+    db.from('customer_account_entries').select('customer_id,entry_type,debit,credit,reference').eq('customer_id',c.customer_id).in('entry_type',['deposit','refund'])
+  ]);
   if(error){$('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><button type="button" class="balance-account-close" id="closeBalanceAccount">✕</button><div class="order-error">'+esc(error.message)+'</div></div>';return}
-  balanceOrders=(data||[]).map(o=>({...o,due:Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))})).filter(o=>o.due>.009);
-  $('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><div class="balance-account-head"><div><div class="eyebrow">CUSTOMER ACCOUNT</div><h2>'+esc(c.customer_name)+'</h2><p class="muted">'+esc(c.contact_number||c.whatsapp_number||'')+' · Customer #'+c.customer_id+'</p><p class="muted">'+esc(c.address||'Address not added')+'</p></div><button type="button" class="balance-account-close" id="closeBalanceAccount" aria-label="Close">✕</button></div><div class="balance-detail-head"><span class="muted" style="font-weight:700">Current balance</span><span class="balance-pill '+kind+'">'+money(Math.abs(bal))+'<small>'+kind+'</small></span></div><div class="balance-adjust-actions"><button type="button" class="receive" data-customer-adjust="received">＋ Money received</button><button type="button" class="give" data-customer-adjust="given">− Money given</button></div><div class="balance-adjust-form" id="balanceAdjustForm"></div><h3 style="margin-top:16px">Outstanding orders assigned to you</h3>'+(balanceOrders.length?balanceOrders.map(o=>'<div class="balance-order"><div><b>Order #'+o.order_id+'</b><small>'+dateText(o.order_date)+' · Bill '+money(o.total_amount)+' · Jar deposit '+money(o.jar_deposit_amount)+' · Received '+money(o.amount_received)+'</small><strong style="color:var(--orange-dark)">Due: '+money(o.due)+'</strong></div><button type="button" class="balance-collect-btn" data-collect-order="'+o.order_id+'">Receive payment</button></div>').join(''):'<div class="finance-empty">No outstanding assigned orders available for collection.</div>')+'</div>';
+  activeBalanceEntriesKnown=!entriesResult.error;
+  if(entriesResult.error)console.warn('Jar deposit entries unavailable; showing full deposit as due:',entriesResult.error.message);
+  const entries=entriesResult.error?[]:(entriesResult.data||[]);
+  activeBalanceDepositHeld=activeBalanceEntriesKnown?Math.max(0,entries.filter(e=>e.entry_type==='deposit').reduce((n,e)=>n+Number(e.credit||0),0)-entries.filter(e=>e.entry_type==='refund').reduce((n,e)=>n+Number(e.debit||0),0)):null;
+  const depositMap=depositDueByOrder(data||[],entries.filter(e=>e.entry_type==='deposit'));
+  balanceOrders=(data||[]).map(o=>{const due=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),depositDue=depositMap.get(o.order_id)??Number(o.jar_deposit_amount||0);return {...o,due,depositDue,totalDue:due+depositDue}}).filter(o=>o.totalDue>.009);
+  $('balanceCustomerDetail').innerHTML='<div class="balance-account-dialog"><div class="balance-account-head"><div><div class="eyebrow">CUSTOMER ACCOUNT</div><h2>'+esc(c.customer_name)+'</h2><p class="muted">'+esc(c.contact_number||c.whatsapp_number||'')+' · Customer #'+c.customer_id+'</p><p class="muted">'+esc(c.address||'Address not added')+'</p></div><button type="button" class="balance-account-close" id="closeBalanceAccount" aria-label="Close">✕</button></div><div class="balance-detail-head"><span class="muted" style="font-weight:700">Current balance</span><span class="balance-pill '+kind+'">'+money(Math.abs(bal))+'<small>'+kind+'</small></span></div><div class="balance-adjust-actions"><button type="button" class="receive" data-customer-adjust="received">＋ Money received</button><button type="button" class="give" data-customer-adjust="given">− Money given</button></div><div class="balance-adjust-form" id="balanceAdjustForm"></div><h3 style="margin-top:16px">'+(isAdmin?'Outstanding orders':'Outstanding orders assigned to you')+'</h3>'+(balanceOrders.length?balanceOrders.map(o=>'<div class="balance-order"><div><b>Order #'+o.order_id+'</b><small>'+dateText(o.order_date)+' · Bill '+money(o.total_amount)+' · Received '+money(o.amount_received)+'</small><strong style="color:var(--orange-dark)">Order due: '+money(o.due)+'</strong><small>Jar deposit due (separate): '+money(o.depositDue)+' · Total collectable: '+money(o.totalDue)+'</small></div><button type="button" class="balance-collect-btn" data-collect-order="'+o.order_id+'">Receive payment</button></div>').join(''):'<div class="finance-empty">'+(isAdmin?'No outstanding orders for this customer.':'No outstanding assigned orders available for collection.')+'</div>')+'</div>';
+}
+async function refreshBalanceAfterCollection(customerId){
+  if(!$('balanceCustomerDetail').classList.contains('open'))return;
+  await searchBalanceCustomers();
+  const idx=balanceCustomers.findIndex(x=>String(x.customer_id)===String(customerId));
+  if(idx>=0){await openBalanceCustomer(idx);return}
+  // Customer fell out of the current search results: fetch the fresh balance
+  // directly so the open account popup never shows stale figures.
+  const term=String(activeBalanceCustomer?.contact_number||activeBalanceCustomer?.whatsapp_number||activeBalanceCustomer?.customer_name||'').trim();
+  if(term.length>=2){
+    const {data,error}=await db.rpc('search_delivery_customer_balance',{p_search:term});
+    const found=!error&&(data||[]).find(x=>String(x.customer_id)===String(customerId));
+    if(found){await openBalanceCustomer(found);return}
+  }
+  $('balanceCustomerDetail').classList.remove('open');
 }
 async function saveBalanceAdjustment(){
   const customer=activeBalanceCustomer,form=$('balanceAdjustForm'),direction=form.dataset.direction,amount=Number($('balanceAdjustAmount').value),description=$('balanceAdjustDescription').value.trim(),mode=$('balanceAdjustMode').value,chargeType=$('balanceAdjustType')?.value,btn=$('saveBalanceAdjust');
   if(!customer||!Number.isFinite(amount)||amount<=0||!description){$('balanceAdjustError').textContent='Enter a valid amount and description.';return}
+  const totalOrderDue=balanceOrders.reduce((n,o)=>n+Number(o.due||0),0);
+  const totalDepositDue=balanceOrders.reduce((n,o)=>n+Number(o.depositDue||0),0);
+  if(direction==='received'&&chargeType==='water_charge'&&totalOrderDue>.009){
+    $('balanceAdjustError').textContent='This customer has outstanding orders ('+money(totalOrderDue)+' order due). Collect water charges with “Receive payment” on the outstanding order below so the payment is allocated to that order — do not record it here as generic water charges.';
+    return;
+  }
+  if(direction==='received'&&chargeType==='deposit'&&amount>totalDepositDue+.0001){
+    $('balanceAdjustError').textContent=totalDepositDue>.009?'Jar deposit received cannot exceed the jar deposit due shown below ('+money(totalDepositDue)+'). Use “Receive payment” on an order to collect order due and deposit together.':'No jar deposit is due on the orders shown below, so a jar deposit receipt cannot be recorded here.';
+    return;
+  }
+  if(direction==='given'&&chargeType==='deposit'&&activeBalanceEntriesKnown&&amount>Number(activeBalanceDepositHeld||0)+.0001){
+    $('balanceAdjustError').textContent='Jar deposit refund cannot exceed the deposit held for this customer ('+money(activeBalanceDepositHeld)+').';
+    return;
+  }
+  if(direction==='given'&&chargeType==='water_charge'){
+    const payable=Math.max(0,-Number(customer.balance||0));
+    if(amount>payable+.0001){$('balanceAdjustError').textContent='Money given for water charges cannot exceed the amount payable to this customer ('+money(payable)+').';return}
+  }
   btn.disabled=true;btn.textContent='Saving…';
   try{
     const {data,error}=await db.rpc('record_delivery_customer_charge',{p_customer_id:customer.customer_id,p_charge_type:chargeType,p_amount:amount,p_payment_mode:mode,p_reference:null,p_notes:description,p_direction:direction});
     if(error)throw error;
     toast((direction==='received'?'Received ':'Refunded ')+(chargeType==='deposit'?'jar deposit':'water charges')+' recorded by '+(data?.recorded_by||'you'));
     form.classList.remove('open');
-    await searchBalanceCustomers();
-    const idx=balanceCustomers.findIndex(x=>x.customer_id===customer.customer_id);
-    if(idx>=0)await openBalanceCustomer(idx);
+    await refreshBalanceAfterCollection(customer.customer_id);
   }catch(err){$('balanceAdjustError').textContent=err.message||'Unable to save transaction'}
   finally{btn.disabled=false;btn.textContent='Save transaction'}
 }
 function openBalanceCollection(id){
   const o=balanceOrders.find(x=>String(x.order_id)===String(id));if(!o||!activeBalanceCustomer)return;
-  $('balanceCollectInfo').innerHTML='<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>Order #'+o.order_id+' · Outstanding '+money(o.due)+'</small>';
-  $('balanceCollectOrder').innerHTML='<option value="'+o.order_id+'">'+('Order #'+o.order_id+' — Due '+money(o.due))+'</option>';
-  $('balanceCollectAmount').value=o.due.toFixed(2);$('balanceCollectAmount').max=o.due;$('balanceCollectDue').textContent='Due: '+money(o.due);$('balanceCollectError').textContent='';
+  o.depositDue=orderDepositDue(o);o.totalDue=Number(o.due||0)+o.depositDue;
+  balanceCollectionRecorded={orderId:o.order_id,orderPart:0,depositPart:0,originalDue:Number(o.due||0),originalDepositDue:o.depositDue,balanceBefore:activeBalanceCustomer.balance==null?null:Number(activeBalanceCustomer.balance)};
+  $('balanceCollectInfo').innerHTML='<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>Order #'+o.order_id+' · Order due '+money(o.due)+' · Jar deposit due (separate) '+money(o.depositDue)+' · Total collectable '+money(o.totalDue)+'</small>';
+  $('balanceCollectOrder').innerHTML='<option value="'+o.order_id+'">'+('Order #'+o.order_id+' — Order due '+money(o.due)+' + Jar deposit due '+money(o.depositDue))+'</option>';
+  $('balanceCollectAmount').value=o.totalDue.toFixed(2);$('balanceCollectAmount').max=o.totalDue;$('balanceCollectDue').textContent='Order due '+money(o.due)+' + Jar deposit due '+money(o.depositDue)+' = '+money(o.totalDue);$('balanceCollectError').textContent='';
   $('balanceCollectModal').classList.add('open');
 }
 function closeBalanceCollection(){$('balanceCollectModal').classList.remove('open')}
-function printCustomerReceipt(r){
-  const w=window.open('','_blank','width=460,height=720');if(!w){toast('Allow pop-ups to print receipt');return}
+function printCustomerReceipt(r,existingWindow){
+  const w=(existingWindow&&!existingWindow.closed)?existingWindow:window.open('','_blank','width=460,height=720');
+  if(!w){toast('Payment recorded. Allow pop-ups to print the receipt.');return false}
   const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquanic Payment Receipt</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:14px Arial,sans-serif;padding:28px;margin:0;color:#17233d}.receipt{width:100%;max-width:420px;margin:auto;border:1px solid #dbe2ee;padding:24px;border-radius:12px;break-inside:avoid;page-break-inside:avoid}.brand{font-size:25px;font-weight:bold;color:#2e62f7}.muted{color:#66738a;font-size:12px}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}.line{border-top:1px dashed #bbc5d5;margin:16px 0}.amount{text-align:center;font-size:24px;font-weight:bold;margin:20px 0}.foot{text-align:center;margin-top:24px;font-size:11px;color:#66738a}@media print{body{padding:0}.receipt{border:0;padding:8px}.no-print{display:none!important}}</style></head><body><div class="receipt"><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div><div class="line"></div><h2>Payment receipt</h2><div class="row"><span>Receipt no.</span><b>'+safe(r.paymentId)+'</b></div><div class="row"><span>Date</span><b>'+safe(r.date)+'</b></div><div class="row"><span>Customer</span><b>'+safe(r.customer)+'</b></div><div class="row"><span>Mobile</span><b>'+safe(r.mobile||'—')+'</b></div><div class="row"><span>Order</span><b>#'+safe(r.orderId)+'</b></div><div class="row"><span>Mode</span><b>'+safe(r.mode.toUpperCase())+'</b></div><div class="amount">'+safe(money(r.amount))+'</div><div class="line"></div><div class="foot">Payment received successfully. Thank you for choosing Aquanic!</div></div><div class="no-print" style="text-align:center;margin:16px"><button onclick="window.print()" style="background:#2e62f7;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print / Save PDF</button></div></body></html>';
+  const splitRows=(r.orderAmount!=null||r.depositAmount!=null)?'<div class="row"><span>Order payment</span><b>'+safe(money(r.orderAmount||0))+'</b></div><div class="row"><span>Jar deposit received</span><b>'+safe(money(r.depositAmount||0))+'</b></div>':'';
+  const balanceRows=(r.balanceBefore!=null&&r.balanceAfter!=null)?'<div class="line"></div><div class="row"><span>Balance before</span><b>'+safe(money(Math.abs(r.balanceBefore)))+(r.balanceBefore>0?' receivable':r.balanceBefore<0?' payable':'')+'</b></div><div class="row"><span>Balance after</span><b>'+safe(money(Math.abs(r.balanceAfter)))+(r.balanceAfter>0?' receivable':r.balanceAfter<0?' payable':' settled')+'</b></div>':'';
+  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquanic Payment Receipt</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:14px Arial,sans-serif;padding:28px;margin:0;color:#17233d}.receipt{width:100%;max-width:420px;margin:auto;border:1px solid #dbe2ee;padding:24px;border-radius:12px;break-inside:avoid;page-break-inside:avoid}.brand{font-size:25px;font-weight:bold;color:#2e62f7}.muted{color:#66738a;font-size:12px}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}.line{border-top:1px dashed #bbc5d5;margin:16px 0}.amount{text-align:center;font-size:24px;font-weight:bold;margin:20px 0}.foot{text-align:center;margin-top:24px;font-size:11px;color:#66738a}@media print{body{padding:0}.receipt{border:0;padding:8px}.no-print{display:none!important}}</style></head><body><div class="receipt"><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div><div class="line"></div><h2>Payment receipt</h2><div class="row"><span>Receipt no.</span><b>'+safe(r.paymentId??'—')+'</b></div><div class="row"><span>Date</span><b>'+safe(r.date)+'</b></div><div class="row"><span>Customer</span><b>'+safe(r.customer)+'</b></div><div class="row"><span>Mobile</span><b>'+safe(r.mobile||'—')+'</b></div><div class="row"><span>Order</span><b>#'+safe(r.orderId)+'</b></div><div class="row"><span>Mode</span><b>'+safe(String(r.mode||'').toUpperCase())+'</b></div>'+splitRows+'<div class="amount">'+safe(money(r.amount))+'</div>'+balanceRows+'<div class="line"></div><div class="foot">Payment received successfully. Thank you for choosing Aquanic!</div></div><div class="no-print" style="text-align:center;margin:16px"><button onclick="window.print()" style="background:#2e62f7;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print / Save PDF</button></div></body></html>';
   w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print();
+  return true;
 }
+async function openHistoryCollection(id){
+  const o=orders.find(x=>String(x.order_id)===String(id));if(!o)return;
+  const due=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),depositDue=orderDepositDue(o);
+  balanceOrders=[{...o,due,depositDue,totalDue:due+depositDue}];
+  activeBalanceCustomer={customer_id:o.customer_id,customer_name:o.customer?.customer_name||'Customer #'+o.customer_id,contact_number:o.customer?.contact_number||'',whatsapp_number:o.customer?.whatsapp_number||'',balance:null};
+  try{
+    const term=String(activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number||activeBalanceCustomer.customer_name||'').trim();
+    if(term.length>=2){
+      const {data,error}=await db.rpc('search_delivery_customer_balance',{p_search:term});
+      const found=!error&&(data||[]).find(x=>String(x.customer_id)===String(o.customer_id));
+      if(found)activeBalanceCustomer=found;
+    }
+  }catch(e){console.warn('Customer balance lookup for history collection failed:',e)}
+  openBalanceCollection(o.order_id);
+}
+$('historyOrders').addEventListener('click',e=>{const b=e.target.closest('[data-history-collect]');if(b)openHistoryCollection(b.dataset.historyCollect)});
 $('balanceSearch').addEventListener('input',()=>{clearTimeout(balanceSearchTimer);balanceSearchTimer=setTimeout(searchBalanceCustomers,220)});
 $('balanceSearchResults').addEventListener('click',e=>{const b=e.target.closest('[data-balance-customer]');if(b)openBalanceCustomer(Number(b.dataset.balanceCustomer))});
 $('balanceCustomerDetail').addEventListener('click',e=>{
   if(e.target===$('balanceCustomerDetail')||e.target.closest('#closeBalanceAccount')){$('balanceCustomerDetail').classList.remove('open');return}
   const adjust=e.target.closest('[data-customer-adjust]');
-  if(adjust){const dir=adjust.dataset.customerAdjust,form=$('balanceAdjustForm');form.dataset.direction=dir;form.classList.add('open');form.innerHTML='<h3 style="margin:0 0 6px">'+(dir==='received'?'＋ Receive money':'− Record money given')+'</h3>'+'<label>'+(dir==='received'?'Received for':'Given for')+'<select id="balanceAdjustType"><option value="water_charge">Water charges</option><option value="deposit">Jar deposit</option></select></label>'+'<label>Amount (₹)<input id="balanceAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></label><label>Description<input id="balanceAdjustDescription" maxlength="250" placeholder="e.g. Water charges / refundable jar deposit"></label><label>Payment mode<select id="balanceAdjustMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label><div class="form-actions"><button type="button" class="save" id="saveBalanceAdjust">Save transaction</button><button type="button" class="cancel" id="cancelBalanceAdjust">Cancel</button></div><div class="order-error" id="balanceAdjustError"></div>';return}
+  if(adjust){const dir=adjust.dataset.customerAdjust,form=$('balanceAdjustForm');form.dataset.direction=dir;form.classList.add('open');form.innerHTML='<h3 style="margin:0 0 6px">'+(dir==='received'?'＋ Receive money':'− Record money given')+'</h3>'+'<label>'+(dir==='received'?'Received for':'Given for')+'<select id="balanceAdjustType"><option value="water_charge">Water charges</option><option value="deposit">Jar deposit</option></select></label>'+'<label>Amount (₹)<input id="balanceAdjustAmount" type="number" min="0.01" step="0.01" placeholder="Enter amount"></label><label>Description<input id="balanceAdjustDescription" maxlength="250" placeholder="e.g. Water charges / refundable jar deposit"></label><label>Payment mode<select id="balanceAdjustMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label><div class="form-actions"><button type="button" class="save" id="saveBalanceAdjust">Save transaction</button><button type="button" class="cancel" id="cancelBalanceAdjust">Cancel</button></div><div class="order-error" id="balanceAdjustError"></div>';if(dir==='received'&&balanceOrders.some(o=>Number(o.due||0)>.009))form.insertAdjacentHTML('beforeend','<div class="muted" style="margin-top:8px">Water charges for outstanding orders must be collected with “Receive payment” on the order below, so they are allocated to that order. Use this form only for jar deposit or other amounts.</div>');return}
   if(e.target.closest('#cancelBalanceAdjust')){$('balanceAdjustForm').classList.remove('open');return}
   if(e.target.closest('#saveBalanceAdjust')){saveBalanceAdjustment();return}
   const collect=e.target.closest('[data-collect-order]');if(collect)openBalanceCollection(collect.dataset.collectOrder);
@@ -1777,18 +1942,50 @@ $('closeBalanceCollect').onclick=closeBalanceCollection;
 $('balanceCollectModal').addEventListener('click',e=>{if(e.target===$('balanceCollectModal'))closeBalanceCollection()});
 $('confirmBalanceCollection').onclick=async()=>{
   const id=Number($('balanceCollectOrder').value),o=balanceOrders.find(x=>x.order_id===id),amount=Number($('balanceCollectAmount').value),mode=$('balanceCollectMode').value,ref=$('balanceCollectReference').value.trim();
-  if(!o||!Number.isFinite(amount)||amount<=0||amount>o.due+.0001){$('balanceCollectError').textContent='Enter an amount within this order’s outstanding balance.';return}
+  if(!o||!balanceCollectionRecorded||String(balanceCollectionRecorded.orderId)!==String(id)){$('balanceCollectError').textContent='Reopen this collection and try again.';return}
+  const rec=balanceCollectionRecorded,recordedTotal=rec.orderPart+rec.depositPart,maxCollectable=rec.originalDue+rec.originalDepositDue;
+  if(!Number.isFinite(amount)||amount<=0||amount>maxCollectable+.0001){$('balanceCollectError').textContent='Enter an amount within the total collectable (order due '+money(rec.originalDue)+' + jar deposit due '+money(rec.originalDepositDue)+' = '+money(maxCollectable)+').';return}
+  if(amount<recordedTotal-.0001){$('balanceCollectError').textContent=money(recordedTotal)+' was already recorded in this attempt and cannot be reduced here. Keep the amount at least '+money(recordedTotal)+' or ask admin to correct it.';return}
+  const intendedOrder=Math.min(amount,rec.originalDue),intendedDeposit=Math.max(0,amount-intendedOrder);
+  const deltaOrder=intendedOrder-rec.orderPart,deltaDeposit=intendedDeposit-rec.depositPart;
+  if(deltaOrder<-.0001||deltaDeposit<-.0001){$('balanceCollectError').textContent='Part of this collection was already recorded (order '+money(rec.orderPart)+' + jar deposit '+money(rec.depositPart)+') and cannot be reduced here.';return}
+  const customerId=activeBalanceCustomer?.customer_id||o.customer_id;
   const btn=$('confirmBalanceCollection');btn.disabled=true;btn.textContent='Recording payment…';
+  // Pre-open the receipt window inside the click handler, before any RPC,
+  // so popup blockers do not swallow it after the awaits.
+  const receiptWindow=window.open('','_blank','width=460,height=720');
+  if(receiptWindow){receiptWindow.document.open();receiptWindow.document.write('<!doctype html><title>Recording payment…</title><p style="font:14px Arial,sans-serif;padding:24px">Recording payment…</p>');receiptWindow.document.close()}
   try{
-    const {data:paymentId,error}=await db.rpc('record_order_payment',{p_order_id:id,p_amount:amount,p_payment_mode:mode,p_reference:ref||null,p_notes:'Customer balance collection by delivery staff'});
-    if(error)throw error;
-    closeBalanceCollection();printCustomerReceipt({paymentId,orderId:id,amount,mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number});
-    toast('Payment recorded. Receipt generated.');
-    const idx=balanceCustomers.findIndex(x=>x.customer_id===activeBalanceCustomer.customer_id);await openBalanceCustomer(idx);
+    let paymentId=null;
+    if(deltaOrder>.0001){
+      const {data,error}=await db.rpc('record_order_payment',{p_order_id:id,p_amount:deltaOrder,p_payment_mode:mode,p_reference:ref||null,p_notes:'Customer balance collection by delivery staff'});
+      if(error)throw error;
+      paymentId=data;rec.orderPart=intendedOrder;
+      o.due=Math.max(0,Number(o.due||0)-deltaOrder);o.amount_received=Number(o.amount_received||0)+deltaOrder;
+    }
+    if(deltaDeposit>.0001){
+      const {data,error}=await db.rpc('record_delivery_customer_charge',{p_customer_id:customerId,p_charge_type:'deposit',p_amount:deltaDeposit,p_payment_mode:mode,p_reference:'Jar deposit received · Order #'+id,p_notes:'Jar deposit collected with order #'+id+' payment'+(ref?' · Ref: '+ref:''),p_direction:'received'});
+      if(error)throw error;
+      if(paymentId==null)paymentId=data?.entry_id??null;
+      rec.depositPart=intendedDeposit;
+      depositCollectedThisSession.set(String(id),(depositCollectedThisSession.get(String(id))||0)+deltaDeposit);
+      o.depositDue=Math.max(0,Number(o.depositDue||0)-deltaDeposit);
+    }
+    o.totalDue=Number(o.due||0)+Number(o.depositDue||0);
+    const balanceBefore=rec.balanceBefore,balanceAfter=balanceBefore==null?null:balanceBefore-amount;
+    closeBalanceCollection();
+    printCustomerReceipt({paymentId,orderId:id,amount,orderAmount:intendedOrder,depositAmount:intendedDeposit,balanceBefore,balanceAfter,mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number},receiptWindow);
+    toast('Payment recorded (order '+money(intendedOrder)+' + jar deposit '+money(intendedDeposit)+'). Receipt generated.');
+    await refreshBalanceAfterCollection(customerId);
     await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
-  }catch(e){$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
+  }catch(e){
+    if(receiptWindow&&!receiptWindow.closed)receiptWindow.close();
+    const done=rec.orderPart+rec.depositPart;
+    $('balanceCollectError').textContent=(e.message||'Unable to record payment.')+(done>0?' Already recorded in this attempt: order '+money(rec.orderPart)+' + jar deposit '+money(rec.depositPart)+' — retrying will only record any additional difference.':'');
+  }
   finally{btn.disabled=false;btn.textContent='Receive payment & generate receipt'}
 };
+
 </script>
 <script>
 (()=>{
@@ -1934,6 +2131,6 @@ $('confirmBalanceCollection').onclick=async()=>{
 })();
 
 </script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
 </body>
 </html>

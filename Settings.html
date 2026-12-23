@@ -359,7 +359,7 @@ header.topbar, header.top {position:fixed!important;top:0!important;left:var(--s
 header.topbar + *, header.top + * {margin-top:64px!important}
 @media(max-width:900px){header.topbar,header.top{left:0!important}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -562,6 +562,21 @@ const sb=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co'
 const $=id=>document.getElementById(id);
 const keys=['delivery_charge_rules','base_delivery_commission','delivery_floor_commission_per_floor','commission_starts_after_floor','commission_when_lift_available','order_commission_earned_on','refill_cost_per_jar_20L','refill_cost_per_jar_5L','jar_deposit_enabled','extended_settings'];
 let original={},profile=null,activePanel=null,extendedOriginal={},productPriceRows=[];
+const normalizeRole=r=>{const x=String(r||'').trim().toLowerCase();if(x==='administrator')return 'admin';if(x==='delivery_staff')return 'delivery_boy';return x};
+const PANEL_KEYS={
+  pricing:['delivery_charge_rules'],
+  products:[],
+  commission:['base_delivery_commission','delivery_floor_commission_per_floor','commission_starts_after_floor','commission_when_lift_available','order_commission_earned_on'],
+  refill:['refill_cost_per_jar_20L','refill_cost_per_jar_5L'],
+  jars:['jar_deposit_enabled','extended_settings']
+};
+const PANEL_NUMERIC={
+  pricing:['p20ground','p20lift','p20base','p20second','p20third','p5ground','p5first','p5second','p5third','p5lift'],
+  products:[],
+  commission:['baseCommission','floorCommission','startsAfter'],
+  refill:['refill20','refill5'],
+  jars:['jarDeposit','jarDamage','jarReturnCredit']
+};
 
 function set(id,v){$(id).value=v??''}
 function num(id){return Number($(id).value||0)}
@@ -572,6 +587,9 @@ function readPath(obj,path){return path.split('.').reduce((o,k)=>o==null?undefin
 function writePath(obj,path,value){const p=path.split('.');let cur=obj;for(let i=0;i<p.length-1;i++){if(!cur[p[i]]||typeof cur[p[i]]!=='object')cur[p[i]]={};cur=cur[p[i]]}cur[p[p.length-1]]=value}
 
 function openPanel(name){
+  if(!profile||!Object.keys(original).length){notice('Settings are still loading. Wait a moment, then try again.',false);return}
+  populate(original);
+  if(name==='products')renderProductPriceRows();
   activePanel=name;
   const labels={
     pricing:['Uplifting Charges','Set what customers pay based on jar size, floor and lift.'],
@@ -586,7 +604,11 @@ function openPanel(name){
   $('overlay').classList.add('show');
 }
 
-function closePanel(){$('overlay').classList.remove('show');activePanel=null}
+function closePanel(){
+  if(Object.keys(original).length)populate(original);
+  renderProductPriceRows();
+  $('overlay').classList.remove('show');activePanel=null;
+}
 
 function preview(){
   const g=num('p20ground'),l=num('p20lift'),b=num('p20base'),x=num('p20second')-b,f=num('floorCommission'),start=num('startsAfter'),base=num('baseCommission'),lift=$('liftCommission').classList.contains('on');
@@ -597,6 +619,7 @@ function preview(){
 }
 
 function populate(v){
+  if(!v||!Object.keys(v).length)return;
   extendedOriginal=structuredClone(v.extended_settings||{});
   const inv=readPath(extendedOriginal,'inventory')||{};
   const p=v.delivery_charge_rules||{},a=p['20L']||{},b=p['5L']||{};
@@ -617,9 +640,13 @@ async function load(){
     const {data:{session},error:se}=await sb.auth.getSession();
     if(se||!session){location.replace('./');return}
     const {data:p,error:pe}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
-    if(pe||!p||p.is_active!==true||String(p.role).toLowerCase()!=='admin'){await sb.auth.signOut();location.replace('./');return}
+    if(pe||!p||p.is_active!==true){await sb.auth.signOut();location.replace('./');return}
+    const role=normalizeRole(p.role);
+    if(role==='delivery_boy'){location.replace('Delivery');return}
+    if(role!=='admin'){await sb.auth.signOut();location.replace('./');return}
     profile=p;
     $('userName').textContent=p.full_name||'Administrator';
+    $('userRole').textContent='Workspace admin';
     $('avatar').textContent=(p.full_name||'A').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
     const {data,error}=await sb.from('app_settings').select('setting_key,setting_value,is_editable').in('setting_key',keys);
     if(error)throw error;
@@ -627,6 +654,7 @@ async function load(){
     (data||[]).forEach(r=>{if(r.is_editable)vals[r.setting_key]=r.setting_value});
     const missing=keys.filter(k=>!(k in vals));
     if(missing.length)throw new Error('Missing editable settings: '+missing.join(', '));
+    if(!data||!data.length||!Object.keys(vals).length)throw new Error('No editable settings were returned. Nothing was changed; reload to try again.');
     original=structuredClone(vals);
     const {data:auditSetting,error:auditError}=await sb.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();
     if(auditError)throw auditError;
@@ -667,13 +695,18 @@ async function loadProductPrices(){
   const {data,error}=await sb.from('products').select('product_id,product_name,jar_type,selling_price,is_active').eq('is_active',true).order('display_order').order('product_id');
   if(error){body.innerHTML='<tr><td colspan="3">Could not load products: '+escHtml(error.message)+'</td></tr>';throw error}
   productPriceRows=data||[];
-  body.innerHTML=productPriceRows.length?productPriceRows.map(p=>'<tr><th>'+escHtml(p.product_name||'Product #'+p.product_id)+'</th><td>'+escHtml(p.jar_type||'—')+'</td><td><input type="number" min="0" step=".01" data-product-price="'+p.product_id+'" value="'+Number(p.selling_price||0).toFixed(2)+'" aria-label="Selling price for '+escHtml(p.product_name||'product')+'"></td></tr>').join(''):'<tr><td colspan="3">No active products found.</td></tr>';
+  renderProductPriceRows();
+}
+function renderProductPriceRows(){
+  const body=$('productPriceRows');
+  if(!body||!productPriceRows.length)return;
+  body.innerHTML=productPriceRows.map(p=>'<tr><th>'+escHtml(p.product_name||'Product #'+p.product_id)+'</th><td>'+escHtml(p.jar_type||'—')+'</td><td><input type="number" min="0" step=".01" data-product-price="'+p.product_id+'" value="'+Number(p.selling_price||0).toFixed(2)+'" aria-label="Selling price for '+escHtml(p.product_name||'product')+'"></td></tr>').join('');
 }
 function escHtml(v){return String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 async function saveProductPrices(){
   if(!profile)return notice('Admin session unavailable. Reload and sign in again.',false);
   const inputs=[...document.querySelectorAll('[data-product-price]')];
-  for(const input of inputs){const value=Number(input.value);if(!Number.isFinite(value)||value<0)return notice('Enter a valid non-negative price for every product.',false)}
+  for(const input of inputs){const value=Number(input.value);if(input.value.trim()===''||!Number.isFinite(value)||value<0)return notice('Enter a valid non-negative price for every product. Prices cannot be left blank.',false)}
   $('save').disabled=true;
   try{
     const prices=inputs.map(input=>({product_id:Number(input.dataset.productPrice),selling_price:Number(input.value)}));
@@ -687,33 +720,37 @@ async function saveProductPrices(){
 
 async function save(){
   if(activePanel==='products')return saveProductPrices();
-  if(!profile)return notice('Admin session unavailable. Reload and sign in again.',false);
-  const numeric=['p20ground','p20lift','p20base','p20second','p20third','p5ground','p5first','p5second','p5third','p5lift','baseCommission','floorCommission','startsAfter','refill20','refill5','jarDeposit','jarDamage','jarReturnCredit'];
-  for(const id of numeric){
+  if(!profile||!activePanel||!Object.keys(original).length)return notice('Admin session unavailable or settings not loaded. Reload and sign in again.',false);
+  const panelKeys=PANEL_KEYS[activePanel]||[];
+  if(!panelKeys.length)return notice('Nothing to save for this panel.',false);
+  for(const id of (PANEL_NUMERIC[activePanel]||[])){
+    if($(id).value.trim()==='')return notice('A value cannot be left blank. Enter 0 if the amount should be zero.',false);
     const n=Number($(id).value);
-    if(!Number.isFinite(n)||n<0)return notice('Enter a valid non-negative value for '+id+'.',false);
+    if(!Number.isFinite(n)||n<0)return notice('Enter a valid non-negative value for every field in this panel.',false);
   }
   const near=(a,b)=>Math.abs(a-b)<0.005;
-  const p20step=num('p20second')-num('p20base'),p5step=num('p5second')-num('p5first');
-  if(p20step<0||!near(num('p20third'),num('p20base')+2*p20step))return notice('20L 2nd and 3rd floor rates must increase by the same amount per floor.',false);
-  if(!near(num('p5ground'),num('p5first'))||p5step<0||!near(num('p5third'),num('p5first')+2*p5step))return notice('5L ground and 1st-floor rates must match, and 2nd/3rd-floor uplifting amounts must use the same per-floor increase. Lift rate can be set separately.',false);
-  if(!Number.isInteger(num('startsAfter')))return notice('Incentive start floor must be a whole number.',false);
+  if(activePanel==='pricing'){
+    const p20step=num('p20second')-num('p20base'),p5step=num('p5second')-num('p5first');
+    if(p20step<0||!near(num('p20third'),num('p20base')+2*p20step))return notice('20L 2nd and 3rd floor rates must increase by the same amount per floor.',false);
+    if(!near(num('p5ground'),num('p5first'))||p5step<0||!near(num('p5third'),num('p5first')+2*p5step))return notice('5L ground and 1st-floor rates must match, and 2nd/3rd-floor uplifting amounts must use the same per-floor increase. Lift rate can be set separately.',false);
+  }
+  if(activePanel==='commission'&&!Number.isInteger(num('startsAfter')))return notice('Incentive start floor must be a whole number.',false);
   const values=getValues();
   $('save').disabled=true;
   try{
-    for(const key of keys){
+    for(const key of panelKeys){
       const {data,error}=await sb.from('app_settings').update({setting_value:values[key],updated_by:profile.id,updated_at:new Date().toISOString()}).eq('setting_key',key).eq('is_editable',true).select('setting_key');
       if(error)throw new Error(key+': '+error.message);
       if(!data||data.length!==1)throw new Error(key+': editable database row was not updated.');
     }
-    const {data,error}=await sb.from('app_settings').select('setting_key,setting_value').in('setting_key',keys);
+    const {data,error}=await sb.from('app_settings').select('setting_key,setting_value').in('setting_key',panelKeys);
     if(error)throw error;
     const check={};
     (data||[]).forEach(r=>check[r.setting_key]=r.setting_value);
-    const missing=keys.filter(k=>!(k in check));
+    const missing=panelKeys.filter(k=>!(k in check));
     if(missing.length)throw new Error('Could not verify: '+missing.join(', '));
-    original=structuredClone(check);
-    populate(check);
+    original=structuredClone({...original,...check});
+    populate(original);
     notice('Settings saved and verified in Supabase.',true);
     toast('Settings saved successfully.');
     closePanel();
@@ -734,7 +771,14 @@ $('auditBadges').addEventListener('click',async()=>{
   const next=!$('auditBadges').classList.contains('on');
   $('auditBadges').disabled=true;
   try{
-    const {data,error}=await sb.from('app_settings').update({setting_value:next,updated_by:profile.id,updated_at:new Date().toISOString()}).eq('setting_key','show_entry_editor_badges').eq('is_editable',true).select('setting_key');
+    const {data:existing,error:existingError}=await sb.from('app_settings').select('setting_key,is_editable').eq('setting_key','show_entry_editor_badges').maybeSingle();
+    if(existingError)throw existingError;
+    if(existing&&existing.is_editable!==true)throw new Error('This setting is locked in the database and cannot be changed here.');
+    const payload={setting_key:'show_entry_editor_badges',setting_value:next,is_editable:true,updated_by:profile.id,updated_at:new Date().toISOString()};
+    const query=existing
+      ? sb.from('app_settings').update(payload).eq('setting_key','show_entry_editor_badges').eq('is_editable',true).select('setting_key')
+      : sb.from('app_settings').upsert(payload,{onConflict:'setting_key'}).select('setting_key');
+    const {data,error}=await query;
     if(error)throw error;
     if(!data||data.length!==1)throw new Error('Setting was not saved.');
     toggle('auditBadges',next);toast(next?'Entry editor badges enabled.':'Entry editor badges hidden.');
@@ -779,6 +823,6 @@ load();
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
 </body>
 </html>

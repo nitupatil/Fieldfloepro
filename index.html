@@ -386,7 +386,7 @@
       *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
     }
   </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
 </head>
 <body class="aq-login">
   <main class="shell">
@@ -511,7 +511,7 @@
 
           <div class="message" id="loginMessage" role="alert" aria-live="polite"></div>
 
-          <form id="loginForm" novalidate>
+          <form id="loginForm" method="post" novalidate>
             <div class="field">
               <div class="field-head"><label for="identity">Email or mobile number</label></div>
               <div class="input-wrap">
@@ -525,7 +525,7 @@
             <div class="field">
               <div class="field-head"><label for="password">Password</label></div>
               <div class="input-wrap">
-                <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+                <input id="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
                 <button class="show-password" type="button" id="togglePassword" aria-label="Show password">
                   <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
                 </button>
@@ -557,12 +557,18 @@
     // Public browser configuration only. Never place a service_role key in this file.
     const SUPABASE_URL = 'https://pldwrbjolcytodqedrqc.supabase.co';
     const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
-    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+          auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+        })
+      : null;
 
     const $ = (id) => document.getElementById(id);
     $('year').textContent = new Date().getFullYear();
+    if (!supabaseClient) {
+      showMessage('loginMessage', 'Sign-in is temporarily unavailable because a required script failed to load. Check your connection and refresh the page.', 'error');
+      $('loginButton').disabled = true;
+    }
 
     function showMessage(id, text, type) {
       const node = $(id);
@@ -629,6 +635,10 @@
 
     $('loginForm').addEventListener('submit', async (event) => {
       event.preventDefault();
+      if (!supabaseClient) {
+        showMessage('loginMessage', 'Sign-in is temporarily unavailable because a required script failed to load. Check your connection and refresh the page.', 'error');
+        return;
+      }
       clearMessage('loginMessage');
       const identity = $('identity').value.trim();
       const password = $('password').value;
@@ -657,11 +667,12 @@
       }
     });
 
-    supabaseClient.auth.onAuthStateChange((event, session) => {
+    if (supabaseClient) supabaseClient.auth.onAuthStateChange((event, session) => {
 
     });
 
     (async function restoreSession() {
+      if (!supabaseClient) return;
       const params = new URLSearchParams(window.location.search);
       const { data: { session } } = await supabaseClient.auth.getSession();
       if (session) {
@@ -670,6 +681,6 @@
       }
     })();
   </script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
 </body>
 </html>

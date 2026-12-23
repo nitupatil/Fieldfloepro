@@ -460,7 +460,7 @@ header.topbar, header.top {position:fixed!important;top:0!important;left:var(--s
 header.topbar + *, header.top + * {margin-top:64px!important}
 @media(max-width:900px){header.topbar,header.top{left:0!important}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -639,11 +639,24 @@ const $=id=>document.getElementById(id);
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtMonth=s=>{const[y,m]=s.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('en-IN',{month:'long',year:'numeric'})};
-const monthBounds=s=>{const[y,m]=s.split('-').map(Number);const start=new Date(y,m-1,1),end=new Date(y,m,1);const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T00:00:00+05:30';return{start:iso(start),end:iso(end)}};
-const inMonth=(v,b)=>{if(!v)return false;const d=new Date(v);return d>=new Date(b.start)&&d<new Date(b.end)};
 const sum=(a,k)=>a.reduce((n,x)=>n+Number(x[k]||0),0);
+/* ONE customer-balance definition (same in Dashboard/Accounts/Reports):
+   balance = delivered order totals - order payments - legacy amount_received
+   (only for delivered orders with NO payment rows) + order refunds (cash back
+   increases due) + account entries (debit-credit). Jar-deposit entries
+   (deposit/refund/deposit_return) are EXCLUDED from the water balance and
+   shown separately: deposit held = received - refunded; charged-but-unpaid
+   = charged - received. Bill grand total = opening due + period delivered
+   sales - period payments - period legacy payments + period refunds
+   + period genuine adjustments; every printed total line sums to it. */
+const DEPOSIT_TYPES=['deposit','refund','deposit_return'];
+const isDeposit=x=>DEPOSIT_TYPES.includes(String(x.entry_type||'').toLowerCase());
+const istFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});
+const istDate=v=>{if(!v)return '';const s=String(v);if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const d=new Date(v);return isNaN(d)?'':istFmt.format(d)};
+const istToday=()=>istFmt.format(new Date());
+const deliveredDate=o=>o.delivered_at||o.order_date;
 
-let statementData=[],loadWarnings=[],customerDirectory=[],lastCustomerBill=null,aquanicLogoSvgCache=null,pnlLoaded=false;
+let statementData=[],customerDirectory=[],lastCustomerBill=null,aquanicLogoSvgCache=null,pnlLoaded=false;
 
 const AQUANIC_LOGO_URLS=[
   'https://raw.githubusercontent.com/nitupatil/Fieldfloepro/main/assets/aquanic-logo.svg',
@@ -655,7 +668,7 @@ async function getAquanicLogoMarkup(){
   if(aquanicLogoSvgCache)return aquanicLogoSvgCache;
   for(const url of AQUANIC_LOGO_URLS){
     try{
-      const res=await fetch(url,{mode:'cors'});
+      const res=await fetch(url,{mode:'cors',signal:AbortSignal.timeout?AbortSignal.timeout(4000):undefined});
       if(res.ok){
         const text=await res.text();
         if(text.includes('<svg')){
@@ -670,7 +683,6 @@ async function getAquanicLogoMarkup(){
 
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
 function showNotice(s,error=false){$('notice').textContent=s;$('notice').classList.add('show');$('notice').style.color=error?'#991b1b':'';$('notice').style.background=error?'#fef2f2':'';$('notice').style.borderColor=error?'#fca5a5':''}
-function localDateISO(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
 function dateLabel(v){return v?new Date(v).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}):'—'}
 
 function showView(viewId){
@@ -690,9 +702,9 @@ async function loadCustomerOptions(){
   if(error)throw error;
   customerDirectory=data||[];
   $('billCustomerList').innerHTML=customerDirectory.map(c=>'<option value="'+esc(c.customer_name)+' · '+esc(c.contact_number||c.whatsapp_number||'')+'"></option>').join('');
-  const now=new Date();
-  $('billFrom').value=localDateISO(new Date(now.getFullYear(),now.getMonth(),1));
-  $('billTo').value=localDateISO(now);
+  const today=istToday();
+  if(!$('billFrom').value)$('billFrom').value=today.slice(0,8)+'01';
+  if(!$('billTo').value)$('billTo').value=today;
 }
 
 function selectedBillCustomer(){
@@ -712,14 +724,14 @@ function renderSimpleBillHtml(b,logoMarkup){
       '<td class="num">'+d.five+'</td>'+
       '<td class="num"><b>'+d.units+'</b></td>'+
       '<td class="num">'+money(d.total)+'</td>'+
-      '<td class="num" style="color:#047857">'+money(d.paid)+'</td>'+
-      '<td class="num" style="font-weight:800;color:#b91c1c">'+money(d.balance)+'</td>'+
+      '<td class="num">'+(d.discount?'− '+money(d.discount):'—')+'</td>'+
+      '<td class="num">'+(d.handling?money(d.handling):'—')+'</td>'+
     '</tr>'
-  ).join('')||'<tr><td colspan="7" style="text-align:center;color:#475569;padding:18px">No unsettled deliveries in this period.</td></tr>';
+  ).join('')||'<tr><td colspan="7" style="text-align:center;color:#475569;padding:18px">No deliveries in this period.</td></tr>';
 
   const adjSection=b.adjustments.length
-    ? '<div class="bill-section-h">Refunds &amp; Adjustments</div>'+
-      '<div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>Details</th><th class="num">Debit</th><th class="num">Credit / Refund</th></tr></thead><tbody>'+
+    ? '<div class="bill-section-h">Refunds &amp; Adjustments (period)</div>'+
+      '<div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th>Details</th><th class="num">Debit (adds to due)</th><th class="num">Credit (reduces due)</th></tr></thead><tbody>'+
       b.adjustments.map(x=>'<tr><td>'+dateLabel(x.date)+'</td><td>'+esc(x.label)+'</td><td class="num">'+money(x.debit)+'</td><td class="num" style="color:#047857">'+money(x.credit)+'</td></tr>').join('')+
       '</tbody></table></div>'
     : '';
@@ -745,23 +757,24 @@ function renderSimpleBillHtml(b,logoMarkup){
       '</div>'+
     '</div>'+
     '<div class="bill-kpis">'+
-      '<div class="bill-kpi"><small>Total Sales</small><strong>'+money(b.totalSales)+'</strong></div>'+
+      '<div class="bill-kpi"><small>Opening Due</small><strong>'+money(b.openingDue)+'</strong></div>'+
+      '<div class="bill-kpi"><small>Period Sales (delivered)</small><strong>'+money(b.totalSales)+'</strong></div>'+
       '<div class="bill-kpi"><small>Total Jars</small><strong>'+b.totalUnits+'</strong></div>'+
-      '<div class="bill-kpi"><small>Paid / Refund</small><strong style="color:#047857">'+money(b.totalPaid+b.refundTotal)+'</strong></div>'+
-      '<div class="bill-kpi due"><small>Net Due</small><strong>'+money(b.totalReceivable)+'</strong></div>'+
+      '<div class="bill-kpi due"><small>'+(b.totalReceivable<0?'Advance / Credit':'Net Due')+'</small><strong>'+money(Math.abs(b.totalReceivable))+'</strong></div>'+
     '</div>'+
-    '<div class="bill-section-h">Date-Wise Delivery &amp; Jar Summary</div>'+
-    '<div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th class="num">20L Jars</th><th class="num">5L Bottles</th><th class="num">Total Jars</th><th class="num">Sale Amt</th><th class="num">Paid</th><th class="num">Due</th></tr></thead><tbody>'+dailyHtml+'</tbody></table></div>'+
+    '<div class="bill-section-h">Date-Wise Delivery &amp; Jar Summary (all delivered)</div>'+
+    '<div class="bill-table-wrap"><table class="bill-table"><thead><tr><th>Date</th><th class="num">20L Jars</th><th class="num">5L Bottles</th><th class="num">Total Jars</th><th class="num">Sale Amt</th><th class="num">Discount (incl.)</th><th class="num">Handling (incl.)</th></tr></thead><tbody>'+dailyHtml+'</tbody></table></div>'+
     adjSection+
     '<table class="bill-totals">'+
-      '<tr><td>Total Sale (Unsettled Orders)</td><td class="num">'+money(b.totalSales)+'</td></tr>'+
-      '<tr><td>Less: Amount Paid</td><td class="num" style="color:#047857">− '+money(b.totalPaid)+'</td></tr>'+
-      (b.refundTotal?'<tr><td>Less: Refunds</td><td class="num" style="color:#047857">− '+money(b.refundTotal)+'</td></tr>':'')+
-      (b.ledgerNet!==0?'<tr><td>Account Adjustments (Dr − Cr)</td><td class="num">'+(b.ledgerNet<0?'− '+money(Math.abs(b.ledgerNet)):money(b.ledgerNet))+'</td></tr>':'')+
-      (b.outstandingDeposit>0?'<tr><td>20L Refundable Deposit (Info)</td><td class="num">'+money(b.outstandingDeposit)+'</td></tr>':'')+
-      '<tr class="grand"><td>Total Payable Amount</td><td class="num">'+money(b.totalReceivable)+'</td></tr>'+
+      '<tr><td>Opening Due (before '+dateLabel(b.from)+')</td><td class="num">'+money(b.openingDue)+'</td></tr>'+
+      '<tr><td>Add: Delivered Sales (period)</td><td class="num">'+money(b.totalSales)+'</td></tr>'+
+      '<tr><td>Less: Payments Received (period)</td><td class="num" style="color:#047857">− '+money(b.totalPaid)+'</td></tr>'+
+      (b.legacyPaid?'<tr><td>Less: Legacy Payments (amount_received, no payment row)</td><td class="num" style="color:#047857">− '+money(b.legacyPaid)+'</td></tr>':'')+
+      (b.refundTotal?'<tr><td>Add: Refunds Paid to Customer (period)</td><td class="num">'+money(b.refundTotal)+'</td></tr>':'')+
+      (b.ledgerNet!==0?'<tr><td>Account Adjustments (Dr − Cr, period)</td><td class="num">'+(b.ledgerNet<0?'− '+money(Math.abs(b.ledgerNet)):money(b.ledgerNet))+'</td></tr>':'')+
+      '<tr class="grand"><td>'+(b.totalReceivable<0?'Advance / Credit Balance':'Total Payable Amount')+'</td><td class="num">'+money(Math.abs(b.totalReceivable))+'</td></tr>'+
     '</table>'+
-    '<div class="bill-footer-note"><b>Aquanic · Freshness in Every Drop.</b><br>This statement includes unpaid and partially settled orders for the selected period. Thank you for your business.</div>';
+    '<div class="bill-footer-note"><b>Open orders (not yet delivered, not included above):</b> '+(b.openOrders||0)+' order(s) · due '+money(b.openDue||0)+'. <b>Total collectable:</b> '+money(Math.max(0,b.totalReceivable)+(b.openDue||0)+(b.chargedUnpaid||0))+'.<br><b>Jar deposit (information only, not included above):</b> deposit held '+money(b.depositHeld)+' · charged but unpaid '+money(b.chargedUnpaid)+((b.depositOverRefunded||0)>0?' · over-refunded '+money(b.depositOverRefunded):'')+'. Discount '+money(b.discountTotal)+' and handling '+money(b.handlingTotal)+' for the period are already included in the sale amount.<br><b>Aquanic · Freshness in Every Drop.</b> Thank you for your business.</div>';
 }
 
 async function generateCustomerBill(){
@@ -770,34 +783,46 @@ async function generateCustomerBill(){
   if(!from||!to||from>to){$('billNotice').textContent='Select a valid From and To date range.';return}
   $('generateCustomerBill').disabled=true;
   $('generateCustomerBill').textContent='Loading…';
-  $('billNotice').textContent='Fetching unsettled orders, jars, payments and refunds…';
+  $('billNotice').textContent='Fetching delivered orders, jars, payments and refunds…';
   try{
-    const fromIso=from+'T00:00:00+05:30',end=new Date(to+'T00:00:00+05:30');end.setDate(end.getDate()+1);
-    const toIso=localDateISO(end)+'T00:00:00+05:30';
+    // All-time customer data so opening due is exact; period slices by IST date.
     const [or,ar]=await Promise.all([
-      sb.from('orders').select('order_id,customer_id,address_id,order_date,order_status,subtotal,delivery_charge,handling_charge,discount,total_amount,amount_received,payment_status,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,delivered_at').eq('customer_id',customer.customer_id).gte('order_date',fromIso).lt('order_date',toIso).eq('order_status','delivered').order('order_date'),
-      sb.from('customer_account_entries').select('entry_id,entry_date,entry_type,debit,credit,reference,notes').eq('customer_id',customer.customer_id).gte('entry_date',fromIso).lt('entry_date',toIso).order('entry_date')
+      sb.from('orders').select('order_id,customer_id,address_id,order_date,order_status,subtotal,delivery_charge,handling_charge,discount,total_amount,amount_received,payment_status,jar_deposit_amount,jar_deposit_quantity,empty_jars_received,delivered_at').eq('customer_id',customer.customer_id).order('order_date').limit(10000),
+      sb.from('customer_account_entries').select('entry_id,entry_date,entry_type,debit,credit,reference,notes').eq('customer_id',customer.customer_id).order('entry_date').limit(10000)
     ]);
     if(or.error)throw or.error;if(ar.error)throw ar.error;
-    const allOrders=or.data||[];
-    const unsettled=allOrders.filter(o=>Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0))>0.009);
+    const allOrders=or.data||[],allEntries=ar.data||[];
     const ids=allOrders.map(o=>o.order_id);
     let items=[],refunds=[],payments=[];
     if(ids.length){
-      const [ir,rr,pr]=await Promise.all([
-        sb.from('order_items').select('order_id,quantity,unit_price,line_total,product_id,products(product_name,jar_type)').in('order_id',ids),
-        sb.from('order_refunds').select('refund_id,order_id,amount,refund_mode,reason,reference,refunded_at').in('order_id',ids).gte('refunded_at',fromIso).lt('refunded_at',toIso).order('refunded_at'),
-        sb.from('order_payments').select('payment_id,order_id,amount,payment_mode,payment_reference,received_at').in('order_id',ids).gte('received_at',fromIso).lt('received_at',toIso).order('received_at')
+      const [rr,pr]=await Promise.all([
+        sb.from('order_refunds').select('refund_id,order_id,amount,refund_mode,reason,reference,refunded_at').in('order_id',ids).order('refunded_at').limit(10000),
+        sb.from('order_payments').select('payment_id,order_id,amount,payment_mode,payment_reference,received_at').in('order_id',ids).order('received_at').limit(10000)
       ]);
-      if(ir.error)throw ir.error;if(rr.error)throw rr.error;if(pr.error)throw pr.error;
-      items=ir.data||[];refunds=rr.data||[];payments=pr.data||[];
+      if(rr.error)throw rr.error;if(pr.error)throw pr.error;
+      refunds=rr.data||[];payments=pr.data||[];
     }
+    const delivered=allOrders.filter(o=>o.order_status==='delivered');
+    const periodOrders=delivered.filter(o=>{const d=istDate(deliveredDate(o));return d>=from&&d<=to});
+    if(periodOrders.length){
+      const ir=await sb.from('order_items').select('order_id,quantity,unit_price,line_total,product_id,products(product_name,jar_type)').in('order_id',periodOrders.map(o=>o.order_id)).limit(10000);
+      if(ir.error)throw ir.error;items=ir.data||[];
+    }
+    const paidIds=new Set(payments.map(x=>String(x.order_id)));
+    const before=v=>istDate(v)&&istDate(v)<from,inP=v=>{const d=istDate(v);return d>=from&&d<=to};
+    const genuine=allEntries.filter(x=>!isDeposit(x));
+    const openingDue=
+      delivered.filter(o=>before(deliveredDate(o))).reduce((n,o)=>n+Number(o.total_amount||0),0)
+      -payments.filter(x=>before(x.received_at)).reduce((n,x)=>n+Number(x.amount||0),0)
+      -delivered.filter(o=>before(deliveredDate(o))&&!paidIds.has(String(o.order_id))).reduce((n,o)=>n+Number(o.amount_received||0),0)
+      +refunds.filter(x=>before(x.refunded_at)).reduce((n,x)=>n+Number(x.amount||0),0)
+      +genuine.filter(x=>before(x.entry_date)).reduce((n,x)=>n+Number(x.debit||0)-Number(x.credit||0),0);
     const itemMap={};
     items.forEach(i=>{const k=String(i.order_id);(itemMap[k]||(itemMap[k]=[])).push(i)});
     const daily={};
-    unsettled.forEach(o=>{
-      const day=String(o.order_date).slice(0,10);
-      const d=daily[day]||(daily[day]={day,twenty:0,five:0,units:0,total:0,paid:0,balance:0});
+    periodOrders.forEach(o=>{
+      const day=istDate(deliveredDate(o));
+      const d=daily[day]||(daily[day]={day,twenty:0,five:0,units:0,total:0,discount:0,handling:0});
       (itemMap[String(o.order_id)]||[]).forEach(i=>{
         const type=String(i.products?.jar_type||'').toUpperCase(),qty=Number(i.quantity||0);
         if(type.includes('20'))d.twenty+=qty;
@@ -805,34 +830,42 @@ async function generateCustomerBill(){
         d.units+=qty;
       });
       d.total+=Number(o.total_amount||0);
-      d.paid+=Number(o.amount_received||0);
-      d.balance+=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0));
+      d.discount+=Number(o.discount||0);
+      d.handling+=Number(o.handling_charge||0);
     });
-
     const dailyRows=Object.values(daily).sort((a,b)=>a.day.localeCompare(b.day));
-    const totalSales=unsettled.reduce((n,o)=>n+Number(o.total_amount||0),0);
-    const totalPaid=unsettled.reduce((n,o)=>n+Number(o.amount_received||0),0);
+    const totalSales=sum(periodOrders,'total_amount');
+    const totalPaid=payments.filter(x=>inP(x.received_at)).reduce((n,x)=>n+Number(x.amount||0),0);
+    const legacyPaid=periodOrders.filter(o=>!paidIds.has(String(o.order_id))).reduce((n,o)=>n+Number(o.amount_received||0),0);
     const totalUnits=dailyRows.reduce((n,x)=>n+x.units,0);
-    const dueBalance=unsettled.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
-    const outstandingDeposit=unsettled.reduce((n,o)=>n+Number(o.jar_deposit_amount||0),0);
-    const refundTotal=refunds.reduce((n,r)=>n+Number(r.amount||0),0);
-    const ledgerDebit=(ar.data||[]).reduce((n,x)=>n+Number(x.debit||0),0);
-    const ledgerCredit=(ar.data||[]).reduce((n,x)=>n+Number(x.credit||0),0);
-    const ledgerNet=ledgerDebit-ledgerCredit;
-    const totalReceivable=dueBalance+ledgerNet;
+    const discountTotal=sum(periodOrders,'discount'),handlingTotal=sum(periodOrders,'handling_charge');
+    const periodRefunds=refunds.filter(x=>inP(x.refunded_at));
+    const refundTotal=sum(periodRefunds,'amount');
+    const periodEntries=genuine.filter(x=>inP(x.entry_date));
+    const ledgerNet=periodEntries.reduce((n,x)=>n+Number(x.debit||0)-Number(x.credit||0),0);
+    const dep=allEntries.filter(isDeposit);
+    const depType=x=>String(x.entry_type||'').toLowerCase();
+    const depReceived=dep.filter(x=>depType(x)==='deposit').reduce((n,x)=>n+Number(x.credit||0),0);
+    const depRefunded=dep.filter(x=>depType(x)!=='deposit').reduce((n,x)=>n+Number(x.debit||0),0);
+    const depositHeld=Math.max(0,depReceived-depRefunded);
+    const depositOverRefunded=Math.max(0,depRefunded-depReceived);
+    const chargedUnpaid=Math.max(0,dep.filter(x=>depType(x)==='deposit').reduce((n,x)=>n+Number(x.debit||0)-Number(x.credit||0),0));
+    const openOrders=allOrders.filter(o=>!['delivered','cancelled','canceled','refunded'].includes(String(o.order_status||'').toLowerCase()));
+    const openDue=openOrders.reduce((n,o)=>n+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
+    const totalReceivable=openingDue+totalSales-totalPaid-legacyPaid+refundTotal+ledgerNet;
     const adjustments=[
-      ...refunds.map(r=>({date:r.refunded_at,label:'Refund · Order #'+r.order_id+(r.reason?' · '+r.reason:''),debit:0,credit:Number(r.amount||0)})),
-      ...(ar.data||[]).map(x=>({date:x.entry_date,label:(x.entry_type||'Adjustment')+(x.reference||x.notes?' · '+(x.reference||x.notes):''),debit:Number(x.debit||0),credit:Number(x.credit||0)}))
+      ...periodRefunds.map(r=>({date:r.refunded_at,label:'Refund paid · Order #'+r.order_id+(r.reason?' · '+r.reason:''),debit:Number(r.amount||0),credit:0})),
+      ...periodEntries.map(x=>({date:x.entry_date,label:(x.entry_type||'Adjustment')+(x.reference||x.notes?' · '+(x.reference||x.notes):''),debit:Number(x.debit||0),credit:Number(x.credit||0)}))
     ].sort((a,b)=>new Date(a.date)-new Date(b.date));
-
-    lastCustomerBill={customer,from,to,unsettled,dailyRows,totalSales,totalPaid,totalUnits,dueBalance,outstandingDeposit,refundTotal,ledgerNet,totalReceivable,adjustments};
+    const unsettled=periodOrders;
+    lastCustomerBill={customer,from,to,unsettled,deliveredCount:periodOrders.length,dailyRows,openingDue,totalSales,totalPaid,legacyPaid,totalUnits,discountTotal,handlingTotal,depositHeld,depositOverRefunded,chargedUnpaid,openOrders:openOrders.length,openDue,refundTotal,ledgerNet,totalReceivable,adjustments};
 
     const logoMarkup=await getAquanicLogoMarkup();
     $('billModalTitle').textContent=customer.customer_name+' · Monthly / Due Bill';
-    $('billModalPeriod').textContent=dateLabel(from)+' – '+dateLabel(to)+' · '+unsettled.length+' unsettled order(s)';
+    $('billModalPeriod').textContent=dateLabel(from)+' – '+dateLabel(to)+' · '+unsettled.length+' delivered order(s) in period';
     $('customerBillPaper').innerHTML=renderSimpleBillHtml(lastCustomerBill,logoMarkup);
 
-    $('billNotice').innerHTML='<span>Bill ready for <b>'+esc(customer.customer_name)+'</b> ('+unsettled.length+' unsettled order(s) · Net Due <b>'+money(totalReceivable)+'</b>).</span><button type="button" class="btn soft" style="height:36px" id="reopenBillBtn">Open Bill Popup</button>';
+    $('billNotice').innerHTML='<span>Bill ready for <b>'+esc(customer.customer_name)+'</b> ('+unsettled.length+' delivered order(s) · Net Due <b>'+money(Math.abs(totalReceivable))+(totalReceivable<0?' advance':'')+'</b>).</span><button type="button" class="btn soft" style="height:36px" id="reopenBillBtn">Open Bill Popup</button>';
     $('reopenBillBtn').onclick=openBillModal;
     openBillModal();
   }catch(e){
@@ -889,7 +922,7 @@ async function downloadCustomerPdf(){
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const safeName=String(lastCustomerBill.customer.customer_name||'Customer').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'');
     const fname='Aquanic-Bill-'+safeName+'-'+lastCustomerBill.from+'.pdf';
-    await window.html2pdf().set({
+    await Promise.race([window.html2pdf().set({
       margin:[8,8,8,8],
       filename:fname,
       image:{type:'jpeg',quality:0.98},
@@ -903,7 +936,7 @@ async function downloadCustomerPdf(){
       },
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
       pagebreak:{mode:['css','legacy'],avoid:['tr','.bill-kpi','.bill-kpis','.bill-info-grid','.bill-totals tr','.bill-footer-note']}
-    }).from(host).save();
+    }).from(host).save(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('PDF generation timed out')),45000))]);
     toast('Monthly settlement PDF downloaded.');
   }catch(e){
     console.error('Monthly settlement PDF generation failed:',e);
@@ -924,12 +957,6 @@ async function printCustomerBill(){
   win.document.open();
   win.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquanic Bill · '+esc(lastCustomerBill.customer.customer_name)+'</title><style>'+css+'@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;padding:16px;font-family:Arial,sans-serif}.bill-sheet{box-shadow:none;border:0;width:100%;max-width:740px;margin:0 auto;padding:0}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}.bill-kpis,.bill-info-grid,.bill-footer-note{break-inside:avoid;page-break-inside:avoid}@media print{body{padding:0}.no-print{display:none!important}}</style></head><body><div class="bill-sheet">'+renderSimpleBillHtml(lastCustomerBill,logoMarkup)+'</div><div class="no-print" style="text-align:center;margin:14px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print / Save PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
   win.document.close();
-}
-
-async function fetchRows(table,queryBuilder){
-  const result=await queryBuilder;
-  if(result.error){loadWarnings.push(table+': '+result.error.message);return []}
-  return result.data||[];
 }
 
 async function loadStatement(){
@@ -980,7 +1007,11 @@ async function loadStatement(){
       {label:'Outstanding receivables',amount:receivables,detail:'Current unpaid balance on all successfully delivered orders'},
       {label:'Delivered orders',amount:deliveredOrders,detail:'Number of orders recognised in the selected month'}
     ];
-    statementData=rows.filter(x=>x.type!=='section');
+    const identityIssues=[];
+    if(Math.abs(grossSales+otherIncome-refunds-income)>0.01)identityIssues.push('income (gross + other − refunds ≠ net income)');
+    if(Math.abs(cogs+operating+commission-expenses)>0.01)identityIssues.push('expenses (COGS + operating + commission ≠ total expenses)');
+    if(Math.abs(income-expenses-profit)>0.01)identityIssues.push('profit (net income − total expenses ≠ net profit)');
+    statementData=rows.filter(x=>x.type!=='section').map(x=>({...x,unit:x.label==='Delivered orders'?'count':'INR'}));
     $('totalIncome').textContent=money(income);
     $('totalExpenses').textContent=money(expenses);
     $('netProfit').textContent=money(profit);
@@ -994,9 +1025,11 @@ async function loadStatement(){
     $('statementRows').innerHTML=rows.map(x=>{
       if(x.type==='section')return '<tr class="section-row"><th colspan="2">'+esc(x.label)+'</th></tr>';
       const cls=x.type==='subtotal'?'subtotal-row':x.type==='net'?'net-row':'';
-      return '<tr class="'+cls+'"><td><span>'+esc(x.label)+'</span>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</td><td class="amount-col">'+money(x.amount)+'</td></tr>';
+      return '<tr class="'+cls+'"><td><span>'+esc(x.label)+'</span>'+(x.detail?'<small>'+esc(x.detail)+'</small>':'')+'</td><td class="amount-col">'+(x.label==='Delivered orders'?Number(x.amount||0).toLocaleString('en-IN')+' orders':money(x.amount))+'</td></tr>';
     }).join('');
-    $('calculationNote').textContent='Backend accounting: delivered order total_amount is the sale value (refundable jar deposits are tracked separately in customer deposit ledger). Receivables equal delivered order total less recorded payments and refunds. Collections are shown separately and are not added again to sales revenue.';
+    if(deliveredOrders>0&&grossSales>0&&cogs<=0)identityIssues.push('cost of goods sold is ₹0 despite delivered sales — product costs may be missing, profit may be overstated');
+    if(identityIssues.length)showNotice('Warning: P&L check failed for '+identityIssues.join('; ')+'. Backend figures may be inconsistent — verify before relying on this statement.',true);
+    $('calculationNote').textContent='Backend accounting: delivered order total_amount is the sale value (refundable jar deposits are tracked separately in customer deposit ledger). Receivables follow the customer-balance definition (delivered totals − payments − legacy + refunds + genuine account entries, floored per customer; jar deposits separate). Collections are shown separately and are not added again to sales revenue.';
   }catch(error){
     console.error('Profit & Loss report failed:',error);
     $('dataStatus').textContent='Backend error';
@@ -1012,7 +1045,7 @@ async function loadStatement(){
 }
 function exportCsv(){
   if(!statementData.length){toast('No statement data to export.');return}
-  const rows=[['Monthly Profit & Loss Statement',fmtMonth($('month').value)],['Particulars','Amount (INR)'],...statementData.map(x=>[x.label,Number(x.amount||0).toFixed(2)])];
+  const rows=[['Monthly Profit & Loss Statement',fmtMonth($('month').value),''],['Particulars','Amount','Unit'],...statementData.map(x=>[x.label,x.unit==='count'?Number(x.amount||0):Number(x.amount||0).toFixed(2),x.unit||'INR'])];
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='Aquanic-Profit-Loss-'+$('month').value+'.csv';a.click();URL.revokeObjectURL(url);
@@ -1023,11 +1056,10 @@ async function boot(){
   if(authError||!session){location.replace('./');return}
   const {data:p,error}=await sb.from('profiles').select('id,full_name,role,is_active').eq('id',session.user.id).maybeSingle();
   if(error||!p||p.is_active!==true){await sb.auth.signOut();location.replace('./');return}
-  if(String(p.role||'').toLowerCase()!=='admin'){location.replace('Delivery');return}
+  {const role=String(p.role||'').trim().toLowerCase();if(role==='delivery_boy'||role==='delivery_staff'){location.replace('Delivery');return}if(role!=='admin'&&role!=='administrator'){await sb.auth.signOut();location.replace('./');return}}
   $('userName').textContent=p.full_name||'Administrator';
   $('avatar').textContent=(p.full_name||'A').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
-  const now=new Date();
-  $('month').value=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
+  $('month').value=istToday().slice(0,7);
   await loadCustomerOptions();
 }
 
@@ -1072,7 +1104,7 @@ boot();
  const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
  if(!client||typeof client.channel!=='function')return;
  let timer=null;
- const refreshData=async()=>{if(typeof loadCustomerOptions==='function')await loadCustomerOptions();const profitView=document.getElementById('viewProfit');if(profitView&&!profitView.classList.contains('hidden'))await loadStatement();};
+ const refreshData=async()=>{const profitView=document.getElementById('viewProfit');if(profitView&&profitView.classList.contains('active'))await loadStatement();};
  const channel=client.channel('fieldflow-realtime-reports')
   .on('postgres_changes',{event:'*',schema:'public'},()=>{
    if(document.visibilityState!=='visible')return;
@@ -1084,6 +1116,6 @@ boot();
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
 </body>
 </html>

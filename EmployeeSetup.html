@@ -381,7 +381,7 @@ header.topbar, header.top {position:fixed!important;top:0!important;left:var(--s
 header.topbar + *, header.top + * {margin-top:64px!important}
 @media(max-width:900px){header.topbar,header.top{left:0!important}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
 </head>
 <body class="aq-shell">
 <div class="app">
@@ -549,6 +549,36 @@ const SUPABASE_PUBLISHABLE_KEY='sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
 let employeesList=[],currentUserId=null;
+const normalizeRole=r=>{const x=String(r||'').trim().toLowerCase();if(x==='administrator')return 'admin';if(x==='delivery_staff')return 'delivery_boy';return x};
+const isAdminRole=r=>normalizeRole(r)==='admin';
+const roleLabel=r=>isAdminRole(r)?'Administrator':'Delivery staff';
+function normalizeIndianPhone(value,label){
+  const raw=String(value||'').trim();
+  if(!raw)return '';
+  let d=raw.replace(/[\s\-()]/g,'');
+  if(d.startsWith('+91'))d=d.slice(3);
+  else if(/^91\d{10}$/.test(d))d=d.slice(2);
+  else if(/^0\d{10}$/.test(d))d=d.slice(1);
+  if(!/^\d{10}$/.test(d))throw new Error(label+' must be a valid 10-digit Indian number (with or without +91), or left blank.');
+  return '+91'+d;
+}
+function validateEmployee({full_name,email,mobile_number,whatsapp_number}){
+  const name=String(full_name||'').trim();
+  if(name.length<2)throw new Error('Employee full name must be at least 2 characters.');
+  const cleanEmail=String(email||'').trim().toLowerCase();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail))throw new Error('Enter a valid login email address.');
+  return {full_name:name,email:cleanEmail,
+    mobile_number:normalizeIndianPhone(mobile_number,'Mobile number'),
+    whatsapp_number:normalizeIndianPhone(whatsapp_number,'WhatsApp number')};
+}
+function activeAdminCount(){return employeesList.filter(p=>isAdminRole(p.role)&&p.is_active).length}
+function assertRoleChangeAllowed(id,orig,newRole,newActive){
+  const wasAdmin=!!orig&&isAdminRole(orig.role);
+  if(String(id)===String(currentUserId)&&normalizeRole(newRole)!=='admin')
+    throw new Error('You cannot demote your own administrator account.');
+  if(wasAdmin&&orig.is_active&&(normalizeRole(newRole)!=='admin'||!newActive)&&activeAdminCount()<=1)
+    throw new Error('This is the last active administrator. Promote another employee to administrator before demoting or deactivating this account.');
+}
 
 function toast(message){const n=$('toast');n.textContent=message;n.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.classList.remove('show'),3000)}
 function notice(id,msg,type='ok'){const n=$(id);n.textContent=msg;n.className='notice show '+(type==='err'?'err':'ok')}
@@ -581,7 +611,10 @@ async function invoke(body){
       }catch(_){}
     }
     if(!detail&&context?.status)detail='Server returned HTTP '+context.status+'.';
-    throw new Error(detail||error.message||'Employee service request failed. Please try again.');
+    const err=new Error(detail||error.message||'Employee service request failed. Please try again.');
+    err.status=context?.status||error.status||null;
+    err.code=error.code||null;
+    throw err;
   }
   if(data?.error)throw new Error(data.error);
   return data;
@@ -600,7 +633,7 @@ function renderEmployees(){
     return '<tr>'+
       '<td><strong>'+esc(p.full_name||'Unnamed employee')+'</strong>'+(p.mobile_number?'<span class="sub">Mobile: '+esc(p.mobile_number)+'</span>':'')+(p.whatsapp_number?'<span class="sub">WP: '+esc(p.whatsapp_number)+'</span>':'<span class="sub">WP: Not set</span>')+'</td>'+
       '<td>'+esc(p.email||p.id)+'</td>'+
-      '<td><span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span></td>'+
+      '<td><span class="pill '+(isAdminRole(p.role)?'admin':'')+'">'+roleLabel(p.role)+'</span></td>'+
       '<td><span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span></td>'+
       '<td><div class="row-actions">'+
         '<button type="button" class="btn soft small" data-edit-emp="'+esc(p.id)+'">✎ Edit</button>'+
@@ -616,7 +649,7 @@ function renderEmployees(){
         '<div><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+(p.mobile_number?' · '+esc(p.mobile_number):'')+(p.whatsapp_number?' · WP: '+esc(p.whatsapp_number):' · WP: Not set')+'</div></div>'+
       '</div>'+
       '<div class="emp-card-badges">'+
-        '<span class="pill '+(p.role==='admin'?'admin':'')+'">'+(p.role==='admin'?'Administrator':'Delivery staff')+'</span>'+
+        '<span class="pill '+(isAdminRole(p.role)?'admin':'')+'">'+roleLabel(p.role)+'</span>'+
         '<span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span>'+
       '</div>'+
       '<div class="emp-card-actions">'+
@@ -659,7 +692,7 @@ function openEditModal(id){
   $('editEmail').value=p.email||'';
   $('editMobile').value=p.mobile_number||'';
   $('editWhatsapp').value=p.whatsapp_number||'';
-  $('editRole').value=p.role||'delivery_boy';
+  $('editRole').value=normalizeRole(p.role)==='admin'?'admin':'delivery_boy';
   $('editStatus').value=String(Boolean(p.is_active));
   $('editSubtitle').textContent='Updating '+(p.full_name||p.email||'employee');
   openModal('editModal');
@@ -682,6 +715,9 @@ async function updateEmployeeRecord(payload){
     });
     return {via:'function'};
   }catch(fnErr){
+    const msg=String(fnErr?.message||'');
+    const functionNotFound=fnErr?.status===404||/function[^.]*not found|not found[^.]*function|no such function|unsupported action|unknown action|action[^.]*not (supported|implemented|recognised|recognized)/i.test(msg);
+    if(!functionNotFound)throw fnErr;
     const profilePatch={full_name:payload.full_name,mobile_number:payload.mobile_number||null,whatsapp_number:payload.whatsapp_number||null,role:payload.role,is_active:payload.is_active};
     const {error}=await sb.from('profiles').update(profilePatch).eq('id',payload.id);
     if(error)throw new Error(fnErr.message||error.message);
@@ -696,13 +732,14 @@ $('createForm').addEventListener('submit',async e=>{
   try{
     const password=$('tempPassword').value;
     if(password!==$('confirmTempPassword').value)throw new Error('The passwords do not match.');
+    const clean=validateEmployee({full_name:$('fullName').value,email:$('email').value,mobile_number:$('mobile').value,whatsapp_number:$('createWhatsapp').value});
     await invoke({
       action:'create',
-      full_name:$('fullName').value.trim(),
-      email:$('email').value.trim(),
-      mobile_number:$('mobile').value.trim(),
-      whatsapp_number:$('createWhatsapp').value.trim(),
-      role:$('role').value,
+      full_name:clean.full_name,
+      email:clean.email,
+      mobile_number:clean.mobile_number,
+      whatsapp_number:clean.whatsapp_number,
+      role:normalizeRole($('role').value),
       temporary_password:password
     });
     closeModal('createModal');
@@ -721,10 +758,7 @@ $('editForm').addEventListener('submit',async e=>{
   clearNotice('editNotice');
   const id=$('editId').value;
   const orig=employeesList.find(x=>String(x.id)===String(id));
-  const newName=$('editName').value.trim();
-  const newEmail=$('editEmail').value.trim();
-  const newMobile=$('editMobile').value.trim();
-  const newRole=$('editRole').value;
+  const newRole=normalizeRole($('editRole').value);
   const newActive=$('editStatus').value==='true';
   if(id===currentUserId&&!newActive){
     notice('editNotice','You cannot set your own admin account to inactive.','err');
@@ -732,15 +766,17 @@ $('editForm').addEventListener('submit',async e=>{
   }
   $('saveEditBtn').disabled=true;
   try{
+    const clean=validateEmployee({full_name:$('editName').value,email:$('editEmail').value,mobile_number:$('editMobile').value,whatsapp_number:$('editWhatsapp').value});
+    assertRoleChangeAllowed(id,orig,newRole,newActive);
     const res=await updateEmployeeRecord({
       id,
-      full_name:newName,
-      email:newEmail,
-      mobile_number:newMobile,
-      whatsapp_number:$('editWhatsapp').value.trim(),
+      full_name:clean.full_name,
+      email:clean.email,
+      mobile_number:clean.mobile_number,
+      whatsapp_number:clean.whatsapp_number,
       role:newRole,
       is_active:newActive,
-      emailChanged:orig&&(orig.email||'')!==newEmail
+      emailChanged:orig&&String(orig.email||'').trim().toLowerCase()!==clean.email
     });
     closeModal('editModal');
     toast(res.via==='profile'&&res.emailChanged
@@ -764,14 +800,17 @@ document.addEventListener('click',async e=>{
     const p=employeesList.find(x=>String(x.id)===String(id));
     if(!p)return;
     const nextActive=!p.is_active;
+    if(p.is_active&&!confirm('Deactivate '+(p.full_name||p.email||'this employee')+'? They will no longer be able to log in.'))return;
     toggleBtn.disabled=true;
     try{
+      assertRoleChangeAllowed(p.id,p,normalizeRole(p.role),nextActive);
       await updateEmployeeRecord({
         id:p.id,
         full_name:p.full_name||'',
-        email:p.email||'',
+        email:String(p.email||'').trim().toLowerCase(),
         mobile_number:p.mobile_number||'',
-        role:p.role||'delivery_boy',
+        whatsapp_number:p.whatsapp_number||'',
+        role:normalizeRole(p.role)||'delivery_boy',
         is_active:nextActive,
         emailChanged:false
       });
@@ -809,9 +848,9 @@ $('helpBtn').addEventListener('click',()=>toast('Use Add employee to create acco
 
 
 <script>
-(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client||typeof client.channel!=='function')return;let timer=null;const refreshData=async()=>{await loadEmployees();};const channel=client.channel('fieldflow-realtime-employeesetup').on('postgres_changes',{event:'*',schema:'public'},()=>{if(document.visibilityState!=='visible')return;clearTimeout(timer);timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450)}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});})();
+(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client||typeof client.channel!=='function')return;let timer=null,retryTimer=null;const refreshData=async()=>{if(document.querySelector('.modal.show')){clearTimeout(retryTimer);retryTimer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),1000);return}await loadEmployees();};const channel=client.channel('fieldflow-realtime-employeesetup').on('postgres_changes',{event:'*',schema:'public'},()=>{if(document.visibilityState!=='visible')return;clearTimeout(timer);timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450)}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});})();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
 </body>
 </html>

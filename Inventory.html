@@ -376,7 +376,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -652,10 +652,12 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77");
 let me=null,staff=[],customers=[],balances=[],products=[],openingStock=[],registerEntries=[],catalogue=[];
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),num=n=>Number(n||0).toLocaleString('en-IN');
+const jarKey=v=>String(v??'').trim().toLowerCase().replace(/\s+/g,'');
+function normalizeJarType(v){const raw=String(v??'').trim().replace(/\s+/g,' '),m=raw.match(/^(\d+(?:\.\d+)?)\s*(?:l|litre|litres|liter|liters)$/i);if(m)return m[1]+'L';if(/^other$/i.test(raw))return 'other';return raw}
 
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),4500)}
 function holderName(type,id){if(type==='company')return 'Company / warehouse';if(type==='employee')return staff.find(x=>x.id===id)?.full_name||'Unknown staff';return customers.find(x=>String(x.customer_id)===String(id))?.customer_name||'Unknown customer'}
-function holderOptions(type,el,includeCompany=true){let opts=includeCompany?'<option value="">Company / warehouse</option>':'';if(type==='employee')opts+=staff.map(x=>'<option value="'+x.id+'">'+esc(x.full_name)+'</option>').join('');if(type==='customer')opts+=customers.map(x=>'<option value="'+x.customer_id+'">'+esc(x.customer_name)+' · '+esc(x.contact_number||x.whatsapp_number||'')+'</option>').join('');el.innerHTML=opts||'<option value="">No holders found</option>';el.disabled=type==='company'}
+function holderOptions(type,el,includeCompany=true){const prev=el.value;let opts=includeCompany?'<option value="">Company / warehouse</option>':'';if(type==='employee')opts+=staff.map(x=>'<option value="'+x.id+'">'+esc(x.full_name)+'</option>').join('');if(type==='customer')opts+=customers.map(x=>'<option value="'+x.customer_id+'">'+esc(x.customer_name)+' · '+esc(x.contact_number||x.whatsapp_number||'')+'</option>').join('');el.innerHTML=opts||'<option value="">No holders found</option>';if(prev&&[...el.options].some(o=>o.value===prev))el.value=prev;el.disabled=type==='company'}
 function syncHolder(typeId,holderId){const type=$(typeId).value;holderOptions(type,$(holderId));}
 
 async function guard(){
@@ -699,19 +701,21 @@ async function loadBalances(){
   renderBalances();
 }
 
-function bal(jar,cond){return balances.filter(x=>x.jar_type===jar&&x.jar_condition===cond).reduce((a,x)=>a+Number(x.balance||0),0)}
-function locbal(loc,id,jar,cond){return balances.find(x=>x.location_type===loc&&String(x.location_id||'')===String(id||'')&&x.jar_type===jar&&x.jar_condition===cond)?.balance||0}
+function bal(jar,cond){const k=jarKey(jar);return balances.filter(x=>jarKey(x.jar_type)===k&&x.jar_condition===cond).reduce((a,x)=>a+Number(x.balance||0),0)}
+function locbal(loc,id,jar,cond){const k=jarKey(jar);return balances.filter(x=>x.location_type===loc&&String(x.location_id||'')===String(id||'')&&jarKey(x.jar_type)===k&&x.jar_condition===cond).reduce((a,x)=>a+Number(x.balance||0),0)}
 
 function renderBalances(){
-  const jars=['20L','5L','other'];
+  const jarLabels=new Map();
+  [...balances,...openingStock].forEach(x=>{const k=jarKey(x.jar_type);if(k&&!jarLabels.has(k))jarLabels.set(k,String(x.jar_type).trim())});
+  const jars=[...jarLabels.entries()].sort((a,b)=>{const na=parseFloat(a[0]),nb=parseFloat(b[0]);if(!Number.isNaN(na)&&!Number.isNaN(nb))return nb-na;if(!Number.isNaN(na))return -1;if(!Number.isNaN(nb))return 1;return a[1].localeCompare(b[1])});
   $('summaryCards').innerHTML=[['20L filled',bal('20L','filled')],['20L empty',bal('20L','empty')],['5L filled',bal('5L','filled')],['5L empty',bal('5L','empty')]].map(([t,v])=>'<div class="card"><small>'+t+'</small><strong>'+num(v)+'</strong><span>Current total across all holders</span></div>').join('');
-  $('stockTable').innerHTML=jars.map(j=>{
-    const op=openingStock.find(x=>x.jar_type===j)||{},of=Number(op.opening_filled_jars||0),oe=Number(op.opening_empty_jars||0),cf=Number(locbal('company','',j,'filled')),ce=Number(locbal('company','',j,'empty')),af=bal(j,'filled'),ae=bal(j,'empty');
-    return '<tr><td><strong>'+j+'</strong></td><td>'+num(of)+'</td><td>'+num(oe)+'</td><td>'+num(cf)+'</td><td>'+num(ce)+'</td><td>'+num(af)+'</td><td>'+num(ae)+'</td><td><strong>'+num(af+ae)+'</strong></td></tr>';
-  }).join('');
+  $('stockTable').innerHTML=jars.length?jars.map(([k,label])=>{
+    const opRows=openingStock.filter(x=>jarKey(x.jar_type)===k),of=opRows.reduce((a,x)=>a+Number(x.opening_filled_jars||0),0),oe=opRows.reduce((a,x)=>a+Number(x.opening_empty_jars||0),0),cf=Number(locbal('company','',k,'filled')),ce=Number(locbal('company','',k,'empty')),af=bal(k,'filled'),ae=bal(k,'empty');
+    return '<tr><td><strong>'+esc(label)+'</strong></td><td>'+num(of)+'</td><td>'+num(oe)+'</td><td>'+num(cf)+'</td><td>'+num(ce)+'</td><td>'+num(af)+'</td><td>'+num(ae)+'</td><td><strong>'+num(af+ae)+'</strong></td></tr>';
+  }).join(''):'<tr><td colspan="8" class="empty">No jar stock recorded yet.</td></tr>';
   const groups={};
-  balances.forEach(x=>{const k=x.location_type+'|'+x.location_id+'|'+x.jar_type;(groups[k]??={type:x.location_type,id:x.location_id,jar:x.jar_type,filled:0,empty:0})[x.jar_condition]=Number(x.balance||0)});
-  $('locationTable').innerHTML=Object.values(groups).filter(x=>x.filled||x.empty).sort((a,b)=>a.type.localeCompare(b.type)||a.jar.localeCompare(b.jar)).map(x=>'<tr><td><strong>'+esc(holderName(x.type,x.id))+'</strong></td><td><span class="pill">'+esc(x.type)+'</span></td><td><strong>'+x.jar+'</strong></td><td>'+(x.type==='customer'?'—':num(x.filled))+'</td><td>'+(x.type==='customer'?'—':num(x.empty))+'</td><td><strong>'+num(x.filled+x.empty)+'</strong></td></tr>').join('')||'<tr><td colspan="6" class="empty">No opening balances or jar movements recorded yet.</td></tr>';
+  balances.forEach(x=>{if(x.jar_condition!=='filled'&&x.jar_condition!=='empty')return;const k=x.location_type+'|'+x.location_id+'|'+jarKey(x.jar_type);const g=groups[k]??={type:x.location_type,id:x.location_id,jar:String(x.jar_type??'').trim(),filled:0,empty:0};g[x.jar_condition]+=Number(x.balance||0)});
+  $('locationTable').innerHTML=Object.values(groups).filter(x=>x.filled||x.empty).sort((a,b)=>a.type.localeCompare(b.type)||holderName(a.type,a.id).localeCompare(holderName(b.type,b.id))||a.jar.localeCompare(b.jar)).map(x=>'<tr><td><strong>'+esc(holderName(x.type,x.id))+'</strong></td><td><span class="pill">'+esc(x.type)+'</span></td><td><strong>'+esc(x.jar)+'</strong></td><td>'+num(x.filled)+'</td><td>'+num(x.empty)+'</td><td><strong>'+num(x.filled+x.empty)+'</strong></td></tr>').join('')||'<tr><td colspan="6" class="empty">No opening balances or jar movements recorded yet.</td></tr>';
 }
 
 async function loadLedger(){
@@ -725,25 +729,28 @@ async function loadLedger(){
 function renderEntryLinks(){
   const t=$('entryType').value,customerId=$('entryHolder').value,jar=$('entryJar').value,condition=$('entryCondition').value;
   const rows=registerEntries.filter(x=>{
-    if(x.jar_type!==jar||x.jar_condition!==condition)return false;
+    if(jarKey(x.jar_type)!==jarKey(jar)||x.jar_condition!==condition)return false;
     if(t==='customer_not_returned')return x.to_location_type==='customer'&&String(x.to_location_id)===String(customerId)&&['delivery','transfer'].includes(x.movement_type);
     if(t==='correction')return ['purchase','damaged','lost','customer_not_returned','recovered','correction','adjustment'].includes(x.movement_type);
     return false;
   });
+  const prevLink=$('entryLink').value;
   $('entryLink').innerHTML='<option value="">Choose original entry</option>'+rows.map(x=>'<option value="'+x.movement_id+'">#'+x.movement_id+' · '+x.movement_type+' · '+x.jar_type+' '+x.jar_condition+' · Qty '+x.quantity+' · '+new Date(x.movement_date).toLocaleDateString('en-IN')+'</option>').join('');
+  if(prevLink&&[...$('entryLink').options].some(o=>o.value===prevLink))$('entryLink').value=prevLink;
 }
 
+let lastRegisterType=null;
 function syncRegisterFields(){
   const t=$('entryType').value,holder=['damaged','lost','customer_not_returned','recovered'].includes(t);
   $('entryHolderWrap').classList.toggle('hidden',!holder);
   $('entryHolderPersonWrap').classList.toggle('hidden',!holder);
   $('entryLinkWrap').classList.toggle('hidden',!['customer_not_returned','correction'].includes(t));
-  $('entryAmountWrap').classList.toggle('hidden',!['customer_not_returned','damaged','lost'].includes(t));
+  $('entryAmountWrap').classList.toggle('hidden',!['customer_not_returned','damaged','lost','purchase'].includes(t));
   $('entryPartyWrap').classList.toggle('hidden',t!=='purchase');
-  $('entryHolderType').value=t==='customer_not_returned'?'customer':t==='recovered'?'customer':'company';
+  if(t!==lastRegisterType){$('entryHolderType').value=t==='customer_not_returned'?'customer':t==='recovered'?'customer':'company';lastRegisterType=t}
   syncHolder('entryHolderType','entryHolder');
   $('entryLinkLabel').textContent=t==='correction'?'Original entry to reverse':'Original customer delivery';
-  $('entryAmountLabel').textContent=t==='customer_not_returned'?'Deposit set-off / value (₹)':'Loss / damage value (₹)';
+  $('entryAmountLabel').textContent=t==='customer_not_returned'?'Deposit set-off / value (₹)':t==='purchase'?'Purchase cost / total amount (₹)':'Loss / damage value (₹)';
   renderEntryLinks();
 }
 
@@ -757,7 +764,10 @@ async function loadCatalogue(){
 }
 
 function renderCatalogue(){
+  const draft={};
+  document.querySelectorAll('#productTable .prod-input').forEach(i=>draft[i.id]=i.value);
   $('productTable').innerHTML=catalogue.map(p=>'<tr data-audit-table="products" data-audit-id="'+p.product_id+'"><td>'+(p.image_url?'<img src="'+esc(p.image_url)+'" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid #cbd5e1">':'—')+'</td><td><strong>'+esc(p.product_name)+'</strong><div class="muted">#'+p.product_id+'</div></td><td>'+esc(p.jar_type)+' / '+esc(p.unit)+'</td><td><input class="prod-input" type="number" min="0" step=".01" value="'+Number(p.selling_price||0)+'" id="sell_'+p.product_id+'" style="width:115px"></td><td><input class="prod-input" type="number" min="0" step=".01" value="'+Number(p.cost_price||0)+'" id="cost_'+p.product_id+'" style="width:105px"></td><td><input type="file" accept="image/png,image/jpeg,image/webp" id="image_'+p.product_id+'" style="max-width:170px;font-size:13px"></td><td><button type="button" class="btn primary" style="height:40px;padding:0 14px" data-save-product="'+p.product_id+'">Save</button></td></tr>').join('')||'<tr><td colspan="7" class="empty">No products found.</td></tr>';
+  Object.entries(draft).forEach(([id,v])=>{const el=$(id);if(el)el.value=v});
 }
 
 async function uploadProductImage(file){
@@ -772,8 +782,8 @@ async function uploadProductImage(file){
 async function saveProduct(id){
   const p=catalogue.find(x=>x.product_id===Number(id));
   if(!p)return;
-  const selling=Number($('sell_'+id).value),cost=Number($('cost_'+id).value);
-  if(!Number.isFinite(selling)||selling<0||!Number.isFinite(cost)||cost<0){toast('Enter valid non-negative prices.');return}
+  const sellRaw=$('sell_'+id).value.trim(),costRaw=$('cost_'+id).value.trim(),selling=Number(sellRaw),cost=Number(costRaw);
+  if(sellRaw===''||costRaw===''||!Number.isFinite(selling)||selling<0||!Number.isFinite(cost)||cost<0){toast('Enter valid non-negative prices.');return}
   try{
     const file=$('image_'+id).files[0],image_url=file?await uploadProductImage(file):p.image_url;
     const {error}=await db.from('products').update({selling_price:selling,cost_price:cost,image_url}).eq('product_id',id);
@@ -786,8 +796,8 @@ async function saveProduct(id){
 $('productTable').addEventListener('click',e=>{const b=e.target.closest('[data-save-product]');if(b)saveProduct(b.dataset.saveProduct)});
 
 $('addProduct').onclick=async()=>{
-  const name=$('newProductName').value.trim(),jar=$('newProductJar').value.trim(),selling=Number($('newProductPrice').value),cost=Number($('newProductCost').value);
-  if(name.length<2||!jar||selling<0||cost<0){toast('Enter product name, type and valid prices.');return}
+  const name=$('newProductName').value.trim(),jar=normalizeJarType($('newProductJar').value),sellRaw=$('newProductPrice').value.trim(),costRaw=$('newProductCost').value.trim(),selling=Number(sellRaw),cost=Number(costRaw);
+  if(name.length<2||!jar||sellRaw===''||costRaw===''||!Number.isFinite(selling)||!Number.isFinite(cost)||selling<0||cost<0){toast('Enter product name, type and valid prices.');return}
   const b=$('addProduct');b.disabled=true;
   try{
     const file=$('newProductImage').files[0],image_url=file?await uploadProductImage(file):null;
@@ -842,6 +852,9 @@ $('saveTransfer').onclick=async()=>{
   if(ft!=='company'&&!fi){toast('Select the source holder.');return}
   if(tt!=='company'&&!ti){toast('Select the destination holder.');return}
   if(!Number.isInteger(qty)||qty<1){toast('Enter a whole number quantity.');return}
+  if(ft===tt&&String(fi||'')===String(ti||'')){toast('Source and destination are the same holder.');return}
+  const available=Number(locbal(ft,fi,$('moveJar').value,$('moveCondition').value));
+  if(qty>available){toast('Only '+available+' '+$('moveJar').value+' '+$('moveCondition').value+' jar(s) available with the source holder.');return}
   $('saveTransfer').disabled=true;
   try{
     const {data,error}=await db.rpc('record_jar_transfer',{p_jar_type:$('moveJar').value,p_jar_condition:$('moveCondition').value,p_quantity:qty,p_from_type:ft,p_from_id:fi,p_to_type:tt,p_to_id:ti,p_remarks:$('moveRemarks').value.trim()||null});
@@ -917,6 +930,6 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='./'};
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
 </body>
 </html>
