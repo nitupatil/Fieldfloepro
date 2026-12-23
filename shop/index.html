@@ -23,7 +23,7 @@ label{display:block;font-weight:700;font-size:13px;margin:13px 0 7px}input,selec
 .hidden{display:none!important}.address{padding:12px;border:1px solid var(--line);border-radius:13px;margin:8px 0;display:flex;gap:9px;align-items:flex-start}.address input{width:18px;height:18px;margin:2px 0}.address small{display:block;color:var(--muted);margin-top:3px}
 footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 @media(max-width:520px){.wrap{margin:14px auto}.card{padding:16px;border-radius:17px}.title{font-size:20px}.grid{grid-template-columns:1fr}.product img{width:76px;height:86px}}
-</style><link rel="stylesheet" href="../assets/aquanic-ui.css?v=20261224-7">
+</style><link rel="stylesheet" href="../assets/aquanic-ui.css?v=20261224-9">
 </head><body class="aq-shop">
 <header><div><div class="brand">AQUANIC</div><div class="tag">Freshness in Every Drop.</div></div><div class="tag">Secure order link 💧</div></header>
 <main class="wrap">
@@ -43,7 +43,8 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <label for="addressLabel">Address name</label><input id="addressLabel" placeholder="Home / Office / Shop">
 <label for="address">Full delivery address</label>
 <textarea id="address" rows="3" placeholder="Flat, building, street, area and PIN code" style="width:100%;border:1px solid #d6dfec;border-radius:12px;padding:12px 13px;font:inherit;font-size:16px;resize:vertical"></textarea>
-<label for="mapLink">Google Maps link <span class="note">(optional)</span></label><input id="mapLink" type="url" placeholder="Paste Google Maps link">
+<label>Search exact location (free map)</label><div id="mapHost"></div>
+<label for="mapLink">Google Maps link <span class="note">(optional — filled automatically, or paste)</span></label><input id="mapLink" type="url" placeholder="Paste Google Maps link">
 </div>
 <div id="buildingDetails"><div class="grid"><div><label for="floor">Floor</label><select id="floor"></select></div><div><label>Lift available?</label><div class="choice"><button id="liftYes" class="selected" type="button">Yes</button><button id="liftNo" type="button">No</button></div></div></div></div>
 <div id="locationFields" class="alert success hidden"></div>
@@ -53,11 +54,13 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <section id="done" class="card hidden"><div style="font-size:42px">✓</div><h1 class="title">Order request received!</h1><p class="sub">Thank you for choosing Aquanic.</p><div id="doneDetails"></div><p class="note">Our team will review and confirm your order shortly. This is not yet a delivery confirmation.</p></section>
 <footer>© Aquanic · Freshness in Every Drop. · Need help? Call 9922512641</footer>
 </main>
+<script src="../assets/aquanic-maps.js?v=20261224-9"></script>
 <script>
 const API="https://pldwrbjolcytodqedrqc.supabase.co/functions/v1/public-order";
 const token=new URLSearchParams(location.search).get("t");
 const $=id=>document.getElementById(id);
-let data=null,qty=1,lift=true,mode="saved",addressId=null,coords=null;
+let data=null,qty=1,lift=true,mode="saved",addressId=null,coords=null,mapValue=null,mapPicker=null;
+function initMapPicker(){if(mapPicker)return;mapPicker=window.AquanicMaps.attachPicker({mount:$("mapHost"),addressEl:$("address"),linkEl:$("mapLink"),onChange:v=>{mapValue=v;if(v.latitude!=null)coords={latitude:v.latitude,longitude:v.longitude};}});mapPicker.open();}
 const GENERIC_ADDRESS_LABELS=new Set(["public order","order delivery","order","pos","delivery","delivery address","new address","default address","address"]);
 function displayAddressLabel(label){const clean=String(label||"").trim();return (!clean||GENERIC_ADDRESS_LABELS.has(clean.toLowerCase()))?"Saved address":clean}
 const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:2});
@@ -128,11 +131,11 @@ async function start(){
  const floor=$("floor");floor.innerHTML='<option value="0">Ground floor</option>'+Array.from({length:30},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+(i===0?'st':i===1?'nd':i===2?'rd':'th')+' floor</option>').join('');
  if(data.customer){$("knownCustomer").classList.remove("hidden");$("newCustomerName").classList.add("hidden");$("customerName").value=data.customer.customer_name||"";}
  else{$("newCustomerName").classList.remove("hidden");$("useSaved").disabled=true;setMode("new");}
- initAddresses();renderTotal();
+ initAddresses();renderTotal();if(mode==="new")initMapPicker();
 }
 $("minus").onclick=()=>{qty=Math.max(1,qty-1);renderTotal()};$("plus").onclick=()=>{qty=Math.min(100,qty+1);renderTotal()};
 $("useSaved").onclick=()=>{if(data?.addresses?.length){setMode("saved");const selected=Number(document.querySelector('input[name="savedAddress"]:checked')?.value);const a=data.addresses.find(x=>Number(x.address_id)===selected)||data.addresses[0];selectAddress(a);}};
-$("newAddress").onclick=()=>{setMode("new");addressId=null;coords=null;$("floor").value="0";chooseLift(true);$("address").value="";$("addressLabel").value="";$("mapLink").value="";$("makeDefault").checked=false;};
+$("newAddress").onclick=()=>{setMode("new");initMapPicker();addressId=null;coords=null;$("floor").value="0";chooseLift(true);$("address").value="";$("addressLabel").value="";$("mapLink").value="";$("makeDefault").checked=false;};
 $("liftYes").onclick=()=>chooseLift(true);$("liftNo").onclick=()=>chooseLift(false);$("floor").oninput=renderTotal;$("floor").onchange=()=>{const f=floorValue();if(String(f)!==$("floor").value&&[...$("floor").options].some(o=>o.value===String(f)))$("floor").value=String(f);renderTotal();};
 
 $("submit").onclick=async()=>{
@@ -140,10 +143,10 @@ $("submit").onclick=async()=>{
  try{
   if(mode==="saved"&&!addressId)throw new Error("कृपया सेव्ह केलेला पत्ता निवडा किंवा नवीन पत्ता जोडा.");
   if(mode==="new"&&$("address").value.trim().length<5)throw new Error("कृपया पूर्ण डिलिव्हरी पत्ता लिहा.");
-  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:floorValue(),lift,address_id:mode==="saved"?addressId:null,address:$("address").value,address_label:$("addressLabel").value,google_location_link:$("mapLink").value,make_default:$("makeDefault").checked});
+  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:floorValue(),lift,address_id:mode==="saved"?addressId:null,address:$("address").value,address_label:$("addressLabel").value,google_location_link:$("mapLink").value,latitude:coords?.latitude??null,longitude:coords?.longitude??null,google_place_id:mapValue?.google_place_id||null,location_source:mapValue?.location_source||null,make_default:$("makeDefault").checked});
   $("order").classList.add("hidden");$("done").classList.remove("hidden");const depAmt=Number(result.jar_deposit_amount??result.jar_deposit??result.deposit_amount??0);$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div>"+(depAmt>0?"<div class='summary'><span>Refundable jar deposit (extra)</span><b>"+money(depAmt)+"</b></div>":"<p class='note'>A refundable jar deposit, if applicable, is charged extra and is not included in this total.</p>")+(result.location_required?"<div class='alert success'><b>Order pending 📍</b><br>Your new address needs a location pin. Tap below and send your current delivery location in WhatsApp to complete the address.</div><a class='btn' style='display:block;text-align:center;text-decoration:none;margin-top:10px' href='https://wa.me/919067505161?text=Please%20help%20me%20share%20my%20Aquanic%20delivery%20location' target='_blank' rel='noopener'>Send delivery location on WhatsApp 📍</a>":"<div class='alert success'>Order submitted ✓<br>Your saved address is on file. Aquanic will confirm your order shortly.</div>")+"<button id='closeOrder' class='btn secondary' type='button' style='margin-top:10px'>Close order page ✕</button>";document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));$("closeOrder").onclick=()=>{window.location.href="https://wa.me/919067505161?text=Thank%20you%20Aquanic.%20I%20have%20placed%20my%20order.";};window.scrollTo({top:0,behavior:"smooth"});
  }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
 };
 start().catch(e=>{ $("loading").classList.add("hidden");alertMsg(e.message);});
-</script><script src="../assets/aquanic-ui.js?v=20261224-7" defer></script>
+</script><script src="../assets/aquanic-ui.js?v=20261224-9" defer></script>
 </body></html>

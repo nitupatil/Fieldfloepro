@@ -6,7 +6,6 @@
 <meta name="theme-color" content="#f2f5fb">
 <title>Delivery | Aquanic Fieldflow</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232e62f7%22/%3E%3Cpath d=%22M32 8C24 21 15 31 15 42a17 17 0 0 0 34 0C49 31 40 21 32 8Z%22 fill=%22white%22/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
@@ -497,7 +496,7 @@ button{cursor:pointer}
 .pos-new-customer-form .mapresults{display:grid;gap:5px;max-height:190px;overflow:auto;margin-bottom:8px}
 .pos-new-customer-form .mapresult{border:1px solid var(--line);border-radius:8px;background:#f9fbff;padding:8px;text-align:left;font-size:11px}
 .pos-new-customer-form .maphint{font-size:11px;color:var(--muted);padding:7px 9px}
-.pos-new-customer-form .leafletmap{height:230px;border-radius:10px;z-index:1}
+
 .pos-new-customer-form .mapcoords{font-size:10px;color:var(--muted);margin-top:5px}
 .pos-new-customer-form .formfoot{display:flex;justify-content:flex-end;gap:10px;padding-top:15px}
 
@@ -981,7 +980,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 }
 
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-7">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-9">
 </head>
 <body class="aq-transitions">
 <aside class="sidebar" id="sidebar">
@@ -1069,6 +1068,7 @@ header.top #topSearch[style*="none"]{display:none !important}
             </label>
             <label>Mobile number<input id="posMobile" inputmode="numeric" placeholder="10-digit mobile"></label>
             <label class="wide">Delivery address<input id="posAddress" placeholder="Flat, building, area, landmark"></label>
+            <div class="wide"><button type="button" class="btn soft" id="posMapToggle">⌖ Search exact location (free map)</button><div id="posMapBox" style="display:none;margin-top:8px"><div id="posMapHost"></div></div></div>
             <div class="pos-row">
               <label>Floor<input id="posFloor" type="number" min="0" value="0"></label>
               <label>Lift available<select id="posLift"><option value="false">No</option><option value="true">Yes</option></select></label>
@@ -1241,7 +1241,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="assets/aquanic-maps.js?v=20261224-9"></script>
 <script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
 const $=id=>document.getElementById(id);
@@ -1438,11 +1438,7 @@ function distanceKm(a){
   const v=Math.sin(dLat/2)**2+Math.cos(rad(currentLocation.lat))*Math.cos(rad(lat))*Math.sin(dLon/2)**2;
   return 6371*2*Math.atan2(Math.sqrt(v),Math.sqrt(1-v));
 }
-function mapUrl(o){
-  const a=o.address;
-  if(a.latitude!=null&&a.longitude!=null)return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(a.latitude+','+a.longitude);
-  return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(a.full_address||'');
-}
+function mapUrl(o){return window.AquanicMaps?window.AquanicMaps.directionsUrl(o.address||{},currentLocation):'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(o.address?.full_address||'')}
 let adminOrderFilter='all';
 function orderMatchesFilter(o){
   if(adminOrderFilter==='pending')return ['pending','confirmed','assigned'].includes(o.order_status);
@@ -1487,7 +1483,7 @@ function render(){
       stepperHTML(o.order_status)+
       '<div class="mobile-order-address">'+esc(a.full_address||'Address not available')+'</div>'+
       '<div class="mobile-order-meta"><div><small>Items</small><strong>'+esc(items)+'</strong></div><div><small>Order total</small><strong>'+money(o.total_amount)+'</strong></div><div><small>Received</small><strong>'+money(received)+'</strong></div><div><small>Order outstanding</small><strong>'+money(due)+'</strong></div>'+(depositDue>.009?'<div><small>Jar deposit due</small><strong>'+money(depositDue)+'</strong></div><div><small>Total collectable</small><strong>'+money(totalDue)+'</strong></div>':'')+(showingHistory?'<div><small>Payment method</small><strong>'+esc(o.payment_mode|| (due>0?'Credit / unpaid':depositDue>.009?'Deposit due':'Paid'))+'</strong></div>':'')+(dist!==null?'<div><small>Distance</small><strong class="distance">'+dist.toFixed(1)+' km</strong></div>':'')+'<div><small>Delivery commission</small><strong>'+money(commission)+'</strong></div></div>'+
-      '<div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Map</a>'+(showingHistory?(totalDue>.009?'<button type="button" class="primary" data-history-collect="'+o.order_id+'">Receive payment</button>':''):'<button type="button" class="primary" onclick="openOrderActions('+o.order_id+')">Actions</button>')+'</div>'+
+      '<div class="mobile-order-actions"><a href="'+(phone?'tel:'+encodeURIComponent(phone):'#')+'">☎ Call</a><a href="'+mapUrl(o)+'" target="_blank" rel="noopener">↗ Directions</a>'+(showingHistory?(totalDue>.009?'<button type="button" class="primary" data-history-collect="'+o.order_id+'">Receive payment</button>':''):'<button type="button" class="primary" onclick="openOrderActions('+o.order_id+')">Actions</button>')+'</div>'+
       '</article>';
   }).join(''):'<div class="empty">'+(showingHistory?'No delivered orders match this date range.':'No active assigned deliveries.')+'</div>';
 }
@@ -1712,7 +1708,23 @@ async function updatePosCharges(){
 
 let posCustomerSearchTimer=null,posCustomerSearchSeq=0,posCustomerMatches=[],addrCount=0;
 function hidePosCustomerSuggestions(){$('posCustomerSuggestions').classList.remove('open');$('posCustomerSuggestions').innerHTML=''}
-function addAddress(a={}){const id=++addrCount,d=document.createElement('div');d.className='address-card';d.dataset.addressId=a.address_id||'';d.innerHTML='<div class="address-top"><span>Address '+id+'</span><button type="button" class="btn removeAddress" title="Remove">×</button></div><div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div><div class="maprow"><div class="field"><label>Map link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Map link will be filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div><input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'"><div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div><div class="mapbox"><div class="mapsearch"><input class="field mapQuery" placeholder="Search area, street or landmark"><button type="button" class="btn mapSearchBtn">Search</button><button type="button" class="btn useCurrentLocation">◎ Current location</button></div><div class="mapresults"></div><div class="leafletmap"></div><div class="mapcoords">Type to see place suggestions, choose one, or click the map to pin the exact delivery location. © OpenStreetMap contributors</div></div>';d.querySelector('.removeAddress').onclick=()=>{if($('posAddresses').children.length===1){toast('At least one address is required.');return}if(d._map)d._map.remove();d.remove()};const box=d.querySelector('.mapbox'),results=d.querySelector('.mapresults'),mapEl=d.querySelector('.leafletmap');let map=null,marker=null;function setPlace(lat,lon,label){d.querySelector('[data-k=latitude]').value=lat;d.querySelector('[data-k=longitude]').value=lon;d.querySelector('[data-k=full_address]').value=label;const url='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;d.querySelector('[data-k=google_location_link]').value=url;if(marker)marker.setLatLng([lat,lon]);else marker=L.marker([lat,lon],{draggable:true}).addTo(map);marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)});map.setView([lat,lon],17);d.querySelector('.mapcoords').textContent='Selected: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+' · © OpenStreetMap contributors'}async function reverse(lat,lon){try{const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon);const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Address lookup unavailable');const x=await r.json();setPlace(lat,lon,x.display_name||('Pinned location '+lat+', '+lon))}catch(e){setPlace(lat,lon,'Pinned location '+lat+', '+lon)}}d.querySelector('.mapToggle').onclick=()=>{box.classList.toggle('open');if(box.classList.contains('open')){if(!map){map=L.map(mapEl).setView([a.latitude||18.5204,a.longitude||73.8567],a.latitude?16:12);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap'}).addTo(map);map.on('click',e=>{setPlace(e.latlng.lat,e.latlng.lng,'Pinned location '+e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6));reverse(e.latlng.lat,e.latlng.lng)});if(a.latitude&&a.longitude){marker=L.marker([a.latitude,a.longitude],{draggable:true}).addTo(map);marker.on('dragend',()=>{const p=marker.getLatLng();reverse(p.lat,p.lng)})}}setTimeout(()=>map.invalidateSize(),100)}};let suggestTimer=null,lastSuggestAt=0,suggestCache=new Map(),suggestHits=[];async function findPlaces(showErrors=false){const q=d.querySelector('.mapQuery').value.trim();if(q.length<3){results.innerHTML='';return}const key=q.toLowerCase();if(suggestCache.has(key)){renderSuggestions(suggestCache.get(key));return}const wait=Math.max(0,1100-(Date.now()-lastSuggestAt));if(wait)await new Promise(resolve=>setTimeout(resolve,wait));if(d.querySelector('.mapQuery').value.trim()!==q)return;lastSuggestAt=Date.now();results.innerHTML='<div class="maphint">Finding places…</div>';try{const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q);const r=await fetch(url,{headers:{Accept:'application/json'}});if(!r.ok)throw Error('Map suggestions are temporarily unavailable.');const hits=await r.json();suggestCache.set(key,hits);renderSuggestions(hits);if(showErrors&&!hits.length)toast('No matching places found.')}catch(err){results.innerHTML='<div class="maphint">Suggestions unavailable. Pin map manually.</div>';if(showErrors)toast(err.message)}}function renderSuggestions(hits){suggestHits=hits;results.innerHTML=hits.map((x,i)=>'<button type="button" class="mapresult" data-result="'+i+'"><span>'+esc(x.display_name)+'</span></button>').join('')||'<div class="maphint">No matching places.</div>';results.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=()=>{const x=suggestHits[Number(btn.dataset.result)];setPlace(Number(x.lat),Number(x.lon),x.display_name);results.innerHTML='<div class="maphint">Location selected.</div>'})}d.querySelector('.useCurrentLocation').onclick=()=>{if(!navigator.geolocation){toast('Location is not supported.');return}const btn=d.querySelector('.useCurrentLocation');btn.disabled=true;btn.textContent='Locating…';navigator.geolocation.getCurrentPosition(async pos=>{const lat=pos.coords.latitude,lon=pos.coords.longitude;map.setView([lat,lon],17);await reverse(lat,lon);btn.disabled=false;btn.textContent='◎ Current location'},err=>{toast('Could not get your location.');btn.disabled=false;btn.textContent='◎ Current location'},{enableHighAccuracy:true,timeout:15000,maximumAge:0})};const queryInput=d.querySelector('.mapQuery');queryInput.addEventListener('input',()=>{clearTimeout(suggestTimer);const q=queryInput.value.trim();if(q.length<3){results.innerHTML='';return}suggestTimer=setTimeout(()=>findPlaces(false),650)});d.querySelector('.mapSearchBtn').onclick=()=>findPlaces(true);$('posAddresses').append(d);if(a.latitude&&a.longitude){d.querySelector('.mapToggle').click()}}
+function addAddress(a={}){
+  const id=++addrCount,d=document.createElement('div');
+  d.className='address-card';d.dataset.addressId=a.address_id||'';
+  d.innerHTML='<div class="address-top"><span>Address '+id+'</span><button type="button" class="btn removeAddress" title="Remove">×</button></div>'
+    +'<div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div>'
+    +'<div class="maprow"><div class="field"><label>Google Maps link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Paste Google Maps link, or filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div>'
+    +'<input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'"><input type="hidden" data-k="google_place_id" value="'+esc(a.google_place_id||'')+'">'
+    +'<div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div>'
+    +'<div class="mapbox"><div class="googlemap-host"></div></div>';
+  const picker=window.AquanicMaps.attachPicker({mount:d.querySelector('.googlemap-host'),addressEl:d.querySelector('[data-k=full_address]'),linkEl:d.querySelector('[data-k=google_location_link]'),latEl:d.querySelector('[data-k=latitude]'),lngEl:d.querySelector('[data-k=longitude]'),placeEl:d.querySelector('[data-k=google_place_id]'),initial:a});
+  d._picker=picker;
+  d.querySelector('.removeAddress').onclick=()=>{if($('posAddresses').children.length===1){toast('At least one address is required.');return}picker.destroy();d.remove()};
+  const box=d.querySelector('.mapbox');
+  d.querySelector('.mapToggle').onclick=()=>{box.classList.toggle('open');if(box.classList.contains('open'))picker.open()};
+  $('posAddresses').append(d);
+  if(a.latitude&&a.longitude)d.querySelector('.mapToggle').click();
+}
 
 function openPosNewCustomer(){const q=$('posCustomerName').value.trim();$('newPosName').value=q;$('newPosMobile').value=$('posMobile').value.replace(/\D/g,'');$('newPosWhatsapp').value=$('newPosMobile').value;$('newPosNotes').value='';$('posAddresses').innerHTML='';addPosAddress();$('posNewCustomerError').textContent='';hidePosCustomerSuggestions();$('posNewCustomerModal').classList.add('open')}
 function addPosAddress(a={}){addAddress(a)}
@@ -1727,12 +1739,17 @@ $('posCustomerSuggestions').addEventListener('click',async e=>{const b=e.target.
 document.addEventListener('click',e=>{if(!e.target.closest('.pos-name-wrap'))hidePosCustomerSuggestions()});
 $('posAddAddress').onclick=()=>addPosAddress();$('closePosNewCustomer').onclick=closePosNewCustomer;$('cancelPosNewCustomer').onclick=closePosNewCustomer;
 $('posNewCustomerModal').addEventListener('click',e=>{if(e.target===$('posNewCustomerModal'))closePosNewCustomer()});
-$('posNewCustomerForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('newPosName').value.trim(),mobile=$('newPosMobile').value.replace(/\D/g,''),wa=$('newPosWhatsapp').value.replace(/\D/g,''),nodes=[...$('posAddresses').querySelectorAll('.address-card')],addr=nodes.map(n=>({full_address:n.querySelector('[data-k=full_address]').value.trim(),google_location_link:n.querySelector('[data-k=google_location_link]').value.trim(),floor_number:Number(n.querySelector('[data-k=floor_number]').value||0),lift_available:n.querySelector('[data-k=lift_available]').value==='true',latitude:n.querySelector('[data-k=latitude]').value?Number(n.querySelector('[data-k=latitude]').value):null,longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null}));if(name.length<2||mobile.length!==10||!addr.length||addr.some(x=>x.full_address.length<5)){$('posNewCustomerError').textContent='Enter customer name, valid 10-digit mobile and at least one complete delivery address.';return}const btn=$('savePosNewCustomer');btn.disabled=true;btn.textContent='Saving…';try{const {data,error}=await db.rpc('create_delivery_customer',{p_customer_name:name,p_mobile:mobile,p_whatsapp:wa||null,p_status:$('newPosStatus').value,p_notes:$('newPosNotes').value.trim()||null,p_addresses:addr});if(error)throw error;const c=typeof data==='string'?JSON.parse(data):data;choosePosCustomer(c,addr[0]);closePosNewCustomer();toast('Welcome, '+c.customer_name+'! Customer added.')}catch(err){$('posNewCustomerError').textContent=err.message||'Unable to save customer'}finally{btn.disabled=false;btn.textContent='Save customer'}});
+$('posNewCustomerForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('newPosName').value.trim(),mobile=$('newPosMobile').value.replace(/\D/g,''),wa=$('newPosWhatsapp').value.replace(/\D/g,''),nodes=[...$('posAddresses').querySelectorAll('.address-card')],addr=nodes.map(n=>({full_address:n.querySelector('[data-k=full_address]').value.trim(),google_location_link:n.querySelector('[data-k=google_location_link]').value.trim(),floor_number:Number(n.querySelector('[data-k=floor_number]').value||0),lift_available:n.querySelector('[data-k=lift_available]').value==='true',latitude:n.querySelector('[data-k=latitude]').value?Number(n.querySelector('[data-k=latitude]').value):null,longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null,google_place_id:n.querySelector('[data-k=google_place_id]')?.value.trim()||null}));if(name.length<2||mobile.length!==10||!addr.length||addr.some(x=>x.full_address.length<5)){$('posNewCustomerError').textContent='Enter customer name, valid 10-digit mobile and at least one complete delivery address.';return}const btn=$('savePosNewCustomer');btn.disabled=true;btn.textContent='Saving…';try{const {data,error}=await db.rpc('create_delivery_customer',{p_customer_name:name,p_mobile:mobile,p_whatsapp:wa||null,p_status:$('newPosStatus').value,p_notes:$('newPosNotes').value.trim()||null,p_addresses:addr});if(error)throw error;const c=typeof data==='string'?JSON.parse(data):data;choosePosCustomer(c,addr[0]);closePosNewCustomer();toast('Welcome, '+c.customer_name+'! Customer added.')}catch(err){$('posNewCustomerError').textContent=err.message||'Unable to save customer'}finally{btn.disabled=false;btn.textContent='Save customer'}});
 $('posMobile').addEventListener('blur',async()=>{const mobile=$('posMobile').value.replace(/\D/g,'');if(mobile.length!==10){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}const {data:c,error}=await db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();if(error||!c){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}posCustomerId=c.customer_id;if(!$('posCustomerName').value.trim())$('posCustomerName').value=c.customer_name||'';await loadPosCustomerPrices(c.customer_id)});
 $('posProducts').addEventListener('click',e=>{const dep=e.target.closest('[data-pos-deposit]');if(dep){const input=$('posDepositQty'),available20=posCart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+x.quantity,0),next=Math.min(available20,Math.max(0,Math.trunc(Number(input.value||0))+1));if(next<=Number(input.value||0))toast(available20?'Deposit already covers all '+available20+' new 20L jar(s) in this order.':'Add a 20L jar to the order before adding its deposit.');input.value=String(next);updatePosCharges();return}const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
 $('posCartItems').addEventListener('click',e=>{const b=e.target.closest('[data-pos-qty]');if(b)changePosQty(b.dataset.id,Number(b.dataset.posQty))});
 $('posProductSearch').addEventListener('input',renderPosProducts);
 ['posFloor','posLift','posDiscount','posDepositQty'].forEach(id=>$(id).addEventListener('input',updatePosCharges));
+let posMapPicker=null,posMapValue=null;
+$('posMapToggle').onclick=()=>{
+  const box=$('posMapBox');const open=box.style.display==='none';box.style.display=open?'block':'none';
+  if(open){if(!posMapPicker)posMapPicker=window.AquanicMaps.attachPicker({mount:$('posMapHost'),addressEl:$('posAddress'),onChange:v=>{posMapValue=v}});posMapPicker.open();}
+};
 $('posSubmit').onclick=async()=>{
   const name=$('posCustomerName').value.trim(),mobile=$('posMobile').value.replace(/\D/g,''),address=$('posAddress').value.trim(),floor=Number($('posFloor').value),lift=$('posLift').value==='true';
   let discount=Number($('posDiscount').value||0);
@@ -1755,6 +1772,7 @@ $('posSubmit').onclick=async()=>{
     const {data,error}=await db.rpc('create_delivery_order_with_deposit',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount,p_deposit_quantity:depositQty});
     if(error)throw error;
     const newOrderId=data?.order_id;if(!newOrderId)throw new Error('Order was created but no order number was returned.');
+    if(posMapValue&&posMapValue.latitude!=null)await window.AquanicMaps.persistOrderLocation(db,newOrderId,posMapValue);
     toast('Order #'+newOrderId+' created'+(Number(data?.jar_deposit_amount||0)>0?' · Deposit '+money(data.jar_deposit_amount):''));posCart=[];posCustomerPrices={};posCustomerId=null;posCustomerPriceSeq++;renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');hidePosCustomerSuggestions();$('posFloor').value='0';$('posDiscount').value='0';$('posDepositQty').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
   }catch(e){$('posError').textContent=e.message||'Unable to create order'}
   finally{btn.disabled=false;btn.textContent='Create order'}
@@ -2133,6 +2151,6 @@ $('confirmBalanceCollection').onclick=async()=>{
 })();
 
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-7" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-9" defer></script>
 </body>
 </html>

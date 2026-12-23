@@ -470,7 +470,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-7">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-9">
 </head>
 <body data-m-tab="products" class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -553,6 +553,8 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
             <div class="addr-stack">
               <select class="field" id="savedAddress"><option value="">New address</option></select>
               <input class="field" id="address" placeholder="Flat, building, area">
+              <button type="button" class="field" id="posMapToggle" style="cursor:pointer;text-align:left">⌖ Search exact location (free map)</button>
+              <div id="posMapBox" style="display:none"><div id="posMapHost"></div></div>
             </div>
           </label>
           <label>
@@ -625,6 +627,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/aquanic-maps.js?v=20261224-9"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
@@ -981,11 +984,12 @@ function savedAddressSelection(){
   const opt=$('savedAddress').selectedOptions[0];
   if(!opt||!opt.value)return null;
   const a=savedAddressesById.get(String(opt.value));
-  if(a)return {address_id:String(a.address_id),address_label:a.address_label||'',full_address:a.full_address||'',floor_number:intNonNeg(a.floor_number),lift_available:!!a.lift_available};
+  if(a)return {address_id:String(a.address_id),address_label:a.address_label||'',full_address:a.full_address||'',floor_number:intNonNeg(a.floor_number),lift_available:!!a.lift_available,latitude:a.latitude??null,longitude:a.longitude??null,google_location_link:a.google_location_link||null,google_place_id:a.google_place_id||null};
   return {address_id:opt.value,address_label:opt.dataset.label||'',full_address:opt.dataset.address||'',floor_number:intNonNeg(opt.dataset.floor),lift_available:opt.dataset.lift==='true'};
 }
 function buildOrderRpcPayload(o){
   return {
+    p_latitude:o.latitude??null,p_longitude:o.longitude??null,p_google_location_link:o.googleLocationLink||null,p_google_place_id:o.googlePlaceId||null,
     p_customer_name:o.name,p_mobile:o.mobile,p_full_address:o.address,p_floor_number:o.floor,p_lift_available:o.lift,
     p_items:o.items,p_notes:o.notes,p_delivery_date:null,p_financial_items:o.financialItems,
     p_subtotal:o.subtotal,p_delivery_charge:o.deliveryCharge,p_discount:o.discount,
@@ -1021,15 +1025,23 @@ async function placeOrder(){
     const finalTotal=Math.max(0,finalSubtotal+deliveryCharge-capped.discount-capped.returnCredit);
     const financialItems=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,unit_price:finiteNonNeg(x.unit_price)}));
     const savedAddr=savedAddressSelection();
-    const {data,error}=await db.rpc('create_fieldflow_order_finalized',buildOrderRpcPayload({
-      name,mobile,address,floor,lift,items,notes:orderNotes,financialItems,
-      subtotal:finalSubtotal,deliveryCharge,discount:capped.discount+capped.returnCredit,
-      total:finalTotal,deposit,depositQty:depositItem.qty,emptyJars:empty20,
-      savedAddressId:savedAddr?savedAddr.address_id:null
-    }));
+    const loc=posMapValue&&posMapValue.latitude!=null?posMapValue:(savedAddr&&savedAddr.latitude!=null?{latitude:savedAddr.latitude,longitude:savedAddr.longitude,google_location_link:savedAddr.google_location_link,google_place_id:savedAddr.google_place_id||null}:null);
+    const {data,error}=await (async()=>{
+      const payload=buildOrderRpcPayload({
+        name,mobile,address,floor,lift,items,notes:orderNotes,financialItems,
+        subtotal:finalSubtotal,deliveryCharge,discount:capped.discount+capped.returnCredit,
+        total:finalTotal,deposit,depositQty:depositItem.qty,emptyJars:empty20,
+        savedAddressId:savedAddr?savedAddr.address_id:null,
+        latitude:loc?.latitude,longitude:loc?.longitude,googleLocationLink:loc?.google_location_link,googlePlaceId:loc?.google_place_id
+      });
+      // Live RPC signature has no location params yet: strip them (persisted post-order below).
+      delete payload.p_latitude;delete payload.p_longitude;delete payload.p_google_location_link;delete payload.p_google_place_id;
+      return db.rpc('create_fieldflow_order_finalized',payload);
+    })();
     if(error)throw error;
     const orderId=data?.order_id;
     if(!orderId)throw new Error('Server did not return an order ID.');
+    if(loc)await window.AquanicMaps.persistOrderLocation(db,orderId,loc);
     toast('Order #'+orderId+' created · Order '+money(finalTotal)+(deposit>0?' · Deposit '+money(deposit):''));
     const keepCustomerId=selectedCustomer?.customer_id??data?.customer_id??null;
     cart=[];depositItem={qty:0,rate:jarDepositRate,manualRate:false};
@@ -1042,7 +1054,7 @@ async function placeOrder(){
       const [jarRes,priceRes,addrRes]=await Promise.all([
         db.rpc('get_customer_jar_balances',{p_customer_id:Number(keepCustomerId)}),
         db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',keepCustomerId).eq('is_active',true),
-        db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default').eq('customer_id',keepCustomerId).order('is_default',{ascending:false})
+        db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link').eq('customer_id',keepCustomerId).order('is_default',{ascending:false})
       ]);
       if(!jarRes.error){customerJarBalances={'20L':Math.max(0,Number(jarRes.data?.['20L']||0)),'5L':0};jarBalanceLoaded=true}
       else toast('Order saved, but customer jar balance could not be refreshed: '+(jarRes.error.message||'error'));
@@ -1102,7 +1114,7 @@ async function chooseCustomer(id){
   $('address').value='';$('floor').value='0';$('lift').value='false';
 
   const [addrRes,jarRes,priceRes]=await Promise.all([
-    db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default').eq('customer_id',id).order('is_default',{ascending:false}),
+    db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link').eq('customer_id',id).order('is_default',{ascending:false}),
     db.rpc('get_customer_jar_balances',{p_customer_id:Number(id)}),
     db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true)
   ]);
@@ -1155,6 +1167,11 @@ $('floor').addEventListener('input',()=>{resetManualHandling();updateDeliveryTot
 $('floor').addEventListener('change',()=>{$('floor').value=String(floorValue());resetManualHandling();updateDeliveryTotal()});
 $('lift').addEventListener('change',()=>{resetManualHandling();updateDeliveryTotal()});
 $('clearCart').onclick=()=>{cart=[];depositItem={qty:0,rate:jarDepositRate,manualRate:false};$('discount').value='0';$('notes').value='';$('empty20').value='0';deliveryChargeValue=0;$('deliveryCharge').value='0';handlingError=null;customerSelectRun++;clearCustomerJarState();renderCart()};
+let posMapPicker=null,posMapValue=null;
+$('posMapToggle').onclick=()=>{
+  const box=$('posMapBox');const open=box.style.display==='none';box.style.display=open?'block':'none';
+  if(open){if(!posMapPicker)posMapPicker=window.AquanicMaps.attachPicker({mount:$('posMapHost'),addressEl:$('address'),onChange:v=>{posMapValue=v;$('savedAddress').value='';}});posMapPicker.open();}
+};
 $('placeOrder').onclick=placeOrder;
 $('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
 $('printBillBtn').onclick=()=>openAquanicPrintBill(getCurrentDraftBillInfo());
@@ -1207,6 +1224,6 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='./'};
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261224-7" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-9" defer></script>
 </body>
 </html>

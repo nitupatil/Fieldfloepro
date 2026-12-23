@@ -359,7 +359,7 @@ header.topbar, header.top {position:fixed!important;top:0!important;left:var(--s
 header.topbar + *, header.top + * {margin-top:64px!important}
 @media(max-width:900px){header.topbar,header.top{left:0!important}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-7">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-9">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -449,6 +449,15 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <span class="card-arrow">›</span>
       </button>
 
+      <button type="button" class="setting-card" data-open="maps">
+        <span class="card-icon">⌖</span>
+        <span class="card-copy">
+          <strong>Location (free)</strong>
+          <small>Free map search, Google link paste and exact Directions. No API key.</small>
+        </span>
+        <span class="card-arrow">›</span>
+      </button>
+
       <button type="button" class="setting-card" data-open="jars">
         <span class="card-icon">▣</span>
         <span class="card-copy">
@@ -525,6 +534,16 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <p class="hint">These values are stored as refill costs for your business calculations.</p>
       </div>
 
+      <div class="panel" data-panel="maps">
+        <h3 class="subhead">Location — free, no API key</h3>
+        <p class="hint">Map uses Leaflet + OpenStreetMap, search uses Photon/Nominatim (free). Paste a Google Maps link in POS/Customers/Delivery/shop to store exact latitude/longitude; delivery <b>Directions</b> opens Google Maps at that exact point. Short links (maps.app.goo.gl) need the <b>resolve-map-link</b> Edge Function deployed once in Supabase.</p>
+        <div class="fields">
+          <div class="field"><label for="freeSearchTest">Test free place search</label><input id="freeSearchTest" type="text" value="Bavdhan Pune" autocomplete="off"></div>
+        </div>
+        <button type="button" class="btn" id="testFreeSearch">Test search</button>
+        <p class="hint" id="mapsTestResult"></p>
+      </div>
+
       <div class="panel" data-panel="jars">
         <h3 class="subhead">Reusable jar charges</h3>
         <div class="fields">
@@ -557,6 +576,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/aquanic-maps.js?v=20261224-9"></script>
 <script>
 const sb=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
@@ -568,14 +588,16 @@ const PANEL_KEYS={
   products:[],
   commission:['base_delivery_commission','delivery_floor_commission_per_floor','commission_starts_after_floor','commission_when_lift_available','order_commission_earned_on'],
   refill:['refill_cost_per_jar_20L','refill_cost_per_jar_5L'],
-  jars:['jar_deposit_enabled','extended_settings']
+  jars:['jar_deposit_enabled','extended_settings'],
+  maps:[]
 };
 const PANEL_NUMERIC={
   pricing:['p20ground','p20lift','p20base','p20second','p20third','p5ground','p5first','p5second','p5third','p5lift'],
   products:[],
   commission:['baseCommission','floorCommission','startsAfter'],
   refill:['refill20','refill5'],
-  jars:['jarDeposit','jarDamage','jarReturnCredit']
+  jars:['jarDeposit','jarDamage','jarReturnCredit'],
+  maps:[]
 };
 
 function set(id,v){$(id).value=v??''}
@@ -596,7 +618,8 @@ function openPanel(name){
     products:['Product Selling Prices','Change selling prices for new orders without changing saved bills.'],
     commission:['Delivery Commission','Set staff incentive amounts and eligibility.'],
     refill:['Refill Costs','Set your per-unit water refill costs.'],
-    jars:['Jar Deposit & Damage','Set reusable jar deposit and damage amounts.']
+    jars:['Jar Deposit & Damage','Set reusable jar deposit and damage amounts.'],
+    maps:['Location (free)','Free map search, Google link paste and exact Directions. Nothing to save here.']
   };
   $('modalTitle').textContent=labels[name][0];
   $('modalDescription').textContent=labels[name][1];
@@ -739,7 +762,8 @@ async function save(){
   $('save').disabled=true;
   try{
     for(const key of panelKeys){
-      const {data,error}=await sb.from('app_settings').update({setting_value:values[key],updated_by:profile.id,updated_at:new Date().toISOString()}).eq('setting_key',key).eq('is_editable',true).select('setting_key');
+      const q=sb.from('app_settings').update({setting_value:values[key],updated_by:profile.id,updated_at:new Date().toISOString()}).eq('setting_key',key).eq('is_editable',true).select('setting_key');
+      const {data,error}=await q;
       if(error)throw new Error(key+': '+error.message);
       if(!data||data.length!==1)throw new Error(key+': editable database row was not updated.');
     }
@@ -785,6 +809,12 @@ $('auditBadges').addEventListener('click',async()=>{
   }catch(e){notice('Could not save badge setting: '+e.message,false)}
   finally{$('auditBadges').disabled=false}
 });
+$('testFreeSearch').addEventListener('click',async()=>{
+  const q=$('freeSearchTest').value.trim()||'Bavdhan Pune';
+  $('mapsTestResult').textContent='Searching free places…';
+  try{const r=await window.AquanicMaps.testFreeSearch(q);$('mapsTestResult').textContent='✓ Free search works: '+r[0].label+' ('+r[0].latitude.toFixed(5)+', '+r[0].longitude.toFixed(5)+')';}
+  catch(e){$('mapsTestResult').textContent='✕ '+(e.message||'Free search failed')+' — manual address and Google link paste still work.';}
+});
 $('cancel').addEventListener('click',closePanel);
 $('closeModal').addEventListener('click',closePanel);
 $('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closePanel()});
@@ -823,6 +853,6 @@ load();
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-7" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-9" defer></script>
 </body>
 </html>
