@@ -8,7 +8,7 @@ const code = [
   grab(/const GENERIC_ADDRESS_LABELS=[\s\S]*?;\n/),
   grab(/function displayAddressLabel\(label\)\{[\s\S]*?\n\}/),
   grab(/function savedAddressOptionText\(a\)\{[\s\S]*?\n\}/),
-  'let savedAddressesById=new Map();',
+  'let savedAddressesById=new Map();let newAddressState={address:"x"},posMapValue={latitude:1},committedSavedAddressId="";',
   grab(/function savedAddressSelection\(\)\{[\s\S]*?\n\}/),
   grab(/function applySavedAddress\(\)\{[\s\S]*?\n\}/),
 ].join('\n');
@@ -18,12 +18,13 @@ const fields = { address:{value:''}, floor:{value:'3'}, lift:{value:'true'},
 const $ = id => fields[id];
 const intNonNeg = v => Math.trunc(Math.max(0, Number(v) || 0));
 const esc = s => String(s ?? '');
-let resets = 0, updates = 0;
+let resets = 0, updates = 0, summaries = 0;
 const resetManualHandling = () => resets++;
 const updateDeliveryTotal = () => updates++;
-const api = new Function('$','intNonNeg','esc','resetManualHandling','updateDeliveryTotal',
-  code + '; return {displayAddressLabel,savedAddressOptionText,applySavedAddress,setMap:m=>{savedAddressesById=m}};'
-)($, intNonNeg, esc, resetManualHandling, updateDeliveryTotal);
+const updateAddressSummary = () => summaries++;
+const api = new Function('$','intNonNeg','esc','resetManualHandling','updateDeliveryTotal','updateAddressSummary',
+  code + '; return {displayAddressLabel,savedAddressOptionText,applySavedAddress,setMap:m=>{savedAddressesById=m},getState:()=>({newAddressState,posMapValue,committedSavedAddressId})};'
+)($, intNonNeg, esc, resetManualHandling, updateDeliveryTotal, updateAddressSummary);
 
 // Generic source labels never shown; meaningful labels kept.
 for (const g of ['Public order','Order delivery','Order','POS','Delivery','',null])
@@ -55,4 +56,8 @@ assert.equal(fields.floor.value, '3'); assert.equal(fields.lift.value, 'true');
 fields.savedAddress.selectedOptions=[{value:'',dataset:{}}];
 api.applySavedAddress();
 assert.equal(fields.address.value,''); assert.equal(fields.floor.value,'0'); assert.equal(fields.lift.value,'false');
-console.log('PASS pos-address-dropdown: generic labels hidden, duplicates distinguishable, floor/lift apply + reset');
+// Saved selection clears any new-address popup override.
+assert.equal(api.getState().newAddressState, null);
+assert.equal(api.getState().posMapValue, null);
+assert.ok(summaries >= 3);
+console.log('PASS pos-address-dropdown: generic labels hidden, duplicates distinguishable, floor/lift apply + reset, override cleared');
