@@ -245,9 +245,10 @@
     var pasteBtn = el('button', '', 'Use link'); pasteBtn.type = 'button';
     pasteRow.append(pasteInput, pasteBtn);
     var status = el('div', 'aq-map-status', 'Search a place, tap the map, use current location, or paste a Google Maps link. Free map © OpenStreetMap contributors.');
-    box.append(searchRow, results, canvas, row);
+    /* Popup order: 1 search, 2 paste Google link, 3 map pin/current. */
+    box.append(searchRow, results);
     if (opts.showPaste !== false) box.append(pasteRow);
-    box.append(status);
+    box.append(canvas, row, status);
     mount.append(box);
 
     function syncFields() {
@@ -289,7 +290,9 @@
       }, 600);
     }
     function open() {
-      if (opened || destroyed) return; opened = true;
+      if (destroyed) return;
+      if (opened) { if (map) setTimeout(function () { map.invalidateSize(); placeMarker(false); }, 60); return; }
+      opened = true;
       canvas.style.display = 'block';
       loadLeaflet().then(function (L) {
         if (destroyed) return;
@@ -366,11 +369,23 @@
     }
     pasteBtn.onclick = function () { useLink(pasteInput.value.trim() || (opts.linkEl ? opts.linkEl.value.trim() : '')); };
     if (opts.linkEl) opts.linkEl.addEventListener('change', function () { useLink(opts.linkEl.value); });
+    function reset(v) {
+      /* Replace (not merge) — popup Cancel/Add-new must drop draft coords. */
+      value = normalizeValue(v);
+      autoAddress = value.formatted_address || '';
+      searchInput.value = ''; pasteInput.value = value.google_location_link || '';
+      results.innerHTML = '';
+      if (opts.addressEl) opts.addressEl.value = value.formatted_address || '';
+      if (marker && value.latitude == null) { marker.remove(); marker = null; }
+      if (value.latitude == null) status.textContent = 'Search a place, paste a Google Maps link, tap the map, use current location, or type the address manually. Free map © OpenStreetMap contributors.';
+      syncFields(); placeMarker();
+    }
     syncFields();
     return {
       open: open,
       getValue: function () { return Object.assign({}, value); },
       setValue: function (v) { setValue(v); },
+      reset: reset,
       destroy: function () { destroyed = true; if (map) map.remove(); mount.innerHTML = ''; }
     };
   }

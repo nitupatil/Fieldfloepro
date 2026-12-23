@@ -226,8 +226,35 @@ input[type="number"].num-mini::-webkit-inner-spin-button{
   -webkit-appearance:none;margin:0;
 }
 
-.address-row{display:grid;grid-template-columns:minmax(0,1fr) 64px 92px;gap:7px;align-items:end}
-.addr-stack{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.address-row{display:grid;gap:6px}
+.address-summary{display:flex;align-items:center;gap:8px;min-height:38px;border:1.5px solid #cbd5e1;border-radius:10px;padding:6px 10px;background:#f8faff}
+.address-summary-text{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 13.5px 'DM Sans',sans-serif;color:#0b1220}
+.address-summary-text.muted{color:#64748b;font-weight:600}
+.address-actions{display:flex;gap:7px}
+.address-actions button{flex:1;height:38px;border-radius:10px;font:800 13.5px 'DM Sans',sans-serif;cursor:pointer}
+#addNewAddressBtn{border:1.5px dashed #2554e8;background:#eef4ff;color:#173db8}
+#changeAddressBtn{border:1.5px solid #cbd5e1;background:#fff;color:#0b1220}
+/* Add-new-address popup: desktop dialog, mobile full-screen sheet */
+.addr-modal{display:none;position:fixed;inset:0;z-index:300;background:rgba(16,25,45,.58);backdrop-filter:blur(5px);align-items:center;justify-content:center;padding:14px}
+.addr-modal.open{display:flex}
+.addr-dialog{width:min(640px,100%);max-height:92dvh;overflow-y:auto;background:#fff;border-radius:20px;box-shadow:0 28px 80px rgba(16,25,45,.4);display:grid;gap:12px;padding:18px}
+.addr-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.addr-dialog-head h2{font:800 19px Manrope,sans-serif;margin:0;color:var(--ink)}
+.addr-dialog-head button{width:38px;height:38px;border:1.5px solid #cbd5e1;border-radius:10px;background:#fff;font-size:16px;cursor:pointer}
+.addr-dialog .field-label{margin-top:2px}
+.addr-dialog textarea.field{height:auto;min-height:64px;padding:9px 10px;resize:vertical}
+.addr-grid{display:grid;grid-template-columns:1fr 84px 104px;gap:8px}
+.addr-coords{font-size:12px;font-weight:700;color:#475569}
+.addr-error{font-size:13px;font-weight:700;color:var(--red);min-height:0}
+.addr-foot{display:flex;gap:8px;position:sticky;bottom:-18px;background:#fff;padding:10px 0 2px}
+.addr-foot button{flex:1;height:46px;border-radius:12px;font:800 14.5px Manrope,sans-serif;cursor:pointer}
+#cancelNewAddress{border:1.5px solid #cbd5e1;background:#fff;color:#0b1220}
+#useNewAddress{border:0;background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff}
+@media(max-width:640px){
+  .addr-modal{padding:0;align-items:stretch}
+  .addr-dialog{width:100%;max-height:none;height:100dvh;border-radius:0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}
+  .addr-grid{grid-template-columns:1fr 76px 96px}
+}
 
 .suggestions{
   display:none;position:absolute;top:100%;left:0;right:0;z-index:80;
@@ -470,7 +497,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-9">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-10">
 </head>
 <body data-m-tab="products" class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -548,23 +575,17 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
         </div>
 
         <div class="address-row">
-          <label>
-            <span class="field-label">Address *</span>
-            <div class="addr-stack">
-              <select class="field" id="savedAddress"><option value="">New address</option></select>
-              <input class="field" id="address" placeholder="Flat, building, area">
-              <button type="button" class="field" id="posMapToggle" style="cursor:pointer;text-align:left">⌖ Search exact location (free map)</button>
-              <div id="posMapBox" style="display:none"><div id="posMapHost"></div></div>
-            </div>
-          </label>
-          <label>
-            <span class="field-label">Floor</span>
-            <input class="field" id="floor" type="number" min="0" step="1" value="0">
-          </label>
-          <label>
-            <span class="field-label">Lift</span>
-            <select class="field" id="lift"><option value="false">No</option><option value="true">Yes</option></select>
-          </label>
+          <span class="field-label">Address *</span>
+          <select class="field" id="savedAddress" aria-label="Saved address"><option value="">New address</option></select>
+          <div class="address-summary"><span class="address-summary-text muted" id="addressSummary">No address selected — add a new address</span></div>
+          <div class="address-actions">
+            <button type="button" id="addNewAddressBtn">＋ Add new address</button>
+            <button type="button" id="changeAddressBtn" style="display:none">Change</button>
+          </div>
+          <!-- Committed address values (saved or popup) used by order/quotation -->
+          <input type="hidden" id="address">
+          <input type="hidden" id="floor" value="0">
+          <input type="hidden" id="lift" value="false">
         </div>
 
         <div class="inline-strip">
@@ -624,10 +645,52 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   </div>
 </main>
 
+<!-- ADD NEW ADDRESS POPUP: search / paste Google link / pin, all in one place -->
+<div class="addr-modal" id="newAddressModal">
+  <div class="addr-dialog" role="dialog" aria-modal="true" aria-labelledby="newAddressTitle">
+    <div class="addr-dialog-head">
+      <h2 id="newAddressTitle">Add new address</h2>
+      <button type="button" id="closeNewAddress" aria-label="Cancel">✕</button>
+    </div>
+    <div>
+      <span class="field-label">1 · Search location, or paste Google Maps link</span>
+      <div id="posMapHost"></div>
+    </div>
+    <div class="addr-coords" id="newAddressCoords">No pin selected yet — address only is also fine.</div>
+    <label>
+      <span class="field-label">2 · Address *</span>
+      <textarea class="field" id="newAddressText" placeholder="Flat, building, area, landmark" autocomplete="off"></textarea>
+    </label>
+    <div class="addr-grid">
+      <label>
+        <span class="field-label">Label</span>
+        <select class="field" id="newAddressLabel">
+          <option value="Address">Address</option>
+          <option value="Home">Home</option>
+          <option value="Office">Office</option>
+        </select>
+      </label>
+      <label>
+        <span class="field-label">Floor</span>
+        <input class="field" id="newAddressFloor" type="number" min="0" step="1" value="0" inputmode="numeric">
+      </label>
+      <label>
+        <span class="field-label">Lift</span>
+        <select class="field" id="newAddressLift"><option value="false">No</option><option value="true">Yes</option></select>
+      </label>
+    </div>
+    <div class="addr-error" id="newAddressError" role="alert"></div>
+    <div class="addr-foot">
+      <button type="button" id="cancelNewAddress">Cancel</button>
+      <button type="button" id="useNewAddress">Use this address</button>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/aquanic-maps.js?v=20261224-9"></script>
+<script src="assets/aquanic-maps.js?v=20261224-10"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
@@ -638,6 +701,7 @@ let products=[],cart=[],category='all',busy=false,profile=null,customerMatches=[
 let deliveryChargeValue=0,deliveryManuallyEdited=false,aquanicLogoSvgCache=null,deliveryChargeRules={};
 let jarDepositRate=0,jarReturnCreditRate=0,jarDepositEnabled=true,customerJarBalances={'20L':0,'5L':0},jarBalanceLoaded=true;
 let depositItem={qty:0,rate:0,manualRate:false};
+let newAddressState=null,posMapPicker=null,posMapValue=null,addressDraftValue=null,lastAddressFocus=null,committedSavedAddressId='';
 let lastDeliveryBreakdown='';
 let customerPrices={},handlingError=null,handlingCalcPending=false,deliveryCalcTimer=null;
 const finiteNonNeg=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,n):0};
@@ -656,6 +720,7 @@ function cappedDiscountCredit(sub,handling,discount,returnCredit){
 function clearCustomerJarState(){
   selectedCustomer=null;customerPrices={};customerJarBalances={'20L':0,'5L':0};jarBalanceLoaded=true;
   $('empty20').value='0';savedAddressesById=new Map();$('savedAddress').innerHTML='<option value="">New address</option>';$('address').value='';$('floor').value='0';$('lift').value='false';
+  newAddressState=null;posMapValue=null;committedSavedAddressId='';updateAddressSummary();
   applyCustomerPricesToCart();resetManualHandling();
 }
 
@@ -984,7 +1049,7 @@ function savedAddressSelection(){
   const opt=$('savedAddress').selectedOptions[0];
   if(!opt||!opt.value)return null;
   const a=savedAddressesById.get(String(opt.value));
-  if(a)return {address_id:String(a.address_id),address_label:a.address_label||'',full_address:a.full_address||'',floor_number:intNonNeg(a.floor_number),lift_available:!!a.lift_available,latitude:a.latitude??null,longitude:a.longitude??null,google_location_link:a.google_location_link||null,google_place_id:a.google_place_id||null};
+  if(a)return {address_id:String(a.address_id),address_label:a.address_label||'',full_address:a.full_address||'',floor_number:intNonNeg(a.floor_number),lift_available:!!a.lift_available,latitude:a.latitude??null,longitude:a.longitude??null,google_location_link:a.google_location_link||null,google_place_id:a.google_place_id||null,location_source:a.location_source||null};
   return {address_id:opt.value,address_label:opt.dataset.label||'',full_address:opt.dataset.address||'',floor_number:intNonNeg(opt.dataset.floor),lift_available:opt.dataset.lift==='true'};
 }
 function buildOrderRpcPayload(o){
@@ -1008,7 +1073,7 @@ async function placeOrder(){
   $('floor').value=String(floor);$('empty20').value=String(empty20);$('deliveryCharge').value=deliveryCharge.toFixed(2);deliveryChargeValue=deliveryCharge;
   if(name.length<2){toast('Enter customer name.');$('customerName').focus();return}
   if(mobile.length!==10){toast('Enter a valid 10-digit mobile.');$('mobile').focus();return}
-  if(address.length<5){toast('Enter delivery address.');$('address').focus();return}
+  if(address.length<5){toast('Add delivery address.');openNewAddressPopup(false);return}
   if(empty20>Number(customerJarBalances['20L']||0)){toast('Empty collection exceeds customer 20L jar balance.');return}
   if(!jarBalanceLoaded){toast('Customer jar balance not verified yet.');return}
   const unpriced=cart.filter(x=>x.unit_price<=0);
@@ -1025,7 +1090,7 @@ async function placeOrder(){
     const finalTotal=Math.max(0,finalSubtotal+deliveryCharge-capped.discount-capped.returnCredit);
     const financialItems=cart.map(x=>({product_id:x.product_id,quantity:x.quantity,unit_price:finiteNonNeg(x.unit_price)}));
     const savedAddr=savedAddressSelection();
-    const loc=posMapValue&&posMapValue.latitude!=null?posMapValue:(savedAddr&&savedAddr.latitude!=null?{latitude:savedAddr.latitude,longitude:savedAddr.longitude,google_location_link:savedAddr.google_location_link,google_place_id:savedAddr.google_place_id||null}:null);
+    const loc=newAddressState&&posMapValue&&posMapValue.latitude!=null?posMapValue:(savedAddr&&savedAddr.latitude!=null?{latitude:savedAddr.latitude,longitude:savedAddr.longitude,google_location_link:savedAddr.google_location_link,google_place_id:savedAddr.google_place_id||null,location_source:savedAddr.location_source||null}:null);
     const {data,error}=await (async()=>{
       const payload=buildOrderRpcPayload({
         name,mobile,address,floor,lift,items,notes:orderNotes,financialItems,
@@ -1047,6 +1112,7 @@ async function placeOrder(){
     cart=[];depositItem={qty:0,rate:jarDepositRate,manualRate:false};
     $('discount').value='0';$('notes').value='';$('empty20').value='0';
     $('address').value='';$('floor').value='0';$('lift').value='false';$('savedAddress').innerHTML='<option value="">New address</option>';$('savedAddress').value='';
+    newAddressState=null;posMapValue=null;committedSavedAddressId='';updateAddressSummary();
     deliveryManuallyEdited=false;deliveryChargeValue=0;$('deliveryCharge').value='0';handlingError=null;
     if(keepCustomerId&&selectedCustomer){
       jarBalanceLoaded=false;customerJarBalances={'20L':0,'5L':0};
@@ -1054,7 +1120,7 @@ async function placeOrder(){
       const [jarRes,priceRes,addrRes]=await Promise.all([
         db.rpc('get_customer_jar_balances',{p_customer_id:Number(keepCustomerId)}),
         db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',keepCustomerId).eq('is_active',true),
-        db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link').eq('customer_id',keepCustomerId).order('is_default',{ascending:false})
+        db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link,google_place_id,location_source').eq('customer_id',keepCustomerId).order('is_default',{ascending:false})
       ]);
       if(!jarRes.error){customerJarBalances={'20L':Math.max(0,Number(jarRes.data?.['20L']||0)),'5L':0};jarBalanceLoaded=true}
       else toast('Order saved, but customer jar balance could not be refreshed: '+(jarRes.error.message||'error'));
@@ -1112,9 +1178,10 @@ async function chooseCustomer(id){
   $('customerSuggestions').classList.remove('show');
   $('savedAddress').innerHTML='<option value="">New address</option>';
   $('address').value='';$('floor').value='0';$('lift').value='false';
+  newAddressState=null;posMapValue=null;committedSavedAddressId='';updateAddressSummary();
 
   const [addrRes,jarRes,priceRes]=await Promise.all([
-    db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link').eq('customer_id',id).order('is_default',{ascending:false}),
+    db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link,google_place_id,location_source').eq('customer_id',id).order('is_default',{ascending:false}),
     db.rpc('get_customer_jar_balances',{p_customer_id:Number(id)}),
     db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true)
   ]);
@@ -1132,19 +1199,103 @@ async function chooseCustomer(id){
 
 function applySavedAddress(){
   const sel=savedAddressSelection();
-  if(!sel){$('address').value='';$('floor').value='0';$('lift').value='false';resetManualHandling();updateDeliveryTotal();return}
+  /* Saved (or cleared) selection always drops any new-address override. */
+  newAddressState=null;posMapValue=null;committedSavedAddressId=sel?String(sel.address_id):'';
+  if(!sel){$('address').value='';$('floor').value='0';$('lift').value='false';updateAddressSummary();resetManualHandling();updateDeliveryTotal();return}
   $('address').value=sel.full_address||'';
   $('floor').value=String(intNonNeg(sel.floor_number));
   $('lift').value=sel.lift_available?'true':'false';
+  updateAddressSummary();
   resetManualHandling();
   updateDeliveryTotal();
+}
+function addressSummaryText(){
+  if(newAddressState){
+    const loc=newAddressState.loc||{};
+    return (newAddressState.label&&newAddressState.label!=='Address'?newAddressState.label+' — ':'')+newAddressState.address
+      +' · Floor '+newAddressState.floor+' · Lift '+(newAddressState.lift?'Yes':'No')
+      +(loc.latitude!=null?' · 📍 '+Number(loc.latitude).toFixed(5)+', '+Number(loc.longitude).toFixed(5):'');
+  }
+  const sel=savedAddressSelection();
+  if(sel)return displayAddressLabel(sel.address_label)+' — '+(sel.full_address||'')+' · Floor '+intNonNeg(sel.floor_number)+' · Lift '+(sel.lift_available?'Yes':'No')
+    +(sel.latitude!=null?' · 📍 '+Number(sel.latitude).toFixed(5)+', '+Number(sel.longitude).toFixed(5):'');
+  return '';
+}
+function updateAddressSummary(){
+  const el=$('addressSummary');if(!el)return;
+  const text=addressSummaryText();
+  el.textContent=text||'No address selected — add a new address';
+  el.title=text;
+  el.classList.toggle('muted',!text);
+  $('changeAddressBtn').style.display=newAddressState?'':'none';
+}
+function ensureAddressPicker(){
+  if(posMapPicker)return posMapPicker;
+  posMapPicker=window.AquanicMaps.attachPicker({mount:$('posMapHost'),addressEl:$('newAddressText'),onChange:v=>{
+    addressDraftValue=v;
+    $('newAddressCoords').textContent=v.latitude!=null
+      ?'📍 Pin: '+Number(v.latitude).toFixed(6)+', '+Number(v.longitude).toFixed(6)+' — Directions will open Google Maps here.'
+      :(v.google_location_link?'Google link saved — pin could not be read from it yet.':'No pin selected yet — address only is also fine.');
+  }});
+  return posMapPicker;
+}
+function openNewAddressPopup(editExisting){
+  lastAddressFocus=document.activeElement;
+  const base=editExisting&&newAddressState?newAddressState:null;
+  $('newAddressTitle').textContent=base?'Change address':'Add new address';
+  $('newAddressError').textContent='';
+  $('newAddressLabel').value=base?base.label:'Address';
+  $('newAddressFloor').value=String(base?base.floor:0);
+  $('newAddressLift').value=base&&base.lift?'true':'false';
+  $('newAddressText').value=base?base.address:'';
+  addressDraftValue=base?{...(base.loc||{}),formatted_address:base.address}:null;
+  $('newAddressModal').classList.add('open');
+  document.body.style.overflow='hidden';
+  const picker=ensureAddressPicker();
+  picker.reset(base?{...(base.loc||{}),formatted_address:base.address}:{});
+  /* reset() writes the address box from formatted_address; keep manual text exact */
+  $('newAddressText').value=base?base.address:'';
+  picker.open();
+  setTimeout(()=>{const s=$('posMapHost').querySelector('input[type="search"]');if(s)s.focus()},80);
+}
+function closeNewAddressPopup(restoreSelection){
+  if(restoreSelection&&!newAddressState)$('savedAddress').value=committedSavedAddressId||'';
+  $('newAddressModal').classList.remove('open');
+  document.body.style.overflow='';
+  if(lastAddressFocus&&lastAddressFocus.focus)lastAddressFocus.focus();
+}
+function useNewAddress(){
+  const address=$('newAddressText').value.trim();
+  if(address.length<5){$('newAddressError').textContent='Enter the full address (flat, building, area).';$('newAddressText').focus();return}
+  const floor=intNonNeg($('newAddressFloor').value),lift=$('newAddressLift').value==='true';
+  const loc=addressDraftValue?{...addressDraftValue}:null;
+  if(loc&&loc.latitude==null&&!loc.google_location_link)posMapValue=null;else posMapValue=loc;
+  newAddressState={address,label:$('newAddressLabel').value,floor,lift,loc:posMapValue};
+  committedSavedAddressId='';
+  $('savedAddress').value='';
+  $('address').value=address;$('floor').value=String(floor);$('lift').value=lift?'true':'false';
+  updateAddressSummary();
+  resetManualHandling();updateDeliveryTotal();
+  closeNewAddressPopup();
+  toast('New address selected'+(posMapValue&&posMapValue.latitude!=null?' · 📍 pin saved':''));
 }
 
 $('customerName').addEventListener('input',()=>{customerSelectRun++;clearCustomerJarState();renderCart();findCustomers($('customerName').value)});
 $('mobile').addEventListener('input',()=>{customerSelectRun++;clearCustomerJarState();renderCart();findCustomers($('mobile').value)});
 $('customerSuggestions').addEventListener('click',e=>{const b=e.target.closest('[data-customer-id]');if(b)chooseCustomer(b.dataset.customerId)});
-$('savedAddress').addEventListener('change',applySavedAddress);
-$('address').addEventListener('input',()=>{const sel=savedAddressSelection();if(sel&&$('address').value.trim()!==sel.full_address.trim())$('savedAddress').value='';});
+$('savedAddress').addEventListener('change',()=>{
+  if(!$('savedAddress').value){openNewAddressPopup(false);return}
+  applySavedAddress();
+});
+$('addNewAddressBtn').onclick=()=>openNewAddressPopup(false);
+$('changeAddressBtn').onclick=()=>openNewAddressPopup(true);
+$('cancelNewAddress').onclick=()=>closeNewAddressPopup(true);
+$('closeNewAddress').onclick=()=>closeNewAddressPopup(true);
+$('useNewAddress').onclick=useNewAddress;
+$('newAddressModal').addEventListener('click',e=>{if(e.target===$('newAddressModal'))closeNewAddressPopup(true)});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&$('newAddressModal').classList.contains('open'))closeNewAddressPopup(true);
+});
 document.addEventListener('click',e=>{if(!e.target.closest('#customerName')&&!e.target.closest('#customerSuggestions'))$('customerSuggestions').classList.remove('show')});
 
 $('search').addEventListener('input',renderProducts);
@@ -1167,11 +1318,7 @@ $('floor').addEventListener('input',()=>{resetManualHandling();updateDeliveryTot
 $('floor').addEventListener('change',()=>{$('floor').value=String(floorValue());resetManualHandling();updateDeliveryTotal()});
 $('lift').addEventListener('change',()=>{resetManualHandling();updateDeliveryTotal()});
 $('clearCart').onclick=()=>{cart=[];depositItem={qty:0,rate:jarDepositRate,manualRate:false};$('discount').value='0';$('notes').value='';$('empty20').value='0';deliveryChargeValue=0;$('deliveryCharge').value='0';handlingError=null;customerSelectRun++;clearCustomerJarState();renderCart()};
-let posMapPicker=null,posMapValue=null;
-$('posMapToggle').onclick=()=>{
-  const box=$('posMapBox');const open=box.style.display==='none';box.style.display=open?'block':'none';
-  if(open){if(!posMapPicker)posMapPicker=window.AquanicMaps.attachPicker({mount:$('posMapHost'),addressEl:$('address'),onChange:v=>{posMapValue=v;$('savedAddress').value='';}});posMapPicker.open();}
-};
+updateAddressSummary();
 $('placeOrder').onclick=placeOrder;
 $('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
 $('printBillBtn').onclick=()=>openAquanicPrintBill(getCurrentDraftBillInfo());
@@ -1224,6 +1371,6 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='./'};
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261224-9" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-10" defer></script>
 </body>
 </html>
