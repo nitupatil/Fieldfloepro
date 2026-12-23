@@ -416,7 +416,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-3">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -903,7 +903,7 @@ async function customerLedger(id){
     // dated by received_at/refunded_at regardless of the order's date.
     const [or,er]=await Promise.all([
       db.from('orders').select('order_id,order_date,delivered_at,total_amount,amount_received,order_status').eq('customer_id',Number(id)).order('order_date',{ascending:true}).limit(5000),
-      db.from('customer_account_entries').select('entry_id,entry_date,reference,notes,entry_type,debit,credit').eq('customer_id',Number(id)).order('entry_date',{ascending:true}).limit(5000)
+      db.from('customer_account_entries').select('entry_id,customer_id,entry_date,reference,notes,entry_type,debit,credit').eq('customer_id',Number(id)).order('entry_date',{ascending:true}).limit(5000)
     ]);
     if(or.error||er.error){$('statementContent').innerHTML='<div class="notice">Could not load statement: '+esc(or.error?.message||er.error?.message)+'</div>';return}
     const allOrders=or.data||[],orderIds=allOrders.map(x=>x.order_id);
@@ -1121,6 +1121,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-3" defer></script>
 </body>
 </html>

@@ -386,7 +386,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-3">
 </head>
 <body class="aq-shell">
 <div class="app">
@@ -631,6 +631,7 @@ function renderOrders(){
     const itemsHtml=items.map(i=>'<strong>'+esc(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)+'</strong><span class="muted">'+money(i.unit_price)+' each</span>').join('');
     const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),balance=total-paid,due=Math.max(balance,0),credit=Math.max(-balance,0);
     const depositDue=Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0)),collectable=due+depositDue;
+    const payBtn=(o.order_status==='delivered'&&due>0.009)?'<button type="button" class="btn primary" data-record-payment="'+o.order_id+'" data-due="'+due+'" data-customer="'+esc(c.customer_name||'')+'" style="margin-top:8px">Record payment '+money(due)+'</button>':'';
     const paymentHtml='<span class="status-pill '+paymentClass(paymentStatusOf(o))+'">'+esc(paymentLabel(paymentStatusOf(o)))+'</span><span class="muted">Received: '+money(paid)+'<br>'+(credit>0?'Customer credit: '+money(credit)+' (overpaid)':'Balance: '+money(due))+(depositDue>0?'<br>Jar deposit due: '+money(depositDue)+'<br><strong>Total collectable: '+money(collectable)+'</strong>':'')+'</span>';
     const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
     const assignHtml=canAssign
@@ -641,7 +642,7 @@ function renderOrders(){
       '<td><strong style="color:var(--blue-dark)">#'+o.order_id+'</strong><span class="muted">'+dateText(o.order_date||o.created_at)+'</span></td>'+
       '<td><strong>'+esc(c.customer_name||'—')+'</strong><span class="muted">'+esc(c.contact_number||c.whatsapp_number||'No contact')+' · #'+esc(c.customer_id||'—')+'</span></td>'+
       '<td>'+itemsHtml+'</td>'+
-      '<td><strong>'+money(total)+'</strong><span class="muted">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+'<br>Jar deposit: '+money(o.jar_deposit_amount||0)+(Number(o.jar_deposit_quantity||0)>0?' ('+Number(o.jar_deposit_quantity)+' jar'+(Number(o.jar_deposit_quantity)===1?'':'s')+')':'')+(returnCreditOf(o)>0?' · Jar return credit: '+money(returnCreditOf(o)):'')+'</span>'+paymentHtml+(o.payment_mode?'<span class="muted">Mode: '+esc(o.payment_mode)+'</span>':'')+'</td>'+
+      '<td><strong>'+money(total)+'</strong><span class="muted">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+'<br>Jar deposit: '+money(o.jar_deposit_amount||0)+(Number(o.jar_deposit_quantity||0)>0?' ('+Number(o.jar_deposit_quantity)+' jar'+(Number(o.jar_deposit_quantity)===1?'':'s')+')':'')+(returnCreditOf(o)>0?' · Jar return credit: '+money(returnCreditOf(o)):'')+'</span>'+paymentHtml+payBtn+(o.payment_mode?'<span class="muted">Mode: '+esc(o.payment_mode)+'</span>':'')+'</td>'+
       '<td><select class="cell-select status-select" data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></td>'+
       '<td>'+assignHtml+'</td>'+
       '<td><div class="address-cell">'+esc(a.full_address||'—')+'</div><span class="muted">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+'</span>'+(a.google_location_link?'<span class="muted"><a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a></span>':'')+'<div class="order-desc">'+esc(o.order_description||'—')+'</div><span class="muted">'+esc(o.basic_requirements||'')+'</span></td>'+
@@ -663,6 +664,7 @@ function renderOrders(){
       '<div class="m-card-grid"><div><small>Total</small><strong>'+money(total)+'</strong></div><div><small>'+(credit>0?'Customer credit (overpaid)':'Balance due')+'</small><strong style="color:'+(due>0?'var(--red)':'var(--green)')+'">'+money(credit>0?credit:due)+'</strong></div>'+(Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0))>0?'<div><small>Jar deposit due</small><strong>'+money(o.depositDue??o.jar_deposit_amount)+'</strong></div><div><small>Total collectable</small><strong>'+money(due+Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0)))+'</strong></div>':'')+'</div>'+
       '<div class="m-card-sub">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+(returnCreditOf(o)>0?' · Jar return credit '+money(returnCreditOf(o)):'')+'</div>'+
       '<div class="m-card-box">'+esc(a.full_address||'—')+'<div class="m-card-sub">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+(a.google_location_link?' · <a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a>':'')+'</div></div>'+
+      (o.order_status==='delivered'&&due>0.009?'<button type="button" class="btn primary" data-record-payment="'+o.order_id+'" data-due="'+due+'" data-customer="'+esc(c.customer_name||'')+'" style="width:100%;margin:8px 0">Record payment '+money(due)+'</button>':'')+
       '<div class="m-card-controls">'+
         '<div><label>Order status</label><select data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></div>'+
         (canAssign
@@ -717,6 +719,53 @@ document.addEventListener('click',async e=>{
   }
 });
 
+
+// ---- Admin record payment (delivered orders) ----
+let payOrder=null,payIdem=null;
+function openRecordPayment(orderId,due,customerName){
+  payOrder={id:Number(orderId),due:Number(due)};payIdem=(crypto.randomUUID?crypto.randomUUID():'pay-'+Date.now()+'-'+Math.random().toString(16).slice(2));
+  let m=document.getElementById('recordPaymentModal');
+  if(!m){m=document.createElement('div');m.id='recordPaymentModal';
+    m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px';
+    m.innerHTML='<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)">'
+    +'<h3 style="margin:0 0 4px;font-size:19px">Record payment</h3><div id="paySub" style="color:#64748b;font-size:13px;margin-bottom:14px"></div>'
+    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Amount (₹)<input id="payAmount" type="number" min="0.01" step="0.01" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:16px"></label>'
+    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Payment mode<select id="payMode" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></label>'
+    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Date<input id="payDate" type="date" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"></label>'
+    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Reference (optional)<input id="payRef" type="text" placeholder="UPI / bank reference" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"></label>'
+    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:6px">Notes (optional)<input id="payNotes" type="text" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"></label>'
+    +'<div id="payError" style="color:#b91c1c;font-size:13px;font-weight:700;min-height:18px;margin:6px 0"></div>'
+    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" id="payCancel" class="btn">Cancel</button><button type="button" id="paySave" class="btn primary">Record payment</button></div></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click',e=>{if(e.target===m)m.style.display='none'});
+    document.getElementById('payCancel').onclick=()=>{m.style.display='none'};
+    document.getElementById('paySave').onclick=saveRecordPayment;
+  }
+  document.getElementById('paySub').textContent='Order #'+payOrder.id+(customerName?' · '+customerName:'')+' · Balance due '+money(payOrder.due);
+  const amt=document.getElementById('payAmount');amt.value=payOrder.due.toFixed(2);amt.max=payOrder.due;
+  document.getElementById('payDate').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
+  document.getElementById('payRef').value='';document.getElementById('payNotes').value='';document.getElementById('payError').textContent='';
+  m.style.display='flex';amt.focus();amt.select();
+}
+async function saveRecordPayment(){
+  const err=document.getElementById('payError'),btn=document.getElementById('paySave');
+  const amount=Number(document.getElementById('payAmount').value),date=document.getElementById('payDate').value;
+  if(!payOrder)return;
+  if(!Number.isFinite(amount)||amount<=0){err.textContent='Enter an amount greater than zero.';return}
+  if(amount>payOrder.due+0.009){err.textContent='Amount cannot exceed balance due '+money(payOrder.due)+'.';return}
+  if(!date){err.textContent='Choose the payment date.';return}
+  btn.disabled=true;btn.textContent='Recording…';
+  try{
+    const {data,error}=await sb.rpc('record_admin_order_payment',{p_order_id:payOrder.id,p_amount:amount,p_payment_mode:document.getElementById('payMode').value,p_reference:document.getElementById('payRef').value.trim()||null,p_notes:document.getElementById('payNotes').value.trim()||null,p_received_at:new Date(date+'T12:00:00+05:30').toISOString(),p_idempotency_key:payIdem});
+    if(error)throw error;
+    document.getElementById('recordPaymentModal').style.display='none';
+    toast('Payment '+money(amount)+' recorded for Order #'+payOrder.id+'. Balance now '+money(data?.balance??Math.max(0,payOrder.due-amount))+'.');
+    await loadOrders();
+  }catch(e){err.textContent=(e.message||'Could not record payment.')+(/record_admin_order_payment/.test(e.message||'')?' Apply Supabase migration 202612240003 first.':'')}
+  finally{btn.disabled=false;btn.textContent='Record payment'}
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-record-payment]');if(b)openRecordPayment(b.dataset.recordPayment,b.dataset.due,b.dataset.customer)});
 $('menuBtn').addEventListener('click',()=>{
   const side=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
   if(window.innerWidth<=860){side.classList.toggle('mobile-open');overlay.classList.toggle('show')}
@@ -764,6 +813,6 @@ boot();
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-3" defer></script>
 </body>
 </html>
