@@ -981,7 +981,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 }
 
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-4">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-5">
 </head>
 <body class="aq-transitions">
 <aside class="sidebar" id="sidebar">
@@ -1535,7 +1535,7 @@ function openOrderActions(id){
   $('cancelNoteWrap').style.display='none';$('cancelOrderNote').value='';
   if(isAdmin){
     $('adminConfirmOrder').style.display=activeActionOrder.order_status==='pending'?'inline-flex':'none';
-    $('adminCancelOrder').style.display=['pending','confirmed'].includes(activeActionOrder.order_status)?'inline-flex':'none';
+    $('adminCancelOrder').style.display=['pending','confirmed','assigned'].includes(activeActionOrder.order_status)?'inline-flex':'none';
     $('adminAssignWrap').style.display=activeActionOrder.order_status==='confirmed'?'block':'none';
     $('adminDeliveryPerson').innerHTML='<option value="">Select delivery person</option>'+deliveryStaff.map(x=>'<option value="'+x.id+'">'+esc(x.full_name||'Delivery staff')+'</option>').join('');
     if(activeActionOrder.assigned_delivery_person)$('adminDeliveryPerson').value=activeActionOrder.assigned_delivery_person;
@@ -2131,6 +2131,6 @@ $('confirmBalanceCollection').onclick=async()=>{
 })();
 
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-4" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-5" defer></script>
 </body>
 </html>
