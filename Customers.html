@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
 <style>
 :root{
   --blue:#2554e8;
@@ -269,7 +268,7 @@ tbody tr:last-child td{border-bottom:0}
 .ledgerwrap th,.ledgerwrap td{border:1px solid #cbd5e1;padding:10px 12px;font-size:14px;color:#0b1220}
 .ledgerwrap th{background:#e8eef8;border-color:#94a3b8;font-size:12px}
 
-/* ===== LEAFLET MAP PICKER ===== */
+/* ===== GOOGLE MAP PICKER ===== */
 .mapbox{display:none;border:1.5px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff}
 .mapbox.open{display:block}
 .mapsearch{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:9px}
@@ -282,7 +281,7 @@ tbody tr:last-child td{border-bottom:0}
 .mapresult:hover,.mapresult:focus{background:#e8f0ff;border-color:var(--blue);outline:0}
 .mapresult:before{content:'⌖';font-size:17px;color:var(--blue);flex:0 0 18px}
 .maphint{font-size:12.5px;color:#334155;font-weight:600;padding:8px 10px}
-.leafletmap{height:240px;border-radius:10px;z-index:1;border:1px solid #cbd5e1}
+.googlemap{height:240px;border-radius:10px;z-index:1;border:1px solid #cbd5e1}
 .mapcoords{font-size:12px;color:#334155;font-weight:600;margin-top:6px}
 
 /* ===== TOAST & OVERLAY ===== */
@@ -400,7 +399,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-7">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-8">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -529,7 +528,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="assets/aquanic-maps.js?v=20261224-8"></script>
 <script>
 const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77"),$=id=>document.getElementById(id);
 let customers=[],editing=null,addrCount=0,formRequestToken=0;
@@ -640,124 +639,33 @@ function addAddress(a={}){
     '<div class="address-top"><span>Address '+id+'</span><button type="button" class="iconbtn removeAddress" title="Remove">×</button></div>'+
     '<div class="field"><label>Full address *</label><input data-k="full_address" required value="'+esc(a.full_address||'')+'" placeholder="Flat, building, street, area, city"></div>'+
     '<div class="maprow"><div class="field"><label>Map link (optional)</label><input data-k="google_location_link" type="url" value="'+esc(a.google_location_link||'')+'" placeholder="Map link will be filled when you select a location"></div><button type="button" class="btn soft mapToggle">⌖ Find on map</button></div>'+
-    '<input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'">'+
+    '<input type="hidden" data-k="latitude" value="'+(a.latitude??'')+'"><input type="hidden" data-k="longitude" value="'+(a.longitude??'')+'"><input type="hidden" data-k="google_place_id" value="'+esc(a.google_place_id||'')+'">'+
     '<div class="grid"><div class="field"><label>Floor</label><input data-k="floor_number" type="number" min="0" value="'+Number(a.floor_number||0)+'"></div><div class="field"><label>Lift available</label><select data-k="lift_available"><option value="false">No</option><option value="true" '+(a.lift_available?'selected':'')+'>Yes</option></select></div></div>'+
-    '<div class="mapbox"><div class="mapsearch"><input class="mapQuery" placeholder="Search area, street or landmark"><button type="button" class="btn soft mapSearchBtn">Search</button></div><div class="mapresults"></div><div class="leafletmap"></div><div class="mapcoords">Type to see place suggestions, choose one, or click the map to pin the exact delivery location. © OpenStreetMap contributors</div></div>';
+    '<div class="mapbox"><div class="googlemap-host"></div></div>';
 
   d.querySelector('.removeAddress').onclick=()=>{
     if($('addresses').children.length===1){toast('At least one address is required.');return}
-    if(d._map)d._map.remove();
+    if(d._picker)d._picker.destroy();
     d.remove();
   };
 
-  const box=d.querySelector('.mapbox'),results=d.querySelector('.mapresults'),mapEl=d.querySelector('.leafletmap');
-  let map=null,marker=null;
-
-  function setPlace(lat,lon,label){
-    d.querySelector('[data-k=latitude]').value=lat;
-    d.querySelector('[data-k=longitude]').value=lon;
-    const addrEl=d.querySelector('[data-k=full_address]');
-    const typed=addrEl.value.trim();
-    if(!typed||typed===addrEl.dataset.autoAddress){addrEl.value=label;addrEl.dataset.autoAddress=label}
-    const url='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;
-    d.querySelector('[data-k=google_location_link]').value=url;
-    if(map&&typeof L!=='undefined'){
-      if(marker)marker.setLatLng([lat,lon]);
-      else{marker=L.marker([lat,lon],{draggable:true}).addTo(map);marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)})}
-      map.setView([lat,lon],17);
-    }
-    d.querySelector('.mapcoords').textContent='Selected: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+' · © OpenStreetMap contributors';
-  }
-
-  async function reverse(lat,lon){
-    try{
-      const u='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+encodeURIComponent(lat)+'&lon='+encodeURIComponent(lon);
-      const r=await fetch(u,{headers:{Accept:'application/json'}});
-      if(!r.ok)throw Error('Address lookup unavailable');
-      const x=await r.json();
-      setPlace(lat,lon,x.display_name||('Pinned location '+lat+', '+lon));
-    }catch(e){
-      setPlace(lat,lon,'Pinned location '+lat+', '+lon);
-    }
-  }
-
+  const box=d.querySelector('.mapbox');
+  const picker=window.AquanicMaps.attachPicker({
+    mount:d.querySelector('.googlemap-host'),
+    addressEl:d.querySelector('[data-k=full_address]'),
+    linkEl:d.querySelector('[data-k=google_location_link]'),
+    latEl:d.querySelector('[data-k=latitude]'),
+    lngEl:d.querySelector('[data-k=longitude]'),
+    placeEl:d.querySelector('[data-k=google_place_id]'),
+    initial:a
+  });
+  d._picker=picker;
   d.querySelector('.mapToggle').onclick=()=>{
-    if(typeof L==='undefined'){toast('Map failed to load. Type the full address manually or paste a map link.');return}
     box.classList.toggle('open');
-    if(box.classList.contains('open')){
-      if(!map){
-        map=L.map(mapEl).setView([a.latitude||18.5204,a.longitude||73.8567],a.latitude?16:12);
-        d._map=map;
-        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-        map.on('click',e=>{
-          setPlace(e.latlng.lat,e.latlng.lng,'Pinned location '+e.latlng.lat.toFixed(6)+', '+e.latlng.lng.toFixed(6));
-          reverse(e.latlng.lat,e.latlng.lng);
-        });
-        if(a.latitude&&a.longitude){
-          marker=L.marker([a.latitude,a.longitude],{draggable:true}).addTo(map);
-          marker.on('dragend',()=>{const p=marker.getLatLng();reverse(p.lat,p.lng)});
-        }
-      }
-      setTimeout(()=>map.invalidateSize(),100);
-    }
+    if(box.classList.contains('open'))picker.open();
   };
-
-  let suggestTimer=null,lastSuggestAt=0,suggestCache=new Map(),suggestHits=[];
-  async function findPlaces(showErrors=false){
-    const q=d.querySelector('.mapQuery').value.trim();
-    if(q.length<3){results.innerHTML='';return}
-    const key=q.toLowerCase();
-    if(suggestCache.has(key)){renderSuggestions(suggestCache.get(key));return}
-    const wait=Math.max(0,1100-(Date.now()-lastSuggestAt));
-    if(wait)await new Promise(resolve=>setTimeout(resolve,wait));
-    if(d.querySelector('.mapQuery').value.trim()!==q)return;
-    lastSuggestAt=Date.now();
-    results.innerHTML='<div class="maphint">Finding places…</div>';
-    try{
-      const url='https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&countrycodes=in&q='+encodeURIComponent(q);
-      const r=await fetch(url,{headers:{Accept:'application/json'}});
-      if(!r.ok)throw Error('Map suggestions are temporarily unavailable.');
-      const hits=await r.json();
-      suggestCache.set(key,hits);
-      renderSuggestions(hits);
-      if(showErrors&&!hits.length)toast('No matching places found. Try an area, street or landmark.');
-    }catch(err){
-      results.innerHTML='<div class="maphint">Suggestions unavailable. You can still pin the map manually.</div>';
-      if(showErrors)toast(err.message);
-    }
-  }
-
-  function renderSuggestions(hits){
-    suggestHits=hits;
-    results.innerHTML=hits.map((x,i)=>'<button type="button" class="mapresult" data-result="'+i+'"><span>'+esc(x.display_name)+'</span></button>').join('')||'<div class="maphint">No matching places. Try a nearby landmark or area.</div>';
-    results.querySelectorAll('[data-result]').forEach(btn=>btn.onclick=()=>{
-      const x=suggestHits[Number(btn.dataset.result)];
-      setPlace(Number(x.lat),Number(x.lon),x.display_name);
-      results.innerHTML='<div class="maphint">Location selected. You can adjust the pin on the map.</div>';
-    });
-  }
-
-  const queryInput=d.querySelector('.mapQuery');
-  queryInput.addEventListener('input',()=>{
-    clearTimeout(suggestTimer);
-    const q=queryInput.value.trim();
-    if(q.length<3){results.innerHTML='';return}
-    suggestTimer=setTimeout(()=>findPlaces(false),650);
-  });
-  queryInput.addEventListener('keydown',e=>{
-    if(e.key==='Escape')results.innerHTML='';
-    if(e.key==='Enter'){
-      e.preventDefault();
-      if(suggestHits.length){
-        const x=suggestHits[0];
-        setPlace(Number(x.lat),Number(x.lon),x.display_name);
-        results.innerHTML='';
-      }else findPlaces(true);
-    }
-  });
-  d.querySelector('.mapSearchBtn').onclick=()=>findPlaces(true);
   $('addresses').append(d);
-  if(a.latitude&&a.longitude&&typeof L!=='undefined'){d.querySelector('.mapToggle').click()}
+  if(a.latitude&&a.longitude){d.querySelector('.mapToggle').click()}
 }
 
 function openForm(id=null){
@@ -909,7 +817,8 @@ $('customerForm').onsubmit=async e=>{
     floor_number:Number(n.querySelector('[data-k=floor_number]').value||0),
     lift_available:n.querySelector('[data-k=lift_available]').value==='true',
     latitude:n.querySelector('[data-k=latitude]').value?Number(n.querySelector('[data-k=latitude]').value):null,
-    longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null
+    longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null,
+    google_place_id:n.querySelector('[data-k=google_place_id]')?.value.trim()||null
   }));
   if(!addr.length||addr.some(x=>x.full_address.length<5)){toast('Every customer must have at least one complete address.');return}
   if(addr.some(x=>x.google_location_link&&!/^https?:\/\//i.test(x.google_location_link))){toast('Google Maps link must start with http:// or https://');return}
@@ -928,14 +837,16 @@ $('customerForm').onsubmit=async e=>{
     if(oe)throw oe;
     const keep=[];
     for(let i=0;i<addr.length;i++){
-      const x=addr[i],payload={full_address:x.full_address,google_location_link:x.google_location_link||null,latitude:x.latitude,longitude:x.longitude,floor_number:x.floor_number,lift_available:x.lift_available,address_label:(displayAddressLabel(x.address_label)==='Saved address'?'Address '+(i+1):displayAddressLabel(x.address_label)),is_default:i===0};
+      const x=addr[i],payload={full_address:x.full_address,google_location_link:x.google_location_link||null,latitude:x.latitude,longitude:x.longitude,google_place_id:x.google_place_id||null,floor_number:x.floor_number,lift_available:x.lift_available,address_label:(displayAddressLabel(x.address_label)==='Saved address'?'Address '+(i+1):displayAddressLabel(x.address_label)),is_default:i===0};
       if(x.address_id){
-        const {data:updated,error}=await db.from('customer_addresses').update(payload).eq('address_id',x.address_id).eq('customer_id',id).select('address_id');
+        let {data:updated,error}=await db.from('customer_addresses').update(payload).eq('address_id',x.address_id).eq('customer_id',id).select('address_id');
+        if(error&&/google_place_id/.test(error.message||'')){const p2={...payload};delete p2.google_place_id;({data:updated,error}=await db.from('customer_addresses').update(p2).eq('address_id',x.address_id).eq('customer_id',id).select('address_id'));}
         if(error)throw error;
         if(!updated||updated.length!==1)throw new Error('An address could not be updated because it does not belong to this customer. Refresh and try again.');
         keep.push(x.address_id);
       }else{
-        const {data,error}=await db.from('customer_addresses').insert({...payload,customer_id:id}).select('address_id').single();
+        let {data,error}=await db.from('customer_addresses').insert({...payload,customer_id:id}).select('address_id').single();
+        if(error&&/google_place_id/.test(error.message||'')){const p2={...payload};delete p2.google_place_id;({data,error}=await db.from('customer_addresses').insert({...p2,customer_id:id}).select('address_id').single());}
         if(error)throw error;
         nodes[i].dataset.addressId=data.address_id;
         keep.push(data.address_id);
@@ -986,6 +897,6 @@ $('logout').onclick=async()=>{await db.auth.signOut();location.href='./'};
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261224-7" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-8" defer></script>
 </body>
 </html>

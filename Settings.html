@@ -359,7 +359,7 @@ header.topbar, header.top {position:fixed!important;top:0!important;left:var(--s
 header.topbar + *, header.top + * {margin-top:64px!important}
 @media(max-width:900px){header.topbar,header.top{left:0!important}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-7">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-8">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -449,6 +449,15 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <span class="card-arrow">›</span>
       </button>
 
+      <button type="button" class="setting-card" data-open="maps">
+        <span class="card-icon">⌖</span>
+        <span class="card-copy">
+          <strong>Google Maps</strong>
+          <small>Maps API browser key and Map ID for location search and pins.</small>
+        </span>
+        <span class="card-arrow">›</span>
+      </button>
+
       <button type="button" class="setting-card" data-open="jars">
         <span class="card-icon">▣</span>
         <span class="card-copy">
@@ -525,6 +534,17 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <p class="hint">These values are stored as refill costs for your business calculations.</p>
       </div>
 
+      <div class="panel" data-panel="maps">
+        <h3 class="subhead">Google Maps location search</h3>
+        <p class="hint">Paste the restricted browser API key from Google Cloud (project <b>aquanic-maps</b> → APIs &amp; Services → Credentials). Restrict it to websites aquanic.space / www.aquanic.space and APIs: Maps JavaScript, Places API (New), Geocoding. Never paste a server key here.</p>
+        <div class="fields">
+          <div class="field"><label for="googleMapsKey">Browser API key</label><input id="googleMapsKey" type="text" autocomplete="off" spellcheck="false" placeholder="AIza…"></div>
+          <div class="field"><label for="googleMapsMapId">Map ID (optional, for advanced pins)</label><input id="googleMapsMapId" type="text" autocomplete="off" spellcheck="false" placeholder="e.g. 8e0a97af9386fefc"></div>
+        </div>
+        <button type="button" class="btn" id="testMapsKey">Test key</button>
+        <p class="hint" id="mapsTestResult"></p>
+      </div>
+
       <div class="panel" data-panel="jars">
         <h3 class="subhead">Reusable jar charges</h3>
         <div class="fields">
@@ -557,10 +577,11 @@ header.topbar + *, header.top + * {margin-top:64px!important}
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/aquanic-maps.js?v=20261224-8"></script>
 <script>
 const sb=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
-const keys=['delivery_charge_rules','base_delivery_commission','delivery_floor_commission_per_floor','commission_starts_after_floor','commission_when_lift_available','order_commission_earned_on','refill_cost_per_jar_20L','refill_cost_per_jar_5L','jar_deposit_enabled','extended_settings'];
+const keys=['google_maps_browser_key','google_maps_map_id','delivery_charge_rules','base_delivery_commission','delivery_floor_commission_per_floor','commission_starts_after_floor','commission_when_lift_available','order_commission_earned_on','refill_cost_per_jar_20L','refill_cost_per_jar_5L','jar_deposit_enabled','extended_settings'];
 let original={},profile=null,activePanel=null,extendedOriginal={},productPriceRows=[];
 const normalizeRole=r=>{const x=String(r||'').trim().toLowerCase();if(x==='administrator')return 'admin';if(x==='delivery_staff')return 'delivery_boy';return x};
 const PANEL_KEYS={
@@ -568,14 +589,16 @@ const PANEL_KEYS={
   products:[],
   commission:['base_delivery_commission','delivery_floor_commission_per_floor','commission_starts_after_floor','commission_when_lift_available','order_commission_earned_on'],
   refill:['refill_cost_per_jar_20L','refill_cost_per_jar_5L'],
-  jars:['jar_deposit_enabled','extended_settings']
+  jars:['jar_deposit_enabled','extended_settings'],
+  maps:['google_maps_browser_key','google_maps_map_id']
 };
 const PANEL_NUMERIC={
   pricing:['p20ground','p20lift','p20base','p20second','p20third','p5ground','p5first','p5second','p5third','p5lift'],
   products:[],
   commission:['baseCommission','floorCommission','startsAfter'],
   refill:['refill20','refill5'],
-  jars:['jarDeposit','jarDamage','jarReturnCredit']
+  jars:['jarDeposit','jarDamage','jarReturnCredit'],
+  maps:[]
 };
 
 function set(id,v){$(id).value=v??''}
@@ -596,7 +619,8 @@ function openPanel(name){
     products:['Product Selling Prices','Change selling prices for new orders without changing saved bills.'],
     commission:['Delivery Commission','Set staff incentive amounts and eligibility.'],
     refill:['Refill Costs','Set your per-unit water refill costs.'],
-    jars:['Jar Deposit & Damage','Set reusable jar deposit and damage amounts.']
+    jars:['Jar Deposit & Damage','Set reusable jar deposit and damage amounts.'],
+    maps:['Google Maps','Location search key used by POS, Customers, Delivery, Map and shop.']
   };
   $('modalTitle').textContent=labels[name][0];
   $('modalDescription').textContent=labels[name][1];
@@ -631,6 +655,8 @@ function populate(v){
   set('refill20',v.refill_cost_per_jar_20L);set('refill5',v.refill_cost_per_jar_5L);
   set('jarDeposit',inv.jar_deposit_amount??0);set('jarDamage',inv.jar_damage_charge??0);set('jarReturnCredit',inv.empty_jar_return_credit_per_jar??0);
   toggle('depositEnabled',v.jar_deposit_enabled);
+  set('googleMapsKey',typeof v.google_maps_browser_key==='string'?v.google_maps_browser_key:'');
+  set('googleMapsMapId',typeof v.google_maps_map_id==='string'?v.google_maps_map_id:'');
   preview();
 }
 
@@ -652,8 +678,10 @@ async function load(){
     if(error)throw error;
     const vals={};
     (data||[]).forEach(r=>{if(r.is_editable)vals[r.setting_key]=r.setting_value});
-    const missing=keys.filter(k=>!(k in vals));
+    const missing=keys.filter(k=>!(k in vals)&&!k.startsWith('google_maps_'));
     if(missing.length)throw new Error('Missing editable settings: '+missing.join(', '));
+    if(!('google_maps_browser_key' in vals))vals.google_maps_browser_key='';
+    if(!('google_maps_map_id' in vals))vals.google_maps_map_id='';
     if(!data||!data.length||!Object.keys(vals).length)throw new Error('No editable settings were returned. Nothing was changed; reload to try again.');
     original=structuredClone(vals);
     const {data:auditSetting,error:auditError}=await sb.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();
@@ -686,7 +714,9 @@ function getValues(){
     'refill_cost_per_jar_20L':num('refill20'),
     'refill_cost_per_jar_5L':num('refill5'),
     'jar_deposit_enabled':$('depositEnabled').classList.contains('on'),
-    'extended_settings':ext
+    'extended_settings':ext,
+    'google_maps_browser_key':$('googleMapsKey').value.trim(),
+    'google_maps_map_id':$('googleMapsMapId').value.trim()
   };
 }
 
@@ -739,7 +769,10 @@ async function save(){
   $('save').disabled=true;
   try{
     for(const key of panelKeys){
-      const {data,error}=await sb.from('app_settings').update({setting_value:values[key],updated_by:profile.id,updated_at:new Date().toISOString()}).eq('setting_key',key).eq('is_editable',true).select('setting_key');
+      const q=key.startsWith('google_maps_')
+        ? sb.from('app_settings').upsert({setting_key:key,setting_value:values[key],is_editable:true,updated_by:profile.id,updated_at:new Date().toISOString()},{onConflict:'setting_key'}).select('setting_key')
+        : sb.from('app_settings').update({setting_value:values[key],updated_by:profile.id,updated_at:new Date().toISOString()}).eq('setting_key',key).eq('is_editable',true).select('setting_key');
+      const {data,error}=await q;
       if(error)throw new Error(key+': '+error.message);
       if(!data||data.length!==1)throw new Error(key+': editable database row was not updated.');
     }
@@ -785,6 +818,13 @@ $('auditBadges').addEventListener('click',async()=>{
   }catch(e){notice('Could not save badge setting: '+e.message,false)}
   finally{$('auditBadges').disabled=false}
 });
+$('testMapsKey').addEventListener('click',async()=>{
+  const key=$('googleMapsKey').value.trim(),mapId=$('googleMapsMapId').value.trim();
+  $('mapsTestResult').textContent=key?'Testing…':'Paste a key first.';
+  if(!key)return;
+  try{await window.AquanicMaps.testKey(key,mapId);$('mapsTestResult').textContent='✓ Key works on this domain. Save changes to apply everywhere.';}
+  catch(e){$('mapsTestResult').textContent='✕ '+(e.message||'Key test failed')+' — check billing, enabled APIs and website restrictions, then wait a few minutes.';}
+});
 $('cancel').addEventListener('click',closePanel);
 $('closeModal').addEventListener('click',closePanel);
 $('overlay').addEventListener('click',e=>{if(e.target===$('overlay'))closePanel()});
@@ -823,6 +863,6 @@ load();
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-7" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-8" defer></script>
 </body>
 </html>

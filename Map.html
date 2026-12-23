@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <style>
 :root{
   --blue:#2554e8;
@@ -238,7 +237,6 @@ a{text-decoration:none}
 }
 .unmapped-item strong{display:block;font:800 14.5px Manrope,sans-serif;color:var(--ink);margin-bottom:4px}
 
-/* ===== NOTICE, EMPTY, PINS & LEAFLET POPUPS ===== */
 .notice{
   display:none;padding:13px 16px;border:1.5px solid #f59e0b;
   background:#fffbeb;color:#78350f;border-radius:14px;
@@ -258,11 +256,9 @@ a{text-decoration:none}
   width:18px;height:18px;border-radius:50%;background:var(--blue);
   border:3px solid #fff;box-shadow:0 0 0 8px rgba(37,84,232,0.28);
 }
-.leaflet-tooltip.order-tooltip{
   border:1.5px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 28px rgba(11,18,32,0.25);
   color:#0b1220;font:600 13.5px/1.5 'DM Sans',sans-serif;padding:10px 13px;background:#fff;
 }
-.leaflet-popup-content{font:600 13.5px/1.5 'DM Sans',sans-serif;min-width:220px;color:#0b1220}
 .popup-title{font:800 15.5px Manrope,sans-serif;color:#0b1220;margin-bottom:4px}
 .popup-detail{color:#1e293b;margin:4px 0;font-weight:600}
 .popup-directions{
@@ -372,7 +368,7 @@ header.topbar, header.top {position:fixed!important;top:0!important;left:var(--s
 header.topbar + *, header.top + * {margin-top:64px!important}
 @media(max-width:900px){header.topbar,header.top{left:0!important}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-7">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-8">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -462,38 +458,18 @@ header.topbar + *, header.top + * {margin-top:64px!important}
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="assets/aquanic-maps.js?v=20261224-8"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co",SUPABASE_KEY="sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
-let map,markersLayer,orders=[],mapped=[],unmapped=[],myLocation=null,myMarker=null,selectedOrderId=null,booted=false,hasFittedMap=false;
+let map=null,gmap=null,orders=[],mapped=[],unmapped=[],myLocation=null,myMarker=null,selectedOrderId=null,booted=false,hasFittedMap=false;
 const normalizeRole=r=>{const x=String(r||'').trim().toLowerCase();if(x==='administrator')return 'admin';if(x==='delivery_staff')return 'delivery_boy';return x};
 
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(message){$('toast').textContent=message;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',3000)}
 
-function coordsFromLink(raw){
-  if(!raw)return null;
-  let s=String(raw);
-  try{s=decodeURIComponent(s)}catch{}
-  const num='(-?\\d{1,3}(?:\\.\\d+)?)';
-  const patterns=[
-    new RegExp('[?&]mlat='+num+'&mlon='+num,'i'),
-    new RegExp('[?&]mlon='+num+'&mlat='+num,'i'),
-    new RegExp('@'+num+',\\s*'+num),
-    new RegExp('!3d'+num+'!4d'+num),
-    new RegExp('[?&](?:q|query|destination|ll|center)='+num+'[,;~ ]+'+num,'i')
-  ];
-  for(let i=0;i<patterns.length;i++){
-    const m=s.match(patterns[i]);
-    if(m){
-      const lat=Number(i===1?m[2]:m[1]),lng=Number(i===1?m[1]:m[2]);
-      if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180&&!(lat===0&&lng===0))return {lat,lng};
-    }
-  }
-  return null;
-}
+function coordsFromLink(raw){const p=window.AquanicMaps.parseCoordsFromLink(raw);return p?{lat:p.lat,lng:p.lng}:null}
 
 function coordinates(o){
   const a=o.addresses||{};
@@ -528,17 +504,18 @@ function directionsUrl(o){
 
 function statusClass(s){if(s==='delivered')return 'delivered';if(s==='cancelled')return 'cancelled';return 'pending'}
 
-function initMap(){
-  if(typeof L==='undefined'){
-    $('notice').textContent='Map failed to load. Orders are still listed on the right; check your connection and refresh to see pins.';
+async function initMap(){
+  try{
+    gmap=await window.AquanicMaps.createMap($('map'),{center:{lat:18.5204,lng:73.8567},zoom:12});
+    map=gmap.map;
+    renderMap();
+    return true;
+  }catch(e){
+    $('notice').textContent='Google Map unavailable ('+(e.code==='NO_KEY'?'key not set in Settings → Google Maps':e.message)+'). Orders are still listed; directions links still work.';
     $('notice').classList.add('show');
-    $('map').innerHTML='<div class="empty">Map unavailable — the map library could not be loaded.</div>';
+    $('map').innerHTML='<div class="empty">Map unavailable — add the Google Maps key in Settings, or use the order list and Directions links.</div>';
     return false;
   }
-  map=L.map('map',{scrollWheelZoom:true}).setView([18.5204,73.8567],12);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
-  markersLayer=L.layerGroup().addTo(map);
-  return true;
 }
 
 function popupHtml(o){
@@ -559,12 +536,8 @@ function tooltipHtml(o){
 function selectOrder(id){
   if(!booted)return;
   selectedOrderId=String(id);
-  if(!map||!markersLayer){renderOrderList();return}
   const o=mapped.find(x=>String(x.order_id)===String(id));
-  if(!o)return;
-  map.setView([o.coords.lat,o.coords.lng],Math.max(map.getZoom(),15));
-  const marker=markersLayer.getLayers().find(m=>String(m.options.orderId)===String(id));
-  if(marker)marker.openPopup();
+  if(o&&gmap)gmap.focus({lat:o.coords.lat,lng:o.coords.lng},popupHtml(o),o.order_id);
   renderOrderList();
 }
 
@@ -591,47 +564,27 @@ function renderOrderList(){
 }
 
 function renderMap(){
-  if(markersLayer)markersLayer.clearLayers();
+  if(gmap)gmap.clear();
   mapped=orders.map(o=>({...o,coords:coordinates(o)})).filter(o=>o.coords);
   unmapped=orders.filter(o=>!coordinates(o));
   $('totalCount').textContent=orders.length;
   $('mappedCount').textContent=mapped.length;
   $('nearestOrder').textContent=myLocation&&mapped.length?distanceText([...mapped].sort((a,b)=>distanceKm(myLocation,a.coords)-distanceKm(myLocation,b.coords))[0]):'—';
 
-  if(map&&markersLayer&&typeof L!=='undefined')mapped.forEach(o=>{
-    const marker=L.marker([o.coords.lat,o.coords.lng],{
-      icon:L.divIcon({className:'',html:'<div class="map-pin '+statusClass(o.order_status)+'"></div>',iconSize:[28,36],iconAnchor:[14,36]})
-    });
-    marker.options.orderId=o.order_id;
-    marker.bindTooltip(tooltipHtml(o),{direction:'top',sticky:true,opacity:.98,className:'order-tooltip'});
-    marker.bindPopup(popupHtml(o));
-    marker.on('mouseover',()=>marker.openTooltip());
-    marker.on('mouseout',()=>marker.closeTooltip());
-    marker.on('click',()=>{selectedOrderId=String(o.order_id);renderOrderList()});
-    marker.addTo(markersLayer);
+  if(gmap)mapped.forEach(o=>{
+    gmap.addMarker({lat:o.coords.lat,lng:o.coords.lng},{id:o.order_id,title:'Order #'+o.order_id,popupHtml:popupHtml(o),color:statusClass(o.order_status)==='delivered'?'#16a34a':statusClass(o.order_status)==='cancelled'?'#94a3b8':'#2554e8',onClick:()=>{selectedOrderId=String(o.order_id);renderOrderList()}});
   });
 
-  if(myLocation&&map&&typeof L!=='undefined'){
-    if(myMarker)map.removeLayer(myMarker);
-    myMarker=L.marker([myLocation.lat,myLocation.lng],{
-      icon:L.divIcon({className:'',html:'<div class="my-location"></div>',iconSize:[24,24],iconAnchor:[12,12]})
-    }).bindTooltip('Your current location',{direction:'top'}).addTo(map);
-  }
+  if(myLocation&&gmap)gmap.addMarker({lat:myLocation.lat,lng:myLocation.lng},{title:'Your current location',color:'#f59e0b'});
 
   renderOrderList();
   $('unmappedPanel').style.display=unmapped.length?'block':'none';
   $('unmappedList').innerHTML=unmapped.map(o=>'<div class="unmapped-item"><strong>Order #'+o.order_id+' · '+esc(o.customers?.customer_name||'Customer')+'</strong>'+esc(o.addresses?.full_address||'Address not available')+'</div>').join('');
 
-  if(map&&!hasFittedMap){
-    if(mapped.length){
-      const points=mapped.map(o=>[o.coords.lat,o.coords.lng]);
-      if(myLocation)points.push([myLocation.lat,myLocation.lng]);
-      map.fitBounds(points,{padding:[35,35],maxZoom:14});
-      hasFittedMap=true;
-    }else if(myLocation){
-      map.setView([myLocation.lat,myLocation.lng],14);
-      hasFittedMap=true;
-    }
+  if(gmap&&!hasFittedMap){
+    const points=mapped.map(o=>({lat:o.coords.lat,lng:o.coords.lng}));
+    if(myLocation)points.push({lat:myLocation.lat,lng:myLocation.lng});
+    if(points.length){gmap.fit(points);hasFittedMap=true;}
   }
 }
 
@@ -682,13 +635,13 @@ async function boot(){
   initMap();
   await loadOrders();
   locate();
-  setTimeout(()=>{if(map)map.invalidateSize()},250);
+  setTimeout(()=>{if(gmap)gmap.resize()},250);
 }
 
 const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
 $('menuBtn').onclick=()=>{
   if(window.innerWidth<=860){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}
-  else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded');setTimeout(()=>map&&map.invalidateSize(),260)}
+  else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded');setTimeout(()=>gmap&&gmap.resize(),260)}
 };
 overlay.onclick=()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')};
 window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
@@ -720,6 +673,6 @@ boot();
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261224-7" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-8" defer></script>
 </body>
 </html>
