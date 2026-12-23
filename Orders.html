@@ -177,6 +177,7 @@ a{text-decoration:none;color:var(--blue-dark);font-weight:700}
   color:#fff;box-shadow:var(--shadow-btn-orange);
 }
 .btn.soft{background:#e8f0ff;border-color:#bfd2ff;color:var(--blue-dark)}
+.btn.danger{background:#fee2e2;border-color:#fecaca;color:var(--red)}
 .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
 
 /* ===== NOTICE ===== */
@@ -386,7 +387,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-5">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-6">
 </head>
 <body class="aq-shell">
 <div class="app">
@@ -638,12 +639,13 @@ function renderOrders(){
       ?'<select class="cell-select assign-select" data-staff="'+o.order_id+'"><option value="">Assign delivery staff</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-id="'+o.order_id+'">Assign</button>'
       :'<strong>'+esc(o.delivery_staff_name||'Not assigned')+'</strong>'+(o.assigned_delivery_person?'<span class="muted">ID: '+esc(o.assigned_delivery_person.slice(0,8))+'</span>':'');
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
+    const cancelBtn=isCancellableOrder(o)?'<button type="button" class="btn danger" data-cancel-order="'+o.order_id+'" style="margin-top:8px">Cancel order</button>':'';
     return '<tr data-audit-table="orders" data-audit-id="'+o.order_id+'">'+
       '<td><strong style="color:var(--blue-dark)">#'+o.order_id+'</strong><span class="muted">'+dateText(o.order_date||o.created_at)+'</span></td>'+
       '<td><strong>'+esc(c.customer_name||'—')+'</strong><span class="muted">'+esc(c.contact_number||c.whatsapp_number||'No contact')+' · #'+esc(c.customer_id||'—')+'</span></td>'+
       '<td>'+itemsHtml+'</td>'+
       '<td><strong>'+money(total)+'</strong><span class="muted">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+'<br>Jar deposit: '+money(o.jar_deposit_amount||0)+(Number(o.jar_deposit_quantity||0)>0?' ('+Number(o.jar_deposit_quantity)+' jar'+(Number(o.jar_deposit_quantity)===1?'':'s')+')':'')+(returnCreditOf(o)>0?' · Jar return credit: '+money(returnCreditOf(o)):'')+'</span>'+paymentHtml+payBtn+(o.payment_mode?'<span class="muted">Mode: '+esc(o.payment_mode)+'</span>':'')+'</td>'+
-      '<td><select class="cell-select status-select" data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></td>'+
+      '<td><select class="cell-select status-select" data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select>'+cancelBtn+'</td>'+
       '<td>'+assignHtml+'</td>'+
       '<td><div class="address-cell">'+esc(a.full_address||'—')+'</div><span class="muted">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+'</span>'+(a.google_location_link?'<span class="muted"><a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a></span>':'')+'<div class="order-desc">'+esc(o.order_description||'—')+'</div><span class="muted">'+esc(o.basic_requirements||'')+'</span></td>'+
       '<td><span class="muted" style="color:#0b1220">'+(o.order_status==='delivered'?'Filled delivered: ':'Filled to deliver: ')+items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)+'<br>Empty received: '+items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)+(o.order_status==='delivered'?'<br>Net customer jar change: '+(items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)-items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)):'')+'</span><span class="muted">'+(o.reservations||[]).map(r=>esc(r.jar_type)+': '+esc(r.status)+' ('+r.quantity+')').join('<br>')+'</span></td>'+
@@ -665,6 +667,7 @@ function renderOrders(){
       '<div class="m-card-sub">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+(returnCreditOf(o)>0?' · Jar return credit '+money(returnCreditOf(o)):'')+'</div>'+
       '<div class="m-card-box">'+esc(a.full_address||'—')+'<div class="m-card-sub">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+(a.google_location_link?' · <a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a>':'')+'</div></div>'+
       (o.order_status==='delivered'&&due>0.009?'<button type="button" class="btn primary" data-record-payment="'+o.order_id+'" data-due="'+due+'" data-customer="'+esc(c.customer_name||'')+'" style="width:100%;margin:8px 0">Record payment '+money(due)+'</button>':'')+
+      (isCancellableOrder(o)?'<button type="button" class="btn danger" data-cancel-order="'+o.order_id+'" style="width:100%;margin:8px 0">Cancel order</button>':'')+
       '<div class="m-card-controls">'+
         '<div><label>Order status</label><select data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></div>'+
         (canAssign
@@ -675,6 +678,85 @@ function renderOrders(){
   }).join('');
 }
 
+
+// ---- Cancel order (in-page modal; native dialogs are suppressed
+// in embedded/WebView browsers, which made cancellation silently do
+// nothing — QA 2026-12-24, orders #38/#39) ----
+const isCancellableOrder=o=>['pending','confirmed','assigned'].includes(o?.order_status);
+let cancelOrderState=null;
+function ensureCancelModal(){
+  let m=document.getElementById('cancelOrderModal');
+  if(m)return m;
+  m=document.createElement('div');m.id='cancelOrderModal';
+  m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px';
+  m.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="cancelOrderTitle" style="background:#fff;border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)">'
+  +'<h3 id="cancelOrderTitle" style="margin:0 0 6px;font-size:19px">Cancel order</h3>'
+  +'<div id="cancelOrderSummary" style="color:#334155;font-size:14px;line-height:1.55;margin-bottom:14px"></div>'
+  +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:6px">Cancellation note (required)'
+  +'<textarea id="cancelOrderNote" rows="3" style="border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;font-size:16px;resize:vertical"></textarea></label>'
+  +'<div id="cancelOrderError" role="alert" style="color:#b91c1c;font-size:13px;font-weight:700;min-height:18px;margin:6px 0"></div>'
+  +'<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">'
+  +'<button type="button" id="cancelOrderKeep" class="btn">Keep order</button>'
+  +'<button type="button" id="cancelOrderSubmit" class="btn danger">Cancel order</button></div></div>';
+  document.body.appendChild(m);
+  m.addEventListener('click',e=>{if(e.target===m)closeCancelOrder()});
+  m.addEventListener('keydown',e=>{if(e.key==='Escape')closeCancelOrder()});
+  document.getElementById('cancelOrderKeep').onclick=()=>closeCancelOrder();
+  document.getElementById('cancelOrderSubmit').onclick=submitCancelOrder;
+  return m;
+}
+function openCancelOrder(order,sel){
+  if(!order){toast('Order not found — refresh and try again');if(sel)sel.value=sel.dataset.oldStatus||sel.value;return}
+  if(!isCancellableOrder(order)){toast('Order #'+order.order_id+' cannot be cancelled from status '+String(order.order_status||'').replaceAll('_',' '));if(sel)sel.value=order.order_status;return}
+  cancelOrderState={order,sel:sel||null,oldStatus:order.order_status,done:false};
+  const m=ensureCancelModal();
+  const paid=Number(order.amount_received||0),deposit=Number(order.jar_deposit_amount||0),depositDue=Math.max(0,Number(order.depositDue??deposit));
+  document.getElementById('cancelOrderTitle').textContent='Cancel order #'+order.order_id+'?';
+  document.getElementById('cancelOrderSummary').innerHTML=
+    '<strong>'+esc(order.customers?.customer_name||'Customer')+'</strong> · Total '+money(order.total_amount)
+    +'<br>Amount received (paid): <strong>'+money(paid)+'</strong>'
+    +'<br>Jar deposit charged: <strong>'+money(deposit)+'</strong> · deposit still due: <strong>'+money(depositDue)+'</strong>'
+    +'<br><span style="color:#64748b">Cancelling does not refund paid/deposit amounts automatically — settle them with the customer separately.</span>';
+  const note=document.getElementById('cancelOrderNote');
+  note.value='Cancelled by admin from Orders';
+  document.getElementById('cancelOrderError').textContent='';
+  const btn=document.getElementById('cancelOrderSubmit');btn.disabled=false;btn.textContent='Cancel order';
+  m.style.display='flex';note.focus();note.select();
+}
+function closeCancelOrder(){
+  const m=document.getElementById('cancelOrderModal');if(m)m.style.display='none';
+  // Only revert the dropdown when the user kept the order; after a
+  // successful cancel the list reloads with the cancelled status.
+  if(cancelOrderState?.sel&&!cancelOrderState.done)cancelOrderState.sel.value=cancelOrderState.oldStatus;
+  cancelOrderState=null;
+}
+async function submitCancelOrder(){
+  if(!cancelOrderState)return;
+  const {order}=cancelOrderState;
+  const note=document.getElementById('cancelOrderNote').value.trim();
+  const err=document.getElementById('cancelOrderError'),btn=document.getElementById('cancelOrderSubmit');
+  if(!note){err.textContent='Cancellation note is required.';document.getElementById('cancelOrderNote').focus();return}
+  btn.disabled=true;btn.textContent='Cancelling…';err.textContent='';
+  try{
+    // Do NOT use fieldflow-orders change-status for cancellation: the live
+    // Edge Function maps/ignores 'cancelled' and confirmed the order
+    // instead (QA 2026-12-24, orders #38/#39). admin_cancel_order
+    // (migration 202612240007) delegates to cancel_delivery_order.
+    const {error}=await sb.rpc('admin_cancel_order',{p_order_id:Number(order.order_id),p_note:note});
+    if(error)throw new Error(error.message+(/admin_cancel_order/.test(error.message||'')?' Apply Supabase migration 202612240007 first.':''));
+    await loadOrders();
+    const after=orders.find(o=>String(o.order_id)===String(order.order_id));
+    if(!after||after.order_status!=='cancelled')throw new Error('Order #'+order.order_id+' did not change to cancelled (still '+(after?.order_status||'unknown')+'). Refresh and try again.');
+    cancelOrderState.done=true;
+    closeCancelOrder();
+    toast('Order #'+order.order_id+' cancelled');
+  }catch(e){
+    err.textContent=e.message||'Could not cancel order.';
+    toast(e.message||'Could not cancel order.');
+    btn.disabled=false;btn.textContent='Cancel order';
+  }
+}
+
 // Event delegation for status changes & staff assignment across both desktop table and mobile cards
 document.addEventListener('change',async e=>{
   const sel=e.target.closest('[data-status]');
@@ -683,27 +765,17 @@ document.addEventListener('change',async e=>{
   const old=order?.order_status;
   const newStatus=sel.value;
   if(newStatus===old)return;
-  let cancelNote='';
   if(newStatus==='cancelled'){
-    const paid=Number(order?.amount_received||0),deposit=Number(order?.jar_deposit_amount||0);
-    const ok=confirm('Cancel order #'+sel.dataset.status+'?\n\nAmount received (paid): '+money(paid)+'\nJar deposit: '+money(deposit)+'\n\nCancelling does not refund these amounts automatically — settle the paid amount and jar deposit with the customer separately.');
-    if(!ok){sel.value=old;return}
-    cancelNote=(prompt('Cancellation note','Cancelled by admin from Orders')||'').trim();
-    if(!cancelNote){sel.value=old;toast('Cancellation note is required');return}
+    // In-page modal, NOT native dialogs: those are silently
+    // suppressed in the embedded/WebView browser, so cancelling did
+    // nothing and the dropdown reverted (QA 2026-12-24, orders #38/#39).
+    // Keep the dropdown showing 'cancelled' until the modal is decided.
+    openCancelOrder(order,sel);
+    return;
   }
   sel.disabled=true;
   try{
-    if(newStatus==='cancelled'){
-      // Do NOT use fieldflow-orders change-status for cancellation: the live
-      // Edge Function maps/ignores 'cancelled' and confirmed the order
-      // instead (QA 2026-12-24, orders #38/#39). admin_cancel_order
-      // (migration 202612240007) delegates to cancel_delivery_order, the
-      // same RPC Delivery.html uses, with an admin role guard.
-      const {error}=await sb.rpc('admin_cancel_order',{p_order_id:Number(sel.dataset.status),p_note:cancelNote});
-      if(error)throw new Error(error.message+(/admin_cancel_order/.test(error.message||'')?' Apply Supabase migration 202612240007 first.':''));
-    }else{
-      await api('change-status',{order_id:Number(sel.dataset.status),status:newStatus});
-    }
+    await api('change-status',{order_id:Number(sel.dataset.status),status:newStatus});
     await loadOrders();
     const after=orders.find(o=>String(o.order_id)===sel.dataset.status);
     if(!after||after.order_status!==newStatus)throw new Error('Order #'+sel.dataset.status+' did not change to '+newStatus.replaceAll('_',' ')+' (still '+(after?.order_status||'unknown')+'). Refresh and try again.');
@@ -715,6 +787,8 @@ document.addEventListener('change',async e=>{
 });
 
 document.addEventListener('click',async e=>{
+  const cancelBtn=e.target.closest('[data-cancel-order]');
+  if(cancelBtn){openCancelOrder(orders.find(o=>String(o.order_id)===cancelBtn.dataset.cancelOrder),null);return}
   const btn=e.target.closest('.assign-btn');
   if(!btn)return;
   const id=btn.dataset.id;
@@ -827,6 +901,6 @@ boot();
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261224-5" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-6" defer></script>
 </body>
 </html>

@@ -981,7 +981,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 }
 
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-5">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-6">
 </head>
 <body class="aq-transitions">
 <aside class="sidebar" id="sidebar">
@@ -1571,7 +1571,9 @@ $('adminCancelOrder').onclick=showCancelForm;
 $('staffCancelOrder').onclick=showCancelForm;
 $('submitCancelOrder').onclick=async()=>{
   if(!activeActionOrder)return;const note=$('cancelOrderNote').value.trim();if(!note){$('orderActionMessage').textContent='Enter a cancellation note';return}
-  if(!window.confirm('Cancel order #'+activeActionOrder.order_id+'?\nPaid so far: '+money(activeActionOrder.amount_received)+'\nJar deposit due: '+money(orderDepositDue(activeActionOrder))+' (deposit charged: '+money(activeActionOrder.jar_deposit_amount)+')\nCancellation note: '+note))return;
+  // No native dialog: it is silently suppressed in embedded/WebView
+  // browsers. This in-page form already shows paid/deposit amounts and
+  // requires a note; the button itself is the confirmation.
   const btn=$('submitCancelOrder');btn.disabled=true;btn.textContent='Cancelling…';
   try{const {error}=await db.rpc('cancel_delivery_order',{p_order_id:activeActionOrder.order_id,p_note:note});if(error)throw error;toast('Order cancelled');closeOrderActions();await loadOrders(window.__fieldflowUid)}
   catch(e){$('orderActionMessage').textContent=e.message||'Unable to cancel order'}finally{btn.disabled=false;btn.textContent='Confirm cancellation'}
@@ -2131,6 +2133,6 @@ $('confirmBalanceCollection').onclick=async()=>{
 })();
 
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-5" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-6" defer></script>
 </body>
 </html>
