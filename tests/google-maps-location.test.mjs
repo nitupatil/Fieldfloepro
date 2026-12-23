@@ -78,3 +78,22 @@ test('free stack: Leaflet/OSM/Photon, no Google API key anywhere', () => {
   const fn = read('supabase/functions/resolve-map-link/index.ts');
   assert.ok(fn.includes('maps.app.goo.gl') && fn.includes('ALLOWED_HOSTS') && fn.includes('redirect: "manual"'));
 });
+
+test('current location: prominent top button, handler, source, errors', async () => {
+  const js = read('assets/aquanic-maps.js');
+  assert.ok(js.includes('📍 Use my current location'));
+  assert.ok(js.includes('aq-map-current') && js.includes('min-height:54px'));
+  assert.ok(js.indexOf('box.append(currentBtn') < js.indexOf('searchRow, results'));
+  assert.ok(js.includes('📍 Getting your location…') && js.includes('aria-busy'));
+  let opts;
+  const geo = { getCurrentPosition: (ok, err, o) => { opts = o; ok({ coords: { latitude: 18.52087, longitude: 73.7729, accuracy: 12.4 } }); } };
+  const loc = await maps.getCurrentLocation(geo);
+  assert.deepEqual(opts, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+  assert.equal(loc.latitude, 18.52087); assert.equal(loc.longitude, 73.7729);
+  assert.equal(loc.location_source, 'current_location');
+  assert.equal(loc.google_location_link, 'https://www.google.com/maps/search/?api=1&query=18.52087,73.7729');
+  assert.equal(loc.accuracy, 12.4);
+  await assert.rejects(() => maps.getCurrentLocation({ getCurrentPosition: (ok, err) => err({ code: 1 }) }), /permission denied/);
+  await assert.rejects(() => maps.getCurrentLocation({ getCurrentPosition: (ok, err) => err({ code: 3 }) }), /timed out/);
+  await assert.rejects(() => maps.getCurrentLocation(null), /not supported/);
+});
