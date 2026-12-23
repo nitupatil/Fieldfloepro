@@ -164,6 +164,27 @@
         return null;
       }).catch(function () { return null; });
   }
+  function currentLocationValue(lat, lng, accuracy) {
+    return { latitude: Number(lat), longitude: Number(lng), google_place_id: null,
+      location_source: 'current_location', google_location_link: buildGoogleLink(lat, lng, null),
+      accuracy: Number.isFinite(Number(accuracy)) ? Number(accuracy) : null };
+  }
+  function geolocationErrorMessage(err) {
+    if (err && err.code === 1) return 'Location permission denied. Allow location in browser settings, or search / paste a Google Maps link / type the address manually.';
+    if (err && err.code === 3) return 'Getting current location timed out. Try again outdoors, or search / paste a Google Maps link / type the address manually.';
+    return 'Could not get current location. Search, paste a Google Maps link, or type the address manually.';
+  }
+  function getCurrentLocation(geo) {
+    return new Promise(function (resolve, reject) {
+      if (!geo || !geo.getCurrentPosition) { reject(new Error('Location is not supported on this device. Search, paste a Google Maps link, or type the address manually.')); return; }
+      geo.getCurrentPosition(function (pos) {
+        var c = (pos && pos.coords) || {};
+        if (!validCoords(c.latitude, c.longitude)) { reject(new Error(geolocationErrorMessage())); return; }
+        resolve(currentLocationValue(c.latitude, c.longitude, c.accuracy));
+      }, function (err) { reject(new Error(geolocationErrorMessage(err))); },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+    });
+  }
   function testFreeSearch(query) {
     return searchPlaces(query || 'Bavdhan Pune').then(function (r) {
       if (!r.length) throw new Error('No results from free search');
@@ -207,6 +228,8 @@
       '.aq-map-search{display:flex;gap:8px}.aq-map-search input{flex:1;min-height:44px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 12px;font-size:16px;min-width:0}' +
       '.aq-map-results{display:grid;gap:6px}.aq-map-results button{text-align:left;min-height:40px;padding:8px 12px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8faff;font:600 13px inherit;cursor:pointer}' +
       '.aq-map-canvas{height:240px;border-radius:10px;border:1px solid #cbd5e1;background:#eef3fb;z-index:1}' +
+      '.aq-map-current{width:100%;min-height:54px;padding:12px 16px;border:0;border-radius:12px;background:#2554e8;color:#fff;font:800 16px inherit;cursor:pointer;box-shadow:0 6px 16px rgba(37,84,232,.28);touch-action:manipulation}.aq-map-current:disabled{opacity:.65;cursor:wait}' +
+      '.aq-map-or{text-align:center;font-size:12px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.06em}' +
       '.aq-map-row{display:flex;gap:8px;flex-wrap:wrap}.aq-map-row button,.aq-map-paste button{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8faff;font:600 13px inherit;cursor:pointer}' +
       '.aq-map-paste{display:flex;gap:8px}.aq-map-paste input{flex:1;min-height:40px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 10px;font-size:16px;min-width:0}' +
       '.aq-map-status{font-size:12.5px;color:#475569;font-weight:600;line-height:1.45}' +
@@ -238,17 +261,17 @@
     var results = el('div', 'aq-map-results');
     var canvas = el('div', 'aq-map-canvas'); canvas.style.display = 'none';
     var row = el('div', 'aq-map-row');
-    var currentBtn = el('button', '', '◎ Current location'); currentBtn.type = 'button';
-    row.append(currentBtn);
+    var currentBtn = el('button', 'aq-map-current', '📍 Use my current location'); currentBtn.type = 'button';
+    currentBtn.setAttribute('aria-label', 'Use my current location');
     var pasteRow = el('div', 'aq-map-paste');
     var pasteInput = document.createElement('input'); pasteInput.type = 'url'; pasteInput.placeholder = 'Or paste Google Maps link';
     var pasteBtn = el('button', '', 'Use link'); pasteBtn.type = 'button';
     pasteRow.append(pasteInput, pasteBtn);
     var status = el('div', 'aq-map-status', 'Search a place, tap the map, use current location, or paste a Google Maps link. Free map © OpenStreetMap contributors.');
-    /* Popup order: 1 search, 2 paste Google link, 3 map pin/current. */
-    box.append(searchRow, results);
+    /* Popup order: 1 current location, 2 search, 3 paste Google link, 4 map pin. */
+    box.append(currentBtn, el('div', 'aq-map-or', 'or search / paste link'), searchRow, results);
     if (opts.showPaste !== false) box.append(pasteRow);
-    box.append(canvas, row, status);
+    box.append(canvas, status);
     mount.append(box);
 
     function syncFields() {
@@ -334,15 +357,22 @@
     });
     searchBtn.onclick = runSearch;
     currentBtn.onclick = function () {
-      if (!navigator.geolocation) { status.textContent = 'Location is not supported on this device.'; return; }
-      currentBtn.disabled = true; currentBtn.textContent = 'Locating…';
-      navigator.geolocation.getCurrentPosition(function (pos) {
-        currentBtn.disabled = false; currentBtn.textContent = '◎ Current location';
-        open(); reverse(pos.coords.latitude, pos.coords.longitude, 'current');
-      }, function () {
-        currentBtn.disabled = false; currentBtn.textContent = '◎ Current location';
-        status.textContent = 'Could not get current location. Search, paste a link, or type the address.';
-      }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      currentBtn.disabled = true; currentBtn.setAttribute('aria-busy', 'true');
+      currentBtn.textContent = '📍 Getting your location…';
+      status.textContent = 'Allow location permission if asked. Getting exact GPS location…';
+      getCurrentLocation(navigator.geolocation).then(function (loc) {
+        if (destroyed) return;
+        open();
+        /* Current location should auto-fill the editable address text. */
+        if (opts.addressEl) autoAddress = opts.addressEl.value.trim();
+        reverse(loc.latitude, loc.longitude, 'current_location');
+        if (loc.accuracy != null) status.textContent = '📍 Current location selected: ' + loc.latitude.toFixed(6) + ', ' + loc.longitude.toFixed(6) + ' · Accuracy ±' + Math.round(loc.accuracy) + ' m — drag the pin to adjust.';
+      }).catch(function (err) {
+        if (!destroyed) status.textContent = err.message;
+      }).then(function () {
+        currentBtn.disabled = false; currentBtn.removeAttribute('aria-busy');
+        currentBtn.textContent = '📍 Use my current location';
+      });
     };
     function useLink(link) {
       link = String(link || '').trim();
@@ -456,6 +486,7 @@
     extractPlaceId: extractPlaceId, buildGoogleLink: buildGoogleLink, directionsUrl: directionsUrl, normalizeValue: normalizeValue,
     normalizePhoton: normalizePhoton, normalizeNominatim: normalizeNominatim, searchPlaces: searchPlaces,
     reverseGeocode: reverseGeocode, resolveMapLink: resolveMapLink, testFreeSearch: testFreeSearch,
+    currentLocationValue: currentLocationValue, geolocationErrorMessage: geolocationErrorMessage, getCurrentLocation: getCurrentLocation,
     loadLeaflet: loadLeaflet, attachPicker: attachPicker, createMap: createMap, persistOrderLocation: persistOrderLocation };
   root.AquanicMaps = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

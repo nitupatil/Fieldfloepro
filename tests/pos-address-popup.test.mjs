@@ -53,10 +53,11 @@ assert.ok(del.includes('posNewAddressState=null;posMapValue=null;posSavedLoc='),
 assert.ok(del.includes('const orderLoc=posNewAddressState?posMapValue:posSavedLoc'));
 assert.ok(del.includes('persistOrderLocation(db,newOrderId,orderLoc)'));
 
-// Shared picker order: search, paste Google link, then map canvas/current; reset replaces draft.
-const order = ['box.append(searchRow, results);', 'box.append(pasteRow);', 'box.append(canvas, row, status);']
+// Shared picker order: current location, search, paste Google link, then map canvas; reset replaces draft.
+const order = ['box.append(currentBtn', 'searchRow, results);', 'box.append(pasteRow);', 'box.append(canvas, status);']
   .map(s => maps.indexOf(s));
-assert.ok(order[0] > -1 && order[0] < order[1] && order[1] < order[2], 'picker field order');
+assert.ok(order[0] > -1 && order[0] < order[1] && order[1] < order[2] && order[2] < order[3], 'picker field order');
+assert.ok(maps.includes('📍 Use my current location'));
 assert.ok(maps.includes('reset: reset') && maps.includes('Replace (not merge)'));
 assert.ok(maps.includes("pasteInput.placeholder = 'Or paste Google Maps link'"));
 
