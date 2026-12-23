@@ -15,7 +15,9 @@ assert.deepEqual(map.assigned, ['assigned','out_for_delivery','cancelled']);
 
 // Cancel bypasses Edge Function change-status, uses admin_cancel_order RPC.
 assert.match(orders, /sb\.rpc\('admin_cancel_order'/);
-assert.match(orders, /prompt\('Cancellation note'/);
+assert.doesNotMatch(orders, /\bconfirm\(|\bprompt\(/); // native dialogs suppressed in WebView
+assert.match(orders, /cancelOrderModal/);
+assert.match(orders, /data-cancel-order/);
 assert.match(orders, /did not change to/); // verifies applied, error toast otherwise
 // Non-cancel transitions still use change-status.
 assert.match(orders, /api\('change-status'/);
