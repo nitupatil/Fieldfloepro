@@ -413,7 +413,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 .date-modal-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.date-modal-kicker{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#e45b19}.date-modal-head h2{margin:7px 0 5px;color:#0b1220;font-size:22px}.date-modal-head p{margin:0;color:#64748b;font-size:13px;line-height:1.5}.date-modal-close{width:36px;height:36px;border:1px solid #dce4f0;border-radius:11px;background:#f8fafc;color:#334155;font-size:24px;line-height:1;cursor:pointer}.date-modal-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.date-modal-fields label{display:grid;gap:8px;font-size:12px;font-weight:800;color:#334155}.date-modal-fields input{width:100%;height:46px;border:1.5px solid #cbd5e1;border-radius:12px;padding:0 10px;background:#fff;color:#0b1220;font:600 14px 'DM Sans',sans-serif;outline:none}.date-modal-fields input:focus{border-color:#2554e8;box-shadow:0 0 0 4px rgba(37,84,232,.12)}.date-modal-error{min-height:20px;margin-top:8px;color:#b91c1c;font-size:12px;font-weight:700}.date-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}.date-cancel-btn,.date-apply-btn{height:44px;border-radius:12px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer}.date-cancel-btn{border:1px solid #cbd5e1;background:#fff;color:#334155}.date-apply-btn{border:0;background:linear-gradient(135deg,#ff7a2f,#f05a16);color:#fff;box-shadow:0 7px 16px rgba(255,107,34,.25)}
 @media(max-width:480px){.date-modal{padding:18px;border-radius:18px}.date-modal-fields{grid-template-columns:1fr}.date-modal-actions>*{flex:1}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-3">
 </head>
 <body class="aq-shell">
 <div class="app">
@@ -620,8 +620,12 @@ function renderStatuses(rows){
 }
 function renderChart(rows,bounds){
   const node=$('salesChart');const days={};rows.forEach(o=>{const d=istDate(deliveredDate(o));if(d)days[d]=(days[d]||0)+Number(o.total_amount||0)});
-  let keys=Object.keys(days).sort();
-  if(!keys.length){node.style='';node.className='chart-empty';node.innerHTML='<div class="empty-icon">↗</div><strong>No sales in this period</strong><p>Delivered orders in the selected date range will appear here.</p>';return}
+  // Fill every IST calendar day in the selected range (incl. today, even at
+  // ₹0) so the last bar is always the period end, never a stale UTC day.
+  let keys=[];const span=Math.round((new Date(bounds.to+'T12:00:00Z')-new Date(bounds.from+'T12:00:00Z'))/86400000);
+  if(span>=0&&span<=31){for(let i=0;i<=span;i++){const k=shiftDate(bounds.from,i);keys.push(k);if(!(k in days))days[k]=0}}
+  else keys=Object.keys(days).sort();
+  if(!rows.length&&!keys.length){node.style='';node.className='chart-empty';node.innerHTML='<div class="empty-icon">↗</div><strong>No sales in this period</strong><p>Delivered orders in the selected date range will appear here.</p>';return}
   if(keys.length>14){const buckets={};keys.forEach(k=>{const wk=k.slice(0,7);buckets[wk]=(buckets[wk]||0)+days[k]});keys=Object.keys(buckets).sort();Object.keys(days).forEach(k=>delete days[k]);Object.assign(days,buckets)}
   const max=Math.max(1,...keys.map(k=>days[k]||0));
   node.className='chart-empty';node.style.height='230px';node.style.display='flex';node.style.flexDirection='row';node.style.alignItems='end';node.style.justifyContent='space-around';node.style.gap='8px';node.style.padding='20px 18px 26px';
@@ -636,7 +640,7 @@ async function loadDashboard(){
     const LIM=10000;
     const [ordersRes,customersRes,activeRes,allOrdersRes,expensesRes,paymentsRes,refundsRes,entriesRes]=await Promise.all([
       sb.from('orders').select('order_id,customer_id,order_date,delivered_at,total_amount,amount_received,order_status,payment_status').gte('order_date',fromIso).lt('order_date',toIso).order('order_date',{ascending:false}).limit(5000),
-      sb.from('customers').select('customer_id',{count:'exact',head:true}),
+      sb.from('customers').select('customer_id').limit(10000),
       sb.from('customers').select('customer_id',{count:'exact',head:true}).eq('status','active'),
       sb.from('orders').select('order_id,customer_id,order_date,delivered_at,total_amount,amount_received,order_status').limit(LIM),
       sb.from('business_expenses').select('expense_id,expense_date,category,amount').gte('expense_date',fromIso).lt('expense_date',toIso).order('expense_date',{ascending:false}).limit(5000),
@@ -651,7 +655,14 @@ async function loadDashboard(){
     const deliveredInPeriod=allOrders.filter(o=>statusKey(o.order_status)==='delivered'&&inPeriod(deliveredDate(o),bounds));
     const sales=deliveredInPeriod.reduce((s,o)=>s+Number(o.total_amount||0),0);
     // Collections: cash actually received in period minus cash refunded in period.
-    const grossCollections=payments.filter(x=>inPeriod(x.received_at,bounds)).reduce((s,x)=>s+Number(x.amount||0),0);
+    // Same collections definition as Accounts: order payments + non-deposit
+    // account-entry receipts (excl. non-cash adjustment_credit) + legacy
+    // amount_received on delivered orders in period with no payment rows.
+    const paidIdsAll=new Set(payments.map(x=>String(x.order_id)));
+    const orderPayInPeriod=payments.filter(x=>inPeriod(x.received_at,bounds)).reduce((s,x)=>s+Number(x.amount||0),0);
+    const entryPayInPeriod=entries.filter(x=>!DEPOSIT_TYPES.includes(String(x.entry_type||'').toLowerCase())&&String(x.entry_type||'').toLowerCase()!=='adjustment_credit'&&Number(x.credit||0)>0&&inPeriod(x.entry_date,bounds)).reduce((s,x)=>s+Number(x.credit||0),0);
+    const legacyInPeriod=allOrders.filter(o=>statusKey(o.order_status)==='delivered'&&!paidIdsAll.has(String(o.order_id))&&inPeriod(deliveredDate(o),bounds)).reduce((s,o)=>s+Number(o.amount_received||0),0);
+    const grossCollections=orderPayInPeriod+entryPayInPeriod+legacyInPeriod;
     const periodRefunds=refunds.filter(x=>inPeriod(x.refunded_at,bounds)).reduce((s,x)=>s+Number(x.amount||0),0);
     const collections=grossCollections-periodRefunds;
     // Jar-deposit cash in period: separate refundable liability, shown so
@@ -669,24 +680,27 @@ async function loadDashboard(){
     payments.forEach(x=>addBal(orderCustomer[x.order_id],-Number(x.amount||0)));
     refunds.forEach(x=>addBal(orderCustomer[x.order_id],Number(x.amount||0)));
     entries.forEach(x=>{if(!DEPOSIT_TYPES.includes(String(x.entry_type||'').toLowerCase()))addBal(x.customer_id,Number(x.debit||0)-Number(x.credit||0))});
-    let outstanding=0,advances=0;Object.values(bal).forEach(v=>{if(v>0)outstanding+=v;else advances+=-v});
+    // Only current customers count (matches Accounts receivable); entries
+    // for deleted/unknown customer ids must not inflate outstanding.
+    const knownCustomers=new Set((customersRes.data||[]).map(x=>String(x.customer_id)));
+    let outstanding=0,advances=0;Object.entries(bal).forEach(([cid,v])=>{if(!knownCustomers.has(String(cid)))return;if(v>0)outstanding+=v;else advances+=-v});
     // Pending deliveries: every open order, regardless of selected period.
     const openOrders=allOrders.filter(o=>['pending','confirmed','assigned','out_for_delivery'].includes(statusKey(o.order_status)));
     const pending=openOrders.length;
     const openDue=openOrders.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
     setKpi(0,money(sales),'Delivered sales · <em>'+deliveredInPeriod.length+' delivered in period</em>');
     setKpi(1,orders.length.toLocaleString('en-IN'),'Orders placed · <em>Selected period</em>');
-    setKpi(2,Number(customersRes.count||0).toLocaleString('en-IN'),'All customer accounts · <em>Live count</em>');
+    setKpi(2,Number((customersRes.data||[]).length).toLocaleString('en-IN'),'All customer accounts · <em>Live count</em>');
     setKpi(3,Number(activeRes.count||0).toLocaleString('en-IN'),'Active customer accounts · <em>Live count</em>');
     setKpi(4,pending.toLocaleString('en-IN'),'Awaiting delivery · <em>Open order due '+money(openDue)+'</em>');
-    setKpi(5,money(collections),'Net water collections (excl. deposits) · <em>'+money(grossCollections)+' received − '+money(periodRefunds)+' refunded · jar deposit net '+money(depositNet)+' · cash in '+money(collections+depositNet)+'</em>');
-    setKpi(6,money(outstanding),'Receivables (due) · <em>Advances held: '+money(advances)+'</em>');
+    setKpi(5,money(collections),'Collections in period (water, excl. deposits) · <em>'+money(grossCollections)+' received − '+money(periodRefunds)+' refunded · jar deposit net '+money(depositNet)+' · total cash in '+money(collections+depositNet)+'</em>');
+    setKpi(6,money(outstanding),'Outstanding due (lifetime, delivered orders) · <em>Advances held: '+money(advances)+' · open order due shown under Pending</em>');
     setKpi(7,money(expenseTotal),'Operating expenses · <em>'+expenses.length+' recorded entries in period (excl. COGS/commission)</em>');
     renderStatuses(orders);renderChart(deliveredInPeriod,bounds);
     const recent=orders.slice(0,8),ids=[...new Set(recent.map(o=>o.customer_id).filter(Boolean))];let customerMap={};
     if(ids.length){const {data,error}=await sb.from('customers').select('customer_id,customer_name').in('customer_id',ids);if(error)throw new Error('Recent order customers: '+error.message);(data||[]).forEach(x=>customerMap[x.customer_id]=x.customer_name)}
     $('recentOrders').innerHTML=recent.length?recent.map(o=>'<tr data-audit-table="orders" data-audit-id="'+o.order_id+'"><td><strong style="color:#173db8">#'+o.order_id+'</strong></td><td><strong>'+String(customerMap[o.customer_id]||'Customer').replace(/[&<>"]/g,'')+'</strong></td><td>'+new Date(o.order_date).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})+'</td><td><strong>'+money(o.total_amount)+'</strong></td><td style="text-transform:capitalize;font-weight:800">'+String(o.order_status||'—').replace(/_/g,' ')+'</td></tr>').join(''):'<tr><td colspan="5" class="table-empty">No orders found for this period.</td></tr>';
-    lastDashboardData={bounds,orders,expenses,customers:Number(customersRes.count||0),active:Number(activeRes.count||0),sales,deliveredCount:deliveredInPeriod.length,pending,grossCollections,periodRefunds,collections,outstanding,advances,expenseTotal};
+    lastDashboardData={bounds,orders,expenses,customers:Number((customersRes.data||[]).length),active:Number(activeRes.count||0),sales,deliveredCount:deliveredInPeriod.length,pending,grossCollections,periodRefunds,collections,outstanding,advances,expenseTotal};
     $('exportBtn').disabled=false;if(limitHit.length)showNotice('Warning: row limit reached for '+limitHit.join(', ')+' — totals may be incomplete. Narrow the period or raise the limit.');else $('dataNotice').classList.remove('show');
   }catch(e){console.error('Dashboard load failed:',e);showNotice('Could not load dashboard data: '+e.message,true);toast('Dashboard data could not be refreshed.')}
   finally{loading=false;$('refreshBtn').disabled=false}
@@ -759,6 +773,6 @@ boot();
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-3" defer></script>
 </body>
 </html>
