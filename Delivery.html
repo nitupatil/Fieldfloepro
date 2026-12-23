@@ -981,7 +981,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 }
 
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-1">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
 </head>
 <body class="aq-transitions">
 <aside class="sidebar" id="sidebar">
@@ -1510,7 +1510,7 @@ function refreshDeliveryJarSettlement(updateAmount=false){
   const x=deliveryJarSettlement(q);
   const recordedTotal=deliveryCollectionRecorded&&String(deliveryCollectionRecorded.orderId)===String(activeActionOrder.order_id)?deliveryCollectionRecorded.orderPart+deliveryCollectionRecorded.depositPart:0;
   const maxCollectable=x.totalDue+recordedTotal;
-  $('actionOrderDue').textContent='Filled delivered: '+x.filled+' · Empty returned: '+q+' · Net customer jar change: '+(x.filled-q>0?'+':'')+(x.filled-q)+' · Order due after exchange: '+money(x.due)+' · Jar deposit due (separate): '+money(x.depositDue)+' · Total collectable: '+money(x.totalDue)+' · Extra-jar credit: '+money(x.credit)+(x.customerCredit>0?' · Additional customer credit: '+money(x.customerCredit):'')+(recordedTotal>0?' · Already recorded in this attempt: '+money(recordedTotal):'');
+  $('actionOrderDue').textContent='Filled to deliver: '+x.filled+' · Empty returned: '+q+' · Net customer jar change: '+(x.filled-q>0?'+':'')+(x.filled-q)+' · Order due after exchange: '+money(x.due)+' · Jar deposit due (separate): '+money(x.depositDue)+' · Total collectable: '+money(x.totalDue)+' · Extra-jar credit: '+money(x.credit)+(x.customerCredit>0?' · Additional customer credit: '+money(x.customerCredit):'')+(recordedTotal>0?' · Already recorded in this attempt: '+money(recordedTotal):'');
   $('collectAmount').max=String(maxCollectable);
   const mode=$('collectMode').value;
   if((mode==='credit'||mode==='already_paid')&&recordedTotal===0)$('collectAmount').value='0';
@@ -2131,6 +2131,6 @@ $('confirmBalanceCollection').onclick=async()=>{
 })();
 
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-1" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
 </body>
 </html>

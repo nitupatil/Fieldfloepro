@@ -170,7 +170,7 @@ button{cursor:pointer}
 .btn.primary{background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;color:#fff;box-shadow:var(--shadow-btn-orange)}
 .btn.soft{background:#eef3ff;border-color:#d8e3ff;color:var(--blue)}
 
-.screen{display:none;position:fixed;inset:0 0 0 var(--side);z-index:80;background:var(--bg);overflow:auto}
+.screen{display:none;position:fixed;inset:0 0 0 var(--side);z-index:190;background:var(--bg);overflow:auto}
 .screen.open{display:block;animation:fadeSlide .25s ease both}
 .screenbar{
   height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
@@ -288,9 +288,8 @@ button{cursor:pointer}
 @media print{
   @page{size:A4 portrait;margin:7mm}
   body{background:#fff!important;color:#111!important;font-family:Arial,sans-serif}
-  body *{visibility:hidden!important}
-  #detailModal,#detailModal *{visibility:visible!important}
-  #detailModal{position:absolute!important;inset:0!important;display:block!important;background:#fff!important;padding:0!important}
+  body>*:not(#detailModal){display:none!important}
+  #detailModal{position:static!important;inset:auto!important;display:block!important;background:#fff!important;padding:0!important;backdrop-filter:none!important}
   #detailModal .dialog{position:static!important;width:100%!important;height:auto!important;overflow:visible!important;border:0!important;box-shadow:none!important;background:#fff!important}
   #detailModal .dialoghead{position:static!important;padding:0 0 8px!important;border-bottom:0!important}
   #detailModal .dialoghead button,.statement-filter-toggle,.statement-filterbar{display:none!important}
@@ -312,7 +311,7 @@ button{cursor:pointer}
 }
 
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:820px){
+@media(max-width:900px){
   .sidebar,.ff-sidebar{transform:translateX(-100%)!important;width:280px!important;min-width:280px!important;z-index:175!important}
   .sidebar.open,.ff-sidebar.open,.sidebar.mobile-open,.ff-sidebar.mobile-open{transform:translateX(0)!important;box-shadow:24px 0 70px rgba(16,25,45,0.35)!important}
   .main{margin-left:0}
@@ -417,7 +416,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-1">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-2">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -479,11 +478,11 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       </div>
     </div>
 
-    <div class="notice">Profit is an estimate using current product cost prices, completed refill costs, recorded expenses and earned delivery commission. It is not an audited P&amp;L. Cashbook balances include only entries recorded in Cash &amp; bank. Opening balances must be entered before treating them as actual cash balances.</div>
+    <div class="notice">Profit is an estimate using the cost snapshot captured on each delivered order item, recorded expenses and earned delivery commission. It is not an audited P&amp;L. Cashbook balances include only entries recorded in Cash &amp; bank. Opening balances must be entered before treating them as actual cash balances.</div>
 
     <div class="kpis">
       <div class="kpi"><small>Delivered sales</small><strong id="sales">₹0.00</strong><span>Delivered orders</span></div>
-      <div class="kpi"><small>Net collections</small><strong id="collections" class="pos">₹0.00</strong><span>Receipts less refunds</span></div>
+      <div class="kpi"><small>Net water collections</small><strong id="collections" class="pos">₹0.00</strong><span>Excl. jar deposits · receipts less refunds</span></div>
       <div class="kpi"><small>Customer receivables</small><strong id="receivable">₹0.00</strong><span>Delivered unpaid balance</span></div>
       <div class="kpi"><small>Operating expenses</small><strong id="expenses">₹0.00</strong><span>Recorded expenses</span></div>
       <div class="kpi"><small>Refunds</small><strong id="refunds">₹0.00</strong><span>Refunded payments</span></div>
@@ -552,6 +551,27 @@ let user=null,data={},active='',accountPnlSummary=null,accountPnlPeriod={from:nu
    received - refunded; charged-but-unpaid = charged - received. */
 const DEPOSIT_TYPES=['deposit','refund','deposit_return'];
 const isDeposit=x=>DEPOSIT_TYPES.includes(String(x.entry_type||'').toLowerCase());
+const depType=x=>String(x.entry_type||'').toLowerCase();
+// Per-customer jar-deposit liability: held is floored at 0 per customer so
+// one customer's over-refund can never hide another's held deposit or drive
+// the total negative; the excess is reported as over-refunded instead.
+function depositSummary(entries){
+  const byCustomer={};
+  (entries||[]).filter(isDeposit).forEach(x=>{
+    const z=byCustomer[x.customer_id]||(byCustomer[x.customer_id]={charged:0,received:0,refunded:0});
+    if(depType(x)==='deposit'){z.charged+=Number(x.debit||0);z.received+=Number(x.credit||0)}
+    else z.refunded+=Number(x.debit||0);
+  });
+  const out={charged:0,received:0,refunded:0,held:0,overRefunded:0,chargedUnpaid:0,byCustomer:{}};
+  Object.entries(byCustomer).forEach(([cid,z])=>{
+    const heldRaw=z.received-z.refunded;
+    const row={...z,held:Math.max(0,heldRaw),overRefunded:Math.max(0,-heldRaw),chargedUnpaid:Math.max(0,z.charged-z.received)};
+    out.byCustomer[cid]=row;
+    out.charged+=z.charged;out.received+=z.received;out.refunded+=z.refunded;
+    out.held+=row.held;out.overRefunded+=row.overRefunded;out.chargedUnpaid+=row.chargedUnpaid;
+  });
+  return out;
+}
 const istFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});
 const istDate=v=>{if(!v)return '';const s=String(v);if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const d=new Date(v);return isNaN(d)?'':istFmt.format(d)};
 const deliveredDate=o=>o.delivered_at||o.order_date;
@@ -651,10 +671,15 @@ function collectionsTotals(){
   // orders in period with no payment rows. Net = gross - order refunds.
   const r=accountPnlPeriod,paidIds=new Set((data.life?.order_payments||data.order_payments||[]).map(x=>String(x.order_id)));
   const orderPay=total(data.order_payments||[],'amount');
-  const entryPay=(data.customer_account_entries||[]).filter(x=>!isDeposit(x)&&Number(x.credit||0)>0).reduce((n,x)=>n+Number(x.credit||0),0);
+  const entryPay=(data.customer_account_entries||[]).filter(x=>!isDeposit(x)&&String(x.entry_type||'').toLowerCase()!=='adjustment_credit'&&Number(x.credit||0)>0).reduce((n,x)=>n+Number(x.credit||0),0);
   const legacy=(data.life?.orders||data.orders||[]).filter(o=>o.order_status==='delivered'&&!paidIds.has(String(o.order_id))&&(!r.from||istDate(deliveredDate(o))>=r.from)&&(!r.to||istDate(deliveredDate(o))<=r.to)).reduce((n,o)=>n+Number(o.amount_received||0),0);
   const gross=orderPay+entryPay+legacy,refunds=total(data.order_refunds||[],'amount');
-  return {orderPay,entryPay,legacy,gross,refunds,net:gross-refunds};
+  // Jar-deposit cash is a refundable liability, reported separately so
+  // collections can be reconciled to cash in: water net + deposit net.
+  const depEntries=(data.customer_account_entries||[]).filter(isDeposit);
+  const depositReceived=depEntries.filter(x=>depType(x)==='deposit').reduce((n,x)=>n+Number(x.credit||0),0);
+  const depositRefunded=depEntries.filter(x=>depType(x)!=='deposit').reduce((n,x)=>n+Number(x.debit||0),0);
+  return {orderPay,entryPay,legacy,gross,refunds,net:gross-refunds,depositReceived,depositRefunded,depositNet:depositReceived-depositRefunded,cashIn:gross-refunds+depositReceived-depositRefunded};
 }
 function renderKpis(){
   const p=accountPnlSummary||{};
@@ -664,7 +689,7 @@ function renderKpis(){
   const cash=(data.business_cash_entries||[]).reduce((n,x)=>n+(x.direction==='in'?1:-1)*Number(x.amount||0),0);
   const sales=Number(p.gross_sales||0);
   const due=(data.customers||[]).reduce((n,c)=>n+Math.max(0,customerBalance(c.customer_id,data.life||data).balance),0);
-  const expenses=Number(p.total_expenses||0);
+  const expenses=Number(p.operating_expenses||0); // KPI is operating expenses only; total_expenses also includes COGS + commission (see Financial reports)
   const profit=Number(p.net_profit||0);
   $('sales').textContent=money(sales);
   $('collections').textContent=money(payments);
@@ -736,9 +761,9 @@ function renderSection(k){
     const exportRows=[],life=data.life||data;
     rows=data.customers.map(c=>{
       const b=customerBalance(c.customer_id,life);
-      const dep=(life.customer_account_entries||[]).filter(x=>String(x.customer_id)===String(c.customer_id)&&isDeposit(x));
-      const depHeld=dep.filter(x=>x.entry_type==='deposit').reduce((n,x)=>n+Number(x.credit||0),0)-dep.filter(x=>x.entry_type!=='deposit').reduce((n,x)=>n+Number(x.debit||0),0);
-      exportRows.push({customer:c.customer_name,mobile:c.contact_number,delivered_sales:b.sales,payments:b.paid,legacy_paid:b.legacy,refunds:b.refunds,account_entries_net:b.entryNet,debit:b.debit,credit:b.credit,balance:b.balance,deposit_held_separate:depHeld});
+      const depRow=depositSummary((life.customer_account_entries||[]).filter(x=>String(x.customer_id)===String(c.customer_id))).byCustomer[c.customer_id]||{held:0,overRefunded:0,chargedUnpaid:0};
+      const depHeld=depRow.held;
+      exportRows.push({customer:c.customer_name,mobile:c.contact_number,delivered_sales:b.sales,payments:b.paid,legacy_paid:b.legacy,refunds:b.refunds,account_entries_net:b.entryNet,debit:b.debit,credit:b.credit,balance:b.balance,deposit_held_separate:depHeld,deposit_over_refunded:depRow.overRefunded,deposit_charged_unpaid:depRow.chargedUnpaid});
       return '<tr><td><b>#'+c.customer_id+' '+esc(c.customer_name)+'</b></td><td>'+esc(c.contact_number||'—')+'</td><td class="num">'+money(b.debit)+'</td><td class="num">'+money(b.credit)+'</td><td class="num '+(b.balance>0?'neg':'pos')+'">'+money(b.balance)+(b.balance<0?' (advance)':'')+'</td><td class="num">'+money(depHeld)+'</td><td><button type="button" class="btn soft" data-ledger="'+c.customer_id+'">Statement</button></td></tr>';
     });
     window.exportData=exportRows;
@@ -753,7 +778,7 @@ function renderSection(k){
     });
     // Every non-deposit account-entry receipt type (water_charge,
     // adjustment_credit, payment, collection, …), not just water_charge.
-    const directReceipts=data.customer_account_entries.filter(x=>!isDeposit(x)&&Number(x.credit||0)>0).map(x=>{
+    const directReceipts=data.customer_account_entries.filter(x=>!isDeposit(x)&&String(x.entry_type||'').toLowerCase()!=='adjustment_credit'&&Number(x.credit||0)>0).map(x=>{
       const customer=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));
       return {date:x.entry_date,receipt:safeLabel(x.entry_type)+' receipt #'+x.entry_id,party:customer?.customer_name||'Customer #'+x.customer_id,name:customer?.customer_name||'Customer',mobile:customer?.contact_number||customer?.whatsapp_number||'—',orderId:null,mode:(x.notes||'').match(/Mode: ([^.]+)/)?.[1]||'—',reference:x.reference||x.notes||safeLabel(x.entry_type),amount:+x.credit||0};
     });
@@ -765,9 +790,9 @@ function renderSection(k){
     const receipts=orderReceipts.concat(directReceipts,legacyReceipts).sort((x,y)=>new Date(y.date||0)-new Date(x.date||0));
     const ct=collectionsTotals();
     window.collectionReceiptData=receipts;
-    window.exportData=receipts.concat([{date:'',receipt:'GROSS COLLECTIONS',party:'',mode:'',reference:'',amount:ct.gross},{date:'',receipt:'LESS REFUNDS',party:'',mode:'',reference:'',amount:-ct.refunds},{date:'',receipt:'NET COLLECTIONS',party:'',mode:'',reference:'',amount:ct.net}]);
+    window.exportData=receipts.concat([{date:'',receipt:'GROSS WATER COLLECTIONS',party:'',mode:'',reference:'',amount:ct.gross},{date:'',receipt:'LESS REFUNDS',party:'',mode:'',reference:'',amount:-ct.refunds},{date:'',receipt:'NET WATER COLLECTIONS',party:'',mode:'',reference:'',amount:ct.net},{date:'',receipt:'JAR DEPOSIT RECEIVED',party:'',mode:'',reference:'separate liability',amount:ct.depositReceived},{date:'',receipt:'JAR DEPOSIT REFUNDED',party:'',mode:'',reference:'separate liability',amount:-ct.depositRefunded},{date:'',receipt:'TOTAL CASH IN (water + deposit)',party:'',mode:'',reference:'',amount:ct.cashIn}]);
     rows=receipts.map((x,i)=>'<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.receipt)+'</td><td>'+esc(x.party)+'</td><td>'+esc(x.mode)+'</td><td>'+esc(x.reference)+'</td><td class="num pos">'+money(x.amount)+'</td><td><button type="button" class="btn soft" onclick="printCollectionReceipt('+i+')">Print receipt</button></td></tr>');
-    body=toolbar('<div class="pill">Gross <strong>'+money(ct.gross)+'</strong></div><div class="pill">Refunds <strong>'+money(ct.refunds)+'</strong></div><div class="pill">Net collections <strong>'+money(ct.net)+'</strong></div>','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','Receipt','Customer / Order','Mode','Reference / Notes','Amount',''],rows);
+    body=toolbar('<div class="pill">Water gross <strong>'+money(ct.gross)+'</strong></div><div class="pill">Refunds <strong>'+money(ct.refunds)+'</strong></div><div class="pill">Net water collections <strong>'+money(ct.net)+'</strong></div><div class="pill">Jar deposit net (separate) <strong>'+money(ct.depositNet)+'</strong></div><div class="pill">Total cash in <strong>'+money(ct.cashIn)+'</strong></div>','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','Receipt','Customer / Order','Mode','Reference / Notes','Amount',''],rows);
   }
   if(k==='expenses'){
     rows=data.business_expenses.slice().sort((a,b)=>new Date(b.expense_date||0)-new Date(a.expense_date||0)).map(x=>'<tr data-audit-table="business_expenses" data-audit-id="'+x.expense_id+'"><td>'+fmt(x.expense_date)+'</td><td>#'+x.expense_id+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description||'—')+'</td><td>'+esc(x.paid_to||'—')+'</td><td>'+esc(x.payment_mode)+'</td><td class="num neg">'+money(x.amount)+'</td></tr>');
@@ -803,19 +828,17 @@ function renderSection(k){
   }
   if(k==='deposits'){
     const depRows=(data.life?.customer_account_entries||data.customer_account_entries).filter(isDeposit);
-    const depositEntries=depRows.filter(x=>x.entry_type==='deposit');
-    const charged=depositEntries.reduce((n,x)=>n+Number(x.debit||0),0);
-    const received=depositEntries.reduce((n,x)=>n+Number(x.credit||0),0);
-    const refunded=depRows.filter(x=>x.entry_type!=='deposit').reduce((n,x)=>n+Number(x.debit||0),0);
-    const outstanding=received-refunded,chargedUnpaid=charged-received;
+    const depSum=depositSummary(depRows);
+    const charged=depSum.charged,received=depSum.received,refunded=depSum.refunded;
+    const outstanding=depSum.held,chargedUnpaid=depSum.chargedUnpaid,overRefunded=depSum.overRefunded;
     rows=depRows.slice().sort((x,y)=>new Date(y.entry_date||0)-new Date(x.entry_date||0)).map(x=>{
       const customer=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));
       const debit=Number(x.debit||0),credit=Number(x.credit||0);
-      const kind=x.entry_type!=='deposit'?'Deposit refunded':debit>0?'Deposit charged / due':credit>0?'Deposit received':'Deposit adjustment';
+      const kind=depType(x)!=='deposit'?'Deposit refunded':debit>0?'Deposit charged / due':credit>0?'Deposit received':'Deposit adjustment';
       return '<tr data-audit-table="customer_account_entries" data-audit-id="'+x.entry_id+'"><td>'+fmt(x.entry_date)+'</td><td>'+esc(customer?.customer_name||'Customer #'+x.customer_id)+'</td><td>'+kind+'</td><td>'+esc(x.reference||x.notes||'—')+'</td><td class="num">'+(debit?money(debit):'—')+'</td><td class="num pos">'+(credit?money(credit):'—')+'</td></tr>';
     });
     window.exportData=depRows;
-    const summary='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><span class="pill">Deposit charged <strong>'+money(charged)+'</strong></span><span class="pill">Deposit received <strong>'+money(received)+'</strong></span><span class="pill">Deposit held (received − refunded) <strong>'+money(outstanding)+'</strong></span><span class="pill">Refunds paid <strong>'+money(refunded)+'</strong></span><span class="pill">Charged but unpaid <strong>'+money(chargedUnpaid)+'</strong></span></div>';
+    const summary='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><span class="pill">Deposit charged <strong>'+money(charged)+'</strong></span><span class="pill">Deposit received <strong>'+money(received)+'</strong></span><span class="pill">Deposit held (received − refunded) <strong>'+money(outstanding)+'</strong></span><span class="pill">Refunds paid <strong>'+money(refunded)+'</strong></span><span class="pill">Charged but unpaid <strong>'+money(chargedUnpaid)+'</strong></span>'+(overRefunded>0?'<span class="pill">Over-refunded (check entries) <strong>'+money(overRefunded)+'</strong></span>':'')+'</div>';
     body=summary+toolbar('<div class="pill">POS deposit charges are recorded separately from orders. Record the actual receipt here when the customer pays.</div>','<button type="button" class="btn primary" id="addDeposit">＋ Record deposit received / refund</button>')+table(['Date','Customer','Type','Reference','Debit','Credit'],rows);
   }
   if(k==='cash'){
@@ -900,16 +923,21 @@ async function customerLedger(id){
     refundRows.forEach(x=>entries.push({date:x.refunded_at,ref:'Refund #'+x.refund_id,kind:'Refund paid to customer · Order #'+x.order_id+' · '+safeLabel(x.refund_mode),debit:+x.amount||0,credit:0,auditTable:'order_refunds',auditId:x.refund_id}));
     delivered.filter(x=>!paymentsByOrder.has(String(x.order_id))&&Number(x.amount_received||0)>0).forEach(x=>entries.push({date:deliveredDate(x),ref:'Order #'+x.order_id+' · payment',kind:'Previously recorded payment (legacy)',debit:0,credit:+x.amount_received||0,auditTable:'orders',auditId:x.order_id}));
     // Deposit entries excluded from water balance; shown as separate liability below.
-    const depEntries=(er.data||[]).filter(isDeposit);
-    const depHeld=depEntries.filter(x=>x.entry_type==='deposit').reduce((n,x)=>n+Number(x.credit||0),0)-depEntries.filter(x=>x.entry_type!=='deposit').reduce((n,x)=>n+Number(x.debit||0),0);
+    const depRow=depositSummary(er.data||[]).byCustomer[id]||{held:0,overRefunded:0,chargedUnpaid:0};
+    const depHeld=depRow.held;
+    const openOrders=allOrders.filter(x=>!['delivered','cancelled','canceled','refunded'].includes(String(x.order_status||'').toLowerCase()));
+    const openDue=openOrders.reduce((n,x)=>n+Math.max(0,Number(x.total_amount||0)-Number(x.amount_received||0)),0);
     entries.push(...(er.data||[]).filter(x=>!isDeposit(x)).map(x=>({date:x.entry_date,ref:x.reference||'Entry #'+x.entry_id,kind:safeLabel(x.entry_type)+(x.notes?' — '+x.notes:''),debit:+x.debit||0,credit:+x.credit||0,auditTable:'customer_account_entries',auditId:x.entry_id})));
+    // Open orders as memo lines only (no debit until delivered), included
+    // in the visible period by order date; excluded from opening/closing.
+    const memoEntries=openOrders.map(x=>({date:x.order_date,ref:'Order #'+x.order_id,kind:'Open order ('+String(x.order_status||'').replaceAll('_',' ')+') · '+money(x.total_amount)+' — not yet a debit',debit:0,credit:0,memo:true,auditTable:'orders',auditId:x.order_id}));
     entries.sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
     const fromTs=from?new Date(from+'T00:00:00+05:30').getTime():-Infinity,toTs=to?new Date(to+'T00:00:00+05:30').getTime()+86400000:Infinity;
     const opening=entries.filter(x=>new Date(x.date).getTime()<fromTs).reduce((n,x)=>n+x.debit-x.credit,0);
-    const visible=entries.filter(x=>new Date(x.date).getTime()>=fromTs&&new Date(x.date).getTime()<toTs);
+    const visible=entries.concat(memoEntries).filter(x=>new Date(x.date).getTime()>=fromTs&&new Date(x.date).getTime()<toTs).sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
     let balance=opening;const debit=visible.reduce((n,x)=>n+x.debit,0),credit=visible.reduce((n,x)=>n+x.credit,0);
     const rows=visible.map(x=>{balance+=x.debit-x.credit;return '<tr data-audit-table="'+(x.auditTable||'')+'" data-audit-id="'+(x.auditId||'')+'"><td>'+fmt(x.date)+'</td><td><strong>'+esc(x.ref)+'</strong></td><td>'+esc(x.kind)+'</td><td class="num">'+money(x.debit)+'</td><td class="num pos">'+money(x.credit)+'</td><td class="num '+(balance>0?'neg':'pos')+'">'+money(balance)+'</td></tr>'}).reverse();
-    $('statementContent').innerHTML='<div class="statement-print-head"><img src="assets/aquanic-logo.svg" alt="Aquanic"><div><strong>ACCOUNT STATEMENT</strong><br>Generated: '+fmt(new Date())+'<br>Period: '+(from?fmt(from):'Beginning')+' to '+(to?fmt(to):'Present')+'</div></div><div class="statement-summary"><div class="statement-stat"><small>Customer</small><strong>'+esc(c?.customer_name||'—')+'</strong></div><div class="statement-stat"><small>Opening balance</small><strong>'+money(opening)+'</strong></div><div class="statement-stat"><small>Period debit</small><strong>'+money(debit)+'</strong></div><div class="statement-stat"><small>Period credit</small><strong>'+money(credit)+'</strong></div><div class="statement-stat"><small>Closing balance</small><strong style="color:'+(balance>0?'var(--red)':'var(--green)')+'">'+money(balance)+'</strong></div></div><p class="statement-note">Customer #'+esc(id)+' · '+esc(c?.contact_number||'No mobile number')+' · Debit increases amount due; credit reduces amount due. Jar deposit held (separate liability, not in balance): '+money(depHeld)+'.</p><div class="statement-table-wrap"><table class="statement-table"><thead><tr><th>Date</th><th>Reference</th><th>Particulars</th><th>Debit (₹)</th><th>Credit (₹)</th><th>Running balance (₹)</th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="6">No ledger entries in the selected period.</td></tr>')+'</tbody><tfoot><tr><td colspan="3">OPENING '+money(opening)+' · PERIOD TOTAL / CLOSING BALANCE</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num">'+money(balance)+'</td></tr></tfoot></table></div><div class="statement-footer">Aquanic · Freshness in Every Drop. This statement is generated from recorded transactions. Please contact us if you notice any discrepancy.</div>';
+    $('statementContent').innerHTML='<div class="statement-print-head"><img src="assets/aquanic-logo.svg" alt="Aquanic"><div><strong>ACCOUNT STATEMENT</strong><br>Generated: '+fmt(new Date())+'<br>Period: '+(from?fmt(from):'Beginning')+' to '+(to?fmt(to):'Present')+'</div></div><div class="statement-summary"><div class="statement-stat"><small>Customer</small><strong>'+esc(c?.customer_name||'—')+'</strong></div><div class="statement-stat"><small>Opening balance</small><strong>'+money(opening)+'</strong></div><div class="statement-stat"><small>Period debit</small><strong>'+money(debit)+'</strong></div><div class="statement-stat"><small>Period credit</small><strong>'+money(credit)+'</strong></div><div class="statement-stat"><small>Closing balance</small><strong style="color:'+(balance>0?'var(--red)':'var(--green)')+'">'+money(balance)+'</strong></div></div><p class="statement-note">Customer #'+esc(id)+' · '+esc(c?.contact_number||'No mobile number')+' · Debit increases amount due; credit reduces amount due. Jar deposit held (separate liability, not in balance): '+money(depHeld)+(depRow.chargedUnpaid>0?' · deposit charged but unpaid: '+money(depRow.chargedUnpaid):'')+(depRow.overRefunded>0?' · over-refunded: '+money(depRow.overRefunded):'')+'. Open orders due (not yet delivered, not in closing balance): '+money(openDue)+' · Total collectable: '+money(Math.max(0,balance)+openDue+depRow.chargedUnpaid)+'.</p><div class="statement-table-wrap"><table class="statement-table"><thead><tr><th>Date</th><th>Reference</th><th>Particulars</th><th>Debit (₹)</th><th>Credit (₹)</th><th>Running balance (₹)</th></tr></thead><tbody>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="6">No ledger entries in the selected period.</td></tr>')+'</tbody><tfoot><tr><td colspan="3">OPENING '+money(opening)+' · PERIOD TOTAL / CLOSING BALANCE</td><td class="num">'+money(debit)+'</td><td class="num">'+money(credit)+'</td><td class="num">'+money(balance)+'</td></tr></tfoot></table></div><div class="statement-footer">Aquanic · Freshness in Every Drop. This statement is generated from recorded transactions. Please contact us if you notice any discrepancy.</div>';
   };
   $('applyStatement').onclick=render;
   $('resetStatement').onclick=()=>{$('statementFrom').value='';$('statementTo').value='';render()};
@@ -1093,6 +1121,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-1" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-2" defer></script>
 </body>
 </html>

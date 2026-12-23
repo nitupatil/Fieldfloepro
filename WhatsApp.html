@@ -240,7 +240,7 @@ function refreshTemplateMode(){
  show('settlementFields',mode==='single'&&['aquanic_customer_settlement','aquanic_customer_settlement_pdf'].includes(template));
  show('paymentFields',mode==='single'&&['aquanic_payment_received','aquanic_payment_received_pdf'].includes(template));
  show('variablesField',mode==='single'&&!['aquanic_order_delivered_pdf','aquanic_customer_settlement','aquanic_customer_settlement_pdf','aquanic_payment_received','aquanic_payment_received_pdf'].includes(template));
- const visibleOrders=template==='aquanic_order_delivered_pdf'?orders.filter(o=>o.order_status==='delivered'):orders;
+ const visibleOrders=['aquanic_order_delivered_pdf','aquanic_order_delivered'].includes(template)?orders.filter(o=>o.order_status==='delivered'):orders;
  fillSelect('orderSelect',visibleOrders.map(o=>({value:o.order_id,label:'AQ-'+o.order_id+' · '+o.order_status+' · '+money(o.total_amount)})),'No order selected');
  if(prevOrder&&visibleOrders.some(o=>String(o.order_id)===String(prevOrder)))$('orderSelect').value=prevOrder;
  $('sendBtn').textContent=mode==='all_opted_in'?'Send campaign to opted-in customers':'Send WhatsApp message';
