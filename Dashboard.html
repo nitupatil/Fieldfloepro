@@ -413,7 +413,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 .date-modal-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}.date-modal-kicker{font-size:10px;letter-spacing:1.2px;font-weight:900;color:#e45b19}.date-modal-head h2{margin:7px 0 5px;color:#0b1220;font-size:22px}.date-modal-head p{margin:0;color:#64748b;font-size:13px;line-height:1.5}.date-modal-close{width:36px;height:36px;border:1px solid #dce4f0;border-radius:11px;background:#f8fafc;color:#334155;font-size:24px;line-height:1;cursor:pointer}.date-modal-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:24px}.date-modal-fields label{display:grid;gap:8px;font-size:12px;font-weight:800;color:#334155}.date-modal-fields input{width:100%;height:46px;border:1.5px solid #cbd5e1;border-radius:12px;padding:0 10px;background:#fff;color:#0b1220;font:600 14px 'DM Sans',sans-serif;outline:none}.date-modal-fields input:focus{border-color:#2554e8;box-shadow:0 0 0 4px rgba(37,84,232,.12)}.date-modal-error{min-height:20px;margin-top:8px;color:#b91c1c;font-size:12px;font-weight:700}.date-modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:10px}.date-cancel-btn,.date-apply-btn{height:44px;border-radius:12px;padding:0 16px;font-size:13px;font-weight:800;cursor:pointer}.date-cancel-btn{border:1px solid #cbd5e1;background:#fff;color:#334155}.date-apply-btn{border:0;background:linear-gradient(135deg,#ff7a2f,#f05a16);color:#fff;box-shadow:0 7px 16px rgba(255,107,34,.25)}
 @media(max-width:480px){.date-modal{padding:18px;border-radius:18px}.date-modal-fields{grid-template-columns:1fr}.date-modal-actions>*{flex:1}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-1">
 </head>
 <body class="aq-shell">
 <div class="app">
@@ -483,13 +483,13 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     </div>
 
     <section class="kpis" aria-label="Business performance indicators">
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total sales</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V6m0 12h16M8 15v-4m4 4V6m4 9V9m4 6V4"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Order value · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Delivered sales</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V6m0 12h16M8 15v-4m4 4V6m4 9V9m4 6V4"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Order value · <em>Awaiting data</em></div></article>
       <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total orders</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l2 4v14H4V7l2-4Z"/><path d="M4 7h16M9 12h6"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Orders placed · <em>Awaiting data</em></div></article>
       <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total customers</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M17 5a3.5 3.5 0 0 1 0 6.5"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">All customer accounts · <em>Awaiting data</em></div></article>
       <article class="kpi"><div class="kpi-top"><span class="kpi-label">Active customers</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.4 2.9-5.1 7-5.1s6.4 1.7 7 5.1"/><path d="m16.5 5.5 1.5 1.5 3-3"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Customers with recent activity · <em>Awaiting data</em></div></article>
       <article class="kpi"><div class="kpi-top"><span class="kpi-label">Pending deliveries</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting delivery · <em>Awaiting data</em></div></article>
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total collections</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-9 4h3"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Payments received · <em>Awaiting data</em></div></article>
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Outstanding payments</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m3-7c-.5-1-1.4-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 2 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.5-.5-3-1.5"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Receivables · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Net collections</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-9 4h3"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Payments received · <em>Awaiting data</em></div></article>
+      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Outstanding due</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m3-7c-.5-1-1.4-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 2 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.5-.5-3-1.5"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Receivables · <em>Awaiting data</em></div></article>
       <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total expenses</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM8 9h8m-8 4h5"/><path d="m16 16 2 2 3-4"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Recorded expenses · <em>Awaiting data</em></div></article>
     </section>
 
@@ -571,11 +571,25 @@ function toast(message){const node=$('toast');node.textContent=message;node.clas
 function initials(name){return String(name||'Admin').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
 function money(value){return '₹'+Number(value||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function localDate(d){const y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return y+'-'+m+'-'+day}
+/* ONE customer-balance definition (same in Dashboard/Accounts/Reports):
+   balance = delivered order totals - order payments - legacy amount_received
+   (only for delivered orders with NO payment rows) + order refunds (cash back
+   to customer increases amount due) + account entries (debit-credit).
+   Jar-deposit entries (deposit/refund/deposit_return) are EXCLUDED: deposits are
+   a refundable liability shown separately (outstanding = received - refunded;
+   charged-but-unpaid = charged - received), never part of the water balance. */
+const DEPOSIT_TYPES=['deposit','refund','deposit_return'];
+const istFmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'});
+function istDate(v){if(!v)return '';const s=String(v);if(/^\d{4}-\d{2}-\d{2}$/.test(s))return s;const d=new Date(v);return isNaN(d)?'':istFmt.format(d)}
+function istToday(){return istFmt.format(new Date())}
+function shiftDate(ymd,days){const d=new Date(ymd+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+days);return d.toISOString().slice(0,10)}
+function inPeriod(v,b){const d=istDate(v);return !!d&&d>=b.from&&d<=b.to}
+function deliveredDate(o){return o.delivered_at||o.order_date}
 function periodBounds(){
-  const now=new Date(),today=localDate(now),key=$('dateRange').value;let from,to=today;
+  const today=istToday(),key=$('dateRange').value;let from,to=today;
   if(key==='today')from=today;
-  else if(key==='yesterday'){const d=new Date(now);d.setDate(d.getDate()-1);from=to=localDate(d)}
-  else if(key==='week'){const d=new Date(now);d.setDate(d.getDate()-((d.getDay()+6)%7));from=localDate(d)}
+  else if(key==='yesterday'){from=to=shiftDate(today,-1)}
+  else if(key==='week'){const dow=new Date(today+'T12:00:00Z').getUTCDay();from=shiftDate(today,-((dow+6)%7))}
   else if(key==='month')from=today.slice(0,7)+'-01';
   else if(key==='custom'&&customDates){from=customDates.from;to=customDates.to}
   else if(key==='custom')return null;
@@ -599,15 +613,15 @@ function setKpi(index,value,foot){const card=document.querySelectorAll('.kpi')[i
 function showNotice(message,isError=false){const n=$('dataNotice');n.textContent=message;n.classList.add('show');n.style.borderColor=isError?'#dc2626':'';n.style.background=isError?'#fef2f2':'';n.style.color=isError?'#991b1b':''}
 function statusKey(s){return String(s||'').toLowerCase().replace(/[ -]+/g,'_')}
 function renderStatuses(rows){
-  const labels=[['pending','New / pending'],['confirmed','Confirmed'],['assigned','Assigned'],['out_for_delivery','Out for delivery'],['delivered','Delivered']];
-  const counts={};rows.forEach(o=>{const k=statusKey(o.order_status);counts[k]=(counts[k]||0)+1});
+  const labels=[['pending','New / pending'],['confirmed','Confirmed'],['assigned','Assigned'],['out_for_delivery','Out for delivery'],['delivered','Delivered'],['cancelled','Cancelled'],['other','Other']];
+  const counts={};rows.forEach(o=>{let k=statusKey(o.order_status);if(k==='canceled')k='cancelled';if(!labels.some(([x])=>x===k))k='other';counts[k]=(counts[k]||0)+1});
   const max=Math.max(1,...labels.map(([k])=>counts[k]||0));
-  $('statusList').innerHTML=labels.map(([k,label])=>'<div class="status-row"><span class="status-name">'+label+'</span><strong class="status-value">'+(counts[k]||0)+'</strong><div class="status-track"><span style="width:'+Math.round((counts[k]||0)/max*100)+'%;background:'+(k==='delivered'?'#047857':k==='out_for_delivery'?'#ff6b22':k==='assigned'?'#2554e8':'#475569')+'"></span></div></div>').join('');
+  $('statusList').innerHTML=labels.map(([k,label])=>'<div class="status-row"><span class="status-name">'+label+'</span><strong class="status-value">'+(counts[k]||0)+'</strong><div class="status-track"><span style="width:'+Math.round((counts[k]||0)/max*100)+'%;background:'+(k==='delivered'?'#047857':k==='out_for_delivery'?'#ff6b22':k==='assigned'?'#2554e8':k==='cancelled'?'#b91c1c':'#475569')+'"></span></div></div>').join('');
 }
 function renderChart(rows,bounds){
-  const node=$('salesChart');const days={};rows.forEach(o=>{const d=String(o.order_date||'').slice(0,10);if(d)days[d]=(days[d]||0)+Number(o.total_amount||0)});
+  const node=$('salesChart');const days={};rows.forEach(o=>{const d=istDate(deliveredDate(o));if(d)days[d]=(days[d]||0)+Number(o.total_amount||0)});
   let keys=Object.keys(days).sort();
-  if(!keys.length){node.style='';node.className='chart-empty';node.innerHTML='<div class="empty-icon">↗</div><strong>No sales in this period</strong><p>Orders recorded in the selected date range will appear here.</p>';return}
+  if(!keys.length){node.style='';node.className='chart-empty';node.innerHTML='<div class="empty-icon">↗</div><strong>No sales in this period</strong><p>Delivered orders in the selected date range will appear here.</p>';return}
   if(keys.length>14){const buckets={};keys.forEach(k=>{const wk=k.slice(0,7);buckets[wk]=(buckets[wk]||0)+days[k]});keys=Object.keys(buckets).sort();Object.keys(days).forEach(k=>delete days[k]);Object.assign(days,buckets)}
   const max=Math.max(1,...keys.map(k=>days[k]||0));
   node.className='chart-empty';node.style.height='230px';node.style.display='flex';node.style.flexDirection='row';node.style.alignItems='end';node.style.justifyContent='space-around';node.style.gap='8px';node.style.padding='20px 18px 26px';
@@ -619,32 +633,53 @@ async function loadDashboard(){
     const bounds=periodBounds();if(!bounds){showNotice('Choose a custom date range to load the dashboard.');return}
     const fromIso=bounds.from+'T00:00:00+05:30',toDate=new Date(bounds.to+'T00:00:00+05:30');toDate.setDate(toDate.getDate()+1);const toIso=toDate.toISOString();
     $('rangeLabel').textContent=dateLabel(bounds);
-    const [ordersRes,customersRes,activeRes,allOrdersRes,expensesRes]=await Promise.all([
-      sb.from('orders').select('order_id,customer_id,order_date,total_amount,amount_received,order_status,payment_status').gte('order_date',fromIso).lt('order_date',toIso).order('order_date',{ascending:false}).limit(5000),
+    const LIM=10000;
+    const [ordersRes,customersRes,activeRes,allOrdersRes,expensesRes,paymentsRes,refundsRes,entriesRes]=await Promise.all([
+      sb.from('orders').select('order_id,customer_id,order_date,delivered_at,total_amount,amount_received,order_status,payment_status').gte('order_date',fromIso).lt('order_date',toIso).order('order_date',{ascending:false}).limit(5000),
       sb.from('customers').select('customer_id',{count:'exact',head:true}),
       sb.from('customers').select('customer_id',{count:'exact',head:true}).eq('status','active'),
-      sb.from('orders').select('total_amount,amount_received').limit(10000),
-      sb.from('business_expenses').select('expense_id,expense_date,category,amount').gte('expense_date',fromIso).lt('expense_date',toIso).order('expense_date',{ascending:false}).limit(5000)
+      sb.from('orders').select('order_id,customer_id,order_date,delivered_at,total_amount,amount_received,order_status').limit(LIM),
+      sb.from('business_expenses').select('expense_id,expense_date,category,amount').gte('expense_date',fromIso).lt('expense_date',toIso).order('expense_date',{ascending:false}).limit(5000),
+      sb.from('order_payments').select('payment_id,order_id,amount,received_at').limit(LIM),
+      sb.from('order_refunds').select('refund_id,order_id,amount,refunded_at').limit(LIM),
+      sb.from('customer_account_entries').select('entry_id,customer_id,entry_type,debit,credit').limit(LIM)
     ]);
-    for(const [name,res] of [['orders',ordersRes],['customers',customersRes],['active customers',activeRes],['outstanding balances',allOrdersRes],['business expenses',expensesRes]])if(res.error)throw new Error(name+': '+res.error.message);
-    const orders=ordersRes.data||[],allOrders=allOrdersRes.data||[],expenses=expensesRes.data||[];
-    const sales=orders.reduce((s,o)=>s+Number(o.total_amount||0),0),collections=orders.reduce((s,o)=>s+Number(o.amount_received||0),0),expenseTotal=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
-    const outstanding=allOrders.reduce((s,o)=>s+Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),0);
-    const pending=orders.filter(o=>['pending','confirmed','assigned','out_for_delivery'].includes(statusKey(o.order_status))).length;
-    setKpi(0,money(sales),'Order value · <em>'+orders.length+' orders in period</em>');
+    for(const [name,res] of [['orders',ordersRes],['customers',customersRes],['active customers',activeRes],['outstanding balances',allOrdersRes],['business expenses',expensesRes],['order payments',paymentsRes],['order refunds',refundsRes],['account entries',entriesRes]])if(res.error)throw new Error(name+': '+res.error.message);
+    const orders=ordersRes.data||[],allOrders=allOrdersRes.data||[],expenses=expensesRes.data||[],payments=paymentsRes.data||[],refunds=refundsRes.data||[],entries=entriesRes.data||[];
+    const limitHit=[['orders in period',orders,5000],['all orders',allOrders,LIM],['expenses',expenses,5000],['payments',payments,LIM],['refunds',refunds,LIM],['account entries',entries,LIM]].filter(([,a,l])=>a.length>=l).map(([n])=>n);
+    // Sales: delivered only, recognised in period by delivered_at (fallback order_date), IST.
+    const deliveredInPeriod=allOrders.filter(o=>statusKey(o.order_status)==='delivered'&&inPeriod(deliveredDate(o),bounds));
+    const sales=deliveredInPeriod.reduce((s,o)=>s+Number(o.total_amount||0),0);
+    // Collections: cash actually received in period minus cash refunded in period.
+    const grossCollections=payments.filter(x=>inPeriod(x.received_at,bounds)).reduce((s,x)=>s+Number(x.amount||0),0);
+    const periodRefunds=refunds.filter(x=>inPeriod(x.refunded_at,bounds)).reduce((s,x)=>s+Number(x.amount||0),0);
+    const collections=grossCollections-periodRefunds;
+    const expenseTotal=expenses.reduce((s,e)=>s+Number(e.amount||0),0);
+    // Outstanding: signed balance per customer (see definition above), floored
+    // per customer so one customer's advance cannot hide another's due.
+    const orderCustomer={},paidOrderIds=new Set(payments.map(x=>String(x.order_id))),bal={};
+    const addBal=(cid,v)=>{if(cid==null)return;bal[cid]=(bal[cid]||0)+v};
+    allOrders.forEach(o=>{orderCustomer[o.order_id]=o.customer_id;if(statusKey(o.order_status)==='delivered'){addBal(o.customer_id,Number(o.total_amount||0));if(!paidOrderIds.has(String(o.order_id)))addBal(o.customer_id,-Number(o.amount_received||0))}});
+    payments.forEach(x=>addBal(orderCustomer[x.order_id],-Number(x.amount||0)));
+    refunds.forEach(x=>addBal(orderCustomer[x.order_id],Number(x.amount||0)));
+    entries.forEach(x=>{if(!DEPOSIT_TYPES.includes(String(x.entry_type||'').toLowerCase()))addBal(x.customer_id,Number(x.debit||0)-Number(x.credit||0))});
+    let outstanding=0,advances=0;Object.values(bal).forEach(v=>{if(v>0)outstanding+=v;else advances+=-v});
+    // Pending deliveries: every open order, regardless of selected period.
+    const pending=allOrders.filter(o=>['pending','confirmed','assigned','out_for_delivery'].includes(statusKey(o.order_status))).length;
+    setKpi(0,money(sales),'Delivered sales · <em>'+deliveredInPeriod.length+' delivered in period</em>');
     setKpi(1,orders.length.toLocaleString('en-IN'),'Orders placed · <em>Selected period</em>');
     setKpi(2,Number(customersRes.count||0).toLocaleString('en-IN'),'All customer accounts · <em>Live count</em>');
     setKpi(3,Number(activeRes.count||0).toLocaleString('en-IN'),'Active customer accounts · <em>Live count</em>');
-    setKpi(4,pending.toLocaleString('en-IN'),'Awaiting delivery · <em>Selected period</em>');
-    setKpi(5,money(collections),'Payments received · <em>Selected period</em>');
-    setKpi(6,money(outstanding),'Receivables · <em>All outstanding orders</em>');
+    setKpi(4,pending.toLocaleString('en-IN'),'Awaiting delivery · <em>All open orders</em>');
+    setKpi(5,money(collections),'Net collections · <em>'+money(grossCollections)+' received − '+money(periodRefunds)+' refunded</em>');
+    setKpi(6,money(outstanding),'Receivables (due) · <em>Advances held: '+money(advances)+'</em>');
     setKpi(7,money(expenseTotal),'Recorded expenses · <em>'+expenses.length+' entries in period</em>');
-    renderStatuses(orders);renderChart(orders,bounds);
+    renderStatuses(orders);renderChart(deliveredInPeriod,bounds);
     const recent=orders.slice(0,8),ids=[...new Set(recent.map(o=>o.customer_id).filter(Boolean))];let customerMap={};
     if(ids.length){const {data,error}=await sb.from('customers').select('customer_id,customer_name').in('customer_id',ids);if(error)throw new Error('Recent order customers: '+error.message);(data||[]).forEach(x=>customerMap[x.customer_id]=x.customer_name)}
-    $('recentOrders').innerHTML=recent.length?recent.map(o=>'<tr data-audit-table="orders" data-audit-id="'+o.order_id+'"><td><strong style="color:#173db8">#'+o.order_id+'</strong></td><td><strong>'+String(customerMap[o.customer_id]||'Customer').replace(/[&<>"]/g,'')+'</strong></td><td>'+new Date(o.order_date).toLocaleDateString('en-IN')+'</td><td><strong>'+money(o.total_amount)+'</strong></td><td style="text-transform:capitalize;font-weight:800">'+String(o.order_status||'—').replace(/_/g,' ')+'</td></tr>').join(''):'<tr><td colspan="5" class="table-empty">No orders found for this period.</td></tr>';
-    lastDashboardData={bounds,orders,expenses,customers:Number(customersRes.count||0),active:Number(activeRes.count||0),sales,collections,outstanding,expenseTotal};
-    $('exportBtn').disabled=false;$('dataNotice').classList.remove('show');
+    $('recentOrders').innerHTML=recent.length?recent.map(o=>'<tr data-audit-table="orders" data-audit-id="'+o.order_id+'"><td><strong style="color:#173db8">#'+o.order_id+'</strong></td><td><strong>'+String(customerMap[o.customer_id]||'Customer').replace(/[&<>"]/g,'')+'</strong></td><td>'+new Date(o.order_date).toLocaleDateString('en-IN',{timeZone:'Asia/Kolkata'})+'</td><td><strong>'+money(o.total_amount)+'</strong></td><td style="text-transform:capitalize;font-weight:800">'+String(o.order_status||'—').replace(/_/g,' ')+'</td></tr>').join(''):'<tr><td colspan="5" class="table-empty">No orders found for this period.</td></tr>';
+    lastDashboardData={bounds,orders,expenses,customers:Number(customersRes.count||0),active:Number(activeRes.count||0),sales,deliveredCount:deliveredInPeriod.length,pending,grossCollections,periodRefunds,collections,outstanding,advances,expenseTotal};
+    $('exportBtn').disabled=false;if(limitHit.length)showNotice('Warning: row limit reached for '+limitHit.join(', ')+' — totals may be incomplete. Narrow the period or raise the limit.');else $('dataNotice').classList.remove('show');
   }catch(e){console.error('Dashboard load failed:',e);showNotice('Could not load dashboard data: '+e.message,true);toast('Dashboard data could not be refreshed.')}
   finally{loading=false;$('refreshBtn').disabled=false}
 }
@@ -654,7 +689,7 @@ overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');ov
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('./')});
 let lastNonCustomRange='month';
 function openCustomDateModal(){
-  const now=localDate(new Date());
+  const now=istToday();
   $('customDateFrom').value=customDates?.from||now.slice(0,8)+'01';
   $('customDateTo').value=customDates?.to||now;
   $('customDateError').textContent='';
@@ -667,7 +702,9 @@ function closeCustomDateModal(){
 }
 $('customDateCancel').addEventListener('click',()=>{
   closeCustomDateModal();
-  $('dateRange').value=lastNonCustomRange;
+  // Restore previous selection only if no custom range was ever applied;
+  // otherwise keep 'custom' so the label matches the data on screen.
+  $('dateRange').value=customDates?'custom':lastNonCustomRange;
 });
 $('customDateModal').addEventListener('click',e=>{if(e.target===$('customDateModal'))$('customDateCancel').click()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('customDateModal').classList.contains('show'))$('customDateCancel').click()});
@@ -686,7 +723,7 @@ $('dateRange').addEventListener('change',async e=>{
   await loadDashboard();
 });
 $('refreshBtn').addEventListener('click',loadDashboard);
-$('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Total sales',d.sales],['Total orders',d.orders.length],['Total customers',d.customers],['Active customers',d.active],['Total collections',d.collections],['Outstanding payments',d.outstanding],['Total expenses',d.expenseTotal]];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
+$('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Delivered sales (period)',d.sales],['Delivered orders (period)',d.deliveredCount],['Orders placed (period)',d.orders.length],['Pending deliveries (all open)',d.pending],['Total customers',d.customers],['Active customers',d.active],['Gross collections (period)',d.grossCollections],['Refunds (period)',d.periodRefunds],['Net collections (period)',d.collections],['Outstanding due (all time)',d.outstanding],['Customer advances held (all time)',d.advances],['Total expenses (period)',d.expenseTotal]];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
 $('helpBtn').addEventListener('click',()=>toast('Overview is now reading live orders and customer records from Supabase.'));
 document.querySelectorAll('[data-module]').forEach(node=>node.addEventListener('click',()=>{const module=node.dataset.module;if(module==='Point of sale'){location.href='POS';return}if(module==='Create order'){location.href='POS';return}if(module==='Add customer'){location.href='Customers';return}if(module==='Record expense'){location.href='Accounts#expense';return}toast(module+' module is not connected yet.')}));
 window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
@@ -714,6 +751,6 @@ boot();
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-1" defer></script>
 </body>
 </html>

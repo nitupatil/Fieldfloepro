@@ -438,7 +438,7 @@ header.topbar, header.top {position:fixed!important;top:0!important;left:var(--s
 header.topbar + *, header.top + * {margin-top:64px!important}
 @media(max-width:900px){header.topbar,header.top{left:0!important}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-1">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -493,8 +493,8 @@ header.topbar + *, header.top + * {margin-top:64px!important}
     <section class="top-stats">
       <div class="top-stat blue"><small>Active schedules</small><strong id="activeCount">—</strong></div>
       <div class="top-stat"><small>Paused schedules</small><strong id="pausedCount">—</strong></div>
-      <div class="top-stat orange"><small>Expected jars (month)</small><strong id="monthExpectedJars">—</strong></div>
-      <div class="top-stat green"><small>Delivered jars (month)</small><strong id="monthDeliveredJars">—</strong></div>
+      <div class="top-stat orange"><small id="monthExpectedLabel">Expected jars (month)</small><strong id="monthExpectedJars">—</strong></div>
+      <div class="top-stat green"><small id="monthDeliveredLabel">Delivered jars (month)</small><strong id="monthDeliveredJars">—</strong></div>
     </section>
 
     <!-- CLEAN 2-TAB SWITCHER (NO OVERCROWDING) -->
@@ -510,7 +510,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <div class="panel-head">
         <div>
           <h2>Delivery calendar &amp; jar tracker</h2>
-          <p class="panel-sub">Tap any date to open that day’s expected vs. delivered breakdown popup.</p>
+          <p class="panel-sub">Tap any date to open that day’s expected vs. delivered breakdown popup. Delivered jars are matched approximately by customer and day.</p>
         </div>
         <div class="cal-controls">
           <div class="field">
@@ -567,7 +567,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <div class="panel-head">
         <div>
           <h2>Individual customer schedules</h2>
-          <p class="panel-sub">Expected jars per cycle, monthly delivered count, and quick calendar view</p>
+          <p class="panel-sub">Expected jars per cycle, monthly delivered count (matched approximately by customer and day), and quick calendar view</p>
         </div>
         <button type="button" class="btn primary small" id="openCreateFromList">＋ New schedule</button>
       </div>
@@ -608,7 +608,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
           <div class="field"><label for="startDate">First delivery date *</label><input id="startDate" type="date" required></div>
           <div class="field"><label for="time">Delivery time *</label><input id="time" type="time" value="09:00" required></div>
           <div class="field"><label for="frequency">Repeat frequency *</label><select id="frequency"><option value="daily">Every day</option><option value="weekly">Every 7 days</option><option value="monthly">Every month</option><option value="every_n_days">Every N days</option></select></div>
-          <div class="field" id="intervalWrap" style="display:none"><label for="interval">Repeat every (days)</label><input id="interval" type="number" min="1" max="365" value="2"></div>
+          <div class="field" id="intervalWrap" style="display:none"><label for="interval">Repeat every (days)</label><input id="interval" type="number" min="1" max="365" step="1" value="2"></div>
           <div class="field full"><label for="endDate">Last delivery date (optional)</label><input id="endDate" type="date"></div>
           <div class="field full"><label for="notes">Delivery instructions (optional)</label><textarea id="notes" placeholder="E.g. Call before delivery, leave jars at security…"></textarea></div>
         </div>
@@ -656,6 +656,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',3500)}
 function localIso(date,time){return date+'T'+time+':00+05:30'}
 function dayKey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function istDayKey(v){if(!v)return '';const parts={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(v)).forEach(x=>parts[x.type]=x.value);return parts.year+'-'+parts.month+'-'+parts.day}
 function scheduleJarQty(s){return (s.items||[]).reduce((sum,i)=>sum+Number(i.quantity||0),0)}
 function scheduleItemsText(s){
   return (s.items||[]).map(i=>{
@@ -707,7 +708,7 @@ async function loadAddresses(){
   if(!id){$('address').innerHTML='<option value="">Select customer first</option>';return}
   const {data,error}=await db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default').eq('customer_id',id).order('is_default',{ascending:false});
   if(error)throw error;
-  $('address').innerHTML='<option value="">Select address</option>'+(data||[]).map(a=>'<option value="'+a.address_id+'">'+esc(a.address_label||'Address')+' · '+esc(a.full_address)+' · Floor '+a.floor_number+' · Lift '+(a.lift_available?'Yes':'No')+'</option>').join('');
+  $('address').innerHTML='<option value="">Select address</option>'+(data||[]).map(a=>'<option value="'+a.address_id+'">'+esc(a.address_label||'Address')+' · '+esc(a.full_address)+' · Floor '+(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+'</option>').join('');
 }
 
 async function loadMonthOrders(){
@@ -715,19 +716,22 @@ async function loadMonthOrders(){
   const nextMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+1,1);
   const fromIso=dayKey(first)+'T00:00:00+05:30';
   const toIso=dayKey(nextMonth)+'T00:00:00+05:30';
-  const {data,error}=await db.from('orders')
-    .select('order_id,customer_id,order_date,delivered_at,order_status,order_items(quantity,filled_jars_delivered,product_id,products(product_name,jar_type))')
-    .gte('order_date',fromIso)
-    .lt('order_date',toIso)
-    .limit(5000);
-  if(error){console.warn('Could not load month orders:',error.message);monthOrders=[];return}
-  monthOrders=(data||[]).map(o=>{
+  const orderSelect='order_id,customer_id,order_date,delivered_at,order_status,order_items(quantity,filled_jars_delivered,product_id,products(product_name,jar_type))';
+  const [byOrderDate,byDeliveredAt]=await Promise.all([
+    db.from('orders').select(orderSelect).gte('order_date',fromIso).lt('order_date',toIso).limit(5000),
+    db.from('orders').select(orderSelect).gte('delivered_at',fromIso).lt('delivered_at',toIso).limit(5000)
+  ]);
+  if(byOrderDate.error){console.warn('Could not load month orders:',byOrderDate.error.message);monthOrders=[];return}
+  if(byDeliveredAt.error)console.warn('Could not load delivered month orders:',byDeliveredAt.error.message);
+  const merged=new Map();
+  [...(byOrderDate.data||[]),...(byDeliveredAt.data||[])].forEach(o=>merged.set(o.order_id,o));
+  monthOrders=[...merged.values()].map(o=>{
     const items=o.order_items||[];
     const deliveredQty=o.order_status==='delivered'
-      ? items.reduce((sum,i)=>sum+Number(i.filled_jars_delivered||i.quantity||0),0)
+      ? items.reduce((sum,i)=>sum+Number(i.filled_jars_delivered??i.quantity??0),0)
       : 0;
     const totalQty=items.reduce((sum,i)=>sum+Number(i.quantity||0),0);
-    const dStr=o.order_date?dayKey(new Date(o.order_date)):'';
+    const dStr=istDayKey(o.delivered_at||o.order_date);
     return {...o,_day:dStr,_deliveredQty:deliveredQty,_totalQty:totalQty};
   });
 }
@@ -742,19 +746,59 @@ async function loadSchedulesAndOrders(){
   ]);
   if(schedRes.error)throw schedRes.error;
   schedules=schedRes.data||[];
+  const calSelect=$('calendarCustomer');
+  schedules.forEach(sch=>{
+    if(customers.some(x=>String(x.customer_id)===String(sch.customer_id)))return;
+    const name=sch.customers?.customer_name||('Customer #'+sch.customer_id);
+    customers.push({customer_id:sch.customer_id,customer_name:name,status:'inactive'});
+    const opt=document.createElement('option');
+    opt.value=sch.customer_id;
+    opt.textContent=name+' (inactive)';
+    calSelect.appendChild(opt);
+  });
   renderScheduleCards();
   renderCustomerCalendar();
 }
 
-function nextScheduleDate(date,s){
+function nextScheduleDate(date,s,anchorDay){
   const d=new Date(date);
   if(s.recurrence_type==='daily')d.setDate(d.getDate()+1);
   else if(s.recurrence_type==='weekly')d.setDate(d.getDate()+7);
   else if(s.recurrence_type==='monthly'){
-    const day=d.getDate(),n=new Date(d.getFullYear(),d.getMonth()+1,1);
+    const day=anchorDay||d.getDate(),n=new Date(d.getFullYear(),d.getMonth()+1,1);
     n.setDate(Math.min(day,new Date(n.getFullYear(),n.getMonth()+1,0).getDate()));
+    n.setHours(d.getHours(),d.getMinutes(),d.getSeconds(),d.getMilliseconds());
     return n;
   }else d.setDate(d.getDate()+Math.max(1,Number(s.interval_days||1)));
+  return d;
+}
+function scheduleAnchorDay(s,fallbackDate){
+  const fromStart=s.start_date?Number(String(s.start_date).slice(8,10)):NaN;
+  return Number.isInteger(fromStart)&&fromStart>=1?fromStart:(fallbackDate?fallbackDate.getDate():1);
+}
+function futureRunAt(s){
+  let d=new Date(s.next_run_at);
+  if(Number.isNaN(d.getTime())&&s.start_date)d=new Date(s.start_date+'T'+(s.schedule_time||'09:00:00')+'+05:30');
+  if(Number.isNaN(d.getTime()))return null;
+  const anchorDay=scheduleAnchorDay(s,d);
+  let guard=0;
+  while(d.getTime()<=Date.now()&&guard++<5000){
+    // Step in IST wall-clock so the stored instant keeps its IST date/time
+    // regardless of the browser timezone.
+    const parts={};
+    new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(x=>parts[x.type]=x.value);
+    let y=Number(parts.year),m=Number(parts.month),day=Number(parts.day);
+    if(s.recurrence_type==='monthly'){
+      m+=1;if(m>12){m=1;y+=1}
+      day=Math.min(anchorDay,new Date(Date.UTC(y,m,0)).getUTCDate());
+    }else{
+      const step=s.recurrence_type==='daily'?1:s.recurrence_type==='weekly'?7:Math.max(1,Number(s.interval_days||1));
+      const nd=new Date(Date.UTC(y,m-1,day+step));
+      y=nd.getUTCFullYear();m=nd.getUTCMonth()+1;day=nd.getUTCDate();
+    }
+    const dateStr=y+'-'+String(m).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+    d=new Date(dateStr+'T'+parts.hour+':'+parts.minute+':'+parts.second+'+05:30');
+  }
   return d;
 }
 
@@ -764,13 +808,14 @@ function occurrencesForMonth(s,first,last){
   if(Number.isNaN(d.getTime()))d=new Date(s.next_run_at);
   if(Number.isNaN(d.getTime()))return [];
   const out=[];
+  const anchorDay=scheduleAnchorDay(s,d);
   let guard=0;
-  while(d<first&&guard++<2000){d=nextScheduleDate(d,s)}
+  while(d<first&&guard++<2000){d=nextScheduleDate(d,s,anchorDay)}
   while(d<=last&&guard++<3000){
     const key=dayKey(d);
     if(!s.end_date||key<=s.end_date)out.push({date:new Date(d),key,schedule:s,expectedJars:scheduleJarQty(s)});
     if(s.end_date&&key>=s.end_date)break;
-    d=nextScheduleDate(d,s);
+    d=nextScheduleDate(d,s,anchorDay);
   }
   return out;
 }
@@ -792,7 +837,8 @@ function renderScheduleCards(){
     const perDelivery=scheduleJarQty(s);
     const monthOcc=s.is_active?occurrencesForMonth(s,first,last):[];
     const monthExp=monthOcc.reduce((sum,e)=>sum+e.expectedJars,0);
-    const monthDel=monthOrders.filter(o=>String(o.customer_id)===String(s.customer_id)&&o.order_status==='delivered').reduce((sum,o)=>sum+o._deliveredQty,0);
+    const monthPrefix=calMonth.getFullYear()+'-'+String(calMonth.getMonth()+1).padStart(2,'0');
+    const monthDel=monthOrders.filter(o=>String(o.customer_id)===String(s.customer_id)&&o.order_status==='delivered'&&o._day.startsWith(monthPrefix)).reduce((sum,o)=>sum+o._deliveredQty,0);
     return '<article class="schedule" data-audit-table="recurring_order_schedules" data-audit-id="'+s.schedule_id+'">'+
       '<div class="schedule-top">'+
         '<div><strong>'+esc(s.customers?.customer_name||'Customer #'+s.customer_id)+'</strong><div class="meta">'+esc(s.customer_addresses?.full_address||'Address')+'</div></div>'+
@@ -834,7 +880,7 @@ function openDayDetailModal(dateObj){
   const dayTotalDel=selOrds.reduce((s,o)=>s+o._deliveredQty,0);
 
   $('dayModalTitle').textContent=dateObj.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  $('dayModalSub').textContent='Expected: '+dayTotalExp+' jars  ·  Delivered: '+dayTotalDel+' jars';
+  $('dayModalSub').textContent='Expected: '+dayTotalExp+' jars  ·  Delivered: '+dayTotalDel+' jars (matched approximately by customer and day)';
 
   const dayRows=selCids.map(cid=>{
     const custEv=selEv.filter(e=>String(e.schedule.customer_id)===cid);
@@ -874,10 +920,14 @@ function renderCustomerCalendar(){
     }
   });
 
+  const monthPrefix=calMonth.getFullYear()+'-'+String(calMonth.getMonth()+1).padStart(2,'0');
   const totalMonthExp=events.reduce((sum,e)=>sum+e.expectedJars,0);
-  const totalMonthDel=filteredOrders.filter(o=>o.order_status==='delivered').reduce((sum,o)=>sum+o._deliveredQty,0);
+  const totalMonthDel=filteredOrders.filter(o=>o.order_status==='delivered'&&o._day.startsWith(monthPrefix)).reduce((sum,o)=>sum+o._deliveredQty,0);
   $('monthExpectedJars').textContent=totalMonthExp.toLocaleString('en-IN');
   $('monthDeliveredJars').textContent=totalMonthDel.toLocaleString('en-IN');
+  const filterSuffix=filterCid==='all'?'':' · selected customer';
+  $('monthExpectedLabel').textContent='Expected jars (month'+filterSuffix+')';
+  $('monthDeliveredLabel').textContent='Delivered jars (month'+filterSuffix+')';
 
   // Render Calendar Grid
   const start=new Date(first);start.setDate(1-first.getDay());
@@ -898,7 +948,7 @@ function renderCustomerCalendar(){
 
   // Render Monthly Table View
   const allMonthRows=[];
-  const sortedKeys=[...new Set([...events.map(e=>e.key),...filteredOrders.filter(o=>o._deliveredQty>0).map(o=>o._day)])].sort();
+  const sortedKeys=[...new Set([...events.map(e=>e.key),...filteredOrders.filter(o=>o._deliveredQty>0&&o._day.startsWith(monthPrefix)).map(o=>o._day)])].sort();
   sortedKeys.forEach(k=>{
     const dayEv=events.filter(e=>e.key===k);
     const dayOrds=filteredOrders.filter(o=>o._day===k&&o.order_status==='delivered');
@@ -950,7 +1000,17 @@ $('scheduleList').addEventListener('click',async e=>{
   const toggleBtn=e.target.closest('.toggle');
   if(toggleBtn){
     toggleBtn.disabled=true;
-    const {error}=await db.from('recurring_order_schedules').update({is_active:toggleBtn.dataset.active!=='true',updated_at:new Date().toISOString()}).eq('schedule_id',toggleBtn.dataset.id);
+    const activating=toggleBtn.dataset.active!=='true';
+    const payload={is_active:activating,updated_at:new Date().toISOString()};
+    if(activating){
+      const sched=schedules.find(x=>String(x.schedule_id)===String(toggleBtn.dataset.id));
+      const next=sched?futureRunAt(sched):null;
+      if(next){
+        if(sched.end_date&&istDayKey(next)>sched.end_date){toast('This schedule has passed its last delivery date');toggleBtn.disabled=false;return}
+        payload.next_run_at=next.toISOString();
+      }
+    }
+    const {error}=await db.from('recurring_order_schedules').update(payload).eq('schedule_id',toggleBtn.dataset.id);
     if(error){toast(error.message);toggleBtn.disabled=false;return}
     toast('Schedule updated');
     await loadSchedulesAndOrders();
@@ -998,7 +1058,15 @@ $('scheduleForm').onsubmit=async e=>{
   e.preventDefault();
   const date=$('startDate').value,time=$('time').value,end=$('endDate').value;
   if(end&&end<date){toast('End date cannot be before start date');return}
-  const items=[...document.querySelectorAll('.itemrow')].map(r=>({product_id:Number(r.querySelector('.product').value),quantity:Number(r.querySelector('.qty').value)}));
+  const interval=Number($('interval').value);
+  if($('frequency').value==='every_n_days'&&(!Number.isInteger(interval)||interval<1||interval>365)){toast('Repeat interval must be a whole number between 1 and 365 days');return}
+  const mergedItems=new Map();
+  [...document.querySelectorAll('.itemrow')].forEach(r=>{
+    const pid=Number(r.querySelector('.product').value),qty=Number(r.querySelector('.qty').value);
+    if(mergedItems.has(pid))mergedItems.get(pid).quantity+=qty;
+    else mergedItems.set(pid,{product_id:pid,quantity:qty});
+  });
+  const items=[...mergedItems.values()];
   if(items.some(i=>!i.product_id||!Number.isInteger(i.quantity)||i.quantity<1)){toast('Choose valid products and quantities');return}
   $('saveBtn').disabled=true;
   try{
@@ -1009,7 +1077,7 @@ $('scheduleForm').onsubmit=async e=>{
       items,
       schedule_time:time+':00',
       recurrence_type:$('frequency').value,
-      interval_days:$('frequency').value==='every_n_days'?Number($('interval').value):1,
+      interval_days:$('frequency').value==='every_n_days'?interval:1,
       start_date:date,
       end_date:end||null,
       next_run_at:localIso(date,time),
@@ -1057,6 +1125,6 @@ boot().catch(e=>toast(e.message));
 (()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client||typeof client.channel!=='function')return;let timer=null;const refreshData=async()=>{await loadSchedulesAndOrders();};const channel=client.channel('fieldflow-realtime-reorder').on('postgres_changes',{event:'*',schema:'public'},()=>{if(document.visibilityState!=='visible')return;clearTimeout(timer);timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450)}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});})();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-1" defer></script>
 </body>
 </html>

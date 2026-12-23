@@ -23,7 +23,7 @@ label{display:block;font-weight:700;font-size:13px;margin:13px 0 7px}input,selec
 .hidden{display:none!important}.address{padding:12px;border:1px solid var(--line);border-radius:13px;margin:8px 0;display:flex;gap:9px;align-items:flex-start}.address input{width:18px;height:18px;margin:2px 0}.address small{display:block;color:var(--muted);margin-top:3px}
 footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 @media(max-width:520px){.wrap{margin:14px auto}.card{padding:16px;border-radius:17px}.title{font-size:20px}.grid{grid-template-columns:1fr}.product img{width:76px;height:86px}}
-</style><link rel="stylesheet" href="../assets/aquanic-ui.css?v=20261222-3">
+</style><link rel="stylesheet" href="../assets/aquanic-ui.css?v=20261224-1">
 </head><body class="aq-shop">
 <header><div><div class="brand">AQUANIC</div><div class="tag">Freshness in Every Drop.</div></div><div class="tag">Secure order link 💧</div></header>
 <main class="wrap">
@@ -48,7 +48,7 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <div id="buildingDetails"><div class="grid"><div><label for="floor">Floor</label><select id="floor"></select></div><div><label>Lift available?</label><div class="choice"><button id="liftYes" class="selected" type="button">Yes</button><button id="liftNo" type="button">No</button></div></div></div></div>
 <div id="locationFields" class="alert success hidden"></div>
 </section>
-<section class="card"><h2 class="title" style="font-size:17px">Order summary</h2><div class="summary"><span>20L jars × <b id="sumQty">1</b></span><b id="subtotal">₹50</b></div><div class="summary"><span>Delivery</span><b id="delivery">FREE</b></div><div class="summary"><span>Handling charges</span><b id="handling">₹0</b></div><div class="summary total"><span>Total</span><span id="total">₹50</span></div><p class="note">Delivery is FREE. Floor-based handling charges are calculated using the selected floor and lift details.</p><button id="submit" class="btn" type="button">Place order request →</button><p class="note" style="text-align:center;margin:10px 0 0">Your order will be sent to Aquanic for confirmation. No payment is taken on this page.</p></section>
+<section class="card"><h2 class="title" style="font-size:17px">Order summary</h2><div class="summary"><span>20L jars × <b id="sumQty">1</b></span><b id="subtotal">₹50</b></div><div class="summary"><span>Delivery</span><b id="delivery">FREE</b></div><div class="summary"><span>Handling charges</span><b id="handling">₹0</b></div><div class="summary hidden" id="depositRow"><span id="depositLabel">Refundable jar deposit (extra)</span><b id="depositAmt">₹0</b></div><div class="summary total"><span>Total</span><span id="total">₹50</span></div><p class="note" id="quoteNote">Delivery is FREE. Floor-based handling charges are calculated using the selected floor and lift details. A refundable jar deposit, if applicable, is charged extra and is not included in this total.</p><button id="submit" class="btn" type="button">Place order request →</button><p class="note" style="text-align:center;margin:10px 0 0">Your order will be sent to Aquanic for confirmation. No payment is taken on this page.</p></section>
 </div>
 <section id="done" class="card hidden"><div style="font-size:42px">✓</div><h1 class="title">Order request received!</h1><p class="sub">Thank you for choosing Aquanic.</p><div id="doneDetails"></div><p class="note">Our team will review and confirm your order shortly. This is not yet a delivery confirmation.</p></section>
 <footer>© Aquanic · Freshness in Every Drop. · Need help? Call 9922512641</footer>
@@ -62,12 +62,23 @@ const money=n=>"₹"+Number(n||0).toLocaleString("en-IN",{maximumFractionDigits:
 function alertMsg(s,type="error"){const el=$("message");el.textContent=s;el.className="alert "+type;el.classList.remove("hidden");el.scrollIntoView({behavior:"smooth",block:"center"});}
 async function api(body){const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...body,token})});const j=await r.json();if(!r.ok||!j.ok)throw new Error(j.error||"Something went wrong");return j.data;}
 function deliveryRate(){
- const rules=data?.pricing?.["20L"]||{},f=Math.max(0,Number($("floor").value||0));
+ const rules=data?.pricing?.["20L"]||{},f=floorValue();
  if(f===0)return Number(rules.ground_floor||0);
  if(lift)return Number(rules.with_lift||0);
  return Number(rules.without_lift_base||0)+Math.max(0,f-1)*Number(rules.extra_per_floor||0);
 }
-function renderTotal(){const sub=Number(data.product.selling_price)*qty,handling=deliveryRate()*qty;$("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent="FREE";if($("handling"))$("handling").textContent=money(handling);$("total").textContent=money(sub+handling);}
+function floorValue(){const f=Math.trunc(Number($("floor").value));return Number.isFinite(f)?Math.min(60,Math.max(0,f)):0;}
+function depositRate(){const v=Number(data?.jar_deposit_amount??data?.jar_deposit??data?.deposit_amount??data?.pricing?.jar_deposit_amount??data?.pricing?.jar_deposit??data?.pricing?.["20L"]?.jar_deposit_amount??data?.pricing?.["20L"]?.jar_deposit??data?.product?.jar_deposit_amount??0);return Number.isFinite(v)&&v>0?v:0;}
+function renderTotal(){
+ if(!data?.product)return;
+ const sub=Number(data.product.selling_price||0)*qty,handling=deliveryRate()*qty,depRate=depositRate(),dep=depRate*qty;
+ $("qty").textContent=qty;$("sumQty").textContent=qty;$("subtotal").textContent=money(sub);$("delivery").textContent="FREE";
+ if($("handling"))$("handling").textContent=money(handling);
+ $("depositRow").classList.toggle("hidden",depRate<=0);
+ if(depRate>0){$("depositLabel").textContent="Refundable jar deposit (extra) · "+money(depRate)+" × "+qty;$("depositAmt").textContent=money(dep);}
+ $("quoteNote").textContent="Delivery is FREE. Floor-based handling charges are calculated using the selected floor and lift details. "+(depRate>0?"A refundable jar deposit of "+money(depRate)+" per jar ("+money(dep)+" for "+qty+") is charged extra and is not included in this total.":"A refundable jar deposit, if applicable, is charged extra and is not included in this total.");
+ $("total").textContent=money(sub+handling);
+}
 function setMode(v){
  mode=v;
  $("useSaved").classList.toggle("selected",v==="saved");
@@ -80,7 +91,7 @@ function setMode(v){
 function chooseLift(v){lift=v;$("liftYes").classList.toggle("selected",v);$("liftNo").classList.toggle("selected",!v);renderTotal();}
 function selectAddress(a){
  addressId=Number(a.address_id);
- $("floor").value=String(a.floor_number??0);chooseLift(!!a.lift_available);
+ const savedFloor=Math.min(60,Math.max(0,Math.trunc(Number(a.floor_number)||0)));if([...$("floor").options].some(o=>o.value===String(savedFloor)))$("floor").value=String(savedFloor);chooseLift(!!a.lift_available);
  coords=a.latitude!=null&&a.longitude!=null?{latitude:Number(a.latitude),longitude:Number(a.longitude)}:null;
  const loc=$("locationFields");
  if(coords){loc.classList.add("hidden");}
@@ -118,19 +129,19 @@ async function start(){
  initAddresses();renderTotal();
 }
 $("minus").onclick=()=>{qty=Math.max(1,qty-1);renderTotal()};$("plus").onclick=()=>{qty=Math.min(100,qty+1);renderTotal()};
-$("useSaved").onclick=()=>{if(data.addresses?.length){setMode("saved");const selected=Number(document.querySelector('input[name="savedAddress"]:checked')?.value);const a=data.addresses.find(x=>Number(x.address_id)===selected)||data.addresses[0];selectAddress(a);}};
+$("useSaved").onclick=()=>{if(data?.addresses?.length){setMode("saved");const selected=Number(document.querySelector('input[name="savedAddress"]:checked')?.value);const a=data.addresses.find(x=>Number(x.address_id)===selected)||data.addresses[0];selectAddress(a);}};
 $("newAddress").onclick=()=>{setMode("new");addressId=null;coords=null;$("floor").value="0";chooseLift(true);$("address").value="";$("addressLabel").value="";$("mapLink").value="";$("makeDefault").checked=false;};
-$("liftYes").onclick=()=>chooseLift(true);$("liftNo").onclick=()=>chooseLift(false);$("floor").oninput=renderTotal;
+$("liftYes").onclick=()=>chooseLift(true);$("liftNo").onclick=()=>chooseLift(false);$("floor").oninput=renderTotal;$("floor").onchange=()=>{const f=floorValue();if(String(f)!==$("floor").value&&[...$("floor").options].some(o=>o.value===String(f)))$("floor").value=String(f);renderTotal();};
 
 $("submit").onclick=async()=>{
  const b=$("submit");b.disabled=true;b.textContent="Submitting…";
  try{
   if(mode==="saved"&&!addressId)throw new Error("कृपया सेव्ह केलेला पत्ता निवडा किंवा नवीन पत्ता जोडा.");
   if(mode==="new"&&$("address").value.trim().length<5)throw new Error("कृपया पूर्ण डिलिव्हरी पत्ता लिहा.");
-  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:Number($("floor").value),lift,address_id:mode==="saved"?addressId:null,address:$("address").value,address_label:$("addressLabel").value,google_location_link:$("mapLink").value,make_default:$("makeDefault").checked});
-  $("order").classList.add("hidden");$("done").classList.remove("hidden");$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div>"+(result.location_required?"<div class='alert success'><b>Order pending 📍</b><br>Your new address needs a location pin. Tap below and send your current delivery location in WhatsApp to complete the address.</div><a class='btn' style='display:block;text-align:center;text-decoration:none;margin-top:10px' href='https://wa.me/919067505161?text=Please%20help%20me%20share%20my%20Aquanic%20delivery%20location' target='_blank' rel='noopener'>Send delivery location on WhatsApp 📍</a>":"<div class='alert success'>Order submitted ✓<br>Your saved address is on file. Aquanic will confirm your order shortly.</div>")+"<button id='closeOrder' class='btn secondary' type='button' style='margin-top:10px'>Close order page ✕</button>";document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));$("closeOrder").onclick=()=>{window.location.href="https://wa.me/919067505161?text=Thank%20you%20Aquanic.%20I%20have%20placed%20my%20order.";};window.scrollTo({top:0,behavior:"smooth"});
+  const result=await api({action:"submit",name:data.customer?undefined:$("customerName").value,quantity:qty,floor:floorValue(),lift,address_id:mode==="saved"?addressId:null,address:$("address").value,address_label:$("addressLabel").value,google_location_link:$("mapLink").value,make_default:$("makeDefault").checked});
+  $("order").classList.add("hidden");$("done").classList.remove("hidden");const depAmt=Number(result.jar_deposit_amount??result.jar_deposit??result.deposit_amount??0);$("doneDetails").innerHTML="<b>Order #"+result.order_id+"</b><div class='summary'><span>20L jars × "+result.quantity+"</span><b>"+money(result.total)+"</b></div>"+(depAmt>0?"<div class='summary'><span>Refundable jar deposit (extra)</span><b>"+money(depAmt)+"</b></div>":"<p class='note'>A refundable jar deposit, if applicable, is charged extra and is not included in this total.</p>")+(result.location_required?"<div class='alert success'><b>Order pending 📍</b><br>Your new address needs a location pin. Tap below and send your current delivery location in WhatsApp to complete the address.</div><a class='btn' style='display:block;text-align:center;text-decoration:none;margin-top:10px' href='https://wa.me/919067505161?text=Please%20help%20me%20share%20my%20Aquanic%20delivery%20location' target='_blank' rel='noopener'>Send delivery location on WhatsApp 📍</a>":"<div class='alert success'>Order submitted ✓<br>Your saved address is on file. Aquanic will confirm your order shortly.</div>")+"<button id='closeOrder' class='btn secondary' type='button' style='margin-top:10px'>Close order page ✕</button>";document.querySelectorAll(".step").forEach(x=>x.classList.add("active"));$("closeOrder").onclick=()=>{window.location.href="https://wa.me/919067505161?text=Thank%20you%20Aquanic.%20I%20have%20placed%20my%20order.";};window.scrollTo({top:0,behavior:"smooth"});
  }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
 };
 start().catch(e=>{ $("loading").classList.add("hidden");alertMsg(e.message);});
-</script><script src="../assets/aquanic-ui.js?v=20261222-3" defer></script>
+</script><script src="../assets/aquanic-ui.js?v=20261224-1" defer></script>
 </body></html>

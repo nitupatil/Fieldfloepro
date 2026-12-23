@@ -133,6 +133,10 @@ const labels={
  aquanic_google_review:['Customer name']
 };
 let sessionUser=null,profile=null,customers=[],orders=[],orderItems=[],addresses={},selectedCustomer=null,payments=[];
+let contextToken=0,fillToken=0,contextCustomerId=null,lastTemplate=null;
+const normalizeRole=r=>{const x=String(r||'').trim().toLowerCase();if(x==='administrator')return 'admin';if(x==='delivery_staff')return 'delivery_boy';return x};
+function typedVariables(){return [...document.querySelectorAll('[data-var]')].sort((a,b)=>Number(a.dataset.var)-Number(b.dataset.var)).map(x=>x.value)}
+function restoreTypedVariables(values){if(!values||!values.some(v=>String(v).trim()))return false;const inputs=[...document.querySelectorAll('[data-var]')];if(!inputs.length)return false;inputs.forEach((input,i)=>{if(values[i]!==undefined)input.value=values[i]});return true}
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),4000)}
 function notice(s,error=false){$('notice').textContent=s;$('notice').className='notice show '+(error?'err':'ok')}
 function hideNotice(){$('notice').className='notice'}
@@ -141,33 +145,45 @@ function fillSelect(id,rows,first){$(id).innerHTML='<option value="">'+esc(first
 async function guard(){
  const {data:{session},error}=await db.auth.getSession();if(error||!session){location.replace('./');return false}
  const {data:p,error:pe}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
- if(pe||!p||p.is_active!==true||p.role!=='admin'){await db.auth.signOut();location.replace('./');return false}
+ if(pe||!p||p.is_active!==true){await db.auth.signOut();location.replace('./');return false}
+ const role=normalizeRole(p.role);
+ if(role==='delivery_boy'){location.replace('Delivery');return false}
+ if(role!=='admin'){await db.auth.signOut();location.replace('./');return false}
  sessionUser=session.user;profile=p;$('userName').textContent=p.full_name||'Administrator';$('avatar').textContent=(p.full_name||'A')[0].toUpperCase();return true;
 }
 async function loadCustomers(){
+ const prevCustomer=$('customerSelect').value;
  const {data,error}=await db.from('customers').select('customer_id,customer_name,whatsapp_number,contact_number,whatsapp_marketing_opt_in,whatsapp_marketing_opt_in_at').order('customer_name');
  if(error)throw error;customers=data||[];
  fillSelect('customerSelect',customers.map(c=>({value:c.customer_id,label:c.customer_name+' · '+(c.whatsapp_number||c.contact_number||'No phone')})),'Select a customer');
+ if(prevCustomer&&customers.some(c=>String(c.customer_id)===String(prevCustomer)))$('customerSelect').value=prevCustomer;
  const n=customers.filter(c=>c.whatsapp_marketing_opt_in).length;$('optinCount').textContent=n+' opted-in customers';
 }
 function renderVariables(values=[]){
- const name=$('templateSelect').value,fields=labels[name]||Array.from({length:counts[name]||0},(_,i)=>'Variable '+(i+1));
+ const name=$('templateSelect').value;lastTemplate=name;
+ const fields=labels[name]||Array.from({length:counts[name]||0},(_,i)=>'Variable '+(i+1));
  $('variables').innerHTML=fields.map((label,i)=>'<div class="field"><label>{{'+(i+1)+'}} · '+esc(label)+'</label><input data-var="'+(i+1)+'" value="'+esc(values[i]??'')+'" placeholder="Enter '+esc(label.toLowerCase())+'"></div>').join('');
  $('variableHint').textContent='Enter each template variable in order. Samples entered here are used for this send only.';
 }
 async function loadCustomerContext(){
+ const token=++contextToken;
+ const prevOrder=$('orderSelect').value,prevPayment=$('paymentSelect').value,prevTyped=typedVariables(),prevConsent=$('consentCheck').checked;
+ const sameCustomer=contextCustomerId!==null&&String(contextCustomerId)===String($('customerSelect').value);
  selectedCustomer=customers.find(c=>String(c.customer_id)===$('customerSelect').value)||null;
- $('consentCheck').checked=!!selectedCustomer?.whatsapp_marketing_opt_in;
+ contextCustomerId=selectedCustomer?selectedCustomer.customer_id:null;
+ $('consentCheck').checked=sameCustomer?prevConsent:!!selectedCustomer?.whatsapp_marketing_opt_in;
  $('consentStatus').textContent=selectedCustomer?.whatsapp_marketing_opt_in?'Marketing consent recorded.':'No marketing consent recorded.';
  show('consentField',$('templateSelect').value==='aquanic_google_review'&&!!selectedCustomer);
  orders=[];orderItems=[];addresses={};payments=[];
  fillSelect('orderSelect',[],'No order selected');$('paymentSelect').innerHTML='<option value="">Select a payment record</option>';
  if(!selectedCustomer){renderVariables([]);return}
+ const customerId=selectedCustomer.customer_id;
  const [or,addr,entries]=await Promise.all([
   db.from('orders').select('order_id,order_date,delivered_at,order_status,subtotal,handling_charge,discount,total_amount,amount_received,payment_status,payment_mode,jar_deposit_amount,jar_deposit_quantity,jar_return_credit_amount,jar_return_credit_applied,empty_jars_received,assigned_delivery_person,address_id').eq('customer_id',selectedCustomer.customer_id).order('order_date',{ascending:false}).limit(100),
   db.from('customer_addresses').select('address_id,full_address').eq('customer_id',selectedCustomer.customer_id),
   db.from('customer_account_entries').select('entry_id,entry_date,entry_type,credit,debit,reference,notes').eq('customer_id',selectedCustomer.customer_id).gt('credit',0).order('entry_date',{ascending:false}).limit(100)
  ]);
+ if(token!==contextToken||String($('customerSelect').value)!==String(customerId))return;
  if(or.error)throw or.error;if(addr.error)throw addr.error;if(entries.error)throw entries.error;
  orders=or.data||[];addresses=Object.fromEntries((addr.data||[]).map(a=>[a.address_id,a.full_address]));
  const ids=orders.map(o=>o.order_id);
@@ -176,16 +192,21 @@ async function loadCustomerContext(){
    db.from('order_items').select('order_id,quantity,unit_price,line_total,filled_jars_delivered,empty_jars_received,product_id,products(product_name,jar_type)').in('order_id',ids),
    db.from('order_payments').select('payment_id,order_id,amount,payment_mode,payment_reference,received_at').in('order_id',ids).order('received_at',{ascending:false}).limit(100)
   ]);
+  if(token!==contextToken||String($('customerSelect').value)!==String(customerId))return;
   if(it.error)throw it.error;if(op.error)throw op.error;orderItems=it.data||[];
   payments=(op.data||[]).map(p=>({value:'op:'+p.payment_id,label:'Order payment · #'+p.order_id+' · '+money(p.amount)+' · '+p.payment_mode+' · '+new Date(p.received_at).toLocaleDateString('en-IN')}));
  }
  (entries.data||[]).forEach(e=>{const allowed=['deposit','water_charge','adjustment_credit'].includes(e.entry_type)&&!String(e.notes||'').toLowerCase().includes('empty jar return credit')&&!(e.entry_type==='adjustment_credit'&&!/money received from customer/i.test(String(e.notes||'')));if(allowed)payments.push({value:'ae:'+e.entry_id,label:'Account collection · '+money(e.credit)+' · '+e.entry_type+' · '+new Date(e.entry_date).toLocaleDateString('en-IN')});});
  fillSelect('orderSelect',orders.map(o=>({value:o.order_id,label:'AQ-'+o.order_id+' · '+o.order_status+' · '+money(o.total_amount)})),'No order selected');
+ if(prevOrder&&orders.some(o=>String(o.order_id)===String(prevOrder)))$('orderSelect').value=prevOrder;
  $('paymentSelect').innerHTML='<option value="">Select a recorded payment</option>'+payments.map(p=>'<option value="'+p.value+'">'+esc(p.label)+'</option>').join('');
+ if(prevPayment&&payments.some(p=>p.value===prevPayment))$('paymentSelect').value=prevPayment;
  renderVariables([selectedCustomer.customer_name||'Customer']);
+ if(sameCustomer)restoreTypedVariables(prevTyped);
 }
 async function fillFromOrder(){
- const o=orders.find(x=>String(x.order_id)===$('orderSelect').value);if(!o){renderVariables([selectedCustomer?.customer_name||'Customer']);return}
+ const token=++fillToken,orderId=$('orderSelect').value,customerId=selectedCustomer?.customer_id;
+ const o=orders.find(x=>String(x.order_id)===String(orderId));if(!o){renderVariables([selectedCustomer?.customer_name||'Customer']);return}
  const its=orderItems.filter(x=>Number(x.order_id)===Number(o.order_id));
  const qty=its.reduce((n,x)=>n+Number(x.quantity||0),0);
  const product=its.map(x=>(x.products?.product_name||('Product '+x.product_id))+' x '+x.quantity).join(', ')||'Aquanic water jars';
@@ -200,7 +221,7 @@ async function fillFromOrder(){
    vals=[name,'AQ-'+o.order_id,product,String(qty),Number(o.subtotal||0).toFixed(2),Number(o.jar_deposit_amount||0).toFixed(2),ret.toFixed(2),Number(o.handling_charge||0).toFixed(2),Number(o.total_amount||0).toFixed(2)];break;
   case 'aquanic_delivery_assigned':{
    let riderName='Not assigned',riderPhone='Not available';
-   if(o.assigned_delivery_person){const {data:r}=await db.from('profiles').select('full_name,mobile_number,whatsapp_number').eq('id',o.assigned_delivery_person).maybeSingle();riderName=r?.full_name||riderName;riderPhone=r?.mobile_number||r?.whatsapp_number||riderPhone}
+   if(o.assigned_delivery_person){const {data:r}=await db.from('profiles').select('full_name,mobile_number,whatsapp_number').eq('id',o.assigned_delivery_person).maybeSingle();if(token!==fillToken||String($('orderSelect').value)!==String(orderId)||String(selectedCustomer?.customer_id)!==String(customerId))return;riderName=r?.full_name||riderName;riderPhone=r?.mobile_number||r?.whatsapp_number||riderPhone}
    vals=[name,'AQ-'+o.order_id,riderName,riderPhone,product,String(qty),addresses[o.address_id]||'Address on order',Number(o.total_amount||0).toFixed(2)];break;
   }
   case 'aquanic_order_delivered_pdf':case 'aquanic_order_delivered':
@@ -213,6 +234,7 @@ async function fillFromOrder(){
 }
 function refreshTemplateMode(){
  const mode=$('recipientMode').value,template=$('templateSelect').value;
+ const prevOrder=$('orderSelect').value,prevTyped=typedVariables(),sameTemplate=lastTemplate===template;
  show('customerField',mode==='single');show('orderField',mode==='single'&&!['aquanic_customer_settlement','aquanic_customer_settlement_pdf','aquanic_payment_received','aquanic_payment_received_pdf','aquanic_google_review'].includes(template));
  show('bulkInfo',mode==='all_opted_in');show('consentField',mode==='single'&&template==='aquanic_google_review'&&!!selectedCustomer);
  show('settlementFields',mode==='single'&&['aquanic_customer_settlement','aquanic_customer_settlement_pdf'].includes(template));
@@ -220,9 +242,11 @@ function refreshTemplateMode(){
  show('variablesField',mode==='single'&&!['aquanic_order_delivered_pdf','aquanic_customer_settlement','aquanic_customer_settlement_pdf','aquanic_payment_received','aquanic_payment_received_pdf'].includes(template));
  const visibleOrders=template==='aquanic_order_delivered_pdf'?orders.filter(o=>o.order_status==='delivered'):orders;
  fillSelect('orderSelect',visibleOrders.map(o=>({value:o.order_id,label:'AQ-'+o.order_id+' · '+o.order_status+' · '+money(o.total_amount)})),'No order selected');
+ if(prevOrder&&visibleOrders.some(o=>String(o.order_id)===String(prevOrder)))$('orderSelect').value=prevOrder;
  $('sendBtn').textContent=mode==='all_opted_in'?'Send campaign to opted-in customers':'Send WhatsApp message';
  if(mode==='all_opted_in'&&template!=='aquanic_google_review'){$('templateSelect').value='aquanic_google_review';refreshTemplateMode();return}
  renderVariables([selectedCustomer?.customer_name||'Customer']);
+ if(sameTemplate)restoreTypedVariables(prevTyped);
 }
 async function loadLogs(){
  $('logsBody').innerHTML='<tr><td colspan="6">Loading activity…</td></tr>';
@@ -236,27 +260,46 @@ async function loadLogs(){
 async function send(){
  hideNotice();
  const mode=$('recipientMode').value,template=$('templateSelect').value;
+ const sendToken=contextToken;
  if(mode==='all_opted_in'&&template!=='aquanic_google_review'){notice('Bulk messaging is only enabled for the Google review template.',true);return}
  const body={action:'send',template_name:template,recipient_mode:mode};
  if(mode==='single'){
   const cid=Number($('customerSelect').value);if(!cid){notice('Select a customer first.',true);return}
+  if(!selectedCustomer||Number(selectedCustomer.customer_id)!==cid){notice('Customer details are still loading or have changed. Wait a moment and try again.',true);return}
   body.customer_id=cid;
   if(template==='aquanic_google_review'&&!selectedCustomer?.whatsapp_marketing_opt_in){notice('Record the customer marketing consent before sending this review request.',true);return}
-  if(['aquanic_customer_settlement','aquanic_customer_settlement_pdf'].includes(template)){body.period_from=$('periodFrom').value||'2000-01-01';body.period_to=$('periodTo').value||today()}
+  if(['aquanic_customer_settlement','aquanic_customer_settlement_pdf'].includes(template)){
+   const from=$('periodFrom').value,to=$('periodTo').value;
+   const validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00'));
+   if(!validDate(from)||!validDate(to)){notice('Select both statement dates.',true);return}
+   if(from>to){notice('Statement start date cannot be after the end date.',true);return}
+   if(to>today()){notice('Statement end date cannot be in the future.',true);return}
+   body.period_from=from;body.period_to=to;
+  }
   else if(template==='aquanic_order_delivered_pdf'){
    const orderId=$('orderSelect').value;if(!orderId){notice('Select a successfully delivered order for its PDF bill.',true);return}
+   const ord=orders.find(o=>String(o.order_id)===String(orderId));
+   if(!ord){notice('The selected order does not belong to the selected customer. Refresh and select the order again.',true);return}
+   if(ord.order_status!=='delivered'){notice('Select a successfully delivered order for its PDF bill.',true);return}
    body.order_id=Number(orderId);
   }
   else if(['aquanic_payment_received','aquanic_payment_received_pdf'].includes(template)){
    const p=$('paymentSelect').value;if(!p){notice('Select a recorded payment or collection to generate its receipt.',true);return}
+   if(!payments.some(x=>x.value===p)){notice('The selected payment does not belong to the selected customer. Refresh and select it again.',true);return}
    const [kind,id]=p.split(':');body[kind==='op'?'payment_id':'account_entry_id']=Number(id);
   }else{
    body.parameters=[...document.querySelectorAll('[data-var]')].sort((a,b)=>Number(a.dataset.var)-Number(b.dataset.var)).map(x=>x.value.trim());
+   if($('orderSelect').value&&!orders.some(o=>String(o.order_id)===String($('orderSelect').value))){notice('The selected order does not belong to the selected customer. Refresh and select the order again.',true);return}
    body.order_id=$('orderSelect').value?Number($('orderSelect').value):null;
    if(body.parameters.length!==counts[template]||body.parameters.some(x=>!x)){notice('Fill all template variables before sending.',true);return}
   }
- }else{
-  if(!confirm('Send the Google review request to all customers with recorded marketing opt-in?'))return;
+ }
+ const confirmText=mode==='all_opted_in'
+  ?'Send the Google review request to all customers with recorded marketing opt-in?'
+  :'Send this WhatsApp message to '+(selectedCustomer?.customer_name||'the selected customer')+'?';
+ if(!confirm(confirmText))return;
+ if(sendToken!==contextToken||$('recipientMode').value!==mode||$('templateSelect').value!==template||(mode==='single'&&Number($('customerSelect').value)!==body.customer_id)){
+  notice('The selection changed before sending, so nothing was sent. Review the details and try again.',true);return;
  }
  const btn=$('sendBtn');btn.disabled=true;btn.textContent='Sending…';
  try{

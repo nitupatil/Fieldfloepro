@@ -117,7 +117,7 @@ h1{margin:4px 0 3px;font:800 30px/1.12 Manrope,sans-serif;color:var(--ink);lette
 .sub{margin:0;color:var(--muted);font-size:13px;font-weight:500}
 
 /* ===== 3D STAT CARDS (MATCHING DELIVERY KPI STYLE) ===== */
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-bottom:16px}
 .stat{
   background:linear-gradient(180deg,#ffffff 0%,#f9fbff 100%);
   border:1px solid #e6ecf5;border-radius:var(--radius);padding:18px 20px;
@@ -354,7 +354,7 @@ header.topbar, header.top {position:fixed!important;top:0!important;left:var(--s
 header.topbar + *, header.top + * {margin-top:64px!important}
 @media(max-width:900px){header.topbar,header.top{left:0!important}}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-1">
 </head>
 <body class="aq-shell">
 <aside class="sidebar ff-sidebar" id="ffSidebar">
@@ -408,6 +408,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <div class="stat"><small>Total coupons</small><strong id="totalCount">—</strong></div>
       <div class="stat accent-green"><small>Currently active</small><strong id="activeCount">—</strong></div>
       <div class="stat accent-red"><small>Expired</small><strong id="expiredCount">—</strong></div>
+      <div class="stat accent-red"><small>Exhausted</small><strong id="exhaustedCount">—</strong></div>
       <div class="stat accent-blue"><small>Total redemptions</small><strong id="redeemedCount">—</strong></div>
     </div>
 
@@ -428,6 +429,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
           <option value="scheduled">Scheduled</option>
           <option value="expired">Expired</option>
           <option value="exhausted">Usage limit reached</option>
+          <option value="paused">Paused</option>
         </select>
         <select class="filter" id="scopeFilter">
           <option value="all">All coupon types</option>
@@ -490,10 +492,10 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <div class="field"><label>USAGE LIMIT (OPTIONAL)</label><input id="usageLimit" type="number" min="1" step="1" placeholder="Unlimited"></div>
       </div>
       <div class="two">
-        <div class="field"><label>STARTS AT</label><input id="startsAt" type="datetime-local" required></div>
-        <div class="field"><label>EXPIRES AT</label><input id="expiresAt" type="datetime-local" required></div>
+        <div class="field"><label>STARTS AT (IST)</label><input id="startsAt" type="datetime-local" required></div>
+        <div class="field"><label>EXPIRES AT (IST)</label><input id="expiresAt" type="datetime-local" required></div>
       </div>
-      <p class="hint">Coupons cannot be deleted. Once created, only the expiry date can be changed. Use a unique code for every offer.</p>
+      <p class="hint">Coupons cannot be deleted. Once created, the expiry date can be changed and the coupon can be paused or reactivated. Use a unique code for every offer.</p>
       <button class="btn primary" id="createBtn" type="submit" style="height:50px;font-size:15px">＋ Create coupon</button>
     </form>
   </div>
@@ -510,7 +512,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <button type="button" class="close-x" id="closeExpiryX" aria-label="Close">×</button>
     </div>
     <div class="field">
-      <label>NEW EXPIRY DATE &amp; TIME</label>
+      <label>NEW EXPIRY DATE &amp; TIME (IST)</label>
       <input type="datetime-local" id="newExpiry" required>
     </div>
     <div class="dialog-actions">
@@ -530,8 +532,9 @@ let coupons=[],products=[],editingCoupon=null;
 
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',3200)}
-function dt(v){return v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—'}
-function localInputDate(d){const x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,16)}
+function dt(v){return v?new Date(v).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})+' IST':'—'}
+function istInputDate(d){const parts={};new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(d).forEach(x=>parts[x.type]=x.value);return parts.year+'-'+parts.month+'-'+parts.day+'T'+parts.hour+':'+parts.minute}
+function parseIstInput(v){if(!v)return new Date(NaN);return new Date(v.length===16?v+':00+05:30':v+'+05:30')}
 
 function status(c){
   const now=Date.now();
@@ -556,10 +559,10 @@ async function boot(){
   products=data||[];
   $('product').innerHTML='<option value="">Choose product</option>'+products.map(x=>'<option value="'+x.product_id+'">'+esc(x.product_name)+' · '+esc(x.jar_type||'')+'</option>').join('');
   const now=new Date();
-  $('startsAt').value=localInputDate(now);
+  $('startsAt').value=istInputDate(now);
   const later=new Date(now);
   later.setDate(later.getDate()+30);
-  $('expiresAt').value=localInputDate(later);
+  $('expiresAt').value=istInputDate(later);
   await loadCoupons();
 }
 
@@ -572,10 +575,12 @@ async function loadCoupons(){
 
 function render(){
   const active=coupons.filter(c=>status(c)[1]==='active').length;
-  const expired=coupons.filter(c=>['expired','exhausted'].includes(status(c)[1])).length;
+  const expired=coupons.filter(c=>status(c)[1]==='expired').length;
+  const exhausted=coupons.filter(c=>status(c)[1]==='exhausted').length;
   $('totalCount').textContent=coupons.length;
   $('activeCount').textContent=active;
   $('expiredCount').textContent=expired;
+  $('exhaustedCount').textContent=exhausted;
   $('redeemedCount').textContent=coupons.reduce((s,c)=>s+Number(c.used_count||0),0);
 
   const q=$('search').value.trim().toLowerCase();
@@ -583,7 +588,7 @@ function render(){
   const scope=$('scopeFilter').value;
   const rows=coupons.filter(c=>{
     const stKey=status(c)[1];
-    const matchText=!q||c.coupon_code.toLowerCase().includes(q)||(c.description||'').toLowerCase().includes(q);
+    const matchText=!q||(c.coupon_code||'').toLowerCase().includes(q)||(c.description||'').toLowerCase().includes(q);
     const matchStatus=sf==='all'||stKey===sf;
     const matchScope=scope==='all'||c.scope===scope;
     return matchText&&matchStatus&&matchScope;
@@ -593,14 +598,14 @@ function render(){
     const st=status(c);
     const disc=c.discount_type==='percentage'?Number(c.discount_value)+'%':'₹'+Number(c.discount_value).toFixed(2);
     return '<tr data-audit-table="coupons" data-audit-id="'+c.coupon_id+'">'+
-      '<td><span class="code">'+esc(c.coupon_code)+'</span><span class="muted">'+esc(c.description||'—')+'</span></td>'+
+      '<td><span class="code">'+esc(c.coupon_code||'—')+'</span><span class="muted">'+esc(c.description||'—')+'</span></td>'+
       '<td><b>'+(c.scope==='order'?'Whole order':'Product')+'</b><span class="muted">'+esc(c.scope==='product'?(c.products?.product_name||'Product #'+c.product_id):'All eligible items')+'</span></td>'+
       '<td><b>'+disc+'</b>'+(c.max_discount?'<span class="muted">Max ₹'+Number(c.max_discount).toFixed(2)+'</span>':'')+'</td>'+
       '<td>₹'+Number(c.minimum_order_value||0).toFixed(2)+'</td>'+
       '<td>'+dt(c.starts_at)+'<span class="muted">Until '+dt(c.expires_at)+'</span></td>'+
       '<td><b>'+Number(c.used_count||0)+'</b> / '+(c.usage_limit||'∞')+'</td>'+
       '<td><span class="badge '+st[1]+'">'+st[0]+'</span></td>'+
-      '<td><button type="button" class="btn soft small expiry" data-id="'+c.coupon_id+'" '+(!c.is_active?'disabled':'')+'>Change expiry</button></td>'+
+      '<td><button type="button" class="btn soft small expiry" data-id="'+c.coupon_id+'" '+(!c.is_active?'disabled':'')+'>Change expiry</button> <button type="button" class="btn soft small toggle-active" data-id="'+c.coupon_id+'">'+(c.is_active?'Pause':'Reactivate')+'</button></td>'+
       '</tr>';
   }).join(''):'<tr><td colspan="8" class="empty">No coupons match your filters.</td></tr>';
 
@@ -608,7 +613,7 @@ function render(){
     const st=status(c);
     const disc=c.discount_type==='percentage'?Number(c.discount_value)+'%':'₹'+Number(c.discount_value).toFixed(2);
     return '<article class="coupon-card" data-audit-table="coupons" data-audit-id="'+c.coupon_id+'">'+
-      '<div class="coupon-card-top"><div><span class="code">'+esc(c.coupon_code)+'</span><span class="muted">'+esc(c.description||'No description')+'</span></div><span class="badge '+st[1]+'">'+st[0]+'</span></div>'+
+      '<div class="coupon-card-top"><div><span class="code">'+esc(c.coupon_code||'—')+'</span><span class="muted">'+esc(c.description||'No description')+'</span></div><span class="badge '+st[1]+'">'+st[0]+'</span></div>'+
       '<div class="coupon-card-meta">'+
         '<div><small>Discount</small><strong>'+disc+(c.max_discount?' (Max ₹'+Number(c.max_discount).toFixed(0)+')':'')+'</strong></div>'+
         '<div><small>Applies to</small><strong>'+esc(c.scope==='product'?(c.products?.product_name||'Product #'+c.product_id):'Whole order')+'</strong></div>'+
@@ -617,6 +622,7 @@ function render(){
       '</div>'+
       '<div class="coupon-card-validity"><b>Valid:</b> '+dt(c.starts_at)+' → '+dt(c.expires_at)+'</div>'+
       '<button type="button" class="btn primary expiry" style="width:100%" data-id="'+c.coupon_id+'" '+(!c.is_active?'disabled':'')+'>Change expiry</button>'+
+      '<button type="button" class="btn toggle-active" style="width:100%;margin-top:8px" data-id="'+c.coupon_id+'">'+(c.is_active?'Pause coupon':'Reactivate coupon')+'</button>'+
     '</article>';
   }).join(''):'<div class="empty">No coupons match your filters.</div>';
 }
@@ -624,15 +630,27 @@ function render(){
 document.addEventListener('click',e=>{
   const btn=e.target.closest('.expiry');
   if(btn&&!btn.disabled)openExpiry(Number(btn.dataset.id));
+  const tog=e.target.closest('.toggle-active');
+  if(tog&&!tog.disabled)toggleActive(Number(tog.dataset.id),tog);
 });
+
+async function toggleActive(id,btn){
+  const c=coupons.find(x=>x.coupon_id===id);
+  if(!c)return;
+  btn.disabled=true;
+  const {error}=await db.from('coupons').update({is_active:!c.is_active,updated_at:new Date().toISOString()}).eq('coupon_id',id);
+  if(error){toast(error.message);btn.disabled=false;return}
+  toast(c.is_active?'Coupon paused':'Coupon reactivated');
+  await loadCoupons();
+}
 
 function openExpiry(id){
   const c=coupons.find(x=>x.coupon_id===id);
   if(!c)return;
   editingCoupon=id;
-  $('expiryCode').textContent='Coupon: '+c.coupon_code;
-  $('newExpiry').value=localInputDate(new Date(c.expires_at));
-  $('newExpiry').min=localInputDate(new Date(c.starts_at));
+  $('expiryCode').textContent='Coupon: '+(c.coupon_code||'—');
+  $('newExpiry').value=istInputDate(new Date(c.expires_at));
+  $('newExpiry').min=istInputDate(new Date(c.starts_at));
   $('expiryModal').classList.add('show');
 }
 function closeExpiryModal(){$('expiryModal').classList.remove('show');editingCoupon=null}
@@ -653,7 +671,9 @@ document.addEventListener('keydown',e=>{
 $('saveExpiry').onclick=async()=>{
   const v=$('newExpiry').value,c=coupons.find(x=>x.coupon_id===editingCoupon);
   if(!c||!v)return;
-  const expiry=new Date(v).toISOString();
+  const expiryDate=parseIstInput(v);
+  if(Number.isNaN(expiryDate.getTime())){toast('Enter a valid expiry date and time');return}
+  const expiry=expiryDate.toISOString();
   if(expiry<=c.starts_at){toast('Expiry must be after the start date');return}
   $('saveExpiry').disabled=true;
   const {error}=await db.from('coupons').update({expires_at:expiry,updated_at:new Date().toISOString()}).eq('coupon_id',editingCoupon);
@@ -665,16 +685,18 @@ $('saveExpiry').onclick=async()=>{
 };
 
 $('scope').onchange=()=>{$('productWrap').style.display=$('scope').value==='product'?'grid':'none'};
-$('discountType').onchange=()=>{$('maxWrap').style.display=$('discountType').value==='percentage'?'grid':'none'};
+$('discountType').onchange=()=>{const pct=$('discountType').value==='percentage';$('maxWrap').style.display=pct?'grid':'none';if(!pct)$('maxDiscount').value=''};
 
 $('couponForm').onsubmit=async e=>{
   e.preventDefault();
-  const scope=$('scope').value,type=$('discountType').value,value=Number($('discountValue').value),min=Number($('minimum').value||0),start=new Date($('startsAt').value),end=new Date($('expiresAt').value),limit=$('usageLimit').value?Number($('usageLimit').value):null,max=$('maxDiscount').value?Number($('maxDiscount').value):null;
+  const scope=$('scope').value,type=$('discountType').value,value=Number($('discountValue').value),minRaw=$('minimum').value.trim(),min=minRaw===''?0:Number(minRaw),start=parseIstInput($('startsAt').value),end=parseIstInput($('expiresAt').value),limitRaw=$('usageLimit').value.trim(),limit=limitRaw===''?null:Number(limitRaw),max=type==='percentage'&&$('maxDiscount').value?Number($('maxDiscount').value):null;
   if(!/^[A-Za-z0-9_-]{3,32}$/.test($('code').value.trim())){toast('Use 3–32 letters, numbers, hyphens or underscores');return}
   if(scope==='product'&&!$('product').value){toast('Choose a product');return}
-  if(!Number.isFinite(value)||value<=0||min<0||end<=start){toast('Check discount and validity dates');return}
+  if(!Number.isFinite(value)||value<=0||!Number.isFinite(min)||min<0||Number.isNaN(start.getTime())||Number.isNaN(end.getTime())||end<=start){toast('Check discount, minimum order and validity dates');return}
+  if(limit!==null&&(!Number.isInteger(limit)||limit<1)){toast('Usage limit must be a whole number of 1 or more, or blank for unlimited');return}
   if(type==='percentage'&&value>100){toast('Percentage cannot exceed 100');return}
-  if(max!==null&&max<=0){toast('Maximum discount must be positive');return}
+  if(type==='flat'&&min>0&&value>min){toast('Flat discount cannot exceed the minimum order value');return}
+  if(max!==null&&(!Number.isFinite(max)||max<=0)){toast('Maximum discount must be positive');return}
 
   $('createBtn').disabled=true;
   try{
@@ -704,8 +726,8 @@ $('couponForm').onsubmit=async e=>{
     $('maxWrap').style.display='none';
     const now=new Date(),later=new Date(now);
     later.setDate(later.getDate()+30);
-    $('startsAt').value=localInputDate(now);
-    $('expiresAt').value=localInputDate(later);
+    $('startsAt').value=istInputDate(now);
+    $('expiresAt').value=istInputDate(later);
     await loadCoupons();
   }catch(err){
     toast(err.message||'Could not create coupon');
@@ -737,6 +759,6 @@ boot().catch(e=>toast(e.message));
 (()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client||typeof client.channel!=='function')return;let timer=null;const refreshData=async()=>{await loadCoupons();};const channel=client.channel('fieldflow-realtime-coupons').on('postgres_changes',{event:'*',schema:'public'},()=>{if(document.visibilityState!=='visible')return;clearTimeout(timer);timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450)}).subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});})();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-1" defer></script>
 </body>
 </html>

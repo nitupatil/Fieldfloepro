@@ -400,7 +400,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-1">
 </head>
 <body class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -532,7 +532,9 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 <script>
 const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77"),$=id=>document.getElementById(id);
-let customers=[],editing=null,addrCount=0;
+let customers=[],editing=null,addrCount=0,formRequestToken=0;
+const normalizeRole=r=>{const x=String(r||'').trim().toLowerCase();if(x==='administrator')return 'admin';if(x==='delivery_staff')return 'delivery_boy';return x};
+const indian10=v=>{const d=String(v||'').replace(/\D/g,'');if(d.length===12&&d.startsWith('91'))return d.slice(2);if(d.length===11&&d.startsWith('0'))return d.slice(1);return d};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 function toast(s){$('toast').textContent=s;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3200)}
@@ -542,10 +544,13 @@ function hide(id){$(id).classList.remove('show')}
 async function guard(){
   const {data:{session}}=await db.auth.getSession();
   if(!session){location.href='./';return false}
-  const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).single();
-  if(error||!p?.is_active||p.role!=='admin'){await db.auth.signOut();location.href='./';return false}
+  const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
+  if(error||!p||!p.is_active){await db.auth.signOut();location.href='./';return false}
+  const role=normalizeRole(p.role);
+  if(role==='delivery_boy'){location.replace('Delivery');return false}
+  if(role!=='admin'){await db.auth.signOut();location.href='./';return false}
   $('userName').textContent=p.full_name||'Administrator';
-  $('userRole').textContent=p.role==='admin'?'Workspace admin':p.role;
+  $('userRole').textContent='Workspace admin';
   $('avatar').textContent=(p.full_name||'A').trim().charAt(0).toUpperCase();
   return true;
 }
@@ -579,7 +584,7 @@ function render(){
     (x.contact_number||'').toLowerCase().includes(q)||
     (x.whatsapp_number||'').toLowerCase().includes(q)
   );
-  $('count').textContent=customers.length+' customers';
+  $('count').textContent=q?list.length+' of '+customers.length+' customers':customers.length+' customers';
 
   $('rows').innerHTML=list.map(x=>
     '<tr data-audit-table="customers" data-audit-id="'+x.customer_id+'">'+
@@ -638,13 +643,16 @@ function addAddress(a={}){
   function setPlace(lat,lon,label){
     d.querySelector('[data-k=latitude]').value=lat;
     d.querySelector('[data-k=longitude]').value=lon;
-    d.querySelector('[data-k=full_address]').value=label;
+    const addrEl=d.querySelector('[data-k=full_address]');
+    const typed=addrEl.value.trim();
+    if(!typed||typed===addrEl.dataset.autoAddress){addrEl.value=label;addrEl.dataset.autoAddress=label}
     const url='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=18/'+lat+'/'+lon;
     d.querySelector('[data-k=google_location_link]').value=url;
-    if(marker)marker.setLatLng([lat,lon]);
-    else marker=L.marker([lat,lon],{draggable:true}).addTo(map);
-    marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)});
-    map.setView([lat,lon],17);
+    if(map&&typeof L!=='undefined'){
+      if(marker)marker.setLatLng([lat,lon]);
+      else{marker=L.marker([lat,lon],{draggable:true}).addTo(map);marker.on('dragend',async()=>{const p=marker.getLatLng();await reverse(p.lat,p.lng)})}
+      map.setView([lat,lon],17);
+    }
     d.querySelector('.mapcoords').textContent='Selected: '+Number(lat).toFixed(6)+', '+Number(lon).toFixed(6)+' · © OpenStreetMap contributors';
   }
 
@@ -661,6 +669,7 @@ function addAddress(a={}){
   }
 
   d.querySelector('.mapToggle').onclick=()=>{
+    if(typeof L==='undefined'){toast('Map failed to load. Type the full address manually or paste a map link.');return}
     box.classList.toggle('open');
     if(box.classList.contains('open')){
       if(!map){
@@ -735,27 +744,30 @@ function addAddress(a={}){
   });
   d.querySelector('.mapSearchBtn').onclick=()=>findPlaces(true);
   $('addresses').append(d);
-  if(a.latitude&&a.longitude){d.querySelector('.mapToggle').click()}
+  if(a.latitude&&a.longitude&&typeof L!=='undefined'){d.querySelector('.mapToggle').click()}
 }
 
 function openForm(id=null){
+  const token=++formRequestToken;
   editing=id?customers.find(x=>String(x.customer_id)===String(id)):null;
   $('customerForm').reset();
   $('addresses').innerHTML='';
   addrCount=0;
   $('formTitle').textContent=editing?'Edit customer #'+id:'Add customer';
   $('name').value=editing?.customer_name||'';
-  $('mobile').value=editing?.contact_number||'';
-  $('whatsapp').value=editing?.whatsapp_number||'';
+  $('mobile').value=editing?indian10(editing.contact_number):'';
+  $('whatsapp').value=editing?indian10(editing.whatsapp_number):'';
   $('status').value=editing?.status||'active';
   $('notes').value=editing?.notes||'';
   show('editModal');
   (async()=>{
     if(editing){
       const {data,error}=await db.from('customer_addresses').select('*').eq('customer_id',id).order('is_default',{ascending:false});
+      if(token!==formRequestToken)return;
       if(error){toast(error.message);return}
       (data||[]).forEach(addAddress);
     }
+    if(token!==formRequestToken)return;
     if(!$('addresses').children.length)addAddress();
   })();
 }
@@ -813,8 +825,10 @@ document.addEventListener('keydown',e=>{
 
 $('customerForm').onsubmit=async e=>{
   e.preventDefault();
-  const name=$('name').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),wa=$('whatsapp').value.replace(/\D/g,'');
+  const name=$('name').value.trim(),mobile=indian10($('mobile').value),waRaw=$('whatsapp').value.trim(),wa=indian10(waRaw);
   if(name.length<2||mobile.length!==10){toast('Enter customer name and valid 10-digit mobile.');return}
+  if(waRaw&&wa.length!==10){toast('WhatsApp number must be a valid 10-digit number, or leave it blank.');return}
+  const whatsappNumber='+91'+(wa||mobile);
   const nodes=[...$('addresses').querySelectorAll('.address-card')];
   const addr=nodes.map(n=>({
     address_id:n.dataset.addressId||null,
@@ -831,10 +845,10 @@ $('customerForm').onsubmit=async e=>{
   try{
     let id=editing?.customer_id;
     if(id){
-      const {error}=await db.from('customers').update({customer_name:name,contact_number:mobile,whatsapp_number:wa||mobile,status:$('status').value,notes:$('notes').value.trim()}).eq('customer_id',id);
+      const {error}=await db.from('customers').update({customer_name:name,contact_number:mobile,whatsapp_number:whatsappNumber,status:$('status').value,notes:$('notes').value.trim()}).eq('customer_id',id);
       if(error)throw error;
     }else{
-      const {data,error}=await db.from('customers').insert({customer_name:name,contact_number:mobile,whatsapp_number:wa||mobile,status:$('status').value,notes:$('notes').value.trim()}).select('customer_id').single();
+      const {data,error}=await db.from('customers').insert({customer_name:name,contact_number:mobile,whatsapp_number:whatsappNumber,status:$('status').value,notes:$('notes').value.trim()}).select('customer_id').single();
       if(error)throw error;
       id=data.customer_id;
     }
@@ -844,14 +858,22 @@ $('customerForm').onsubmit=async e=>{
     for(let i=0;i<addr.length;i++){
       const x=addr[i],payload={full_address:x.full_address,google_location_link:x.google_location_link||null,latitude:x.latitude,longitude:x.longitude,floor_number:x.floor_number,lift_available:x.lift_available,address_label:'Address '+(i+1),is_default:i===0};
       if(x.address_id){
-        const {error}=await db.from('customer_addresses').update(payload).eq('address_id',x.address_id);
+        const {data:updated,error}=await db.from('customer_addresses').update(payload).eq('address_id',x.address_id).eq('customer_id',id).select('address_id');
         if(error)throw error;
+        if(!updated||updated.length!==1)throw new Error('An address could not be updated because it does not belong to this customer. Refresh and try again.');
         keep.push(x.address_id);
       }else{
         const {data,error}=await db.from('customer_addresses').insert({...payload,customer_id:id}).select('address_id').single();
         if(error)throw error;
+        nodes[i].dataset.addressId=data.address_id;
         keep.push(data.address_id);
       }
+    }
+    const keepIds=new Set(keep.map(String));
+    const removed=(old||[]).map(x=>x.address_id).filter(addressId=>!keepIds.has(String(addressId)));
+    if(removed.length){
+      const {error:deleteError}=await db.from('customer_addresses').delete().eq('customer_id',id).in('address_id',removed);
+      if(deleteError)throw deleteError;
     }
     await load();
     hide('editModal');
@@ -892,6 +914,6 @@ $('logout').onclick=async()=>{await db.auth.signOut();location.href='./'};
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-1" defer></script>
 </body>
 </html>

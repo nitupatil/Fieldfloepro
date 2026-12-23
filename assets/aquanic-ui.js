@@ -63,7 +63,8 @@
     'customers': 'Customers', 'map': 'Live map', 'inventory': 'Inventory & jars',
     'accounts': 'Accounts', 'reorder': 'Repeated Orders',
     'employeesetup': 'Employees', 'coupons': 'Coupons',
-    'reports': 'Reports', 'settings': 'Settings', 'delivery': 'Delivery'
+    'reports': 'Reports', 'settings': 'Settings', 'delivery': 'Delivery',
+    'whatsapp': 'WhatsApp Centre', 'calendar': 'Settlement Calendar'
   };
 
   /* ---------- App-bar title (mobile) ---------- */
@@ -111,8 +112,8 @@
 
   /* ---------- Drawer toggle (existing sidebar + overlay) ---------- */
   var sidebar = document.querySelector('.sidebar');
-  var overlay = document.getElementById('overlay') ||
-    document.getElementById('mobileOverlay') ||
+  var overlay = document.getElementById('mobileOverlay') ||
+    document.getElementById('overlay') ||
     document.getElementById('ffMenuShade') ||
     document.querySelector('.mobile-overlay, .ff-menu-shade, .overlay');
   /* Each page's own open class: Coupons/Accounts/Reports/Settings use

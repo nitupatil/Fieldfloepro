@@ -240,6 +240,7 @@ a{text-decoration:none;color:var(--blue-dark);font-weight:700}
 .payment-paid{background:#d1fae5;color:var(--green)}
 .payment-partial{background:#ffedd5;color:var(--orange-dark)}
 .payment-unpaid{background:#fee2e2;color:var(--red)}
+.payment-pending{background:#ffedd5;color:var(--amber)}
 .order-desc{max-width:240px;white-space:normal;line-height:1.45;color:#1e293b;margin-top:6px;font-weight:700}
 .address-cell{max-width:250px;white-space:normal;line-height:1.45;color:#0b1220;font-weight:700}
 .table-empty{text-align:center!important;padding:42px!important;color:#334155!important;font-size:16px!important;font-weight:700!important}
@@ -385,7 +386,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261222-3">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-1">
 </head>
 <body class="aq-shell">
 <div class="app">
@@ -452,6 +453,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
         </select>
         <select id="paymentFilter">
           <option value="">All payment statuses</option>
+          <option value="pending">Pending</option>
           <option value="paid">Paid</option>
           <option value="partial">Partially paid</option>
           <option value="unpaid">Unpaid</option>
@@ -531,7 +533,11 @@ function statusOptions(current){
   return (map[current]||[current]).map(s=>'<option value="'+s+'" '+(s===current?'selected':'')+'>'+s.replaceAll('_',' ')+'</option>').join('');
 }
 
-function paymentClass(status){return status==='paid'?'payment-paid':status==='partial'?'payment-partial':'payment-unpaid'}
+function paymentClass(status){return status==='paid'?'payment-paid':status==='partial'?'payment-partial':status==='pending'?'payment-pending':'payment-unpaid'}
+const paymentStatusOf=o=>o.payment_status||'unpaid';
+const paymentLabel=status=>({pending:'Pending',paid:'Paid',partial:'Partially paid',unpaid:'Unpaid'}[status]||status);
+const handlingOf=o=>Number(o.handling_charge??o.delivery_charge??0)||0;
+const returnCreditOf=o=>Number(o.jar_return_credit_applied??o.jar_return_credit_amount??0)||0;
 
 async function boot(){
   const {data:{session}}=await sb.auth.getSession();
@@ -566,13 +572,13 @@ async function loadOrders(){
   renderOrders();
 }
 
-function renderOrders(){
+function filteredOrders(){
   const term=$('search').value.trim().toLowerCase(),status=$('statusFilter').value,payment=$('paymentFilter').value,date=$('dateFilter').value,now=new Date();
-  const filtered=orders.filter(o=>{
+  return orders.filter(o=>{
     const c=o.customers||{},a=o.addresses||{},searchable=[o.order_id,c.customer_name,c.contact_number,c.whatsapp_number,a.full_address,o.order_description,o.basic_requirements].join(' ').toLowerCase();
     if(term&&!searchable.includes(term))return false;
     if(status&&o.order_status!==status)return false;
-    if(payment&&o.payment_status!==payment)return false;
+    if(payment&&paymentStatusOf(o)!==payment)return false;
     if(date){
       const d=new Date(o.created_at),start=new Date(now);
       if(date==='today')start.setHours(0,0,0,0);
@@ -582,7 +588,10 @@ function renderOrders(){
     }
     return true;
   });
+}
 
+function renderOrders(){
+  const filtered=filteredOrders();
   if(!filtered.length){
     $('ordersBody').innerHTML='<tr><td colspan="8" class="table-empty">No orders found for these filters.</td></tr>';
     $('ordersCards').innerHTML='<div class="table-empty">No orders found for these filters.</div>';
@@ -592,8 +601,8 @@ function renderOrders(){
   $('ordersBody').innerHTML=filtered.map(o=>{
     const c=o.customers||{},a=o.addresses||{},items=o.items||[];
     const itemsHtml=items.map(i=>'<strong>'+esc(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)+'</strong><span class="muted">'+money(i.unit_price)+' each</span>').join('');
-    const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),due=Math.max(total-paid,0);
-    const paymentHtml='<span class="status-pill '+paymentClass(o.payment_status)+'">'+esc(o.payment_status||'unpaid')+'</span><span class="muted">Received: '+money(paid)+'<br>Balance: '+money(due)+'</span>';
+    const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),balance=total-paid,due=Math.max(balance,0),credit=Math.max(-balance,0);
+    const paymentHtml='<span class="status-pill '+paymentClass(paymentStatusOf(o))+'">'+esc(paymentLabel(paymentStatusOf(o)))+'</span><span class="muted">Received: '+money(paid)+'<br>'+(credit>0?'Customer credit: '+money(credit)+' (overpaid)':'Balance: '+money(due))+'</span>';
     const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
     const assignHtml=canAssign
       ?'<select class="cell-select assign-select" data-staff="'+o.order_id+'"><option value="">Assign delivery staff</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-id="'+o.order_id+'">Assign</button>'
@@ -603,7 +612,7 @@ function renderOrders(){
       '<td><strong style="color:var(--blue-dark)">#'+o.order_id+'</strong><span class="muted">'+dateText(o.order_date||o.created_at)+'</span></td>'+
       '<td><strong>'+esc(c.customer_name||'—')+'</strong><span class="muted">'+esc(c.contact_number||c.whatsapp_number||'No contact')+' · #'+esc(c.customer_id||'—')+'</span></td>'+
       '<td>'+itemsHtml+'</td>'+
-      '<td><strong>'+money(total)+'</strong><span class="muted">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(o.handling_charge||o.delivery_charge)+' · Discount '+money(o.discount)+'</span>'+paymentHtml+(o.payment_mode?'<span class="muted">Mode: '+esc(o.payment_mode)+'</span>':'')+'</td>'+
+      '<td><strong>'+money(total)+'</strong><span class="muted">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+'<br>Jar deposit: '+money(o.jar_deposit_amount||0)+(Number(o.jar_deposit_quantity||0)>0?' ('+Number(o.jar_deposit_quantity)+' jar'+(Number(o.jar_deposit_quantity)===1?'':'s')+')':'')+(returnCreditOf(o)>0?' · Jar return credit: '+money(returnCreditOf(o)):'')+'</span>'+paymentHtml+(o.payment_mode?'<span class="muted">Mode: '+esc(o.payment_mode)+'</span>':'')+'</td>'+
       '<td><select class="cell-select status-select" data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></td>'+
       '<td>'+assignHtml+'</td>'+
       '<td><div class="address-cell">'+esc(a.full_address||'—')+'</div><span class="muted">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+'</span>'+(a.google_location_link?'<span class="muted"><a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a></span>':'')+'<div class="order-desc">'+esc(o.order_description||'—')+'</div><span class="muted">'+esc(o.basic_requirements||'')+'</span></td>'+
@@ -614,16 +623,16 @@ function renderOrders(){
   $('ordersCards').innerHTML=filtered.map(o=>{
     const c=o.customers||{},a=o.addresses||{},items=o.items||[];
     const itemsText=items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)).join(' · ')||'—';
-    const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),due=Math.max(total-paid,0);
+    const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),balance=total-paid,due=Math.max(balance,0),credit=Math.max(-balance,0);
     const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
     return '<article class="m-order-card" data-audit-table="orders" data-audit-id="'+o.order_id+'">'+
-      '<div class="m-card-top"><div><div class="m-card-title">#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</div><div class="m-card-sub">'+dateText(o.order_date||o.created_at)+' · '+esc(c.contact_number||c.whatsapp_number||'No contact')+'</div></div><span class="status-pill '+paymentClass(o.payment_status)+'">'+esc(o.payment_status||'unpaid')+'</span></div>'+
+      '<div class="m-card-top"><div><div class="m-card-title">#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</div><div class="m-card-sub">'+dateText(o.order_date||o.created_at)+' · '+esc(c.contact_number||c.whatsapp_number||'No contact')+'</div></div><span class="status-pill '+paymentClass(paymentStatusOf(o))+'">'+esc(paymentLabel(paymentStatusOf(o)))+'</span></div>'+
       '<div class="m-card-box">'+esc(itemsText)+'</div>'+
       '<div class="m-card-grid"><div><small>Received</small><strong>'+money(paid)+'</strong></div><div><small>Jar deposit</small><strong>'+money(o.jar_deposit_amount||0)+'</strong></div></div>'+
       '<div class="m-card-box"><b>Delivery:</b> '+esc(o.delivery_staff_name||'Not assigned')+'<br><b>Jar exchange:</b> Filled '+items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)+' · Empty '+items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)+' · Net customer jar change '+(items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)-items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0))+(o.order_description?'<br><b>Instructions:</b> '+esc(o.order_description):'')+(o.basic_requirements?'<br>'+esc(o.basic_requirements):'')+'</div>'+
-      '<div class="m-card-grid"><div><small>Total</small><strong>'+money(total)+'</strong></div><div><small>Balance due</small><strong style="color:'+(due>0?'var(--red)':'var(--green)')+'">'+money(due)+'</strong></div></div>'+
-      '<div class="m-card-sub">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(o.handling_charge||o.delivery_charge)+' · Discount '+money(o.discount)+'</div>'+
+      '<div class="m-card-grid"><div><small>Total</small><strong>'+money(total)+'</strong></div><div><small>'+(credit>0?'Customer credit (overpaid)':'Balance due')+'</small><strong style="color:'+(due>0?'var(--red)':'var(--green)')+'">'+money(credit>0?credit:due)+'</strong></div></div>'+
+      '<div class="m-card-sub">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+(returnCreditOf(o)>0?' · Jar return credit '+money(returnCreditOf(o)):'')+'</div>'+
       '<div class="m-card-box">'+esc(a.full_address||'—')+'<div class="m-card-sub">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+(a.google_location_link?' · <a href="'+esc(a.google_location_link)+'" target="_blank" rel="noopener">Open map ↗</a>':'')+'</div></div>'+
       '<div class="m-card-controls">'+
         '<div><label>Order status</label><select data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></div>'+
@@ -639,9 +648,15 @@ function renderOrders(){
 document.addEventListener('change',async e=>{
   const sel=e.target.closest('[data-status]');
   if(!sel)return;
-  const old=orders.find(o=>String(o.order_id)===sel.dataset.status)?.order_status;
+  const order=orders.find(o=>String(o.order_id)===sel.dataset.status);
+  const old=order?.order_status;
   const newStatus=sel.value;
   if(newStatus===old)return;
+  if(newStatus==='cancelled'){
+    const paid=Number(order?.amount_received||0),deposit=Number(order?.jar_deposit_amount||0);
+    const ok=confirm('Cancel order #'+sel.dataset.status+'?\n\nAmount received (paid): '+money(paid)+'\nJar deposit: '+money(deposit)+'\n\nCancelling does not refund these amounts automatically — settle the paid amount and jar deposit with the customer separately.');
+    if(!ok){sel.value=old;return}
+  }
   sel.disabled=true;
   try{
     await api('change-status',{order_id:Number(sel.dataset.status),status:newStatus});
@@ -685,10 +700,10 @@ $('helpBtn').addEventListener('click',()=>toast('Filter orders, update fulfilmen
 ['search','statusFilter','paymentFilter','dateFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderOrders));
 $('clearFilters').addEventListener('click',()=>{['search','statusFilter','paymentFilter','dateFilter'].forEach(id=>$(id).value='');renderOrders()});
 $('exportCsv').addEventListener('click',()=>{
-  const rows=[['Order','Date','Customer','Mobile','Items','Total','Payment status','Received','Balance','Order status','Delivery staff','Address','Description']];
-  for(const o of orders){
-    const c=o.customers||{},a=o.addresses||{};
-    rows.push([o.order_id,o.order_date,c.customer_name,c.contact_number,(o.items||[]).map(i=>(i.products?.product_name||'Product')+' x '+i.quantity).join('; '),o.total_amount,o.payment_status,o.amount_received,Math.max(Number(o.total_amount||0)-Number(o.amount_received||0),0),o.order_status,o.delivery_staff_name,a.full_address,[o.order_description,o.basic_requirements].filter(Boolean).join(' / ')]);
+  const rows=[['Order','Date','Customer','Mobile','Items','Subtotal','Handling charge','Discount','Jar deposit','Jar deposit qty','Jar return credit','Total','Payment status','Received','Balance due','Customer credit','Order status','Delivery staff','Address','Description']];
+  for(const o of filteredOrders()){
+    const c=o.customers||{},a=o.addresses||{},paid=Number(o.amount_received||0),total=Number(o.total_amount||0);
+    rows.push([o.order_id,o.order_date,c.customer_name,c.contact_number,(o.items||[]).map(i=>(i.products?.product_name||'Product')+' x '+i.quantity).join('; '),o.subtotal,handlingOf(o),o.discount,Number(o.jar_deposit_amount||0),Number(o.jar_deposit_quantity||0),returnCreditOf(o),o.total_amount,paymentLabel(paymentStatusOf(o)),o.amount_received,Math.max(total-paid,0),Math.max(paid-total,0),o.order_status,o.delivery_staff_name,a.full_address,[o.order_description,o.basic_requirements].filter(Boolean).join(' / ')]);
   }
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
@@ -719,6 +734,6 @@ boot();
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261222-3" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-1" defer></script>
 </body>
 </html>
