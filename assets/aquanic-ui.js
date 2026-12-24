@@ -109,6 +109,7 @@
       var main = document.querySelector('.main, .main-wrap');
       if (main) main.classList.toggle('expanded', collapsed);
       try { localStorage.setItem('aqSidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
+      if (!collapsed) railSidebar.scrollTop = 0;
     };
     if (window.innerWidth > 900) applyRail(pref !== 'expanded');
     railSidebar.querySelectorAll('.nav-link').forEach(function (a) {

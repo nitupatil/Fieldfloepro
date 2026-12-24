@@ -839,3 +839,20 @@ body.aq-shell tr.aq-filter-row th{
 /* Column filter dropdown (All + unique values) */
 body.aq-shell select.aq-col-filter{
  appearance:auto;cursor:pointer;text-overflow:ellipsis;max-width:100%}
+
+/* ===== 2026-12-24 expanded sidebar fix (PR23 live) =====
+   Expanded menu must not squeeze Orders columns or clip sidebar top. */
+@media(min-width:901px){
+ body.aq-shell .sidebar{
+  top:0!important;height:100dvh!important;max-height:100dvh!important;
+  padding-top:14px!important;overflow-y:auto!important;overflow-x:hidden!important;
+  scroll-padding-top:14px;overscroll-behavior:contain}
+ body.aq-shell .sidebar .aq-brand{flex:0 0 auto!important;margin-top:0!important}
+ body.aq-shell .sidebar .nav-label,body.aq-shell .sidebar .nav{flex:0 0 auto!important}
+ body.aq-shell .sidebar .nav-link{flex:0 0 auto!important}
+ /* Orders: keep readable column widths; scroll inside table box instead */
+ body.aq-shell .table-scroll{overflow-x:auto!important;overflow-y:auto;max-width:100%}
+ body.aq-shell .orders-table{min-width:1180px!important;width:100%}
+ body.aq-shell .orders-table th:nth-child(5),body.aq-shell .orders-table td:nth-child(5){min-width:132px}
+ body.aq-shell .orders-table .cell-select{min-width:118px!important;white-space:nowrap}
+}
