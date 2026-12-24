@@ -777,7 +777,8 @@ body.aq-shell .table-scroll,body.aq-shell .table-wrap,body.aq-shell .tablewrap{b
  body.aq-shell .kpi .kpi-foot{display:none}
  body.aq-shell .aq-col-filter{font-size:12px!important;min-height:26px!important}
 }
-/* Desktop icon rail: logo + menu icons only, hover expands, pin to keep open */
+/* Desktop icon rail: logo + menu icons only; hover = name tooltip only,
+   expand only via pin button */
 @media(min-width:901px){
  body.aq-shell .sidebar{transition:width .18s ease}
  body.aq-shell .sidebar.collapsed{width:68px!important;min-width:68px!important;max-width:68px;padding:10px 8px!important;overflow-x:hidden}
@@ -789,22 +790,12 @@ body.aq-shell .table-scroll,body.aq-shell .table-wrap,body.aq-shell .tablewrap{b
  body.aq-shell .sidebar.collapsed .nav-link{justify-content:center!important;padding:0!important;height:40px!important;min-height:40px!important}
  body.aq-shell .sidebar.collapsed .aq-brand{align-items:center;padding:7px 4px!important}
  body.aq-shell .sidebar.collapsed .aq-logo{height:22px;max-width:50px}
- body.aq-shell .sidebar.collapsed:hover{
-   width:232px!important;min-width:232px!important;max-width:232px;z-index:80;
-   box-shadow:8px 0 28px rgba(11,18,32,.28)}
- body.aq-shell .sidebar.collapsed:hover .nav-text,body.aq-shell .sidebar.collapsed:hover .nav-label,
- body.aq-shell .sidebar.collapsed:hover .profile-text,body.aq-shell .sidebar.collapsed:hover .aq-brand-sub,
- body.aq-shell .sidebar.collapsed:hover .logout{display:initial!important}
- body.aq-shell .sidebar.collapsed:hover .nav-link{justify-content:flex-start!important;padding:0 11px!important}
- body.aq-shell .sidebar.collapsed:hover .aq-brand{align-items:flex-start;padding:9px 12px 8px!important}
- body.aq-shell .sidebar.collapsed:hover .aq-logo{height:34px;max-width:168px}
  .aq-rail-toggle{
    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:34px;
    margin-top:8px;border:1px solid rgba(255,255,255,.25);border-radius:9px;
    background:rgba(255,255,255,.08);color:#dbe7ff;font-size:12px;font-weight:800;cursor:pointer}
  .aq-rail-toggle:hover{background:rgba(255,255,255,.16);color:#fff}
  .sidebar.collapsed .aq-rail-toggle .aq-rail-label{display:none}
- .sidebar.collapsed:hover .aq-rail-toggle .aq-rail-label{display:initial}
 }
 @media(max-width:900px){.aq-rail-toggle{display:none!important}}
 @media print{tr.aq-filter-row{display:none!important}}
@@ -825,7 +816,7 @@ body.aq-shell thead tr:not(.aq-filter-row) th{
  height:32px;box-sizing:border-box;line-height:1.2;top:0;z-index:5}
 body.aq-shell tr.aq-filter-row th{
  height:33px;box-sizing:border-box;top:var(--aq-head-h,32px);z-index:4}
-/* Icon rail logo: droplet icon fits 68px rail on white; full logo expanded/hover */
+/* Icon rail logo: droplet icon fits 68px rail on white; full logo when expanded */
 @media(min-width:901px){
  body.aq-shell .sidebar.collapsed .aq-brand{
   background:#fff!important;align-items:center;justify-content:center;
@@ -833,9 +824,18 @@ body.aq-shell tr.aq-filter-row th{
  body.aq-shell .sidebar.collapsed .aq-logo{
   content:url("aquanic-icon.svg");height:40px!important;width:40px!important;
   max-width:40px!important;object-fit:contain}
- body.aq-shell .sidebar.collapsed:hover .aq-brand{
-  background:#fff!important;align-items:flex-start;padding:9px 12px 8px!important}
- body.aq-shell .sidebar.collapsed:hover .aq-logo{
-  content:url("aquanic-logo.svg");height:34px!important;width:auto!important;
-  max-width:168px!important}
 }
+
+/* ===== 2026-12-24 rail tooltip + filter dropdowns ===== */
+/* Hover on rail icon/logo shows name tooltip only; menu stays closed.
+   Expand happens only from the pin/expand button. */
+.aq-rail-tip{
+ position:fixed;z-index:200;transform:translateY(-50%);pointer-events:none;
+ background:#0d1b36;color:#fff;font-size:12px;font-weight:700;line-height:1;
+ padding:7px 10px;border-radius:7px;box-shadow:0 6px 18px rgba(11,18,32,.3);
+ white-space:nowrap;opacity:0;transition:opacity .12s ease}
+.aq-rail-tip.show{opacity:1}
+@media(max-width:900px){.aq-rail-tip{display:none!important}}
+/* Column filter dropdown (All + unique values) */
+body.aq-shell select.aq-col-filter{
+ appearance:auto;cursor:pointer;text-overflow:ellipsis;max-width:100%}
