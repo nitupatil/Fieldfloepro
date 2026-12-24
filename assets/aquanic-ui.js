@@ -96,19 +96,139 @@
     if (window.__aqLiveStatus) setLive(window.__aqLiveStatus);
     window.addEventListener('aq-live-status', function (e) { setLive(e.detail); });
   }
+  /* ---------- Icon rail sidebar (desktop): logo + icons only,
+     hover expands, pin button keeps it open, preference remembered.
+     Mobile drawer/bottom nav unchanged. ---------- */
+  var railSidebar = document.querySelector('.sidebar');
+  if (railSidebar) {
+    var pref = null;
+    try { pref = localStorage.getItem('aqSidebar'); } catch (e) {}
+    var applyRail = function (collapsed) {
+      railSidebar.classList.toggle('collapsed', collapsed);
+      var main = document.querySelector('.main, .main-wrap');
+      if (main) main.classList.toggle('expanded', collapsed);
+      try { localStorage.setItem('aqSidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
+    };
+    if (window.innerWidth > 900) applyRail(pref !== 'expanded');
+    railSidebar.querySelectorAll('.nav-link').forEach(function (a) {
+      var label = a.querySelector('.nav-text');
+      var name = (label && label.textContent.trim()) || a.textContent.trim();
+      if (name) { a.title = name; a.setAttribute('aria-label', name); }
+    });
+    var brand = railSidebar.querySelector('.aq-brand');
+    if (brand) brand.title = 'Aquanic — Freshness in Every Drop';
+    var toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'aq-rail-toggle';
+    toggle.title = 'Expand / collapse menu';
+    toggle.setAttribute('aria-label', 'Expand or collapse menu');
+    toggle.innerHTML = '<span aria-hidden="true">⇤⇥</span><span class="aq-rail-label">Collapse menu</span>';
+    toggle.addEventListener('click', function () {
+      applyRail(!railSidebar.classList.contains('collapsed'));
+      syncToggle();
+    });
+    var syncToggle = function () {
+      var c = railSidebar.classList.contains('collapsed');
+      toggle.querySelector('.aq-rail-label').textContent = c ? 'Expand menu' : 'Collapse menu';
+      toggle.setAttribute('aria-expanded', c ? 'false' : 'true');
+    };
+    var bottom = railSidebar.querySelector('.sidebar-bottom');
+    if (bottom) railSidebar.insertBefore(toggle, bottom);
+    else railSidebar.appendChild(toggle);
+    syncToggle();
+  }
+
+  /* ---------- Excel-style tables: column filter row under headings ---------- */
   document.querySelectorAll('table').forEach(function (t) { t.classList.add('aq-table'); });
   var numRe = /^[\s₹$]*-?[\d,]+(\.\d+)?\s*(%|kg|L|jars?)?\s*$/i;
+  var applyColFilters = function (table) {
+    var inputs = table.querySelectorAll('.aq-col-filter');
+    var values = Array.prototype.map.call(inputs, function (i) {
+      return (i.value || '').trim().toLowerCase();
+    });
+    if (!values.some(Boolean)) {
+      table.querySelectorAll('tbody tr').forEach(function (tr) { tr.style.display = ''; });
+      return;
+    }
+    table.querySelectorAll('tbody tr').forEach(function (tr) {
+      var cells = tr.children;
+      if (cells.length === 1 && cells[0].colSpan > 1) return; /* loading/empty */
+      var show = values.every(function (v, idx) {
+        if (!v) return true;
+        var cell = cells[idx];
+        return !!cell && (cell.textContent || '').toLowerCase().indexOf(v) !== -1;
+      });
+      tr.style.display = show ? '' : 'none';
+    });
+  };
+  var addFilterRow = function (table) {
+    if (table.dataset.aqFilterRow) return;
+    if (table.closest('.statement-card, .bill-sheet')) return;
+    var thead = table.querySelector('thead');
+    if (!thead) return;
+    var headRow = thead.querySelector('tr');
+    if (!headRow || headRow.children.length < 2) return;
+    table.dataset.aqFilterRow = '1';
+    var row = document.createElement('tr');
+    row.className = 'aq-filter-row';
+    Array.prototype.forEach.call(headRow.children, function (th, idx) {
+      var cell = document.createElement('th');
+      var heading = (th.textContent || '').trim();
+      if (/^(actions?|action|edit|view|)$/i.test(heading)) {
+        var clear = document.createElement('button');
+        clear.type = 'button';
+        clear.className = 'aq-filter-clear';
+        clear.textContent = 'Clear';
+        clear.title = 'Clear column filters';
+        clear.addEventListener('click', function () {
+          table.querySelectorAll('.aq-col-filter').forEach(function (i) { i.value = ''; });
+          applyColFilters(table);
+        });
+        cell.appendChild(clear);
+      } else {
+        var input = document.createElement('input');
+        input.type = 'search';
+        input.className = 'aq-col-filter';
+        input.placeholder = 'Filter';
+        input.setAttribute('aria-label', 'Filter by ' + heading);
+        input.addEventListener('input', function () { applyColFilters(table); });
+        cell.appendChild(input);
+      }
+      row.appendChild(cell);
+    });
+    thead.appendChild(row);
+  };
   var decorateTables = function () {
+    document.querySelectorAll('table').forEach(function (t) {
+      t.classList.add('aq-table');
+      addFilterRow(t);
+    });
     document.querySelectorAll('tbody td').forEach(function (td) {
       if (td.dataset.aqDone) return; td.dataset.aqDone = '1';
       var text = (td.textContent || '').trim();
       if (text.length > 90 && !td.title) td.title = text;
       if (numRe.test(text)) td.classList.add('aq-num');
     });
+    document.querySelectorAll('tbody tr').forEach(function (tr) {
+      if (tr.dataset.aqRowDone) return; tr.dataset.aqRowDone = '1';
+      var text = (tr.textContent || '').toLowerCase();
+      if (/cancelled|canceled/.test(text)) tr.classList.add('aq-row-cancelled');
+      else if (/balance due|amount due|unpaid/.test(text)) tr.classList.add('aq-row-due');
+      else if (/\bpaid\b|delivered/.test(text)) tr.classList.add('aq-row-paid');
+    });
+    /* Re-apply column filters after live-sync / page re-renders */
+    document.querySelectorAll('table[data-aq-filter-row]').forEach(function (t) {
+      if (t.querySelector('.aq-col-filter') &&
+          Array.prototype.some.call(t.querySelectorAll('.aq-col-filter'),
+            function (i) { return i.value; })) applyColFilters(t);
+    });
   };
   decorateTables();
-  new MutationObserver(function () { decorateTables(); })
-    .observe(document.body, { childList: true, subtree: true });
+  var decorateTimer = null;
+  new MutationObserver(function () {
+    clearTimeout(decorateTimer);
+    decorateTimer = setTimeout(decorateTables, 120);
+  }).observe(document.body, { childList: true, subtree: true });
 
   /* ---------- Bottom navigation ---------- */
   var ICONS = {
