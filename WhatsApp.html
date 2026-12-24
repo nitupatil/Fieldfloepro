@@ -80,12 +80,12 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
       <div class="field"><label>Recipients</label><select id="recipientMode"><option value="single">One customer</option><option value="all_opted_in">All marketing-opted-in customers (Google review only)</option></select></div>
       <div class="field" id="customerField"><label>Customer</label><select id="customerSelect"><option value="">Loading customers…</option></select></div>
       <div class="field"><label>WhatsApp template</label><select id="templateSelect">
-        <option value="aquanic_order_booked">Order booked confirmation · Utility</option>
-        <option value="aquanic_delivery_assigned">Delivery person assigned · Utility</option>
-        <option value="aquanic_order_delivered_pdf">Order delivered + PDF bill (Document header) · Utility</option>
+        <option value="aquanic_order_booked_v2">Order booked confirmation · Utility</option>
+        <option value="aquanic_delivery_assigned_v2">Delivery person assigned · Utility</option>
+        <option value="aquanic_order_delivered_pdf_v2">Order delivered + PDF bill (Document header) · Utility</option>
         <option value="aquanic_payment_reminder">Payment reminder (legacy single-bill template) · Utility</option>
-        <option value="aquanic_customer_settlement_pdf">Consolidated account settlement + PDF (Document header) · Utility</option>
-        <option value="aquanic_payment_received_pdf">Payment received + PDF receipt (Document header) · Utility</option>
+        <option value="aquanic_customer_settlement_pdf_v2">Consolidated account settlement + PDF (Document header) · Utility</option>
+        <option value="aquanic_payment_received_pdf_v2">Payment received + PDF receipt (Document header) · Utility</option>
         <option value="aquanic_google_review">Google review request · Marketing</option>
       </select></div>
       <div class="field" id="orderField"><label>Related order (optional)</label><select id="orderSelect"><option value="">No order selected</option></select></div>
@@ -123,11 +123,11 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
-const counts={aquanic_order_booked:9,aquanic_delivery_assigned:8,aquanic_order_delivered:13,aquanic_payment_reminder:6,aquanic_customer_settlement:9,aquanic_payment_received:8,aquanic_google_review:1,aquanic_order_delivered_pdf:13,aquanic_customer_settlement_pdf:9,aquanic_payment_received_pdf:8};
+const counts={aquanic_order_booked_v2:9,aquanic_delivery_assigned_v2:8,aquanic_order_delivered:13,aquanic_payment_reminder:6,aquanic_customer_settlement:9,aquanic_payment_received:8,aquanic_google_review:1,aquanic_order_delivered_pdf_v2:13,aquanic_customer_settlement_pdf_v2:9,aquanic_payment_received_pdf_v2:8};
 const labels={
- aquanic_order_booked:['Customer name','Order ID','Product / quantity','Quantity','Water charges','Jar deposit','Return deposit credit','Handling charges','Total payable'],
- aquanic_delivery_assigned:['Customer name','Order ID','Delivery person name','Delivery person contact','Product','Quantity','Delivery address','Amount payable'],
- aquanic_order_delivered_pdf:['Customer name','Order ID','Filled jars delivered','Empty jars returned','Water charges','Jar deposit','Return deposit credit','Handling charges','Discount','Final bill','Amount received','Remaining balance','Payment method'],
+ aquanic_order_booked_v2:['Customer name','Order ID','Product / quantity','Quantity','Water charges','Jar deposit','Return deposit credit','Handling charges','Total payable'],
+ aquanic_delivery_assigned_v2:['Customer name','Order ID','Delivery person name','Delivery person contact','Product','Quantity','Delivery address','Amount payable'],
+ aquanic_order_delivered_pdf_v2:['Customer name','Order ID','Filled jars delivered','Empty jars returned','Water charges','Jar deposit','Return deposit credit','Handling charges','Discount','Final bill','Amount received','Remaining balance','Payment method'],
  aquanic_order_delivered:['Customer name','Order ID','Filled jars delivered','Empty jars returned','Water charges','Jar deposit','Return deposit credit','Handling charges','Discount','Final bill','Amount received','Remaining balance','Payment method'],
  aquanic_payment_reminder:['Customer name','Bill / order ID','Bill date','Total bill','Amount paid','Outstanding amount'],
  aquanic_google_review:['Customer name']
@@ -217,14 +217,14 @@ async function fillFromOrder(){
  const name=selectedCustomer?.customer_name||'Customer';
  let vals=[];
  switch($('templateSelect').value){
-  case 'aquanic_order_booked':
+  case 'aquanic_order_booked_v2':
    vals=[name,'AQ-'+o.order_id,product,String(qty),Number(o.subtotal||0).toFixed(2),Number(o.jar_deposit_amount||0).toFixed(2),ret.toFixed(2),Number(o.handling_charge||0).toFixed(2),Number(o.total_amount||0).toFixed(2)];break;
-  case 'aquanic_delivery_assigned':{
+  case 'aquanic_delivery_assigned_v2':{
    let riderName='Not assigned',riderPhone='Not available';
    if(o.assigned_delivery_person){const {data:r}=await db.from('profiles').select('full_name,mobile_number,whatsapp_number').eq('id',o.assigned_delivery_person).maybeSingle();if(token!==fillToken||String($('orderSelect').value)!==String(orderId)||String(selectedCustomer?.customer_id)!==String(customerId))return;riderName=r?.full_name||riderName;riderPhone=r?.mobile_number||r?.whatsapp_number||riderPhone}
    vals=[name,'AQ-'+o.order_id,riderName,riderPhone,product,String(qty),addresses[o.address_id]||'Address on order',Number(o.total_amount||0).toFixed(2)];break;
   }
-  case 'aquanic_order_delivered_pdf':case 'aquanic_order_delivered':
+  case 'aquanic_order_delivered_pdf_v2':case 'aquanic_order_delivered':
    vals=[name,'AQ-'+o.order_id,String(filled),String(empty),Number(o.subtotal||0).toFixed(2),Number(o.jar_deposit_amount||0).toFixed(2),ret.toFixed(2),Number(o.handling_charge||0).toFixed(2),Number(o.discount||0).toFixed(2),Number(o.total_amount||0).toFixed(2),Number(o.amount_received||0).toFixed(2),outstanding.toFixed(2),o.payment_mode||'Credit'];break;
   case 'aquanic_payment_reminder':
    vals=[name,'AQ-'+o.order_id,new Date(o.order_date).toLocaleDateString('en-IN'),Number(o.total_amount||0).toFixed(2),Number(o.amount_received||0).toFixed(2),outstanding.toFixed(2)];break;
@@ -235,12 +235,12 @@ async function fillFromOrder(){
 function refreshTemplateMode(){
  const mode=$('recipientMode').value,template=$('templateSelect').value;
  const prevOrder=$('orderSelect').value,prevTyped=typedVariables(),sameTemplate=lastTemplate===template;
- show('customerField',mode==='single');show('orderField',mode==='single'&&!['aquanic_customer_settlement','aquanic_customer_settlement_pdf','aquanic_payment_received','aquanic_payment_received_pdf','aquanic_google_review'].includes(template));
+ show('customerField',mode==='single');show('orderField',mode==='single'&&!['aquanic_customer_settlement','aquanic_customer_settlement_pdf_v2','aquanic_payment_received','aquanic_payment_received_pdf_v2','aquanic_google_review'].includes(template));
  show('bulkInfo',mode==='all_opted_in');show('consentField',mode==='single'&&template==='aquanic_google_review'&&!!selectedCustomer);
- show('settlementFields',mode==='single'&&['aquanic_customer_settlement','aquanic_customer_settlement_pdf'].includes(template));
- show('paymentFields',mode==='single'&&['aquanic_payment_received','aquanic_payment_received_pdf'].includes(template));
- show('variablesField',mode==='single'&&!['aquanic_order_delivered_pdf','aquanic_customer_settlement','aquanic_customer_settlement_pdf','aquanic_payment_received','aquanic_payment_received_pdf'].includes(template));
- const visibleOrders=['aquanic_order_delivered_pdf','aquanic_order_delivered'].includes(template)?orders.filter(o=>o.order_status==='delivered'):orders;
+ show('settlementFields',mode==='single'&&['aquanic_customer_settlement','aquanic_customer_settlement_pdf_v2'].includes(template));
+ show('paymentFields',mode==='single'&&['aquanic_payment_received','aquanic_payment_received_pdf_v2'].includes(template));
+ show('variablesField',mode==='single'&&!['aquanic_order_delivered_pdf_v2','aquanic_customer_settlement','aquanic_customer_settlement_pdf_v2','aquanic_payment_received','aquanic_payment_received_pdf_v2'].includes(template));
+ const visibleOrders=['aquanic_order_delivered_pdf_v2','aquanic_order_delivered'].includes(template)?orders.filter(o=>o.order_status==='delivered'):orders;
  fillSelect('orderSelect',visibleOrders.map(o=>({value:o.order_id,label:'AQ-'+o.order_id+' · '+o.order_status+' · '+money(o.total_amount)})),'No order selected');
  if(prevOrder&&visibleOrders.some(o=>String(o.order_id)===String(prevOrder)))$('orderSelect').value=prevOrder;
  $('sendBtn').textContent=mode==='all_opted_in'?'Send campaign to opted-in customers':'Send WhatsApp message';
@@ -268,7 +268,7 @@ async function send(){
   if(!selectedCustomer||Number(selectedCustomer.customer_id)!==cid){notice('Customer details are still loading or have changed. Wait a moment and try again.',true);return}
   body.customer_id=cid;
   if(template==='aquanic_google_review'&&!selectedCustomer?.whatsapp_marketing_opt_in){notice('Record the customer marketing consent before sending this review request.',true);return}
-  if(['aquanic_customer_settlement','aquanic_customer_settlement_pdf'].includes(template)){
+  if(['aquanic_customer_settlement','aquanic_customer_settlement_pdf_v2'].includes(template)){
    const from=$('periodFrom').value,to=$('periodTo').value;
    const validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v+'T00:00:00'));
    if(!validDate(from)||!validDate(to)){notice('Select both statement dates.',true);return}
@@ -276,14 +276,14 @@ async function send(){
    if(to>today()){notice('Statement end date cannot be in the future.',true);return}
    body.period_from=from;body.period_to=to;
   }
-  else if(template==='aquanic_order_delivered_pdf'){
+  else if(template==='aquanic_order_delivered_pdf_v2'){
    const orderId=$('orderSelect').value;if(!orderId){notice('Select a successfully delivered order for its PDF bill.',true);return}
    const ord=orders.find(o=>String(o.order_id)===String(orderId));
    if(!ord){notice('The selected order does not belong to the selected customer. Refresh and select the order again.',true);return}
    if(ord.order_status!=='delivered'){notice('Select a successfully delivered order for its PDF bill.',true);return}
    body.order_id=Number(orderId);
   }
-  else if(['aquanic_payment_received','aquanic_payment_received_pdf'].includes(template)){
+  else if(['aquanic_payment_received','aquanic_payment_received_pdf_v2'].includes(template)){
    const p=$('paymentSelect').value;if(!p){notice('Select a recorded payment or collection to generate its receipt.',true);return}
    if(!payments.some(x=>x.value===p)){notice('The selected payment does not belong to the selected customer. Refresh and select it again.',true);return}
    const [kind,id]=p.split(':');body[kind==='op'?'payment_id':'account_entry_id']=Number(id);
