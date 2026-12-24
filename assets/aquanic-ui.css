@@ -808,3 +808,34 @@ body.aq-shell .table-scroll,body.aq-shell .table-wrap,body.aq-shell .tablewrap{b
 }
 @media(max-width:900px){.aq-rail-toggle{display:none!important}}
 @media print{tr.aq-filter-row{display:none!important}}
+
+/* ===== 2026-12-24 table UI fixes (PR21 live issues) ===== */
+/* Summary strip: one horizontal line on desktop too, label+value only.
+   Long detail (.kpi-foot) is hidden and exposed as chip tooltip by JS. */
+body.aq-shell .kpis,body.aq-shell .stats,body.aq-shell .order-kpis,body.aq-shell .top-stats,
+body.aq-shell .summary-grid,body.aq-shell #summaryCards{
+ flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden;
+ scrollbar-width:thin;padding-bottom:2px!important}
+body.aq-shell .kpis>.kpi,body.aq-shell .stats>.stat,body.aq-shell .order-kpis>.order-kpi,
+body.aq-shell .top-stats>.top-stat,body.aq-shell .summary-grid>*,
+body.aq-shell #summaryCards>.card{flex:0 0 auto!important;white-space:nowrap}
+body.aq-shell .kpi .kpi-foot{display:none!important}
+/* Sticky heading + filter row: fixed header height, filter sits below it */
+body.aq-shell thead tr:not(.aq-filter-row) th{
+ height:32px;box-sizing:border-box;line-height:1.2;top:0;z-index:5}
+body.aq-shell tr.aq-filter-row th{
+ height:33px;box-sizing:border-box;top:var(--aq-head-h,32px);z-index:4}
+/* Icon rail logo: droplet icon fits 68px rail on white; full logo expanded/hover */
+@media(min-width:901px){
+ body.aq-shell .sidebar.collapsed .aq-brand{
+  background:#fff!important;align-items:center;justify-content:center;
+  padding:6px 4px!important}
+ body.aq-shell .sidebar.collapsed .aq-logo{
+  content:url("aquanic-icon.svg");height:40px!important;width:40px!important;
+  max-width:40px!important;object-fit:contain}
+ body.aq-shell .sidebar.collapsed:hover .aq-brand{
+  background:#fff!important;align-items:flex-start;padding:9px 12px 8px!important}
+ body.aq-shell .sidebar.collapsed:hover .aq-logo{
+  content:url("aquanic-logo.svg");height:34px!important;width:auto!important;
+  max-width:168px!important}
+}

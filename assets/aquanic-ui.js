@@ -141,26 +141,50 @@
   /* ---------- Excel-style tables: column filter row under headings ---------- */
   document.querySelectorAll('table').forEach(function (t) { t.classList.add('aq-table'); });
   var numRe = /^[\s₹$]*-?[\d,]+(\.\d+)?\s*(%|kg|L|jars?)?\s*$/i;
+  var updateShowingCount = function (table, visible, rendered) {
+    var scope = table.closest('section, .panel, .card, main, .main, .main-wrap') || document;
+    var el = scope.querySelector('#ordersShowing, [data-aq-showing], .aq-showing, [id$="Showing"]') ||
+      document.getElementById('ordersShowing');
+    if (!el) return;
+    var text = el.textContent || '';
+    var totalMatch = text.match(/\bof\s+([\d,]+)/i);
+    var total = totalMatch ? totalMatch[1] : String(rendered);
+    var nounMatch = text.match(/\bof\s+[\d,]+\s+([A-Za-z]+)/i);
+    var noun = nounMatch ? nounMatch[1] : 'rows';
+    el.textContent = 'Showing ' + visible + ' of ' + total + ' ' + noun;
+  };
   var applyColFilters = function (table) {
     var inputs = table.querySelectorAll('.aq-col-filter');
     var values = Array.prototype.map.call(inputs, function (i) {
       return (i.value || '').trim().toLowerCase();
     });
-    if (!values.some(Boolean)) {
-      table.querySelectorAll('tbody tr').forEach(function (tr) { tr.style.display = ''; });
-      return;
-    }
+    var visible = 0, rendered = 0;
     table.querySelectorAll('tbody tr').forEach(function (tr) {
       var cells = tr.children;
       if (cells.length === 1 && cells[0].colSpan > 1) return; /* loading/empty */
+      rendered++;
       var show = values.every(function (v, idx) {
         if (!v) return true;
         var cell = cells[idx];
         return !!cell && (cell.textContent || '').toLowerCase().indexOf(v) !== -1;
       });
       tr.style.display = show ? '' : 'none';
+      if (show) visible++;
     });
+    updateShowingCount(table, visible, rendered);
   };
+  var clearColFilters = function (table) {
+    table.querySelectorAll('.aq-col-filter').forEach(function (i) { i.value = ''; });
+    applyColFilters(table);
+  };
+  /* Page-level Clear filters buttons must also clear column filters.
+     Document bubble runs after the page's own handler re-renders. */
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest && e.target.closest(
+      '#clearFilters, [data-clear-filters], .clear-filters');
+    if (!btn || btn.classList.contains('aq-filter-clear')) return;
+    document.querySelectorAll('table[data-aq-filter-row]').forEach(clearColFilters);
+  });
   var addFilterRow = function (table) {
     if (table.dataset.aqFilterRow) return;
     if (table.closest('.statement-card, .bill-sheet')) return;
@@ -169,6 +193,7 @@
     var headRow = thead.querySelector('tr');
     if (!headRow || headRow.children.length < 2) return;
     table.dataset.aqFilterRow = '1';
+    if (headRow.offsetHeight) table.style.setProperty('--aq-head-h', headRow.offsetHeight + 'px');
     var row = document.createElement('tr');
     row.className = 'aq-filter-row';
     Array.prototype.forEach.call(headRow.children, function (th, idx) {
@@ -180,10 +205,7 @@
         clear.className = 'aq-filter-clear';
         clear.textContent = 'Clear';
         clear.title = 'Clear column filters';
-        clear.addEventListener('click', function () {
-          table.querySelectorAll('.aq-col-filter').forEach(function (i) { i.value = ''; });
-          applyColFilters(table);
-        });
+        clear.addEventListener('click', function () { clearColFilters(table); });
         cell.appendChild(clear);
       } else {
         var input = document.createElement('input');
@@ -202,6 +224,16 @@
     document.querySelectorAll('table').forEach(function (t) {
       t.classList.add('aq-table');
       addFilterRow(t);
+      var headRow = t.querySelector('thead tr:not(.aq-filter-row)');
+      if (headRow && headRow.offsetHeight)
+        t.style.setProperty('--aq-head-h', headRow.offsetHeight + 'px');
+    });
+    /* Summary chips: label + value only; long detail moves to tooltip */
+    document.querySelectorAll('.kpis>.kpi, .stats>.stat, .order-kpis>.order-kpi, ' +
+      '.top-stats>.top-stat, #summaryCards>.card').forEach(function (chip) {
+      var detail = chip.querySelector('.kpi-foot');
+      var text = detail ? (detail.textContent || '').trim() : '';
+      if (text && chip.title !== text) chip.title = text;
     });
     document.querySelectorAll('tbody td').forEach(function (td) {
       if (td.dataset.aqDone) return; td.dataset.aqDone = '1';
