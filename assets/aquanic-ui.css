@@ -702,3 +702,109 @@ body.aq-shell .kpi-foot{padding:0!important;margin:0!important;box-shadow:none!i
   .sidebar .aq-brand{margin-bottom:8px;padding:8px 11px 7px!important}
   .sidebar .aq-logo{height:32px}
 }
+
+/* ===== 2026-12-24 table-first UI: icon rail, summary strip, Excel tables ===== */
+/* Summary: one small strip of chips on every page, table is the hero */
+body.aq-shell .kpis,body.aq-shell .stats,body.aq-shell .order-kpis,body.aq-shell .top-stats,
+body.aq-shell .summary-grid,body.aq-shell #summaryCards{
+ display:flex!important;flex-wrap:wrap;gap:6px!important;align-items:stretch;
+ margin:0 0 8px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important}
+body.aq-shell .kpis>.kpi,body.aq-shell .stats>.stat,body.aq-shell .order-kpis>.order-kpi,
+body.aq-shell .top-stats>.top-stat,body.aq-shell .summary-grid>*,
+body.aq-shell #summaryCards>.card{
+ display:flex!important;flex-direction:row!important;align-items:baseline;gap:6px;
+ flex:0 1 auto;min-height:32px;height:auto;padding:5px 10px!important;margin:0!important;
+ background:#fff;border:1px solid var(--aq-line);border-radius:8px;
+ box-shadow:none!important;font-size:12px;line-height:1.25}
+body.aq-shell .kpi small,body.aq-shell .stat small,body.aq-shell .order-kpi small,
+body.aq-shell .top-stat small,body.aq-shell #summaryCards .card small{
+ font-size:11px!important;font-weight:700;color:var(--aq-muted);text-transform:none;letter-spacing:0;white-space:nowrap}
+body.aq-shell .kpi strong,body.aq-shell .stat strong,body.aq-shell .order-kpi strong,
+body.aq-shell .top-stat strong,body.aq-shell #summaryCards .card strong{
+ font-size:15px!important;font-weight:850;line-height:1.2;white-space:nowrap}
+body.aq-shell .kpi .kpi-top{display:contents!important}
+body.aq-shell .kpi .kpi-icon{display:none!important}
+body.aq-shell .kpi .kpi-label{font-size:11px!important;font-weight:700;color:var(--aq-muted);white-space:nowrap}
+body.aq-shell .kpi .kpi-value{font-size:15px!important;font-weight:850;margin:0!important}
+body.aq-shell .kpi .kpi-foot{font-size:10.5px!important;color:var(--aq-muted);white-space:nowrap}
+body.aq-shell #summaryCards .card span{font-size:10.5px;color:var(--aq-muted);white-space:nowrap}
+body.aq-shell .order-kpi.kpi-amber{border-left:3px solid #f59e0b}
+body.aq-shell .order-kpi.kpi-blue{border-left:3px solid #2554e8}
+body.aq-shell .order-kpi.kpi-green{border-left:3px solid #10b981}
+/* Compact page header: title + actions on one line */
+@media(min-width:901px){
+ body.aq-shell h1{font-size:19px!important;margin:0!important}
+ body.aq-shell .eyebrow{font-size:10px!important;margin:0!important}
+ body.aq-shell .sub,body.aq-shell .subtitle,body.aq-shell .page-sub{display:none!important}
+ body.aq-shell .page-head,body.aq-shell .head,body.aq-shell .panel-head{padding-top:6px!important;padding-bottom:6px!important;margin-bottom:6px!important}
+ body.aq-shell .panel{padding:10px 12px!important}
+ body.aq-shell .toolbar,body.aq-shell .orders-toolbar{gap:6px!important;margin-bottom:8px!important}
+ body.aq-shell .toolbar input,body.aq-shell .toolbar select,body.aq-shell .orders-toolbar input,body.aq-shell .orders-toolbar select{min-height:34px!important;height:34px;font-size:12.5px}
+}
+/* Excel / SAP grid tables */
+body.aq-shell table{border-collapse:collapse!important;border-spacing:0;width:100%;font-size:12.5px}
+body.aq-shell thead th{
+ background:linear-gradient(#e3edfd,#d3e1f8)!important;color:#1e3a5f!important;
+ border:1px solid #b9cbe8!important;padding:6px 8px!important;font-size:11px!important;
+ position:sticky;top:0;z-index:4;white-space:nowrap}
+body.aq-shell tbody td{
+ border:1px solid #dde6f2!important;padding:5px 8px!important;font-size:12.5px;
+ line-height:1.35;vertical-align:middle;height:32px}
+body.aq-shell tbody tr:nth-child(even){background:#f6f9fe}
+body.aq-shell tbody tr:hover{background:#e2ecff!important}
+body.aq-shell tfoot td,body.aq-shell tfoot th{
+ background:#e8effc!important;font-weight:850;border:1px solid #b9cbe8!important;padding:6px 8px!important}
+body.aq-shell td.aq-num{text-align:right;font-variant-numeric:tabular-nums}
+body.aq-shell tr.aq-row-cancelled{opacity:.55}
+body.aq-shell tr.aq-row-due td:first-child{box-shadow:inset 3px 0 0 #ef4444}
+body.aq-shell tr.aq-row-paid td:first-child{box-shadow:inset 3px 0 0 #10b981}
+/* Column filter row below headings */
+body.aq-shell tr.aq-filter-row th{
+ background:#f2f7ff!important;padding:3px 4px!important;top:29px;z-index:3;border-color:#c9d8f0!important}
+body.aq-shell .aq-col-filter{
+ width:100%;min-width:0;height:26px!important;min-height:26px!important;
+ padding:2px 6px!important;font-size:12px!important;border:1px solid #c3d2ea;
+ border-radius:5px;background:#fff;color:#0b1220}
+body.aq-shell .aq-col-filter:focus{outline:2px solid #7aa5ff;outline-offset:0}
+body.aq-shell .aq-filter-clear{
+ height:26px;min-height:26px;padding:0 8px;font-size:11px;font-weight:800;
+ border:1px solid #c3d2ea;border-radius:5px;background:#fff;color:#2554e8;cursor:pointer;white-space:nowrap}
+body.aq-shell .table-scroll,body.aq-shell .table-wrap,body.aq-shell .tablewrap{border-radius:8px}
+@media(max-width:900px){
+ body.aq-shell .kpis,body.aq-shell .stats,body.aq-shell .order-kpis,body.aq-shell .top-stats,
+ body.aq-shell #summaryCards{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px!important;scrollbar-width:none}
+ body.aq-shell .kpis::-webkit-scrollbar,body.aq-shell .stats::-webkit-scrollbar{display:none}
+ body.aq-shell .kpi .kpi-foot{display:none}
+ body.aq-shell .aq-col-filter{font-size:12px!important;min-height:26px!important}
+}
+/* Desktop icon rail: logo + menu icons only, hover expands, pin to keep open */
+@media(min-width:901px){
+ body.aq-shell .sidebar{transition:width .18s ease}
+ body.aq-shell .sidebar.collapsed{width:68px!important;min-width:68px!important;max-width:68px;padding:10px 8px!important;overflow-x:hidden}
+ body.aq-shell:has(.sidebar.collapsed) .main,body.aq-shell:has(.sidebar.collapsed) .main-wrap{margin-left:68px!important}
+ body.aq-shell:has(.sidebar.collapsed) header.topbar,body.aq-shell:has(.sidebar.collapsed) header.top{left:68px!important}
+ body.aq-shell .sidebar.collapsed .nav-text,body.aq-shell .sidebar.collapsed .nav-label,
+ body.aq-shell .sidebar.collapsed .profile-text,body.aq-shell .sidebar.collapsed .aq-brand-sub,
+ body.aq-shell .sidebar.collapsed .logout,body.aq-shell .sidebar.collapsed .help-card{display:none!important}
+ body.aq-shell .sidebar.collapsed .nav-link{justify-content:center!important;padding:0!important;height:40px!important;min-height:40px!important}
+ body.aq-shell .sidebar.collapsed .aq-brand{align-items:center;padding:7px 4px!important}
+ body.aq-shell .sidebar.collapsed .aq-logo{height:22px;max-width:50px}
+ body.aq-shell .sidebar.collapsed:hover{
+   width:232px!important;min-width:232px!important;max-width:232px;z-index:80;
+   box-shadow:8px 0 28px rgba(11,18,32,.28)}
+ body.aq-shell .sidebar.collapsed:hover .nav-text,body.aq-shell .sidebar.collapsed:hover .nav-label,
+ body.aq-shell .sidebar.collapsed:hover .profile-text,body.aq-shell .sidebar.collapsed:hover .aq-brand-sub,
+ body.aq-shell .sidebar.collapsed:hover .logout{display:initial!important}
+ body.aq-shell .sidebar.collapsed:hover .nav-link{justify-content:flex-start!important;padding:0 11px!important}
+ body.aq-shell .sidebar.collapsed:hover .aq-brand{align-items:flex-start;padding:9px 12px 8px!important}
+ body.aq-shell .sidebar.collapsed:hover .aq-logo{height:34px;max-width:168px}
+ .aq-rail-toggle{
+   display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:34px;
+   margin-top:8px;border:1px solid rgba(255,255,255,.25);border-radius:9px;
+   background:rgba(255,255,255,.08);color:#dbe7ff;font-size:12px;font-weight:800;cursor:pointer}
+ .aq-rail-toggle:hover{background:rgba(255,255,255,.16);color:#fff}
+ .sidebar.collapsed .aq-rail-toggle .aq-rail-label{display:none}
+ .sidebar.collapsed:hover .aq-rail-toggle .aq-rail-label{display:initial}
+}
+@media(max-width:900px){.aq-rail-toggle{display:none!important}}
+@media print{tr.aq-filter-row{display:none!important}}
