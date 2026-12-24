@@ -4,9 +4,9 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#1e40af">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <meta name="description" content="Sign in to Aquanic Fieldflow ERP to manage customers, orders, deliveries, inventory and business operations.">
-  <title>Sign in | Aquanic Fieldflow ERP</title>
+  <link rel="icon" type="image/svg+xml" href="assets/aquanic-icon.svg">
+  <meta name="description" content="Sign in to Aquanic to manage customers, orders, deliveries, inventory and business operations.">
+  <title>Sign in | Aquanic</title>
   <link rel="canonical" href="https://nitupatil.github.io/Fieldfloepro/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -85,7 +85,7 @@
       background:radial-gradient(circle, rgba(255,107,34,0.28) 0%, transparent 68%);
     }
 
-    /* Top Aquanic Logo Pill + Fieldflow Tag */
+    /* Top Aquanic Logo Pill + Aquanic Tag */
     .brand-top{
       display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
     }
@@ -386,12 +386,12 @@
       *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
     }
   </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-12">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-13">
 </head>
 <body class="aq-login">
   <main class="shell">
     <!-- LEFT SIDE: AQUANIC LOGO + 3D WATER JAR ILLUSTRATION -->
-    <section class="brand-panel" aria-label="Aquanic Fieldflow introduction">
+    <section class="brand-panel" aria-label="Aquanic introduction">
       <div class="brand-top">
         <div class="logo-badge">
           <img
@@ -401,7 +401,7 @@
           >
           <span class="logo-fallback" id="logoFallback"><span class="drop">💧</span>AQUANIC</span>
         </div>
-        <div class="erp-chip"><i class="live-dot"></i>FIELDFLOW ERP</div>
+        <div class="erp-chip"><i class="live-dot"></i>AQUANIC</div>
       </div>
 
       <div class="jar-stage">
@@ -496,7 +496,7 @@
       </div>
 
       <div class="brand-foot">
-        <span>© <span id="year">2026</span> Aquanic · Fieldflow ERP</span>
+        <span>© <span id="year">2026</span> Aquanic</span>
         <span>Freshness in Every Drop</span>
       </div>
     </section>
@@ -506,7 +506,7 @@
       <div class="form-wrap">
         <div class="login-form" id="loginView">
           <div class="form-kicker">Welcome back</div>
-          <h2>Sign in to Fieldflow</h2>
+          <h2>Sign in to Aquanic</h2>
           <p class="intro">Enter your work credentials to access your Aquanic workspace.</p>
 
           <div class="message" id="loginMessage" role="alert" aria-live="polite"></div>
@@ -546,7 +546,7 @@
         </div>
 
         <div class="bottom-note">
-          <strong>Need access?</strong> Contact your Fieldflow administrator.<br>Authorised team members only.
+          <strong>Need access?</strong> Contact your Aquanic administrator.<br>Authorised team members only.
         </div>
       </div>
     </section>
@@ -620,7 +620,7 @@
         return;
       }
       await supabaseClient.auth.signOut();
-      throw new Error('Your account role is not configured for Fieldflow. Please contact your administrator.');
+      throw new Error('Your account role is not configured for Aquanic. Please contact your administrator.');
     }
 
     $('togglePassword').addEventListener('click', () => {
@@ -681,6 +681,6 @@
       }
     })();
   </script>
-<script src="assets/aquanic-ui.js?v=20261224-12" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-13" defer></script>
 </body>
 </html>

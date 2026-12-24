@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#eef3fb"><title>Order Water | Aquanic</title>
-<link rel="icon" href="favicon.svg">
+<link rel="icon" href="assets/aquanic-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -23,9 +23,9 @@ label{display:block;font-weight:700;font-size:13px;margin:13px 0 7px}input,selec
 .hidden{display:none!important}.address{padding:12px;border:1px solid var(--line);border-radius:13px;margin:8px 0;display:flex;gap:9px;align-items:flex-start}.address input{width:18px;height:18px;margin:2px 0}.address small{display:block;color:var(--muted);margin-top:3px}
 footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 @media(max-width:520px){.wrap{margin:14px auto}.card{padding:16px;border-radius:17px}.title{font-size:20px}.grid{grid-template-columns:1fr}.product img{width:76px;height:86px}}
-</style><link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-12">
+</style><link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-13">
 </head><body class="aq-shop">
-<header><div><div class="brand">AQUANIC</div><div class="tag">Freshness in Every Drop.</div></div><div class="tag">Secure order link 💧</div></header>
+<header><div><div class="brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic" style="height:34px;width:auto;display:block"></div><div class="tag">Freshness in Every Drop.</div></div><div class="tag">Secure order link 💧</div></header>
 <main class="wrap">
 <div class="steps"><i class="step active"></i><i class="step"></i><i class="step"></i></div>
 <div id="message" class="alert hidden"></div>
@@ -52,7 +52,7 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <section id="done" class="card hidden"><div style="font-size:42px">✓</div><h1 class="title">Order request received!</h1><p class="sub">Thank you for choosing Aquanic.</p><div id="doneDetails"></div><p class="note">Our team will review and confirm your order shortly. This is not yet a delivery confirmation.</p></section>
 <footer>© Aquanic · Freshness in Every Drop. · Need help? Call 9922512641</footer>
 </main>
-<script src="assets/aquanic-maps.js?v=20261224-12"></script>
+<script src="assets/aquanic-maps.js?v=20261224-13"></script>
 <script>
 const API="https://pldwrbjolcytodqedrqc.supabase.co/functions/v1/public-order";
 const token=new URLSearchParams(location.search).get("t");
@@ -137,5 +137,5 @@ $("submit").onclick=async()=>{
  }catch(e){alertMsg(e.message);b.disabled=false;b.textContent="Place order request →";}
 };
 start().catch(e=>{ $("loading").classList.add("hidden");alertMsg(e.message);});
-</script><script src="assets/aquanic-ui.js?v=20261224-12" defer></script>
+</script><script src="assets/aquanic-ui.js?v=20261224-13" defer></script>
 </body></html>

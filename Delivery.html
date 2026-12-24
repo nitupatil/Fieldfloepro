@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#f2f5fb">
-<title>Delivery | Aquanic Fieldflow</title>
+<title>Delivery | Aquanic</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232e62f7%22/%3E%3Cpath d=%22M32 8C24 21 15 31 15 42a17 17 0 0 0 34 0C49 31 40 21 32 8Z%22 fill=%22white%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1009,7 +1009,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 }
 
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-12">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-13">
 </head>
 <body class="aq-transitions">
 <aside class="sidebar" id="sidebar">
@@ -1311,7 +1311,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/aquanic-maps.js?v=20261224-12"></script>
+<script src="assets/aquanic-maps.js?v=20261224-13"></script>
 <script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
 const $=id=>document.getElementById(id);
@@ -2153,13 +2153,13 @@ $('confirmBalanceCollection').onclick=async()=>{
  if(!client||typeof client.channel!=='function')return;
  let timer=null;
  const refreshData=async()=>{if(window.__fieldflowUid){await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();}};
- const channel=client.channel('fieldflow-realtime-delivery')
-  .on('postgres_changes',{event:'*',schema:'public'},()=>{
+ const channel=client.channel('aquanic-live-delivery')
+  .on('postgres_changes',{event:'*',schema:'public'},payload=>{if(payload&&payload.table&&!['orders','order_items','order_payments','customers','customer_addresses','profiles'].includes(payload.table))return;if(document.querySelector('.modal.show,.modal.open'))return;
    if(document.visibilityState!=='visible')return;
    clearTimeout(timer);
    timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
   })
-  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
+  .subscribe(status=>{window.__aqLiveStatus=status;window.dispatchEvent(new CustomEvent('aq-live-status',{detail:status}));if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!window.__aqPollTimer){window.__aqPollTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshData().catch(()=>{})},30000)}if(status==='SUBSCRIBED'&&window.__aqPollTimer){clearInterval(window.__aqPollTimer);window.__aqPollTimer=null}});
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
@@ -2291,6 +2291,6 @@ $('confirmBalanceCollection').onclick=async()=>{
 })();
 
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-12" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-13" defer></script>
 </body>
 </html>

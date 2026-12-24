@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#eef3fb">
-<title>WhatsApp Centre | Aquanic Fieldflow</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<title>WhatsApp Centre | Aquanic</title>
+<link rel="icon" type="image/svg+xml" href="assets/aquanic-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -29,7 +29,7 @@
 @media(max-width:900px){.sidebar{transform:translateX(-105%);transition:transform .25s}.sidebar.open{transform:translateX(0)}.main{margin-left:0}.menu-btn{display:block}.content{padding:16px 13px 45px}.topbar{padding:0 13px}.form-grid{grid-template-columns:1fr}}
 @media(max-width:560px){.heading h1{font-size:25px}.card{padding:14px;border-radius:15px}.var-grid{grid-template-columns:1fr}.topbar{height:60px}.crumb{font-size:12px}}
 
-/* Shared Fieldflow shell polish: consistent with Dashboard and Orders */
+/* Shared Aquanic shell polish: consistent with Dashboard and Orders */
 html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15px;overflow-x:hidden}
 .sidebar{transition:transform .34s cubic-bezier(.22,1,.36,1),box-shadow .24s ease;overscroll-behavior:contain}
 .brand-mark{box-shadow:0 8px 18px -4px rgba(255,107,34,.45)}
@@ -48,7 +48,7 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
 </head>
 <body>
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-mark">A</div><div class="brand-name">FIELD<span>FLOW</span></div></div>
+  <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
   <div class="workspace">AQUANIC · BUSINESS WORKSPACE</div>
   <div class="nav-label">Workspace</div>
   <nav class="nav">
@@ -99,7 +99,7 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
           <div class="field"><label>Statement from</label><input type="date" id="periodFrom"></div>
           <div class="field"><label>Statement to</label><input type="date" id="periodTo"></div>
         </div>
-        <p class="hint">Fieldflow calculates the consolidated outstanding balance and sends the statement PDF separately. This is not an individual delivery bill.</p>
+        <p class="hint">Aquanic calculates the consolidated outstanding balance and sends the statement PDF separately. This is not an individual delivery bill.</p>
       </div>
       <div class="field full hidden" id="paymentFields">
         <label>Recorded payment / collection</label><select id="paymentSelect"><option value="">Loading payment records…</option></select>

@@ -80,6 +80,36 @@
     left.appendChild(title);
   }
 
+  /* ---------- Live sync indicator + table polish ---------- */
+  if (header) {
+    var live = document.createElement('span');
+    live.className = 'aq-live off'; live.id = 'aqLiveDot';
+    live.title = 'Live data sync';
+    live.innerHTML = '<i></i><span>Live</span>';
+    var actions = header.querySelector('.top-actions, .top-right') || header;
+    actions.insertBefore(live, actions.firstChild);
+    var setLive = function (status) {
+      var on = status === 'SUBSCRIBED';
+      live.classList.toggle('off', !on);
+      live.querySelector('span').textContent = on ? 'Live' : 'Sync…';
+    };
+    if (window.__aqLiveStatus) setLive(window.__aqLiveStatus);
+    window.addEventListener('aq-live-status', function (e) { setLive(e.detail); });
+  }
+  document.querySelectorAll('table').forEach(function (t) { t.classList.add('aq-table'); });
+  var numRe = /^[\s₹$]*-?[\d,]+(\.\d+)?\s*(%|kg|L|jars?)?\s*$/i;
+  var decorateTables = function () {
+    document.querySelectorAll('tbody td').forEach(function (td) {
+      if (td.dataset.aqDone) return; td.dataset.aqDone = '1';
+      var text = (td.textContent || '').trim();
+      if (text.length > 90 && !td.title) td.title = text;
+      if (numRe.test(text)) td.classList.add('aq-num');
+    });
+  };
+  decorateTables();
+  new MutationObserver(function () { decorateTables(); })
+    .observe(document.body, { childList: true, subtree: true });
+
   /* ---------- Bottom navigation ---------- */
   var ICONS = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>',
