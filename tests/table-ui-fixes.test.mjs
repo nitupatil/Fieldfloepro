@@ -27,4 +27,4 @@ test('dashboard chips one-line strip, detail tooltip only',()=>{
  assert.match(css,/\.kpi \.kpi-foot\{display:none!important\}/);
  assert.ok(js.includes('chip.title = text'));
 });
-test('asset version 18',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261224-19'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261224-19'))});
+test('asset version 18',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261224-20'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261224-20'))});
