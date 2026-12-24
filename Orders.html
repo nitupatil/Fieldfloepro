@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#eef3fb">
-<meta name="description" content="Order register and delivery management for Fieldflow ERP.">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<title>Orders | Fieldflow ERP</title>
+<meta name="description" content="Order register and delivery management for Aquanic.">
+<link rel="icon" type="image/svg+xml" href="assets/aquanic-icon.svg">
+<title>Orders | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
@@ -387,12 +387,12 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-12">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-13">
 </head>
 <body class="aq-shell">
 <div class="app">
 <aside class="sidebar" id="sidebar">
-  <div class="brand"><div class="brand-mark"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3.5 27 9.8v12.4L16 28.5 5 22.2V9.8L16 3.5Z" stroke="white" stroke-width="1.7"/><path d="m10 17 4 4 8-10" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="brand-name">FIELD<span>FLOW</span></div></div>
+  <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
   <div class="workspace"><div class="workspace-icon">A</div><div class="workspace-copy"><strong>Aquanic</strong><small>Business workspace</small></div></div>
   <div class="nav-label">Workspace</div>
   <nav class="nav" aria-label="Main navigation">
@@ -412,7 +412,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     <a class="nav-link" data-page="Calendar" href="Calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3m-3 3h6"/></svg><span class="nav-text">Settlement Calendar</span></a>
     </nav>
   <div class="sidebar-bottom">
-    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Fieldflow works ↗</button></div>
+    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Aquanic works ↗</button></div>
     <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
   </div>
 </aside>
@@ -431,7 +431,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   </header>
 
   <div class="order-content">
-    <div class="notice" id="connectionNotice">Connecting securely to Fieldflow…</div>
+    <div class="notice" id="connectionNotice">Connecting securely to Aquanic…</div>
 
     <section class="order-kpis">
       <article class="order-kpi"><small>Total orders</small><strong id="totalOrders">—</strong></article>
@@ -492,6 +492,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       <div class="mobile-cards" id="ordersCards">
         <div class="table-empty">Loading orders…</div>
       </div>
+      <div class="aq-show-more"><span id="ordersShowing"></span><button type="button" class="btn soft" id="ordersShowMore" hidden>Show more orders</button></div>
     </section>
   </div>
 </main>
@@ -500,13 +501,13 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/aquanic-maps.js?v=20261224-12"></script>
+<script src="assets/aquanic-maps.js?v=20261224-13"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
-let orders=[],staff=[];
+let orders=[],staff=[],ordersRenderLimit=50,ordersLoading=false;
 
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3600)}
 function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -551,10 +552,9 @@ async function boot(){
   $('userName').textContent=name;
   $('avatar').textContent=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
   try{
-    const result=await api('list-delivery-staff');
-    staff=result.staff||[];
+    const [staffResult]=await Promise.all([api('list-delivery-staff'),loadOrders()]);
+    staff=staffResult.staff||[];renderOrders();
     $('connectionNotice').classList.remove('show');
-    await loadOrders();
   }catch(e){
     $('connectionNotice').textContent='Could not load order data: '+e.message;
     $('connectionNotice').classList.add('show');
@@ -584,13 +584,16 @@ function depositDueByOrder(list,entries){
   return result;
 }
 async function loadOrders(){
-  const data=await api('list-orders');
+  if(ordersLoading)return;ordersLoading=true;
+  if(!orders.length){$('ordersBody').innerHTML='<tr><td colspan="8"><div class="aq-skeleton"></div><div class="aq-skeleton"></div><div class="aq-skeleton"></div></td></tr>';$('ordersCards').innerHTML='<div class="aq-skeleton"></div><div class="aq-skeleton"></div>'}
+  try{
+  const [data,depResult]=await Promise.all([api('list-orders'),sb.from('customer_account_entries').select('customer_id,entry_type,credit,reference').eq('entry_type','deposit').limit(10000).then(r=>r,()=>({data:[],error:null}))]);
   orders=data.orders||[];
   // Jar-deposit receipts live in customer_account_entries; without them the
   // deposit would look unpaid forever. Allocate receipts per order so
   // Total collectable = order balance due + deposit still due.
   try{
-    const {data:depEntries,error:depError}=await sb.from('customer_account_entries').select('customer_id,entry_type,credit,reference').eq('entry_type','deposit').limit(10000);
+    const {data:depEntries,error:depError}=depResult;
     if(depError)throw depError;
     const depMap=depositDueByOrder(orders,depEntries||[]);
     orders.forEach(o=>{o.depositDue=depMap.get(o.order_id)??Number(o.jar_deposit_amount||0)});
@@ -600,6 +603,7 @@ async function loadOrders(){
   $('outOrders').textContent=orders.filter(o=>o.order_status==='out_for_delivery').length;
   $('deliveredOrders').textContent=orders.filter(o=>o.order_status==='delivered').length;
   renderOrders();
+  }finally{ordersLoading=false}
 }
 
 function filteredOrders(){
@@ -621,10 +625,11 @@ function filteredOrders(){
 }
 
 function renderOrders(){
-  const filtered=filteredOrders();
+  const allFiltered=filteredOrders(),filtered=allFiltered.slice(0,ordersRenderLimit);
   if(!filtered.length){
     $('ordersBody').innerHTML='<tr><td colspan="8" class="table-empty">No orders found for these filters.</td></tr>';
     $('ordersCards').innerHTML='<div class="table-empty">No orders found for these filters.</div>';
+    const sm=$('ordersShowMore'),sh=$('ordersShowing');if(sm)sm.hidden=true;if(sh)sh.textContent='Showing 0 orders';
     return;
   }
 
@@ -677,6 +682,7 @@ function renderOrders(){
       '</div>'+
     '</article>';
   }).join('');
+  const sm=$('ordersShowMore'),sh=$('ordersShowing');if(sm&&sh){sh.textContent='Showing '+filtered.length+' of '+allFiltered.length+' orders';sm.hidden=filtered.length>=allFiltered.length}
 }
 
 
@@ -864,7 +870,8 @@ $('mobileOverlay').addEventListener('click',()=>{$('sidebar').classList.remove('
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('./')});
 $('refreshBtn').addEventListener('click',()=>loadOrders().catch(e=>toast(e.message)));
 $('helpBtn').addEventListener('click',()=>toast('Filter orders, update fulfilment status, assign delivery staff, or export CSV here.'));
-['search','statusFilter','paymentFilter','dateFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',renderOrders));
+let searchTimer=null;['search','statusFilter','paymentFilter','dateFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{ordersRenderLimit=50;clearTimeout(searchTimer);searchTimer=setTimeout(renderOrders,id==='search'?180:0)}));
+$('ordersShowMore')?.addEventListener('click',()=>{ordersRenderLimit+=50;renderOrders()});
 $('clearFilters').addEventListener('click',()=>{['search','statusFilter','paymentFilter','dateFilter'].forEach(id=>$(id).value='');renderOrders()});
 $('exportCsv').addEventListener('click',()=>{
   const rows=[['Order','Date','Customer','Mobile','Items','Subtotal','Handling charge','Discount','Jar deposit','Jar deposit qty','Jar deposit due','Jar return credit','Total','Payment status','Received','Balance due','Total collectable','Customer credit','Order status','Delivery staff','Address','Description']];
@@ -875,7 +882,7 @@ $('exportCsv').addEventListener('click',()=>{
   }
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
-  a.href=url;a.download='Fieldflow-Orders.csv';a.click();URL.revokeObjectURL(url);
+  a.href=url;a.download='Aquanic-Orders.csv';a.click();URL.revokeObjectURL(url);
 });
 window.addEventListener('resize',()=>{if(window.innerWidth>860){$('sidebar').classList.remove('mobile-open');$('mobileOverlay').classList.remove('show')}});
 boot();
@@ -891,17 +898,17 @@ boot();
  if(!client||typeof client.channel!=='function')return;
  let timer=null;
  const refreshData=async()=>{await loadOrders();};
- const channel=client.channel('fieldflow-realtime-orders')
-  .on('postgres_changes',{event:'*',schema:'public'},()=>{
+ const channel=client.channel('aquanic-live-orders')
+  .on('postgres_changes',{event:'*',schema:'public'},payload=>{if(payload&&payload.table&&!['orders','order_items','order_payments','customers','customer_addresses','customer_account_entries'].includes(payload.table))return;if(document.querySelector('.modal.show,.modal.open'))return;
    if(document.visibilityState!=='visible')return;
    clearTimeout(timer);
    timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
   })
-  .subscribe(status=>{if(status==='CHANNEL_ERROR'||status==='TIMED_OUT')console.warn('Fieldflow realtime connection:',status)});
+  .subscribe(status=>{window.__aqLiveStatus=status;window.dispatchEvent(new CustomEvent('aq-live-status',{detail:status}));if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!window.__aqPollTimer){window.__aqPollTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshData().catch(()=>{})},30000)}if(status==='SUBSCRIBED'&&window.__aqPollTimer){clearInterval(window.__aqPollTimer);window.__aqPollTimer=null}});
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261224-12" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-13" defer></script>
 </body>
 </html>

@@ -546,3 +546,53 @@ body.aq-shell .sidebar .logout { color: #c3cfe6 !important; }
 }
 body.aq-shell .sidebar .profile-text strong, body.aq-shell .sidebar .profile-text b,
 body.aq-shell .sidebar .profile-mini strong, body.aq-shell .sidebar .profile-mini b { color: #fff !important; }
+
+/* ===== 2026-12-24 crystal-clean polish: compact ERP desktop, APK mobile ===== */
+body.aq-shell{--aq-ink:#0b1220;--aq-muted:#475569;--aq-line:#dbe4f2;--aq-blue:#2554e8;background:#eef3fb}
+body.aq-shell .aq-brand{flex-direction:column;align-items:flex-start!important;gap:1px!important;padding:2px 8px 12px!important}
+body.aq-shell .aq-logo{height:36px;width:auto;max-width:170px;display:block}
+body.aq-shell .aq-brand-sub{font-size:10.5px;font-weight:700;color:var(--aq-muted);letter-spacing:.3px}
+body.aq-shell .sidebar.collapsed .aq-logo{height:24px;max-width:52px}
+body.aq-shell .sidebar.collapsed .aq-brand-sub{display:none}
+.aq-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;color:#047857;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:4px 9px;white-space:nowrap}
+.aq-live i{width:8px;height:8px;border-radius:50%;background:#10b981;box-shadow:0 0 0 0 rgba(16,185,129,.5);animation:aqPulse 2s infinite}
+.aq-live.off{color:#b45309;background:#fffbeb;border-color:#fde68a}.aq-live.off i{background:#f59e0b;animation:none}
+@keyframes aqPulse{70%{box-shadow:0 0 0 7px rgba(16,185,129,0)}100%{box-shadow:0 0 0 0 rgba(16,185,129,0)}}
+.aq-skeleton{height:18px;border-radius:8px;margin:10px 0;background:linear-gradient(90deg,#e2e8f0 25%,#f8fafc 50%,#e2e8f0 75%);background-size:200% 100%;animation:aqSkel 1.2s infinite}
+@keyframes aqSkel{to{background-position:-200% 0}}
+.aq-show-more{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 4px 2px;font-size:12.5px;font-weight:700;color:var(--aq-muted)}
+@media(min-width:901px){
+ body.aq-shell .sidebar{width:232px;min-width:232px;padding:14px 11px}
+ body.aq-shell .main{margin-left:232px}body.aq-shell .main.expanded{margin-left:78px}
+ body.aq-shell .nav-link{height:40px;min-height:40px;border-radius:10px;font-size:13.5px;padding:0 11px}
+ body.aq-shell .workspace{margin-bottom:12px;padding:8px 11px;border-radius:11px}
+ body.aq-shell .help-card{display:none}
+ body.aq-shell header.topbar,body.aq-shell header.top{height:56px;min-height:56px;padding:0 14px}
+ body.aq-shell [class*="-content"],body.aq-shell .content,body.aq-shell main .wrap{padding:12px 14px 24px!important}
+ body.aq-shell h1{font-size:24px!important;line-height:1.15!important}
+ body.aq-shell [class*="kpi"] strong{font-size:24px!important}
+ body.aq-shell [class*="kpis"],body.aq-shell .stats,body.aq-shell .summary-grid{gap:9px!important;margin-bottom:11px!important}
+ body.aq-shell [class*="kpi"],body.aq-shell .stat-card,body.aq-shell .card{border-radius:13px!important;padding:12px 14px!important;box-shadow:0 3px 12px rgba(11,18,32,.06)!important}
+ body.aq-shell .btn{height:38px;border-radius:10px;padding:0 13px;font-size:13px}
+ body.aq-shell input,body.aq-shell select,body.aq-shell textarea{min-height:38px;border-radius:10px}
+}
+body.aq-shell table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums}
+body.aq-shell thead th{position:sticky;top:0;z-index:3;background:#f1f6ff;color:#334155;font-size:11px;text-transform:uppercase;letter-spacing:.5px;text-align:left;padding:9px 10px;border-bottom:1.5px solid var(--aq-line);white-space:nowrap}
+body.aq-shell tbody td{padding:8px 10px;border-bottom:1px solid #e7eef8;vertical-align:top;line-height:1.4}
+body.aq-shell tbody tr:nth-child(even){background:#f8fbff}
+body.aq-shell tbody tr:hover{background:#eef4ff}
+body.aq-shell td.aq-num,body.aq-shell th.aq-num{text-align:right}
+body.aq-shell .table-scroll,body.aq-shell .table-wrap,body.aq-shell .tablewrap{overflow:auto;overscroll-behavior-x:contain;overscroll-behavior-y:auto;border:1px solid var(--aq-line);border-radius:12px;background:#fff}
+body.aq-shell .status-pill,body.aq-shell .pill,body.aq-shell .badge{border-radius:999px;padding:3px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+@media(max-width:900px){
+ body.aq-shell [class*="-content"],body.aq-shell .content{padding:10px 10px 86px!important}
+ body.aq-shell h1{font-size:21px!important}
+ body.aq-shell [class*="kpis"],body.aq-shell .stats{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;margin-bottom:10px!important}
+ body.aq-shell [class*="kpi"],body.aq-shell .stat-card{padding:10px 12px!important;border-radius:13px!important}
+ body.aq-shell [class*="kpi"] strong{font-size:21px!important}
+ body.aq-shell .card,body.aq-shell [class*="-panel"]{border-radius:14px!important;padding:11px!important}
+ body.aq-shell input,body.aq-shell select,body.aq-shell textarea{font-size:16px!important;min-height:44px}
+ body.aq-shell .btn{min-height:42px;border-radius:11px}
+ body.aq-shell .aq-live span{display:none}.aq-live{padding:5px}
+ body.aq-shell .m-order-card,body.aq-shell [class*="mobile-card"]{padding:11px!important;margin-bottom:9px!important;border-radius:14px!important}
+}
