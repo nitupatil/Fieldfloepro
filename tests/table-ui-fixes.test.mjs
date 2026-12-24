@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const css=read('assets/aquanic-ui.css'),js=read('assets/aquanic-ui.js');
-test('icon rail uses droplet icon on white, full logo on hover expand',()=>{
+test('icon rail uses droplet icon on white, full logo when expanded',()=>{
  assert.match(css,/\.sidebar\.collapsed \.aq-logo\{\s*content:url\("aquanic-icon\.svg"\)/);
- assert.match(css,/\.sidebar\.collapsed:hover \.aq-logo\{\s*content:url\("aquanic-logo\.svg"\)/);
+ assert.ok(!css.includes('.sidebar.collapsed:hover'));
  assert.match(css,/\.sidebar\.collapsed \.aq-brand\{\s*background:#fff/);
  assert.match(css,/width:40px!important/);
 });
@@ -27,4 +27,4 @@ test('dashboard chips one-line strip, detail tooltip only',()=>{
  assert.match(css,/\.kpi \.kpi-foot\{display:none!important\}/);
  assert.ok(js.includes('chip.title = text'));
 });
-test('asset version 18',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261224-18'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261224-18'))});
+test('asset version 18',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261224-19'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261224-19'))});

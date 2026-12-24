@@ -96,8 +96,9 @@
     if (window.__aqLiveStatus) setLive(window.__aqLiveStatus);
     window.addEventListener('aq-live-status', function (e) { setLive(e.detail); });
   }
-  /* ---------- Icon rail sidebar (desktop): logo + icons only,
-     hover expands, pin button keeps it open, preference remembered.
+  /* ---------- Icon rail sidebar (desktop): logo + icons only.
+     Hover shows the name as a tooltip only — the menu does NOT open.
+     Expand/collapse only via the pin button, preference remembered.
      Mobile drawer/bottom nav unchanged. ---------- */
   var railSidebar = document.querySelector('.sidebar');
   if (railSidebar) {
@@ -113,14 +114,47 @@
     railSidebar.querySelectorAll('.nav-link').forEach(function (a) {
       var label = a.querySelector('.nav-text');
       var name = (label && label.textContent.trim()) || a.textContent.trim();
-      if (name) { a.title = name; a.setAttribute('aria-label', name); }
+      if (name) {
+        a.dataset.aqTip = name;
+        a.removeAttribute('title');
+        a.setAttribute('aria-label', name);
+      }
     });
     var brand = railSidebar.querySelector('.aq-brand');
-    if (brand) brand.title = 'Aquanic — Freshness in Every Drop';
+    if (brand) { brand.dataset.aqTip = 'Aquanic'; brand.removeAttribute('title'); }
+    /* Name tooltip on hover/focus while collapsed (fixed-position so the
+       rail's overflow cannot clip it); never expands the menu. */
+    var railTip = document.createElement('div');
+    railTip.className = 'aq-rail-tip';
+    railTip.setAttribute('role', 'tooltip');
+    document.body.appendChild(railTip);
+    var hideRailTip = function () { railTip.classList.remove('show'); };
+    var showRailTip = function (el) {
+      if (window.innerWidth <= 900 || !railSidebar.classList.contains('collapsed')) return;
+      var name = el.dataset && el.dataset.aqTip;
+      if (!name) return;
+      var r = el.getBoundingClientRect();
+      railTip.textContent = name;
+      railTip.style.left = (r.right + 10) + 'px';
+      railTip.style.top = (r.top + r.height / 2) + 'px';
+      railTip.classList.add('show');
+    };
+    railSidebar.addEventListener('mouseover', function (e) {
+      var el = e.target.closest && e.target.closest('[data-aq-tip]');
+      if (el) showRailTip(el); else hideRailTip();
+    });
+    railSidebar.addEventListener('mouseleave', hideRailTip);
+    railSidebar.addEventListener('focusin', function (e) {
+      var el = e.target.closest && e.target.closest('[data-aq-tip]');
+      if (el) showRailTip(el);
+    });
+    railSidebar.addEventListener('focusout', hideRailTip);
+    railSidebar.addEventListener('click', hideRailTip);
+    window.addEventListener('scroll', hideRailTip, true);
     var toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'aq-rail-toggle';
-    toggle.title = 'Expand / collapse menu';
+    toggle.dataset.aqTip = 'Expand menu';
     toggle.setAttribute('aria-label', 'Expand or collapse menu');
     toggle.innerHTML = '<span aria-hidden="true">⇤⇥</span><span class="aq-rail-label">Collapse menu</span>';
     toggle.addEventListener('click', function () {
@@ -131,6 +165,7 @@
       var c = railSidebar.classList.contains('collapsed');
       toggle.querySelector('.aq-rail-label').textContent = c ? 'Expand menu' : 'Collapse menu';
       toggle.setAttribute('aria-expanded', c ? 'false' : 'true');
+      toggle.dataset.aqTip = c ? 'Expand menu' : 'Collapse menu';
     };
     var bottom = railSidebar.querySelector('.sidebar-bottom');
     if (bottom) railSidebar.insertBefore(toggle, bottom);
@@ -153,10 +188,14 @@
     var noun = nounMatch ? nounMatch[1] : 'rows';
     el.textContent = 'Showing ' + visible + ' of ' + total + ' ' + noun;
   };
+  var AQ_BLANK = '__aq_blank__';
+  var cellValue = function (cell) {
+    return cell ? (cell.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  };
   var applyColFilters = function (table) {
     var inputs = table.querySelectorAll('.aq-col-filter');
     var values = Array.prototype.map.call(inputs, function (i) {
-      return (i.value || '').trim().toLowerCase();
+      return i.value || '';
     });
     var visible = 0, rendered = 0;
     table.querySelectorAll('tbody tr').forEach(function (tr) {
@@ -165,13 +204,58 @@
       rendered++;
       var show = values.every(function (v, idx) {
         if (!v) return true;
-        var cell = cells[idx];
-        return !!cell && (cell.textContent || '').toLowerCase().indexOf(v) !== -1;
+        var text = cellValue(cells[idx]);
+        return v === AQ_BLANK ? text === '' : text === v;
       });
       tr.style.display = show ? '' : 'none';
       if (show) visible++;
     });
     updateShowingCount(table, visible, rendered);
+  };
+  /* Dropdown options: All + unique values from rendered rows, sorted.
+     Rebuilt after live re-renders, preserving the current selection. */
+  var populateColFilters = function (table) {
+    var selects = table.querySelectorAll('select.aq-col-filter');
+    if (!selects.length) return;
+    var rows = Array.prototype.filter.call(
+      table.querySelectorAll('tbody tr'), function (tr) {
+        return !(tr.children.length === 1 && tr.children[0].colSpan > 1);
+      });
+    selects.forEach(function (sel) {
+      var idx = Number(sel.dataset.aqCol || 0);
+      var seen = {}, values = [], hasBlank = false;
+      rows.forEach(function (tr) {
+        var text = cellValue(tr.children[idx]);
+        if (!text) { hasBlank = true; return; }
+        if (!seen[text]) { seen[text] = 1; values.push(text); }
+      });
+      values.sort(function (a, b) {
+        return a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' });
+      });
+      if (values.length > 100) values = values.slice(0, 100);
+      var sig = (hasBlank ? '1' : '0') + '|' + values.join('\u0001');
+      if (sel.dataset.aqSig === sig) return;
+      sel.dataset.aqSig = sig;
+      var current = sel.value;
+      sel.innerHTML = '';
+      var all = document.createElement('option');
+      all.value = ''; all.textContent = 'All';
+      sel.appendChild(all);
+      if (hasBlank) {
+        var blank = document.createElement('option');
+        blank.value = AQ_BLANK; blank.textContent = '(Blank)';
+        sel.appendChild(blank);
+      }
+      values.forEach(function (v) {
+        var opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v.length > 60 ? v.slice(0, 57) + '…' : v;
+        opt.title = v;
+        sel.appendChild(opt);
+      });
+      sel.value = current;
+      if (sel.value !== current) sel.value = '';
+    });
   };
   var clearColFilters = function (table) {
     table.querySelectorAll('.aq-col-filter').forEach(function (i) { i.value = ''; });
@@ -208,13 +292,15 @@
         clear.addEventListener('click', function () { clearColFilters(table); });
         cell.appendChild(clear);
       } else {
-        var input = document.createElement('input');
-        input.type = 'search';
-        input.className = 'aq-col-filter';
-        input.placeholder = 'Filter';
-        input.setAttribute('aria-label', 'Filter by ' + heading);
-        input.addEventListener('input', function () { applyColFilters(table); });
-        cell.appendChild(input);
+        var select = document.createElement('select');
+        select.className = 'aq-col-filter';
+        select.dataset.aqCol = String(idx);
+        select.setAttribute('aria-label', 'Filter by ' + heading);
+        var all = document.createElement('option');
+        all.value = ''; all.textContent = 'All';
+        select.appendChild(all);
+        select.addEventListener('change', function () { applyColFilters(table); });
+        cell.appendChild(select);
       }
       row.appendChild(cell);
     });
@@ -248,10 +334,10 @@
       else if (/balance due|amount due|unpaid/.test(text)) tr.classList.add('aq-row-due');
       else if (/\bpaid\b|delivered/.test(text)) tr.classList.add('aq-row-paid');
     });
-    /* Re-apply column filters after live-sync / page re-renders */
+    /* Repopulate dropdown values + re-apply after live-sync re-renders */
     document.querySelectorAll('table[data-aq-filter-row]').forEach(function (t) {
-      if (t.querySelector('.aq-col-filter') &&
-          Array.prototype.some.call(t.querySelectorAll('.aq-col-filter'),
+      populateColFilters(t);
+      if (Array.prototype.some.call(t.querySelectorAll('.aq-col-filter'),
             function (i) { return i.value; })) applyColFilters(t);
     });
   };
