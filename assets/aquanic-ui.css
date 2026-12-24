@@ -680,3 +680,25 @@ body.aq-shell .kpi-foot{padding:0!important;margin:0!important;box-shadow:none!i
  body.aq-shell .kpi-label{font-size:11.5px}
  body.aq-shell .kpi-foot{font-size:10.5px}
 }
+
+/* ===== 2026-12-24 sidebar logo cleanup =====
+   Logo only on a white card (logo colours blended into the dark
+   sidebar); redundant A / Aquanic / Business workspace block removed
+   from markup, menu shifts up directly below the logo. */
+.sidebar .workspace{display:none!important}
+.sidebar{padding-top:10px!important}
+.sidebar .aq-brand{
+  display:flex;flex-direction:column;align-items:flex-start;gap:1px;
+  background:#fff;border-radius:13px;padding:9px 12px 8px!important;
+  margin:0 0 10px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.sidebar .aq-logo{height:34px;width:auto;max-width:168px;display:block}
+.sidebar .aq-brand-sub{font-size:10.5px;font-weight:700;color:#475569;letter-spacing:.3px}
+.sidebar .nav-label{margin-top:2px!important;padding-top:2px}
+.sidebar .nav{margin-top:0!important}
+.sidebar.collapsed .aq-brand{padding:7px 6px!important;align-items:center}
+.sidebar.collapsed .aq-logo{height:22px;max-width:52px}
+.sidebar.collapsed .aq-brand-sub{display:none}
+@media(max-width:900px){
+  .sidebar .aq-brand{margin-bottom:8px;padding:8px 11px 7px!important}
+  .sidebar .aq-logo{height:32px}
+}
