@@ -1009,7 +1009,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 }
 
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-11">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261224-12">
 </head>
 <body class="aq-transitions">
 <aside class="sidebar" id="sidebar">
@@ -1311,7 +1311,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/aquanic-maps.js?v=20261224-11"></script>
+<script src="assets/aquanic-maps.js?v=20261224-12"></script>
 <script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
 const $=id=>document.getElementById(id);
@@ -1858,8 +1858,8 @@ function openPosAddressPopup(editExisting){
   const picker=ensurePosAddrPicker();
   picker.reset(base?{...(base.loc||{}),formatted_address:base.address}:{});
   $('posAddrText').value=base?base.address:'';
-  picker.open();
-  setTimeout(()=>{const s=$('posAddrHost').querySelector('input[type="search"]');if(s)s.focus()},80);
+  picker.open({autoLocate:!base});
+  setTimeout(()=>{const s=$('posAddrHost').querySelector('input[type="search"]');if(s&&base)s.focus()},80);
 }
 function closePosAddressPopup(){
   $('posAddrModal').classList.remove('open');
@@ -2291,6 +2291,6 @@ $('confirmBalanceCollection').onclick=async()=>{
 })();
 
 </script>
-<script src="assets/aquanic-ui.js?v=20261224-11" defer></script>
+<script src="assets/aquanic-ui.js?v=20261224-12" defer></script>
 </body>
 </html>

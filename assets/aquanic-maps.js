@@ -174,6 +174,15 @@
     if (err && err.code === 3) return 'Getting current location timed out. Try again outdoors, or search / paste a Google Maps link / type the address manually.';
     return 'Could not get current location. Search, paste a Google Maps link, or type the address manually.';
   }
+  var SITE_SETTINGS_URL = 'chrome://settings/content/siteDetails?site=https%3A%2F%2Faquanic.space';
+  /* What to do when the Add-address popup opens, by permission state:
+     prompt/unknown -> ask immediately (browser prompt); granted -> wait for
+     the button; denied -> show allow-location help, never re-prompt. */
+  function permissionAction(state) {
+    if (state === 'denied') return 'help';
+    if (state === 'granted') return 'wait';
+    return 'ask';
+  }
   function getCurrentLocation(geo) {
     return new Promise(function (resolve, reject) {
       if (!geo || !geo.getCurrentPosition) { reject(new Error('Location is not supported on this device. Search, paste a Google Maps link, or type the address manually.')); return; }
@@ -181,7 +190,7 @@
         var c = (pos && pos.coords) || {};
         if (!validCoords(c.latitude, c.longitude)) { reject(new Error(geolocationErrorMessage())); return; }
         resolve(currentLocationValue(c.latitude, c.longitude, c.accuracy));
-      }, function (err) { reject(new Error(geolocationErrorMessage(err))); },
+      }, function (err) { var e = new Error(geolocationErrorMessage(err)); e.code = err && err.code; reject(e); },
       { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     });
   }
@@ -233,6 +242,9 @@
       '.aq-map-row{display:flex;gap:8px;flex-wrap:wrap}.aq-map-row button,.aq-map-paste button{min-height:40px;padding:0 14px;border-radius:10px;border:1.5px solid #cbd5e1;background:#f8faff;font:600 13px inherit;cursor:pointer}' +
       '.aq-map-paste{display:flex;gap:8px}.aq-map-paste input{flex:1;min-height:40px;border:1.5px solid #cbd5e1;border-radius:10px;padding:0 10px;font-size:16px;min-width:0}' +
       '.aq-map-status{font-size:12.5px;color:#475569;font-weight:600;line-height:1.45}' +
+      '.aq-map-help{border:1.5px solid #f59e0b;background:#fffbeb;border-radius:12px;padding:12px;display:grid;gap:8px;font-size:13px;color:#78350f;line-height:1.5}.aq-map-help b{font-size:14px}.aq-map-help ol{margin:0;padding-left:20px;display:grid;gap:2px}' +
+      '.aq-map-help input{width:100%;min-height:40px;border:1.5px solid #fcd34d;border-radius:10px;padding:0 10px;font-size:13px;background:#fff;box-sizing:border-box}' +
+      '.aq-map-help .aq-map-row button{border-color:#f59e0b;background:#fff;font-weight:700}' +
       '.aq-pin{width:24px;height:24px;border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 4px 10px rgba(11,18,32,.45);background:#2554e8}' +
       '@media(max-width:640px){.aq-map-canvas{height:220px}}';
     document.head.appendChild(st);
@@ -248,7 +260,7 @@
     var mount = typeof opts.mount === 'string' ? document.getElementById(opts.mount) : opts.mount;
     if (!mount) return { open: function () {}, getValue: function () { return normalizeValue(opts.initial); }, setValue: function () {}, destroy: function () {} };
     var value = normalizeValue(opts.initial);
-    var map = null, marker = null, opened = false, destroyed = false, autoAddress = '';
+    var map = null, marker = null, opened = false, destroyed = false, autoAddress = '', locating = false, permissionState = null;
     var searchTimer = null, reverseTimer = null, searchSeq = 0;
     mount.innerHTML = '';
     var box = el('div', 'aq-map');
@@ -263,13 +275,32 @@
     var row = el('div', 'aq-map-row');
     var currentBtn = el('button', 'aq-map-current', '📍 Use my current location'); currentBtn.type = 'button';
     currentBtn.setAttribute('aria-label', 'Use my current location');
+    var helpBox = el('div', 'aq-map-help'); helpBox.style.display = 'none';
+    helpBox.setAttribute('role', 'alert');
+    var helpTitle = el('b', '', 'Location permission is blocked for this site');
+    var helpSteps = document.createElement('ol');
+    ['Tap the lock / tune icon beside the address bar (Chrome Android & desktop).',
+     'Open Permissions (Site settings) → Location → Allow.',
+     'Come back here and tap Retry location below.',
+     'Aquanic app instead? Phone Settings → Apps → Aquanic → Permissions → Location → Allow, then Retry.']
+      .forEach(function (t) { helpSteps.append(el('li', '', t)); });
+    var helpNote = el('div', '', 'A webpage cannot open Chrome settings directly. Copy this link, paste it in a new Chrome tab, set Location to Allow, then Retry:');
+    var helpLink = document.createElement('input');
+    helpLink.type = 'text'; helpLink.readOnly = true; helpLink.value = SITE_SETTINGS_URL;
+    helpLink.setAttribute('aria-label', 'Chrome site settings link');
+    helpLink.onclick = function () { helpLink.select(); };
+    var helpRow = el('div', 'aq-map-row');
+    var copyBtn = el('button', '', 'Copy settings link'); copyBtn.type = 'button';
+    var retryBtn = el('button', '', '↻ Retry location'); retryBtn.type = 'button';
+    helpRow.append(copyBtn, retryBtn);
+    helpBox.append(helpTitle, helpSteps, helpNote, helpLink, helpRow);
     var pasteRow = el('div', 'aq-map-paste');
     var pasteInput = document.createElement('input'); pasteInput.type = 'url'; pasteInput.placeholder = 'Or paste Google Maps link';
     var pasteBtn = el('button', '', 'Use link'); pasteBtn.type = 'button';
     pasteRow.append(pasteInput, pasteBtn);
     var status = el('div', 'aq-map-status', 'Search a place, tap the map, use current location, or paste a Google Maps link. Free map © OpenStreetMap contributors.');
     /* Popup order: 1 current location, 2 search, 3 paste Google link, 4 map pin. */
-    box.append(currentBtn, el('div', 'aq-map-or', 'or search / paste link'), searchRow, results);
+    box.append(currentBtn, helpBox, el('div', 'aq-map-or', 'or search / paste link'), searchRow, results);
     if (opts.showPaste !== false) box.append(pasteRow);
     box.append(canvas, status);
     mount.append(box);
@@ -312,8 +343,33 @@
         });
       }, 600);
     }
-    function open() {
+    function showHelp(show) { helpBox.style.display = show ? 'grid' : 'none'; }
+    function checkPermission(autoLocate) {
+      if (!autoLocate || destroyed) return;
+      var done = function (state) {
+        if (destroyed) return;
+        permissionState = state;
+        var action = permissionAction(state);
+        if (action === 'ask') requestCurrentLocation();
+        else if (action === 'help') {
+          showHelp(true);
+          status.textContent = 'Location permission denied. Allow location using the steps above, then tap Retry location — or search / paste a Google Maps link / type the address manually. Saving is not blocked.';
+        } else {
+          showHelp(false);
+          if (value.latitude == null) status.textContent = 'Location allowed — tap 📍 Use my current location, or search / paste a Google Maps link.';
+        }
+      };
+      if (navigator.permissions && navigator.permissions.query) {
+        navigator.permissions.query({ name: 'geolocation' }).then(function (st) {
+          st.onchange = function () { permissionState = st.state; if (st.state === 'granted') showHelp(false); };
+          done(st.state);
+        }).catch(function () { done(null); });
+      } else done(null);
+    }
+    function open(openOpts) {
       if (destroyed) return;
+      var autoLocate = openOpts && openOpts.autoLocate != null ? !!openOpts.autoLocate : !!opts.autoLocate;
+      checkPermission(autoLocate);
       if (opened) { if (map) setTimeout(function () { map.invalidateSize(); placeMarker(false); }, 60); return; }
       opened = true;
       canvas.style.display = 'block';
@@ -356,23 +412,37 @@
       searchTimer = setTimeout(runSearch, 550);
     });
     searchBtn.onclick = runSearch;
-    currentBtn.onclick = function () {
+    function requestCurrentLocation() {
+      if (locating || destroyed) return;
+      locating = true;
       currentBtn.disabled = true; currentBtn.setAttribute('aria-busy', 'true');
       currentBtn.textContent = '📍 Getting your location…';
       status.textContent = 'Allow location permission if asked. Getting exact GPS location…';
       getCurrentLocation(navigator.geolocation).then(function (loc) {
         if (destroyed) return;
+        permissionState = 'granted'; showHelp(false);
         open();
         /* Current location should auto-fill the editable address text. */
         if (opts.addressEl) autoAddress = opts.addressEl.value.trim();
         reverse(loc.latitude, loc.longitude, 'current_location');
         if (loc.accuracy != null) status.textContent = '📍 Current location selected: ' + loc.latitude.toFixed(6) + ', ' + loc.longitude.toFixed(6) + ' · Accuracy ±' + Math.round(loc.accuracy) + ' m — drag the pin to adjust.';
       }).catch(function (err) {
-        if (!destroyed) status.textContent = err.message;
+        if (destroyed) return;
+        status.textContent = err.message;
+        if (err.code === 1) { permissionState = 'denied'; showHelp(true); }
       }).then(function () {
+        locating = false;
         currentBtn.disabled = false; currentBtn.removeAttribute('aria-busy');
         currentBtn.textContent = '📍 Use my current location';
       });
+    }
+    currentBtn.onclick = requestCurrentLocation;
+    retryBtn.onclick = requestCurrentLocation;
+    copyBtn.onclick = function () {
+      var copied = function () { status.textContent = 'Settings link copied. Paste it in a new Chrome tab, set Location to Allow, then tap Retry location.'; };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SITE_SETTINGS_URL).then(copied).catch(function () { helpLink.select(); document.execCommand && document.execCommand('copy'); copied(); });
+      } else { helpLink.select(); document.execCommand && document.execCommand('copy'); copied(); }
     };
     function useLink(link) {
       link = String(link || '').trim();
@@ -404,7 +474,7 @@
       value = normalizeValue(v);
       autoAddress = value.formatted_address || '';
       searchInput.value = ''; pasteInput.value = value.google_location_link || '';
-      results.innerHTML = '';
+      results.innerHTML = ''; showHelp(false);
       if (opts.addressEl) opts.addressEl.value = value.formatted_address || '';
       if (marker && value.latitude == null) { marker.remove(); marker = null; }
       if (value.latitude == null) status.textContent = 'Search a place, paste a Google Maps link, tap the map, use current location, or type the address manually. Free map © OpenStreetMap contributors.';
@@ -487,6 +557,7 @@
     normalizePhoton: normalizePhoton, normalizeNominatim: normalizeNominatim, searchPlaces: searchPlaces,
     reverseGeocode: reverseGeocode, resolveMapLink: resolveMapLink, testFreeSearch: testFreeSearch,
     currentLocationValue: currentLocationValue, geolocationErrorMessage: geolocationErrorMessage, getCurrentLocation: getCurrentLocation,
+    SITE_SETTINGS_URL: SITE_SETTINGS_URL, permissionAction: permissionAction,
     loadLeaflet: loadLeaflet, attachPicker: attachPicker, createMap: createMap, persistOrderLocation: persistOrderLocation };
   root.AquanicMaps = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
