@@ -85,13 +85,13 @@
     var live = document.createElement('span');
     live.className = 'aq-live off'; live.id = 'aqLiveDot';
     live.title = 'Live data sync';
-    live.innerHTML = '<i></i><span>Live</span>';
+    live.innerHTML = '<i></i>';
     var actions = header.querySelector('.top-actions, .top-right') || header;
     actions.insertBefore(live, actions.firstChild);
     var setLive = function (status) {
       var on = status === 'SUBSCRIBED';
       live.classList.toggle('off', !on);
-      live.querySelector('span').textContent = on ? 'Live' : 'Sync…';
+      live.title = on ? 'Live data sync' : 'Syncing';
     };
     if (window.__aqLiveStatus) setLive(window.__aqLiveStatus);
     window.addEventListener('aq-live-status', function (e) { setLive(e.detail); });
@@ -102,16 +102,12 @@
      Mobile drawer/bottom nav unchanged. ---------- */
   var railSidebar = document.querySelector('.sidebar');
   if (railSidebar) {
-    var pref = null;
-    try { pref = localStorage.getItem('aqSidebar'); } catch (e) {}
-    var applyRail = function (collapsed) {
-      railSidebar.classList.toggle('collapsed', collapsed);
+    var applyRail = function () {
+      railSidebar.classList.add('collapsed');
       var main = document.querySelector('.main, .main-wrap');
-      if (main) main.classList.toggle('expanded', collapsed);
-      try { localStorage.setItem('aqSidebar', collapsed ? 'collapsed' : 'expanded'); } catch (e) {}
-      if (!collapsed) railSidebar.scrollTop = 0;
+      if (main) main.classList.add('expanded');
     };
-    if (window.innerWidth > 900) applyRail(pref !== 'expanded');
+    applyRail(); /* fixed icon rail: never expands/shrinks */
     railSidebar.querySelectorAll('.nav-link').forEach(function (a) {
       var label = a.querySelector('.nav-text') || a.querySelector('span');
       var name = (label && label.textContent.trim()) || a.textContent.trim();
@@ -131,7 +127,7 @@
     document.body.appendChild(railTip);
     var hideRailTip = function () { railTip.classList.remove('show'); };
     var showRailTip = function (el) {
-      if (window.innerWidth <= 900 || !railSidebar.classList.contains('collapsed')) return;
+      if (!railSidebar.classList.contains('collapsed')) return;
       var name = el.dataset && el.dataset.aqTip;
       if (!name) return;
       var r = el.getBoundingClientRect();
@@ -152,26 +148,6 @@
     railSidebar.addEventListener('focusout', hideRailTip);
     railSidebar.addEventListener('click', hideRailTip);
     window.addEventListener('scroll', hideRailTip, true);
-    var toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'aq-rail-toggle';
-    toggle.dataset.aqTip = 'Expand menu';
-    toggle.setAttribute('aria-label', 'Expand or collapse menu');
-    toggle.innerHTML = '<span aria-hidden="true">⇤⇥</span><span class="aq-rail-label">Collapse menu</span>';
-    toggle.addEventListener('click', function () {
-      applyRail(!railSidebar.classList.contains('collapsed'));
-      syncToggle();
-    });
-    var syncToggle = function () {
-      var c = railSidebar.classList.contains('collapsed');
-      toggle.querySelector('.aq-rail-label').textContent = c ? 'Expand menu' : 'Collapse menu';
-      toggle.setAttribute('aria-expanded', c ? 'false' : 'true');
-      toggle.dataset.aqTip = c ? 'Expand menu' : 'Collapse menu';
-    };
-    var bottom = railSidebar.querySelector('.sidebar-bottom');
-    if (bottom) railSidebar.insertBefore(toggle, bottom);
-    else railSidebar.appendChild(toggle);
-    syncToggle();
   }
 
   /* ---------- Excel-style tables: column filter row under headings ---------- */
@@ -376,7 +352,7 @@
     sumToggle.title = 'Show or hide the summary strip';
     var savedSummary = null;
     try { savedSummary = localStorage.getItem('aqSummary'); } catch (e) {}
-    if (savedSummary === 'hidden') body.classList.add('aq-hide-summary');
+    if (savedSummary !== 'shown') body.classList.add('aq-hide-summary');
     sumToggle.setAttribute('aria-pressed',
       body.classList.contains('aq-hide-summary') ? 'false' : 'true');
     sumToggle.addEventListener('click', function () {
@@ -386,6 +362,31 @@
     });
     var headerActions = header.querySelector('.top-actions, .top-right') || header;
     headerActions.appendChild(sumToggle);
+  }
+
+  /* ---------- Floating Add (+) and Refresh (icon only) ---------- */
+  var floatWrap = document.createElement('div');
+  floatWrap.className = 'aq-float-actions';
+  document.body.appendChild(floatWrap);
+  var seenFloat = {};
+  document.querySelectorAll('header button, header a, .tools button, .toolbar button, .orders-toolbar button').forEach(function (el) {
+    var txt = (el.textContent || '').trim();
+    var kind = /refresh/i.test(txt) || el.id === 'refreshBtn' || el.id === 'refresh' ? 'refresh'
+      : (/^(＋|\+)?\s*(add|new)\b/i.test(txt) && el.closest('header')) ? 'add' : null;
+    if (!kind || seenFloat[kind]) return;
+    seenFloat[kind] = true;
+    el.classList.add(kind === 'add' ? 'aq-float-add' : 'aq-float-refresh');
+    el.setAttribute('aria-label', kind === 'add' ? txt : 'Refresh');
+    el.title = kind === 'add' ? txt : 'Refresh';
+    el.textContent = kind === 'add' ? '+' : '↻';
+    floatWrap.appendChild(el);
+  });
+  if (!seenFloat.refresh) {
+    var rb = document.createElement('button');
+    rb.type = 'button'; rb.className = 'aq-float-refresh';
+    rb.textContent = '↻'; rb.title = 'Refresh'; rb.setAttribute('aria-label', 'Refresh');
+    rb.addEventListener('click', function () { location.reload(); });
+    floatWrap.appendChild(rb);
   }
 
   /* ---------- Bottom navigation ---------- */
@@ -412,10 +413,7 @@
       '" href="' + t.href + '"' + (active ? ' aria-current="page"' : '') + '>' +
       (t.fab ? '<span class="aq-fab">' + ICONS[t.icon] + '</span>' : ICONS[t.icon]) +
       '<span>' + t.label + '</span></a>';
-  }).join('') +
-    '<button type="button" class="aq-tab' + (tabPages.indexOf(page) === -1 ? ' active' : '') +
-    '" data-aq-more aria-label="Open menu" aria-expanded="false">' + ICONS.menu +
-    '<span>More</span></button>';
+  }).join('');
   body.appendChild(nav);
 
   /* ---------- Drawer toggle (existing sidebar + overlay) ---------- */
@@ -433,7 +431,7 @@
   function setDrawer(open) {
     if (!sidebar) return;
     sidebar.classList.toggle(openClass, open);
-    if (open) sidebar.classList.remove('collapsed');
+    sidebar.classList.add('collapsed');
     if (overlay) overlay.classList.toggle('show', open);
     if (moreBtn) moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
