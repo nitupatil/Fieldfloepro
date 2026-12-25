@@ -1420,3 +1420,25 @@ html body.aq-shell .orders-table .aq-l2>span{overflow:hidden!important;text-over
 html body.aq-shell .orders-table .status-pill{padding:2px 7px!important;font-size:11px!important;white-space:nowrap!important}
 html body.aq-shell .orders-table .aq-icon-link{flex:0 0 auto!important;font-size:15px!important;text-decoration:none!important}
 @media(max-width:1100px){html body.aq-shell .orders-table th,html body.aq-shell .orders-table td{padding:3px 4px!important;font-size:11.5px!important}}
+
+/* ===== ACCOUNTS FULL WIDTH v11 2026-12-26 =====
+   Accounts section screens (.screen) are position:fixed with
+   inset:0 0 0 var(--side) where --side is the OLD 264px sidebar,
+   so they started 196px right of the 68px icon rail and
+   .screenbody added 24px side padding: white space remained.
+   Pin the screen to the rail, zero the body padding, and force
+   home KPIs/module grid + every ledger table to the right edge
+   with fixed layout so Debit/Credit/Balance never clip. */
+html body.aq-accounts .screen{left:68px!important;right:0!important;width:auto!important;max-width:none!important;margin:0!important}
+html body.aq-accounts .screenbody{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+html body.aq-accounts .screenbar{width:100%!important;max-width:none!important;margin:0!important;padding:0 8px!important;box-sizing:border-box!important}
+html body.aq-accounts #home .kpis,html body.aq-accounts #home .grid,html body.aq-accounts #home .notice{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+html body.aq-accounts #home .kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+html body.aq-accounts #home .grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body.aq-accounts .panel,html body.aq-accounts .statement-table-wrap{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;overflow-x:hidden!important;box-sizing:border-box!important}
+html body.aq-accounts .panel table,html body.aq-accounts .statement-table{width:100%!important;max-width:100%!important;min-width:0!important;table-layout:fixed!important;box-sizing:border-box!important}
+html body.aq-accounts .panel th,html body.aq-accounts .panel td{padding:6px 8px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body.aq-accounts .toolbar{width:100%!important;max-width:none!important;margin:0!important;padding:6px 8px!important;box-sizing:border-box!important}
+@media(max-width:1100px){html body.aq-accounts #home .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body.aq-accounts #home .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:900px){html body.aq-accounts .screen{left:56px!important}}
+@media(max-width:560px){html body.aq-accounts #home .grid{grid-template-columns:minmax(0,1fr)!important}html body.aq-accounts .panel th,html body.aq-accounts .panel td{padding:5px 4px!important;font-size:11.5px!important}}
