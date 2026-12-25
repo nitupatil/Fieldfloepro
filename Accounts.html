@@ -416,10 +416,10 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-10">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-11">
 </head>
-<body class="aq-shell">
-<aside class="sidebar" id="sidebar">
+<body class="aq-shell aq-accounts">
+<aside class="sidebar collapsed" id="sidebar">
   <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
   <div class="nav-label">Workspace</div>
   <nav class="nav" aria-label="Main navigation">
@@ -1120,6 +1120,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261226-10" defer></script>
+<script src="assets/aquanic-ui.js?v=20261226-11" defer></script>
 </body>
 </html>
