@@ -416,7 +416,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-11">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-13">
 </head>
 <body class="aq-shell aq-accounts">
 <aside class="sidebar collapsed" id="sidebar">
@@ -480,14 +480,14 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     <div class="notice">Profit is an estimate using the cost snapshot captured on each delivered order item, recorded expenses and earned delivery commission. It is not an audited P&amp;L. Cashbook balances include only entries recorded in Cash &amp; bank. Opening balances must be entered before treating them as actual cash balances.</div>
 
     <div class="kpis">
-      <div class="kpi"><small>Delivered sales</small><strong id="sales">₹0.00</strong><span>Delivered orders</span></div>
-      <div class="kpi"><small>Net water collections</small><strong id="collections" class="pos">₹0.00</strong><span>Excl. jar deposits · receipts less refunds</span></div>
-      <div class="kpi"><small>Customer receivables</small><strong id="receivable">₹0.00</strong><span>Delivered unpaid balance</span></div>
-      <div class="kpi"><small>Operating expenses</small><strong id="expenses">₹0.00</strong><span>Recorded expenses</span></div>
-      <div class="kpi"><small>Refunds</small><strong id="refunds">₹0.00</strong><span>Refunded payments</span></div>
-      <div class="kpi"><small>Staff commission pending</small><strong id="staffDue">₹0.00</strong><span>Successful deliveries</span></div>
-      <div class="kpi"><small>Cashbook net movement</small><strong id="cashNet">₹0.00</strong><span>Recorded cash/bank entries</span></div>
-      <div class="kpi"><small>Net profit / (loss)</small><strong id="profit">₹0.00</strong><span>Net sales less estimated costs</span></div>
+      <div class="kpi"><small title="Delivered sales">Delivered sales</small><strong id="sales">₹0.00</strong><span title="Delivered orders">Delivered orders</span></div>
+      <div class="kpi"><small title="Net water collections">Net water collections</small><strong id="collections" class="pos">₹0.00</strong><span title="Excl. jar deposits · receipts less refunds">Excl. jar deposits · receipts less refunds</span></div>
+      <div class="kpi"><small title="Customer receivables">Customer receivables</small><strong id="receivable">₹0.00</strong><span title="Delivered unpaid balance">Delivered unpaid balance</span></div>
+      <div class="kpi"><small title="Operating expenses">Operating expenses</small><strong id="expenses">₹0.00</strong><span title="Recorded expenses">Recorded expenses</span></div>
+      <div class="kpi"><small title="Refunds">Refunds</small><strong id="refunds">₹0.00</strong><span title="Refunded payments">Refunded payments</span></div>
+      <div class="kpi"><small title="Staff commission pending">Staff commission pending</small><strong id="staffDue">₹0.00</strong><span title="Successful deliveries">Successful deliveries</span></div>
+      <div class="kpi"><small title="Cashbook net movement">Cashbook net movement</small><strong id="cashNet">₹0.00</strong><span title="Recorded cash/bank entries">Recorded cash/bank entries</span></div>
+      <div class="kpi"><small title="Net profit / (loss)">Net profit / (loss)</small><strong id="profit">₹0.00</strong><span title="Net sales less estimated costs">Net sales less estimated costs</span></div>
     </div>
 
     <div class="grid">
@@ -1120,6 +1120,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261226-11" defer></script>
+<script src="assets/aquanic-ui.js?v=20261226-13" defer></script>
 </body>
 </html>

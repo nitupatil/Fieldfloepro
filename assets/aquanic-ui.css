@@ -1449,3 +1449,73 @@ html body.aq-shell .sidebar .nav-text,html body.aq-shell .sidebar .nav-label,htm
 html body.aq-shell .kpis,html body.aq-shell .stats,html body.aq-shell .order-kpis,html body.aq-shell .top-stats,html body.aq-shell .summary-grid,html body.aq-shell #summaryCards{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
 html body.aq-shell .kpis>*,html body.aq-shell .stats>*,html body.aq-shell .order-kpis>*,html body.aq-shell .top-stats>*,html body.aq-shell .summary-grid>*,html body.aq-shell #summaryCards>*{flex:1 1 0!important;min-width:0!important}
 @media(max-width:900px){html body.aq-shell .sidebar,html body.aq-shell .sidebar.collapsed{width:56px!important;min-width:56px!important;max-width:56px!important}}
+
+/* ===== ACCOUNTS SUMMARY STRIP FIT v12 2026-12-26 =====
+   Accounts KPIs (8 on home, 12 on P&L) carry a long label, a value
+   and a detail span, all nowrap inside a nowrap overflow-x strip:
+   labels overlapped / were cut off and the strip scrolled sideways.
+   Force a fitting grid: no h-scroll, each cell min-width:0, label
+   ellipsizes, value stays whole, detail wraps to its own line and
+   ellipsizes. Same for statement summary stats. */
+html body.aq-accounts .kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;flex-wrap:wrap!important;overflow-x:hidden!important;overflow-y:hidden!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+html body.aq-accounts .kpis>.kpi{display:flex!important;flex-wrap:wrap!important;align-items:center!important;align-content:center!important;column-gap:6px!important;row-gap:1px!important;min-width:0!important;max-width:100%!important;overflow:hidden!important;box-sizing:border-box!important;white-space:normal!important}
+html body.aq-accounts .kpi small{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body.aq-accounts .kpi strong{flex:0 0 auto!important;white-space:nowrap!important}
+html body.aq-accounts .kpi span{flex:1 1 100%!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body.aq-accounts .statement-summary{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important;overflow-x:hidden!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+html body.aq-accounts .statement-stat{min-width:0!important;overflow:hidden!important;box-sizing:border-box!important}
+html body.aq-accounts .statement-stat small,html body.aq-accounts .statement-stat strong{display:block!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+@media(max-width:1100px){html body.aq-accounts .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){html body.aq-accounts .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body.aq-accounts .kpi{padding:3px 6px!important}html body.aq-accounts .kpi small{font-size:10.5px!important}html body.aq-accounts .kpi strong{font-size:12px!important}}
+
+/* ===== STATEMENT DETAIL FIT v13 2026-12-26 =====
+   Opening a particular staff/customer/supplier statement (#detailModal)
+   was unreadable: shared dense rules cap every tbody cell at 38px with
+   nowrap/ellipsis and hidden <br>, summary values ellipsized in a
+   5-across strip, supplier panel cells nowrap, and floating +/refresh
+   overlay the statement. Scope a readable full-width layout to the
+   statement modal only: table to the right edge, particulars wrap,
+   numbers stay whole/right, no overlap or clipping. */
+html body.aq-accounts #detailModal{left:68px!important;width:calc(100% - 68px)!important;max-width:none!important;padding:0!important;box-sizing:border-box!important}
+html body.aq-accounts #detailModal .dialog{width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;border-radius:0!important;box-sizing:border-box!important}
+html body.aq-accounts #detailModal .dialoghead{width:100%!important;box-sizing:border-box!important;gap:10px!important}
+html body.aq-accounts #detailModal .dialoghead b{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body.aq-accounts #detailModal .dialoghead button{flex:0 0 auto!important}
+html body.aq-accounts #detailModal #detailBody{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;padding:8px 8px 28px!important;overflow-x:hidden!important;overflow-y:auto!important}
+html body:has(#detailModal.show) .aq-float-actions{display:none!important}
+html body.aq-accounts #detailModal .statement-filter-toggle,html body.aq-accounts #detailModal .statement-filterbar{width:100%!important;max-width:none!important;box-sizing:border-box!important;flex-wrap:wrap!important}
+html body.aq-accounts #detailModal .statement-filterbar label{min-width:0!important;flex:1 1 160px!important}
+html body.aq-accounts #detailModal .statement-filterbar input{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html body.aq-accounts #detailModal .statement-summary{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(180px,1fr))!important;gap:8px!important;width:100%!important;max-width:none!important;overflow:visible!important;box-sizing:border-box!important}
+html body.aq-accounts #detailModal .statement-stat{min-width:0!important;overflow:visible!important;padding:8px 10px!important;box-sizing:border-box!important}
+html body.aq-accounts #detailModal .statement-stat small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3!important}
+html body.aq-accounts #detailModal .statement-stat strong{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;font-size:clamp(15px,1.6vw,19px)!important;line-height:1.25!important}
+html body.aq-accounts #detailModal .statement-note{width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important;line-height:1.45!important}
+html body.aq-accounts #detailModal .statement-table-wrap,html body.aq-accounts #detailModal .panel{width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;overflow-x:hidden!important;overflow-y:visible!important;box-sizing:border-box!important}
+html body.aq-accounts #detailModal .statement-table,html body.aq-accounts #detailModal .panel table{width:100%!important;max-width:none!important;min-width:0!important;table-layout:fixed!important;box-sizing:border-box!important}
+html body.aq-accounts #detailModal tbody tr{height:auto!important}
+html body.aq-accounts #detailModal th,html body.aq-accounts #detailModal td{height:auto!important;max-height:none!important;min-width:0!important;padding:7px 8px!important;vertical-align:top!important;line-height:1.4!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}
+html body.aq-accounts #detailModal td br{display:inline!important}
+html body.aq-accounts #detailModal td>strong,html body.aq-accounts #detailModal td>.muted,html body.aq-accounts #detailModal td>div,html body.aq-accounts #detailModal td>span{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important}
+html body.aq-accounts #detailModal th:nth-child(1),html body.aq-accounts #detailModal td:nth-child(1){width:11%!important}
+html body.aq-accounts #detailModal th:nth-child(2),html body.aq-accounts #detailModal td:nth-child(2){width:16%!important}
+html body.aq-accounts #detailModal th:nth-child(3),html body.aq-accounts #detailModal td:nth-child(3){width:31%!important}
+html body.aq-accounts #detailModal th:nth-child(4),html body.aq-accounts #detailModal td:nth-child(4){width:14%!important}
+html body.aq-accounts #detailModal th:nth-child(5),html body.aq-accounts #detailModal td:nth-child(5){width:14%!important}
+html body.aq-accounts #detailModal th:nth-child(6),html body.aq-accounts #detailModal td:nth-child(6){width:14%!important}
+html body.aq-accounts #detailModal td.num,html body.aq-accounts #detailModal th:nth-child(n+5){text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+html body.aq-accounts #detailModal tfoot td{white-space:normal!important;overflow-wrap:anywhere!important}
+html body.aq-accounts #detailModal .pill{max-width:100%!important;box-sizing:border-box!important;white-space:normal!important;overflow-wrap:anywhere!important}
+@media(max-width:900px){
+ html body.aq-accounts #detailModal{left:56px!important;width:calc(100% - 56px)!important}
+ html body.aq-accounts #detailModal .statement-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.aq-accounts #detailModal th,html body.aq-accounts #detailModal td{padding:6px 5px!important;font-size:11.5px!important}
+}
+@media(max-width:560px){
+ html body.aq-accounts #detailModal .statement-summary{grid-template-columns:minmax(0,1fr)!important}
+ html body.aq-accounts #detailModal #detailBody{padding:6px 4px 24px!important}
+}
+@media print{
+ html body.aq-accounts #detailModal{left:auto!important;width:100%!important}
+ html body.aq-accounts #detailModal .statement-summary{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
