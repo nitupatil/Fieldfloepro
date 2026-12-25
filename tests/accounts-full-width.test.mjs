@@ -9,3 +9,11 @@ test('Accounts scoped + screen pinned to rail, no 264px offset',()=>{
  assert.match(css,/body\.aq-accounts \.panel table[^{]*\{[^}]*min-width:0!important;table-layout:fixed!important/);
  assert.match(acc,/aquanic-ui\.css\?v=20261226-11/);
 });
+test('collapsed rail baked in + summary full width',()=>{
+ for(const f of ['Orders.html','Accounts.html','Dashboard.html','Customers.html']){
+  const h=fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+  assert.match(h,/<aside class="sidebar[^"]*collapsed"/,f);
+ }
+ assert.match(css,/Collapsed rail from first paint/);
+ assert.match(css,/\.order-kpis[^{]*\{width:100%!important/);
+});

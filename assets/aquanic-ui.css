@@ -1442,3 +1442,10 @@ html body.aq-accounts .toolbar{width:100%!important;max-width:none!important;mar
 @media(max-width:1100px){html body.aq-accounts #home .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}html body.aq-accounts #home .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:900px){html body.aq-accounts .screen{left:56px!important}}
 @media(max-width:560px){html body.aq-accounts #home .grid{grid-template-columns:minmax(0,1fr)!important}html body.aq-accounts .panel th,html body.aq-accounts .panel td{padding:5px 4px!important;font-size:11.5px!important}}
+
+/* Collapsed rail from first paint + summary strip full width */
+html body.aq-shell .sidebar,html body.aq-shell .sidebar.collapsed{width:68px!important;min-width:68px!important;max-width:68px!important;transform:none!important;overflow-x:hidden!important}
+html body.aq-shell .sidebar .nav-text,html body.aq-shell .sidebar .nav-label,html body.aq-shell .sidebar .brand-name,html body.aq-shell .sidebar .workspace,html body.aq-shell .sidebar .help-card,html body.aq-shell .sidebar .profile-text{display:none!important}
+html body.aq-shell .kpis,html body.aq-shell .stats,html body.aq-shell .order-kpis,html body.aq-shell .top-stats,html body.aq-shell .summary-grid,html body.aq-shell #summaryCards{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+html body.aq-shell .kpis>*,html body.aq-shell .stats>*,html body.aq-shell .order-kpis>*,html body.aq-shell .top-stats>*,html body.aq-shell .summary-grid>*,html body.aq-shell #summaryCards>*{flex:1 1 0!important;min-width:0!important}
+@media(max-width:900px){html body.aq-shell .sidebar,html body.aq-shell .sidebar.collapsed{width:56px!important;min-width:56px!important;max-width:56px!important}}
