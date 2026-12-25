@@ -31,4 +31,4 @@ test('dropdown selection exact-filters, clear resets, selection preserved',()=>{
  assert.ok(js.includes("i.value = ''"));
  assert.match(css,/select\.aq-col-filter/);
 });
-test('asset version 19',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-6'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-6'))});
+test('asset version 19',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-7'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-7'))});
