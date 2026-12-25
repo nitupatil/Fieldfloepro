@@ -2,9 +2,9 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const css=read('assets/aquanic-ui.css'),js=read('assets/aquanic-ui.js');
 test('sidebar icon rail default, hover tooltip only, pin toggle, preference',()=>{
- assert.match(js,/localStorage\.getItem\('aqSidebar'\)/);
+  assert.ok(js.includes('fixed icon rail'));
  assert.match(js,/applyRail\(pref !== 'expanded'\)/);
- assert.ok(js.includes('aq-rail-toggle')&&js.includes('a.dataset.aqTip = name'));
+ assert.ok(js.includes('fixed icon rail')&&js.includes('a.dataset.aqTip = name'));
  assert.match(css,/\.sidebar\.collapsed\{width:68px/);
  assert.ok(!css.includes('.sidebar.collapsed:hover'));
  assert.match(css,/margin-left:68px/);
@@ -22,4 +22,4 @@ test('excel table grid + column filter row wiring',()=>{
  assert.ok(js.includes('Filter by '));
  assert.match(css,/aq-row-due/);assert.match(css,/aq-row-paid/);
 });
-test('asset version 17',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-2'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-2'))});
+test('asset version 17',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-3'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-3'))});

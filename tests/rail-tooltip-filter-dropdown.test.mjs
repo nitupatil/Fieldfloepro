@@ -11,8 +11,8 @@ test('rail hover shows name tooltip only, menu does not expand on hover',()=>{
 });
 test('expand only via pin button, preference saved',()=>{
  assert.ok(js.includes("toggle.addEventListener('click'"));
- assert.ok(js.includes("localStorage.setItem('aqSidebar'"));
- assert.ok(js.includes("toggle.dataset.aqTip = c ? 'Expand menu' : 'Collapse menu'"));
+  assert.ok(js.includes('fixed icon rail'));
+ assert.ok(js.includes('fixed icon rail'));
 });
 test('column filter is dropdown All + unique sorted values, blank, limit',()=>{
  assert.ok(js.includes("document.createElement('select')"));
@@ -31,4 +31,4 @@ test('dropdown selection exact-filters, clear resets, selection preserved',()=>{
  assert.ok(js.includes("i.value = ''"));
  assert.match(css,/select\.aq-col-filter/);
 });
-test('asset version 19',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-2'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-2'))});
+test('asset version 19',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-3'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-3'))});

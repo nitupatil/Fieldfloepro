@@ -1172,3 +1172,50 @@ body.aq-shell .kpi-foot{font-size:11px!important;color:#64748b}
  body.aq-shell tbody td{height:38px!important;max-height:38px}
  body.aq-shell .top-actions .btn{height:34px!important;min-height:34px!important}
 }
+
+/* ===== FIXED RAIL + FLOATING ACTIONS 2026-12-26 ===== */
+body.aq-shell .menu-btn,body.aq-shell #menuBtn,body.aq-shell .aq-rail-toggle,
+body.aq-shell .aq-live span,body.aq-shell .sidebar .nav-text,
+body.aq-shell .sidebar .nav-label,body.aq-shell .sidebar .brand-name,
+body.aq-shell .sidebar .workspace,body.aq-shell .sidebar .help-card,
+body.aq-shell .sidebar .profile-text,body.aq-shell .sidebar .aq-brand-sub,
+body.aq-shell .sidebar .logout,body.aq-shell #aqBottomNav,
+body.aq-shell header.topbar,body.aq-shell header.top,
+body.aq-shell .heading{display:none!important}
+body.aq-shell .sidebar{
+ width:68px!important;min-width:68px!important;max-width:68px!important;
+ transform:none!important;position:fixed!important;left:0;top:0;bottom:0;
+ padding:8px 7px!important;overflow-y:auto;overflow-x:hidden;z-index:160}
+body.aq-shell .sidebar .nav-link{
+ justify-content:center!important;padding:0!important;width:54px!important}
+body.aq-shell .sidebar .nav-link svg{flex:0 0 auto}
+body.aq-shell .main,body.aq-shell .main-wrap{
+ margin-left:68px!important;height:100dvh}
+body.aq-shell .mobile-overlay{display:none!important}
+body.aq-shell .content,body.aq-shell .order-content,
+body.aq-shell [class*="-content"]{padding:0!important}
+body.aq-shell .table-scroll,body.aq-shell .table-wrap,body.aq-shell .tablewrap{
+ max-height:calc(100dvh - 76px)!important}
+body.aq-shell .orders-panel .table-scroll{max-height:calc(100dvh - 76px)!important}
+.aq-float-actions{position:fixed;right:18px;bottom:18px;z-index:300;
+ display:flex;flex-direction:column;align-items:center;gap:10px}
+.aq-float-add,.aq-float-refresh{
+ display:grid!important;place-items:center;border-radius:50%!important;
+ box-shadow:0 8px 24px rgba(11,18,32,.32)!important;cursor:pointer;
+ text-decoration:none!important;line-height:1!important}
+.aq-float-add{width:56px!important;height:56px!important;min-height:56px!important;
+ font-size:30px!important;font-weight:400!important;padding:0!important;
+ background:#2554e8!important;color:#fff!important;border:0!important;order:2}
+.aq-float-refresh{width:44px!important;height:44px!important;min-height:44px!important;
+ font-size:21px!important;padding:0!important;background:#fff!important;
+ color:#26364f!important;border:1px solid #cbd5e1!important;order:1}
+@media(max-width:900px){
+ body.aq-shell .sidebar{width:56px!important;min-width:56px!important;max-width:56px!important;padding:6px 4px!important}
+ body.aq-shell .sidebar .nav-link{width:48px!important}
+ body.aq-shell .main,body.aq-shell .main-wrap{margin-left:56px!important}
+ body.aq-shell .content,body.aq-shell .order-content{padding:0!important}
+ body.aq-shell .table-scroll,body.aq-shell .table-wrap,body.aq-shell .tablewrap{
+  max-height:calc(100dvh - 84px)!important}
+ .aq-float-actions{right:14px;bottom:14px}
+}
+@media print{.aq-float-actions{display:none!important}}
