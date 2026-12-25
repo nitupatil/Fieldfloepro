@@ -9,8 +9,8 @@ test('rail hover shows name tooltip only, menu does not expand on hover',()=>{
  assert.ok(js.includes("a.dataset.aqTip = name"));
  assert.ok(js.includes("railSidebar.classList.contains('collapsed')"));
 });
-test('expand only via pin button, preference saved',()=>{
- assert.ok(js.includes("toggle.addEventListener('click'"));
+test('rail fixed, never expands',()=>{
+ assert.ok(!js.includes('aq-rail-toggle'));
   assert.ok(js.includes('fixed icon rail'));
  assert.ok(js.includes('fixed icon rail'));
 });

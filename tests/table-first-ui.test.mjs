@@ -3,7 +3,7 @@ const read=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const css=read('assets/aquanic-ui.css'),js=read('assets/aquanic-ui.js');
 test('sidebar icon rail default, hover tooltip only, pin toggle, preference',()=>{
   assert.ok(js.includes('fixed icon rail'));
- assert.match(js,/applyRail\(pref !== 'expanded'\)/);
+ assert.ok(js.includes('applyRail()'));
  assert.ok(js.includes('fixed icon rail')&&js.includes('a.dataset.aqTip = name'));
  assert.match(css,/\.sidebar\.collapsed\{width:68px/);
  assert.ok(!css.includes('.sidebar.collapsed:hover'));
