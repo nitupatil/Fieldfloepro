@@ -1401,3 +1401,22 @@ html body.aq-shell .orders-table th:nth-child(5),html body.aq-shell .orders-tabl
 html body.aq-shell .orders-table th:nth-child(6),html body.aq-shell .orders-table td:nth-child(6){width:12%!important}
 html body.aq-shell .orders-table th:nth-child(7),html body.aq-shell .orders-table td:nth-child(7){width:17%!important}
 html body.aq-shell .orders-table th:nth-child(8),html body.aq-shell .orders-table td:nth-child(8){width:12%!important}
+
+/* ===== ORDERS COMPACT v10: fit 1438 & smaller, no h-scroll ===== */
+html body.aq-shell .orders-table th:nth-child(1),html body.aq-shell .orders-table td:nth-child(1){width:7%!important}
+html body.aq-shell .orders-table th:nth-child(2),html body.aq-shell .orders-table td:nth-child(2){width:13%!important}
+html body.aq-shell .orders-table th:nth-child(3),html body.aq-shell .orders-table td:nth-child(3){width:10%!important}
+html body.aq-shell .orders-table th:nth-child(4),html body.aq-shell .orders-table td:nth-child(4){width:13%!important}
+html body.aq-shell .orders-table th:nth-child(5),html body.aq-shell .orders-table td:nth-child(5){width:11%!important}
+html body.aq-shell .orders-table th:nth-child(6),html body.aq-shell .orders-table td:nth-child(6){width:13%!important}
+html body.aq-shell .orders-table th:nth-child(7),html body.aq-shell .orders-table td:nth-child(7){width:21%!important}
+html body.aq-shell .orders-table th:nth-child(8),html body.aq-shell .orders-table td:nth-child(8){width:12%!important}
+html body.aq-shell .orders-table th,html body.aq-shell .orders-table td{padding:4px 6px!important;font-size:12.5px!important}
+html body.aq-shell .orders-table .aq-cell-row{display:flex!important;gap:4px!important;align-items:center!important;min-width:0!important}
+html body.aq-shell .orders-table .cell-select{flex:1 1 auto!important;min-width:0!important;width:auto!important;height:28px!important;padding:0 4px!important;font-size:12px!important}
+html body.aq-shell .orders-table .aq-icon-btn{flex:0 0 28px!important;width:28px!important;height:28px!important;min-width:28px!important;padding:0!important;margin:0!important;font-size:14px!important;line-height:1!important;border-radius:7px!important}
+html body.aq-shell .orders-table .aq-l1,html body.aq-shell .orders-table .aq-l2{display:flex!important;align-items:center!important;gap:5px!important;min-width:0!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+html body.aq-shell .orders-table .aq-l2>span{overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;min-width:0!important}
+html body.aq-shell .orders-table .status-pill{padding:2px 7px!important;font-size:11px!important;white-space:nowrap!important}
+html body.aq-shell .orders-table .aq-icon-link{flex:0 0 auto!important;font-size:15px!important;text-decoration:none!important}
+@media(max-width:1100px){html body.aq-shell .orders-table th,html body.aq-shell .orders-table td{padding:3px 4px!important;font-size:11.5px!important}}
