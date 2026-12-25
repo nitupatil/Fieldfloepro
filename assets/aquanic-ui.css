@@ -1359,3 +1359,45 @@ html body.aq-shell table,html body.aq-transitions table{width:100%!important}
  html body.aq-shell .main,html body.aq-shell .main-wrap{
   width:calc(100% - 56px)!important;margin-left:56px!important}
 }
+
+
+/* ===== FIT COLUMNS v9 2026-12-26: no right overflow / clipping =====
+   Cause: page CSS gives tables min-width 520-1380px (Orders 1380,
+   Inventory 920, Customers 860, Coupons 840...) and auto layout, so
+   on narrower viewports the table is wider than the screen and the
+   right columns (e.g. Jar movement) are clipped / need sideways
+   scroll. Force every table to exactly the wrapper width with fixed
+   layout: columns share 100% and shrink, text ellipsizes inside its
+   cell instead of pushing the table wider. No white space either:
+   width:100% with the v8 full-width containers. */
+html body.aq-shell .table-scroll,html body.aq-shell .table-wrap,
+html body.aq-shell .tablewrap,html body.aq-shell .statement-table-wrap,
+html body.aq-shell .profit-table-wrap,html body.aq-shell .history-scroll,
+html body.aq-shell .ledgerwrap,html body.aq-transitions .table-scroll,
+html body.aq-transitions .table-wrap{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ overflow-x:hidden!important;box-sizing:border-box!important}
+html body.aq-shell table,html body.aq-transitions table{
+ width:100%!important;max-width:100%!important;min-width:0!important;
+ table-layout:fixed!important;box-sizing:border-box!important}
+html body.aq-shell th,html body.aq-shell td,
+html body.aq-transitions th,html body.aq-transitions td{
+ min-width:0!important;max-width:none!important;box-sizing:border-box!important;
+ overflow:hidden!important;text-overflow:ellipsis!important}
+html body.aq-shell td *,html body.aq-transitions td *{max-width:100%!important;box-sizing:border-box!important}
+html body.aq-shell td select,html body.aq-shell td input,
+html body.aq-shell td .btn,html body.aq-shell td .smallbtn,
+html body.aq-shell td button{
+ width:auto!important;max-width:100%!important;min-width:0!important;
+ overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body.aq-shell td .cell-select,html body.aq-shell .aq-col-filter{width:100%!important}
+/* Orders 8 columns share exactly 100% (was min-width:1080px) */
+html body.aq-shell .orders-table{min-width:0!important;width:100%!important;table-layout:fixed!important}
+html body.aq-shell .orders-table th:nth-child(1),html body.aq-shell .orders-table td:nth-child(1){width:8%!important}
+html body.aq-shell .orders-table th:nth-child(2),html body.aq-shell .orders-table td:nth-child(2){width:13%!important}
+html body.aq-shell .orders-table th:nth-child(3),html body.aq-shell .orders-table td:nth-child(3){width:11%!important}
+html body.aq-shell .orders-table th:nth-child(4),html body.aq-shell .orders-table td:nth-child(4){width:15%!important}
+html body.aq-shell .orders-table th:nth-child(5),html body.aq-shell .orders-table td:nth-child(5){width:12%!important}
+html body.aq-shell .orders-table th:nth-child(6),html body.aq-shell .orders-table td:nth-child(6){width:12%!important}
+html body.aq-shell .orders-table th:nth-child(7),html body.aq-shell .orders-table td:nth-child(7){width:17%!important}
+html body.aq-shell .orders-table th:nth-child(8),html body.aq-shell .orders-table td:nth-child(8){width:12%!important}
