@@ -1317,3 +1317,11 @@ html body.aq-shell .sidebar .aq-brand{width:54px!important;margin:0 auto 6px!imp
 @media print{.aq-float-recent,.aq-recent-overlay{display:none!important}}
 html body.aq-shell .sidebar .nav-link{font-size:0!important}
 html body.aq-shell .sidebar .nav-link>svg{display:none!important}
+
+/* ICON/POPUP RENDER FIX v6: v4 hide rule '.nav-link span{display:none!important}'
+   also hid the injected icon span. Icon is now <i> + force-visible here. */
+html body.aq-shell .sidebar .nav-link .aq-nav-ico{display:grid!important;visibility:visible!important;opacity:1!important}
+html body.aq-shell .sidebar .nav-link .aq-nav-ico svg{display:block!important;visibility:visible!important;opacity:1!important}
+html body.aq-shell .aq-recent-overlay.open{display:flex!important;z-index:9999!important}
+html body.aq-shell .aq-float-actions{z-index:10000!important;pointer-events:auto!important}
+html body.aq-shell .aq-float-recent{pointer-events:auto!important;cursor:pointer!important}
