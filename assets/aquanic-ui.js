@@ -67,35 +67,8 @@
     'whatsapp': 'WhatsApp Centre', 'calendar': 'Settlement Calendar'
   };
 
-  /* ---------- App-bar title (mobile) ---------- */
   var header = document.querySelector('header.topbar, header.top');
-  if (header) {
-    var crumbStrong = header.querySelector('.crumb strong, .crumb b');
-    var titleText = (crumbStrong && crumbStrong.textContent.trim()) ||
-      TITLES[page] || document.title.split('|')[0].trim();
-    var title = document.createElement('span');
-    title.className = 'aq-app-title';
-    title.textContent = titleText;
-    var left = header.querySelector('.top-left, .left') || header;
-    left.appendChild(title);
-  }
-
-  /* ---------- Live sync indicator + table polish ---------- */
-  if (header) {
-    var live = document.createElement('span');
-    live.className = 'aq-live off'; live.id = 'aqLiveDot';
-    live.title = 'Live data sync';
-    live.innerHTML = '<i></i>';
-    var actions = header.querySelector('.top-actions, .top-right') || header;
-    actions.insertBefore(live, actions.firstChild);
-    var setLive = function (status) {
-      var on = status === 'SUBSCRIBED';
-      live.classList.toggle('off', !on);
-      live.title = on ? 'Live data sync' : 'Syncing';
-    };
-    if (window.__aqLiveStatus) setLive(window.__aqLiveStatus);
-    window.addEventListener('aq-live-status', function (e) { setLive(e.detail); });
-  }
+  /* No app-bar title, no Live pill (user: table starts at top). */
   /* ---------- Icon rail sidebar (desktop): logo + icons only.
      Hover shows the name as a tooltip only — the menu does NOT open.
      Expand/collapse only via the pin button, preference remembered.
@@ -343,26 +316,8 @@
     });
     tr.classList.add('aq-selected');
   });
-  if (header && document.querySelector(
-      '.kpis, .stats, .order-kpis, .top-stats, .summary-grid, #summaryCards')) {
-    var sumToggle = document.createElement('button');
-    sumToggle.type = 'button';
-    sumToggle.className = 'aq-summary-toggle';
-    sumToggle.textContent = 'Summary';
-    sumToggle.title = 'Show or hide the summary strip';
-    var savedSummary = null;
-    try { savedSummary = localStorage.getItem('aqSummary'); } catch (e) {}
-    if (savedSummary !== 'shown') body.classList.add('aq-hide-summary');
-    sumToggle.setAttribute('aria-pressed',
-      body.classList.contains('aq-hide-summary') ? 'false' : 'true');
-    sumToggle.addEventListener('click', function () {
-      var hidden = body.classList.toggle('aq-hide-summary');
-      sumToggle.setAttribute('aria-pressed', hidden ? 'false' : 'true');
-      try { localStorage.setItem('aqSummary', hidden ? 'hidden' : 'shown'); } catch (e) {}
-    });
-    var headerActions = header.querySelector('.top-actions, .top-right') || header;
-    headerActions.appendChild(sumToggle);
-  }
+  /* Summary hidden by default; no header Summary button. */
+  body.classList.add('aq-hide-summary');
 
   /* ---------- Floating Add (+) and Refresh (icon only) ---------- */
   var floatWrap = document.createElement('div');
@@ -387,6 +342,23 @@
     rb.textContent = '↻'; rb.title = 'Refresh'; rb.setAttribute('aria-label', 'Refresh');
     rb.addEventListener('click', function () { location.reload(); });
     floatWrap.appendChild(rb);
+  }
+
+  /* Force-hide chrome inline (beats any page CSS / stale cache):
+     header, hamburger (all variants), expand control, Live pill. */
+  document.querySelectorAll('header.topbar, header.top, .menu-btn, #menuBtn,' +
+    ' .ff-menu-toggle, #ffMenuToggle, #menu, [class*="rail-toggle"], [class*="aq-live"],' +
+    ' #aqLiveDot, .aq-summary-toggle, .crumb, .aq-app-title, .heading,' +
+    ' .sidebar .nav-text, .sidebar .nav-label, .sidebar .profile-text,' +
+    ' .sidebar .logout, .sidebar .help-card, .sidebar .workspace')
+    .forEach(function (el) {
+      el.style.setProperty('display', 'none', 'important');
+    });
+  var rail = document.querySelector('.sidebar');
+  if (rail) {
+    rail.classList.add('collapsed');
+    rail.style.setProperty('width', window.innerWidth <= 900 ? '56px' : '68px', 'important');
+    rail.style.setProperty('transform', 'none', 'important');
   }
 
   /* ---------- Bottom navigation ---------- */

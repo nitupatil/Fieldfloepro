@@ -6,7 +6,7 @@ test('no redundant workspace block in any sidebar',()=>{
   assert.ok(!s.includes('<div class="workspace">'),p+' workspace block');
   assert.ok(!s.includes('Business workspace</small>'),p+' business workspace');
   assert.ok(s.includes('assets/aquanic-logo.svg'),p+' logo');
-  assert.ok(s.includes('aquanic-ui.css?v=20261226-3'),p+' css v16');}
+  assert.ok(s.includes('aquanic-ui.css?v=20261226-4'),p+' css v16');}
 });
 test('logo on white card, menu shifted up, collapsed kept',()=>{
  const css=read('assets/aquanic-ui.css');
