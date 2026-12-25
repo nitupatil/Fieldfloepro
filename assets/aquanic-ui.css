@@ -1099,3 +1099,76 @@ body.aq-shell .aq-show-more{padding:5px 8px;font-size:12px;
   flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
  body.aq-shell .main>.modal,body.aq-shell .main-wrap>.modal{overflow:visible}
 }
+
+/* ===== SHEET UI LIVE FIXES 2026-12-26 =====
+   Dense 36px rows: cell children are single-line ellipsis (full text
+   in title), top-aligned, no hard mid-glyph clipping. */
+body.aq-shell tbody td,body.aq-transitions tbody td{
+ height:36px!important;max-height:36px;padding:3px 8px!important;
+ vertical-align:top!important;line-height:1.35!important}
+body.aq-shell tbody td>strong,body.aq-shell tbody td>.muted,
+body.aq-shell tbody td>div,body.aq-shell tbody td>.name,
+body.aq-shell tbody td>.sub{
+ display:block;max-width:100%;white-space:nowrap!important;overflow:hidden;
+ text-overflow:ellipsis;line-height:1.35!important;margin:0!important;
+ padding:0 0 1px!important}
+body.aq-shell tbody td>strong{font-size:12.5px!important}
+body.aq-shell tbody td .status-pill{margin:0!important;vertical-align:top}
+body.aq-shell td .btn,body.aq-shell td .smallbtn,body.aq-shell td .iconbtn{
+ height:24px!important;min-height:24px!important;padding:0 7px!important;
+ font-size:11px!important;margin:0!important;white-space:nowrap}
+body.aq-shell td select,body.aq-shell td input{
+ height:26px!important;min-height:26px!important}
+/* Orders: fit all 8 columns incl. Jar movement on 1366px desktop */
+body.aq-shell .orders-table{table-layout:fixed;min-width:1080px!important;width:100%}
+body.aq-shell .orders-table th:nth-child(1),body.aq-shell .orders-table td:nth-child(1){width:7%}
+body.aq-shell .orders-table th:nth-child(2),body.aq-shell .orders-table td:nth-child(2){width:13%}
+body.aq-shell .orders-table th:nth-child(3),body.aq-shell .orders-table td:nth-child(3){width:11%}
+body.aq-shell .orders-table th:nth-child(4),body.aq-shell .orders-table td:nth-child(4){width:17%}
+body.aq-shell .orders-table th:nth-child(5),body.aq-shell .orders-table td:nth-child(5){width:12%}
+body.aq-shell .orders-table th:nth-child(6),body.aq-shell .orders-table td:nth-child(6){width:12%}
+body.aq-shell .orders-table th:nth-child(7),body.aq-shell .orders-table td:nth-child(7){width:18%}
+body.aq-shell .orders-table th:nth-child(8),body.aq-shell .orders-table td:nth-child(8){width:10%}
+body.aq-shell .orders-table .cell-select{min-width:0!important;width:100%}
+body.aq-shell .orders-table .assign-btn{width:auto!important;margin:0!important}
+body.aq-shell .aq-cell-row{display:flex;gap:4px;align-items:center;min-width:0}
+body.aq-shell .aq-cell-row>*{min-width:0}
+body.aq-shell .aq-cell-row select{flex:1 1 auto}
+body.aq-shell .aq-cell-row .btn{flex:0 0 auto}
+/* Top bar: buttons never clipped */
+body.aq-shell header.topbar,body.aq-shell header.top{
+ overflow:visible!important;align-items:center!important}
+body.aq-shell .top-left,body.aq-shell .top-actions{
+ display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto}
+body.aq-shell .top-actions .btn,body.aq-shell .top-actions .icon-btn,
+body.aq-shell header .btn{
+ height:32px!important;min-height:32px!important;max-height:32px;
+ display:inline-flex;align-items:center;white-space:nowrap;flex:0 0 auto}
+body.aq-shell .crumb{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Summary = one-line strip everywhere (Customers/Dashboard/Orders) */
+body.aq-shell .kpis,body.aq-shell .stats,body.aq-shell .order-kpis,
+body.aq-shell .top-stats,body.aq-shell .summary-grid,body.aq-shell #summaryCards{
+ display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;
+ overflow-y:hidden;align-items:stretch;scrollbar-width:thin}
+body.aq-shell .kpis>.kpi,body.aq-shell .stats>.stat,
+body.aq-shell .order-kpis>.order-kpi,body.aq-shell .top-stats>.top-stat,
+body.aq-shell .summary-grid>*,body.aq-shell #summaryCards>.card{
+ display:flex!important;flex-direction:row!important;align-items:center;
+ gap:6px;flex:0 0 auto;white-space:nowrap}
+body.aq-shell .kpi-icon{display:none!important}
+body.aq-shell .kpi-top{display:inline-flex!important;align-items:center}
+body.aq-shell .kpi-value,body.aq-shell .kpi-foot,
+body.aq-shell .order-kpi strong,body.aq-shell .order-kpi small{
+ display:inline!important;margin:0!important}
+body.aq-shell .kpi-foot{font-size:11px!important;color:#64748b}
+/* Dashboard sheet-compact: panels side by side, short chart */
+@media(min-width:901px){
+ body.aq-shell .dash-grid,body.aq-shell .grid-2{
+  display:grid;grid-template-columns:1.6fr 1fr;gap:0}
+ body.aq-shell #salesChart{height:150px!important;min-height:150px!important}
+ body.aq-shell .chart-empty{min-height:120px!important;padding:10px!important}
+}
+@media(max-width:900px){
+ body.aq-shell tbody td{height:38px!important;max-height:38px}
+ body.aq-shell .top-actions .btn{height:34px!important;min-height:34px!important}
+}

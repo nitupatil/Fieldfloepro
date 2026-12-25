@@ -35,12 +35,25 @@ test('every ERP page loads sheet layer, cache-busted', () => {
   for (const p of pages) {
     const html = readFileSync(new URL(p, root), 'utf8');
     if (html.includes('aquanic-ui.css')) {
-      assert.ok(html.includes('aquanic-ui.css?v=20261226-1'), p);
-      assert.ok(html.includes('aquanic-ui.js?v=20261226-1'), p);
+      assert.ok(html.includes('aquanic-ui.css?v=20261226-2'), p);
+      assert.ok(html.includes('aquanic-ui.js?v=20261226-2'), p);
     }
   }
   for (const p of ['Calendar.html', 'WhatsApp.html']) {
     const html = readFileSync(new URL(p, root), 'utf8');
     assert.ok(html.includes('<body class="aq-shell">'), p);
   }
+});
+
+test('live fixes: 36px top-aligned rows, jar column fits, topbar unclipped', () => {
+  assert.match(css, /SHEET UI LIVE FIXES/);
+  assert.match(css, /height:36px!important;max-height:36px/);
+  assert.match(css, /vertical-align:top!important/);
+  assert.match(css, /orders-table\{table-layout:fixed;min-width:1080px/);
+  assert.match(css, /td:nth-child\(8\)\{width:10%\}/);
+  assert.match(css, /header\.topbar[^{]*\{[^}]*overflow:visible!important/);
+  assert.match(css, /\.kpis[^{]*\{[^}]*display:flex!important;flex-wrap:nowrap!important/);
+  const orders = readFileSync(new URL('Orders.html', root), 'utf8');
+  assert.ok(!orders.includes("'<br>Empty received:"), 'jar movement one line');
+  assert.match(orders, /aq-cell-row/);
 });
