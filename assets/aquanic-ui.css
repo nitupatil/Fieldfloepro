@@ -1325,3 +1325,37 @@ html body.aq-shell .sidebar .nav-link .aq-nav-ico svg{display:block!important;vi
 html body.aq-shell .aq-recent-overlay.open{display:flex!important;z-index:9999!important}
 html body.aq-shell .aq-float-actions{z-index:10000!important;pointer-events:auto!important}
 html body.aq-shell .aq-float-recent{pointer-events:auto!important;cursor:pointer!important}
+
+/* ===== FULL WIDTH v8 2026-12-26: no white space on the right =====
+   Cause: several pages cap .content at max-width:1400-1700px with
+   margin:auto (Accounts 1700, Calendar/WhatsApp 1400, Delivery 1600),
+   so on a wide screen the table stops short and white space shows on
+   the right. Shared sheet rules set padding:0 but never removed that
+   cap. Force every shell container, panel and table wrapper to the
+   full width up to the right edge, on every page. */
+html body.aq-shell,html body.aq-transitions{width:100%!important;max-width:none!important;margin:0!important}
+html body.aq-shell .main,html body.aq-shell .main-wrap{
+ width:calc(100% - 68px)!important;max-width:none!important;
+ margin-left:68px!important;margin-right:0!important;
+ padding-right:0!important;box-sizing:border-box!important}
+html body.aq-shell .content,html body.aq-shell .order-content,
+html body.aq-shell [class*="-content"],html body.aq-shell main .wrap,
+html body.aq-transitions .content{
+ width:100%!important;max-width:none!important;
+ margin-left:0!important;margin-right:0!important;
+ padding-left:0!important;padding-right:0!important;box-sizing:border-box!important}
+html body.aq-shell .panel,html body.aq-shell .orders-panel,
+html body.aq-shell .card,html body.aq-shell .map-panel,
+html body.aq-shell .dash-grid,html body.aq-shell .grid-2,
+html body.aq-shell .table-scroll,html body.aq-shell .table-wrap,
+html body.aq-shell .tablewrap,html body.aq-shell .statement-table-wrap,
+html body.aq-shell .profit-table-wrap,html body.aq-shell .history-scroll,
+html body.aq-shell .ledgerwrap,html body.aq-transitions .table-scroll,
+html body.aq-transitions .table-wrap{
+ width:100%!important;max-width:none!important;
+ margin-left:0!important;margin-right:0!important;box-sizing:border-box!important}
+html body.aq-shell table,html body.aq-transitions table{width:100%!important}
+@media(max-width:900px){
+ html body.aq-shell .main,html body.aq-shell .main-wrap{
+  width:calc(100% - 56px)!important;margin-left:56px!important}
+}
