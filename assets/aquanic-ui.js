@@ -361,6 +361,62 @@
     rail.style.setProperty('transform', 'none', 'important');
   }
 
+
+  /* ---------- Constant colorful menu icons (same on every tab) ---------- */
+  var AQ_ICONS = {
+    dashboard:['linear-gradient(135deg,#f59e0b,#f97316)','<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/>'],
+    orders:['linear-gradient(135deg,#2563eb,#06b6d4)','<path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 1.5V8h4.5ZM8 12h8v2H8Zm0 4h8v2H8Z"/>'],
+    pos:['linear-gradient(135deg,#16a34a,#84cc16)','<path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6Z"/><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="2"/>'],
+    customers:['linear-gradient(135deg,#db2777,#f472b6)','<circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4 3.4-6 7-6s6.4 2 7 6ZM17 4.6a4 4 0 0 1 0 7.2c2.7.7 4.4 2.8 5 6.2h-3.2c-.5-2.6-1.7-4.3-3.8-5.1Z"/>'],
+    map:['linear-gradient(135deg,#0891b2,#22d3ee)','<path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9.5A2.5 2.5 0 1 0 12 6a2.5 2.5 0 0 0 0 5.5Z"/>'],
+    inventory:['linear-gradient(135deg,#0284c7,#38bdf8)','<path d="M12 2s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11Zm0 15.5A3.5 3.5 0 0 0 15.5 14c0-1-.5-2.2-1.2-3.4-.6 1-1.4 1.6-2.3 1.9Z"/>'],
+    accounts:['linear-gradient(135deg,#059669,#34d399)','<path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 4v2h8V7Zm1.2 4.2h5.6l-2 2.3h2v1.7h-2.3l2.3 2.8h-2.2l-2.3-2.9V18H9v-2.9l-2.3 2.9H4.5l2.3-2.8H4.5v-1.7h2l-2-2.3Z" transform="translate(1.5 0) scale(.92)"/>'],
+    reorder:['linear-gradient(135deg,#7c3aed,#a78bfa)','<path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/>'],
+    whatsapp:['linear-gradient(135deg,#128c4a,#25d366)','<path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/>'],
+    calendar:['linear-gradient(135deg,#dc2626,#fb7185)','<path d="M5 3h2V1h2v2h6V1h2v2h2a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 6v11h14V9Z"/>'],
+    employeesetup:['linear-gradient(135deg,#ea580c,#fbbf24)','<circle cx="10" cy="8" r="4"/><path d="M3 21c.6-4 3.4-6 7-6 1.5 0 2.8.3 3.9 1L12 18l2 2 7-7-2-2-2.5 2.5A9.6 9.6 0 0 0 10 13c-3.6 0-6.4 2-7 6Z"/>'],
+    coupons:['linear-gradient(135deg,#c026d3,#e879f9)','<path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a3 3 0 0 0 0-6Zm10-1v2h2V7Zm0 4v2h2v-2Zm0 4v2h2v-2Z"/>'],
+    reports:['linear-gradient(135deg,#4f46e5,#818cf8)','<path d="M4 20V10h3v10Zm6.5 0V4h3v16ZM17 20v-7h3v7Z"/>'],
+    settings:['linear-gradient(135deg,#475569,#94a3b8)','<path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3H9.1l-.4 3a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 3h5.8l.4-3a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/>'],
+    delivery:['linear-gradient(135deg,#0d9488,#2dd4bf)','<path d="M3 6h11v10H3Zm11 3h4l3 3v4h-7ZM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm10 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/>']
+  };
+  document.querySelectorAll('.sidebar .nav-link').forEach(function (a) {
+    var key = (a.dataset.page || (a.getAttribute('href') || '').split('/').pop() || '')
+      .replace(/\.html$/i, '').toLowerCase();
+    var def = AQ_ICONS[key]; if (!def) return;
+    var label = a.querySelector('.nav-text') || a.querySelector('span');
+    var name = (label && label.textContent.trim()) || a.textContent.trim();
+    a.innerHTML = '<span class="aq-nav-ico" style="background:' + def[0] + '">' +
+      '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">' + def[1] + '</svg></span>' +
+      '<span class="nav-text">' + name + '</span>';
+    a.dataset.aqTip = name; a.setAttribute('aria-label', name);
+  });
+
+  /* ---------- Recent activity: popup on click, not on the page ---------- */
+  var recentSection = null;
+  document.querySelectorAll('h2, h3').forEach(function (h) {
+    if (recentSection || !/^\s*recent\b/i.test(h.textContent || '')) return;
+    recentSection = h.closest('section, .card, .panel') || h.parentElement;
+  });
+  if (recentSection && recentSection.parentElement) {
+    var overlay = document.createElement('div');
+    overlay.className = 'aq-recent-overlay'; overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Recent activity');
+    overlay.innerHTML = '<div class="aq-recent-box"><div class="aq-recent-head">' +
+      '<strong>Recent activity</strong><button type="button" class="aq-recent-close" aria-label="Close">×</button></div></div>';
+    overlay.querySelector('.aq-recent-box').appendChild(recentSection);
+    document.body.appendChild(overlay);
+    var recentBtn = document.createElement('button');
+    recentBtn.type = 'button'; recentBtn.className = 'aq-float-recent';
+    recentBtn.textContent = '🕘 Recent';
+    recentBtn.addEventListener('click', function () { overlay.classList.add('open'); });
+    floatWrap.insertBefore(recentBtn, floatWrap.firstChild);
+    var closeRecent = function () { overlay.classList.remove('open'); };
+    overlay.querySelector('.aq-recent-close').addEventListener('click', closeRecent);
+    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeRecent(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeRecent(); });
+  }
+
   /* ---------- Bottom navigation ---------- */
   var ICONS = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>',

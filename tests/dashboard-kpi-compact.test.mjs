@@ -24,6 +24,6 @@ test('mobile KPI 2-col compact', () => {
 });
 
 test('dashboard uses bumped css and keeps 8 KPI cards', () => {
-  assert.match(dash, /aquanic-ui\.css\?v=20261226-4/);
+  assert.match(dash, /aquanic-ui\.css\?v=20261226-5/);
   assert.equal((dash.match(/class="kpi"/g) || []).length, 8);
 });
