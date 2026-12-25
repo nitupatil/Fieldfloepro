@@ -386,6 +386,9 @@
     var def = AQ_ICONS[key]; if (!def) return;
     var label = a.querySelector('.nav-text') || a.querySelector('span');
     var name = (label && label.textContent.trim()) || a.textContent.trim();
+    if (a.querySelector('.aq-nav-ico')) { /* baked into HTML: first paint, leave as-is */
+      a.dataset.aqTip = name; a.setAttribute('aria-label', name); return;
+    }
     a.innerHTML = '<i class="aq-nav-ico" style="display:grid!important;visibility:visible!important;opacity:1!important;background:' + def[0] + '">' +
       '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true" style="display:block!important;visibility:visible!important;opacity:1!important">' + def[1] + '</svg></i>' +
       '<span class="nav-text">' + name + '</span>';
@@ -399,26 +402,26 @@
     recentSection = h.closest('section, .card, .panel') || h.parentElement;
   });
   if (recentSection && recentSection.parentElement) {
-    var overlay = document.createElement('div');
-    overlay.className = 'aq-recent-overlay'; overlay.setAttribute('role', 'dialog');
-    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(11,18,32,.55)';
-    overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Recent activity');
-    overlay.innerHTML = '<div class="aq-recent-box"><div class="aq-recent-head">' +
+    var recentOverlay = document.createElement('div');
+    recentOverlay.className = 'aq-recent-overlay'; recentOverlay.setAttribute('role', 'dialog');
+    recentOverlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(11,18,32,.55)';
+    recentOverlay.setAttribute('aria-modal', 'true'); recentOverlay.setAttribute('aria-label', 'Recent activity');
+    recentOverlay.innerHTML = '<div class="aq-recent-box"><div class="aq-recent-head">' +
       '<strong>Recent activity</strong><button type="button" class="aq-recent-close" aria-label="Close">×</button></div></div>';
-    overlay.querySelector('.aq-recent-box').appendChild(recentSection);
-    document.body.appendChild(overlay);
+    recentOverlay.querySelector('.aq-recent-box').appendChild(recentSection);
+    document.body.appendChild(recentOverlay);
     var recentBtn = document.createElement('button');
     recentBtn.type = 'button'; recentBtn.className = 'aq-float-recent';
     recentBtn.textContent = '🕘 Recent';
     recentBtn.style.cssText = 'position:relative;z-index:10000;pointer-events:auto;cursor:pointer';
     var openRecent = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); }
-      overlay.classList.add('open'); overlay.style.display = 'flex'; };
+      recentOverlay.classList.add('open'); recentOverlay.style.display = 'flex'; };
     recentBtn.addEventListener('click', openRecent);
     recentBtn.onclick = openRecent;
     floatWrap.insertBefore(recentBtn, floatWrap.firstChild);
-    var closeRecent = function () { overlay.classList.remove('open'); overlay.style.display = 'none'; };
-    overlay.querySelector('.aq-recent-close').addEventListener('click', closeRecent);
-    overlay.addEventListener('click', function (e) { if (e.target === overlay) closeRecent(); });
+    var closeRecent = function () { recentOverlay.classList.remove('open'); recentOverlay.style.display = 'none'; };
+    recentOverlay.querySelector('.aq-recent-close').addEventListener('click', closeRecent);
+    recentOverlay.addEventListener('click', function (e) { if (e.target === recentOverlay) closeRecent(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeRecent(); });
   }
 
@@ -451,7 +454,7 @@
 
   /* ---------- Drawer toggle (existing sidebar + overlay) ---------- */
   var sidebar = document.querySelector('.sidebar');
-  var overlay = document.getElementById('mobileOverlay') ||
+  var drawerOverlay = document.getElementById('mobileOverlay') ||
     document.getElementById('overlay') ||
     document.getElementById('ffMenuShade') ||
     document.querySelector('.mobile-overlay, .ff-menu-shade, .overlay');
@@ -465,7 +468,7 @@
     if (!sidebar) return;
     sidebar.classList.toggle(openClass, open);
     sidebar.classList.add('collapsed');
-    if (overlay) overlay.classList.toggle('show', open);
+    if (drawerOverlay) drawerOverlay.classList.toggle('show', open);
     if (moreBtn) moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
   function drawerOpen() {
