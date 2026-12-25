@@ -386,8 +386,8 @@
     var def = AQ_ICONS[key]; if (!def) return;
     var label = a.querySelector('.nav-text') || a.querySelector('span');
     var name = (label && label.textContent.trim()) || a.textContent.trim();
-    a.innerHTML = '<span class="aq-nav-ico" style="background:' + def[0] + '">' +
-      '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true">' + def[1] + '</svg></span>' +
+    a.innerHTML = '<i class="aq-nav-ico" style="display:grid!important;visibility:visible!important;opacity:1!important;background:' + def[0] + '">' +
+      '<svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true" style="display:block!important;visibility:visible!important;opacity:1!important">' + def[1] + '</svg></i>' +
       '<span class="nav-text">' + name + '</span>';
     a.dataset.aqTip = name; a.setAttribute('aria-label', name);
   });
@@ -401,6 +401,7 @@
   if (recentSection && recentSection.parentElement) {
     var overlay = document.createElement('div');
     overlay.className = 'aq-recent-overlay'; overlay.setAttribute('role', 'dialog');
+    overlay.style.cssText = 'position:fixed;inset:0;z-index:9999;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(11,18,32,.55)';
     overlay.setAttribute('aria-modal', 'true'); overlay.setAttribute('aria-label', 'Recent activity');
     overlay.innerHTML = '<div class="aq-recent-box"><div class="aq-recent-head">' +
       '<strong>Recent activity</strong><button type="button" class="aq-recent-close" aria-label="Close">×</button></div></div>';
@@ -409,9 +410,13 @@
     var recentBtn = document.createElement('button');
     recentBtn.type = 'button'; recentBtn.className = 'aq-float-recent';
     recentBtn.textContent = '🕘 Recent';
-    recentBtn.addEventListener('click', function () { overlay.classList.add('open'); });
+    recentBtn.style.cssText = 'position:relative;z-index:10000;pointer-events:auto;cursor:pointer';
+    var openRecent = function (e) { if (e) { e.preventDefault(); e.stopPropagation(); }
+      overlay.classList.add('open'); overlay.style.display = 'flex'; };
+    recentBtn.addEventListener('click', openRecent);
+    recentBtn.onclick = openRecent;
     floatWrap.insertBefore(recentBtn, floatWrap.firstChild);
-    var closeRecent = function () { overlay.classList.remove('open'); };
+    var closeRecent = function () { overlay.classList.remove('open'); overlay.style.display = 'none'; };
     overlay.querySelector('.aq-recent-close').addEventListener('click', closeRecent);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) closeRecent(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeRecent(); });
