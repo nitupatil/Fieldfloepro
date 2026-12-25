@@ -113,7 +113,7 @@
     };
     if (window.innerWidth > 900) applyRail(pref !== 'expanded');
     railSidebar.querySelectorAll('.nav-link').forEach(function (a) {
-      var label = a.querySelector('.nav-text');
+      var label = a.querySelector('.nav-text') || a.querySelector('span');
       var name = (label && label.textContent.trim()) || a.textContent.trim();
       if (name) {
         a.dataset.aqTip = name;
@@ -322,22 +322,28 @@
       var text = detail ? (detail.textContent || '').trim() : '';
       if (text && chip.title !== text) chip.title = text;
     });
-    document.querySelectorAll('tbody td').forEach(function (td) {
-      if (td.dataset.aqDone) return; td.dataset.aqDone = '1';
+    document.querySelectorAll('tbody td:not([data-aq-done])').forEach(function (td) {
+      td.dataset.aqDone = '1';
       var text = (td.textContent || '').trim();
       if (text.length > 90 && !td.title) td.title = text;
       if (numRe.test(text)) td.classList.add('aq-num');
     });
-    document.querySelectorAll('tbody tr').forEach(function (tr) {
-      if (tr.dataset.aqRowDone) return; tr.dataset.aqRowDone = '1';
+    document.querySelectorAll('tbody tr:not([data-aq-row-done])').forEach(function (tr) {
+      tr.dataset.aqRowDone = '1';
       var text = (tr.textContent || '').toLowerCase();
       if (/cancelled|canceled/.test(text)) tr.classList.add('aq-row-cancelled');
       else if (/balance due|amount due|unpaid/.test(text)) tr.classList.add('aq-row-due');
       else if (/\bpaid\b|delivered/.test(text)) tr.classList.add('aq-row-paid');
     });
-    /* Repopulate dropdown values + re-apply after live-sync re-renders */
+    /* Repopulate dropdown values + re-apply after live-sync re-renders.
+       Skip the O(rows x cols) rebuild when the row count is unchanged,
+       so big tables stay smooth on every live-sync tick. */
     document.querySelectorAll('table[data-aq-filter-row]').forEach(function (t) {
-      populateColFilters(t);
+      var rowCount = t.querySelectorAll('tbody tr').length;
+      if (t.dataset.aqRowCount !== String(rowCount)) {
+        t.dataset.aqRowCount = String(rowCount);
+        populateColFilters(t);
+      }
       if (Array.prototype.some.call(t.querySelectorAll('.aq-col-filter'),
             function (i) { return i.value; })) applyColFilters(t);
     });
@@ -346,8 +352,41 @@
   var decorateTimer = null;
   new MutationObserver(function () {
     clearTimeout(decorateTimer);
-    decorateTimer = setTimeout(decorateTables, 120);
+    decorateTimer = setTimeout(decorateTables, 200);
   }).observe(document.body, { childList: true, subtree: true });
+
+  /* ---------- Sheet behaviour: row selection + summary toggle ---------- */
+  document.addEventListener('click', function (e) {
+    if (e.target.closest('a, button, input, select, textarea, label')) return;
+    var tr = e.target.closest && e.target.closest('tbody tr');
+    if (!tr) return;
+    var table = tr.closest('table');
+    if (!table) return;
+    table.querySelectorAll('tr.aq-selected').forEach(function (r) {
+      r.classList.remove('aq-selected');
+    });
+    tr.classList.add('aq-selected');
+  });
+  if (header && document.querySelector(
+      '.kpis, .stats, .order-kpis, .top-stats, .summary-grid, #summaryCards')) {
+    var sumToggle = document.createElement('button');
+    sumToggle.type = 'button';
+    sumToggle.className = 'aq-summary-toggle';
+    sumToggle.textContent = 'Summary';
+    sumToggle.title = 'Show or hide the summary strip';
+    var savedSummary = null;
+    try { savedSummary = localStorage.getItem('aqSummary'); } catch (e) {}
+    if (savedSummary === 'hidden') body.classList.add('aq-hide-summary');
+    sumToggle.setAttribute('aria-pressed',
+      body.classList.contains('aq-hide-summary') ? 'false' : 'true');
+    sumToggle.addEventListener('click', function () {
+      var hidden = body.classList.toggle('aq-hide-summary');
+      sumToggle.setAttribute('aria-pressed', hidden ? 'false' : 'true');
+      try { localStorage.setItem('aqSummary', hidden ? 'hidden' : 'shown'); } catch (e) {}
+    });
+    var headerActions = header.querySelector('.top-actions, .top-right') || header;
+    headerActions.appendChild(sumToggle);
+  }
 
   /* ---------- Bottom navigation ---------- */
   var ICONS = {
