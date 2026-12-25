@@ -1219,3 +1219,49 @@ body.aq-shell .orders-panel .table-scroll{max-height:calc(100dvh - 76px)!importa
  .aq-float-actions{right:14px;bottom:14px}
 }
 @media print{.aq-float-actions{display:none!important}}
+
+
+/* ===== FORCE FIX v4 2026-12-26 (live verify fail) =====
+   Root causes: .aq-live itself was not hidden (only its span),
+   Coupons .ff-menu-toggle / Settings #menu were missing from the
+   hide list, and Orders amount/address cells stacked 5-6 lines so
+   td height:36px (a minimum in tables) could not cap the row.
+   Highest specificity + !important; JS also inline-hides these. */
+html body.aq-shell header.topbar,html body.aq-shell header.top,
+html body.aq-shell .top-left,html body.aq-shell .top-actions,
+html body.aq-shell .menu-btn,html body.aq-shell #menuBtn,
+html body.aq-shell .ff-menu-toggle,html body.aq-shell #ffMenuToggle,
+html body.aq-shell #menu,html body.aq-shell .aq-rail-toggle,
+html body.aq-shell .aq-live,html body.aq-shell #aqLiveDot,
+html body.aq-shell .aq-summary-toggle,html body.aq-shell .crumb,
+html body.aq-shell .aq-app-title,html body.aq-shell .heading,
+html body.aq-shell #aqBottomNav,html body.aq-shell .mobile-overlay,
+html body.aq-shell .sidebar .nav-text,html body.aq-shell .sidebar .nav-link span,
+html body.aq-shell .sidebar .nav-label,html body.aq-shell .sidebar .brand-name,
+html body.aq-shell .sidebar .workspace,html body.aq-shell .sidebar .help-card,
+html body.aq-shell .sidebar .profile,html body.aq-shell .sidebar .profile-text,
+html body.aq-shell .sidebar .avatar,html body.aq-shell .sidebar .logout,
+html body.aq-shell .sidebar .aq-brand-sub{display:none!important}
+html body.aq-shell .sidebar{width:68px!important;min-width:68px!important;
+ max-width:68px!important;transform:none!important;position:fixed!important;
+ left:0!important;top:0!important;bottom:0!important;overflow-x:hidden!important}
+html body.aq-shell .main,html body.aq-shell .main-wrap{margin-left:68px!important}
+@media(max-width:900px){
+ html body.aq-shell .sidebar{width:56px!important;min-width:56px!important;max-width:56px!important}
+ html body.aq-shell .main,html body.aq-shell .main-wrap{margin-left:56px!important}
+}
+/* Dense rows, hard cap: max 2 lines per cell, no <br> stacking */
+html body.aq-shell tbody tr,html body.aq-transitions tbody tr{height:38px!important}
+html body.aq-shell tbody td,html body.aq-transitions tbody td{
+ height:38px!important;max-height:38px!important;overflow:hidden!important;
+ padding:3px 8px!important;vertical-align:top!important;line-height:1.3!important}
+html body.aq-shell tbody td br{display:none!important}
+html body.aq-shell tbody td>strong,html body.aq-shell tbody td>.muted,
+html body.aq-shell tbody td>div,html body.aq-shell tbody td>span.muted{
+ display:block;max-width:100%;white-space:nowrap!important;overflow:hidden!important;
+ text-overflow:ellipsis!important;line-height:1.3!important;margin:0!important}
+html body.aq-shell tbody td .aq-l1,html body.aq-shell tbody td .aq-l2{
+ display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;
+ text-overflow:ellipsis;line-height:1.3;max-height:17px}
+html body.aq-shell tbody td .aq-l1>*{min-width:0;overflow:hidden;text-overflow:ellipsis}
+html body.aq-shell tbody td .aq-l2 .btn{flex:0 0 auto}

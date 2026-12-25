@@ -35,8 +35,8 @@ test('every ERP page loads sheet layer, cache-busted', () => {
   for (const p of pages) {
     const html = readFileSync(new URL(p, root), 'utf8');
     if (html.includes('aquanic-ui.css')) {
-      assert.ok(html.includes('aquanic-ui.css?v=20261226-3'), p);
-      assert.ok(html.includes('aquanic-ui.js?v=20261226-3'), p);
+      assert.ok(html.includes('aquanic-ui.css?v=20261226-4'), p);
+      assert.ok(html.includes('aquanic-ui.js?v=20261226-4'), p);
     }
   }
   for (const p of ['Calendar.html', 'WhatsApp.html']) {
@@ -67,4 +67,19 @@ test('fixed rail, no hamburger/menu text, floating add/refresh, table at top', (
   assert.match(js, /aq-float-actions/);
   assert.ok(!js.includes('<span>Live</span>'));
   assert.ok(!js.includes('<span>More</span>'));
+});
+
+test('force fix v4: no live pill/hamburger/expand/header, 2-line rows', () => {
+  assert.match(css, /FORCE FIX v4/);
+  assert.match(css, /\.aq-live,html body\.aq-shell #aqLiveDot/);
+  assert.match(css, /\.ff-menu-toggle,html body\.aq-shell #ffMenuToggle/);
+  assert.match(css, /tbody tr,html body\.aq-transitions tbody tr\{height:38px!important\}/);
+  assert.match(css, /tbody td br\{display:none!important\}/);
+  assert.ok(!js.includes("live.className = 'aq-live"), 'no Live pill created');
+  assert.ok(!js.includes('sumToggle'), 'no header Summary button');
+  assert.match(js, /Force-hide chrome inline/);
+  assert.match(js, /setProperty\('display', 'none', 'important'\)/);
+  const orders = readFileSync(new URL('Orders.html', root), 'utf8');
+  assert.match(orders, /aq-l1/);
+  assert.ok(!orders.includes("'<span class=\"muted\">Subtotal '"), 'amount cell 2 lines');
 });
