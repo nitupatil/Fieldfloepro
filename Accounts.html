@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#f2f5fb">
-<meta name="accounts-statement-version" content="20261226-05">
+<meta name="accounts-statement-version" content="20261226-06">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -534,9 +534,9 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-25">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-26">
 
-<style id="accounts-statement-layout-v05">
+<style id="accounts-statement-layout-v06">
 /* Customer + staff statements: explicit five-column geometry.
    Colgroup is intentional: cell-only width rules were not reliably
    controlling the browser's fixed-table column sizing. */
@@ -645,6 +645,177 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
  html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table td::before,html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table td::before,html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table th::before,html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table th::before{display:none!important;content:none!important}
  html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table th,html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table th{position:static!important;top:auto!important;left:auto!important;z-index:auto!important;font-size:11.5pt!important;white-space:normal!important}
  html body.aq-shell.aq-accounts #detailModal .statement-table-wrap::-webkit-scrollbar,html body.aq-shell.aq-accounts #detailModal .statement-table-wrap::-webkit-scrollbar-thumb,html body.aq-shell.aq-accounts #detailModal #detailBody::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+}
+
+/* Frozen-pane statement workspace — screen only. The statement toolbar,
+   identity/summary/how-to-read stay visible; the table wrapper is the
+   sole vertical scroller. Print retains the native-flow reset above. */
+@media screen{
+  html body.aq-shell.aq-accounts:has(#detailModal.show:has(:is(#statementContent,#staffStatementContent))){
+    height:100dvh!important;min-height:0!important;overflow:hidden!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)){
+    position:fixed!important;inset:0!important;left:0!important;right:0!important;
+    top:0!important;bottom:0!important;width:100%!important;height:100dvh!important;
+    max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:auto!important;
+    padding:0!important;display:block!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent))>.dialog{
+    display:flex!important;flex-direction:column!important;position:relative!important;
+    inset:auto!important;width:100%!important;max-width:none!important;
+    height:100dvh!important;min-height:0!important;max-height:100dvh!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+    border-radius:0!important;box-sizing:border-box!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent))>.dialog>.dialoghead{
+    display:flex!important;flex:0 0 auto!important;align-items:center!important;
+    gap:8px!important;min-height:54px!important;height:auto!important;
+    padding:6px 10px!important;overflow:visible!important;
+    position:relative!important;z-index:30!important;background:#fff!important;
+    border-bottom:1px solid #cbd5e1!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #detailTitle{
+    flex:1 1 auto!important;min-width:60px!important;white-space:nowrap!important;
+    overflow:hidden!important;text-overflow:ellipsis!important;font-size:15px!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-toolbar-item{
+    flex:0 0 auto!important;width:auto!important;min-width:0!important;
+    min-height:36px!important;height:36px!important;padding:6px 9px!important;
+    margin:0!important;font-size:12px!important;white-space:nowrap!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #statementPeriodLabel,
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #staffPeriodLabel{
+    flex:0 1 auto!important;max-width:110px!important;overflow:hidden!important;
+    text-overflow:ellipsis!important;white-space:nowrap!important;
+    font-size:10px!important;color:#64748b!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #closeDetail{
+    flex:0 0 36px!important;width:36px!important;min-width:36px!important;
+    padding:4px!important;font-size:16px!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #detailBody{
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+    position:relative!important;min-width:0!important;min-height:0!important;
+    width:100%!important;height:auto!important;max-height:none!important;
+    padding:7px 9px 9px!important;margin:0!important;
+    overflow:hidden!important;overflow-x:hidden!important;overflow-y:hidden!important;
+    overscroll-behavior:auto!important;box-sizing:border-box!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #statementContent,
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #staffStatementContent{
+    display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+    min-width:0!important;min-height:0!important;width:100%!important;max-width:100%!important;
+    height:auto!important;max-height:none!important;margin:0!important;padding:0!important;
+    overflow:hidden!important;box-sizing:border-box!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-print-head,
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-footer{display:none!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-head{
+    display:flex!important;flex:0 0 auto!important;align-items:center!important;
+    gap:10px!important;width:100%!important;margin:0 0 5px!important;padding:0 0 5px!important;
+    border-bottom:1px solid #dbe3ee!important;min-width:0!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-name{
+    font-size:16px!important;line-height:1.15!important;font-weight:800!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-eyebrow,
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-meta,
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-period span,
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-period strong{
+    font-size:10px!important;line-height:1.2!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-period{
+    display:flex!important;flex:0 0 auto!important;gap:10px!important;
+    min-width:0!important;text-align:right!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-period>div{min-width:0!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-summary{
+    display:grid!important;flex:0 0 auto!important;
+    grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;
+    width:100%!important;margin:0 0 5px!important;padding:0!important;
+    overflow:visible!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-stat{
+    min-width:0!important;padding:6px 8px!important;border-radius:7px!important;
+    box-shadow:none!important;overflow:visible!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-stat small{
+    margin:0 0 2px!important;font-size:9px!important;line-height:1.15!important;
+    white-space:normal!important;overflow:visible!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-stat strong{
+    display:block!important;font-size:15px!important;line-height:1.15!important;
+    white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-stat span{
+    display:block!important;font-size:9px!important;line-height:1.15!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-note{
+    display:block!important;flex:0 0 auto!important;width:100%!important;
+    margin:0 0 5px!important;padding:0!important;font-size:10.5px!important;
+    line-height:1.25!important;white-space:normal!important;overflow:visible!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-filterbar{
+    position:absolute!important;z-index:40!important;top:4px!important;left:8px!important;
+    right:8px!important;max-height:calc(100% - 12px)!important;overflow:auto!important;
+    margin:0!important;background:#fff!important;box-shadow:0 8px 24px rgba(15,23,42,.18)!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table-wrap{
+    display:block!important;flex:1 1 auto!important;min-width:0!important;min-height:0!important;
+    width:100%!important;max-width:100%!important;height:auto!important;max-height:none!important;
+    margin:0!important;padding:0!important;overflow-y:auto!important;overflow-x:hidden!important;
+    scrollbar-gutter:stable!important;overscroll-behavior:auto!important;
+    -webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;
+    box-sizing:border-box!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table{
+    display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;
+    table-layout:fixed!important;border-collapse:collapse!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead{
+    display:table-header-group!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th{
+    position:sticky!important;top:0!important;z-index:5!important;background:#e8eef8!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th,
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td{
+    font-size:14.5px!important;line-height:1.3!important;padding:7px 7px!important;
+    box-sizing:border-box!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(1){width:14%!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(2){width:40%!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(3),
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(4){width:15%!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(5){width:16%!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td:nth-child(1){white-space:normal!important;overflow-wrap:normal!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td:nth-child(2),
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td:nth-child(2)>strong,
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td:nth-child(2)>.stmt-part{
+    width:100%!important;max-width:none!important;min-width:0!important;
+    display:block!important;text-align:left!important;white-space:normal!important;
+    overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td.num{
+    white-space:normal!important;overflow-wrap:anywhere!important;
+  }
+  @media(max-width:700px){
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent))>.dialog>.dialoghead{gap:4px!important;padding:5px 6px!important;min-height:48px!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #detailTitle{font-size:12px!important;min-width:35px!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-toolbar-item{font-size:10px!important;padding:5px 6px!important;min-height:34px!important;height:34px!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #statementPeriodLabel,
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #staffPeriodLabel{display:none!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #closeDetail{flex-basis:32px!important;width:32px!important;min-width:32px!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) #detailBody{padding:5px 5px 6px!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-head{align-items:flex-start!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .stmt-period{gap:5px!important;flex-direction:column!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-stat{padding:4px 6px!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-stat strong{font-size:13px!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-note{font-size:9.5px!important;line-height:1.2!important}
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th,
+    html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td{font-size:14.5px!important;padding:6px 4px!important}
+  }
 }
 </style>
 </head>
@@ -1117,11 +1288,23 @@ $('screenBody').addEventListener('click',e=>{
   if(staffBtn){staffLedger(staffBtn.dataset.staffStatement);return}
 });
 
+function mountStatementToolbar(filterId,printId,periodId){
+  const head=$('detailModal').querySelector('.dialoghead');
+  const row=$('detailBody').querySelector('.statement-filter-toggle');
+  if(!head||!row)return;
+  [filterId,printId,periodId].forEach(id=>{
+    const node=$(id);
+    if(node){node.classList.add('statement-toolbar-item');head.insertBefore(node,$('closeDetail'))}
+  });
+  row.remove();
+}
+
 async function customerLedger(id){
   const c=(data.customers||[]).find(x=>String(x.customer_id)===String(id));
   $('detailTitle').textContent=(c?.customer_name||'Customer')+' · Account statement';
   $('detailBody').innerHTML='<div class="statement-filter-toggle"><button type="button" class="btn" id="toggleStatementFilters">⚙ Date filter</button><button type="button" class="btn" id="printStatement">⎙ Print statement</button><span class="sub" id="statementPeriodLabel">All dates</span></div><div class="statement-filterbar" id="statementFilterBar" hidden><label>From date<input type="date" id="statementFrom"></label><label>To date<input type="date" id="statementTo"></label><button type="button" class="btn primary" id="applyStatement">Apply filter</button><button type="button" class="btn" id="resetStatement">All dates</button></div><div id="statementContent" class="empty">Loading customer statement…</div>';
   modal('detailModal',true);
+  mountStatementToolbar('toggleStatementFilters','printStatement','statementPeriodLabel');
   $('toggleStatementFilters').onclick=()=>{const panel=$('statementFilterBar');panel.hidden=!panel.hidden;$('toggleStatementFilters').textContent=panel.hidden?'⚙ Date filter':'✕ Hide filters'};
   const render=async()=>{
     const from=$('statementFrom').value,to=$('statementTo').value;
@@ -1183,6 +1366,7 @@ async function staffLedger(id){
   $('detailTitle').textContent=(staff?.full_name||'Staff')+' · Staff statement';
   $('detailBody').innerHTML='<div class="statement-filter-toggle"><button type="button" class="btn" id="toggleStaffFilters">⚙ Date filter</button><button type="button" class="btn" id="printStaffStatement">⎙ Print statement</button><span class="sub" id="staffPeriodLabel">All dates</span></div><div class="statement-filterbar" id="staffFilterBar" hidden><label>From date<input type="date" id="staffFrom"></label><label>To date<input type="date" id="staffTo"></label><button type="button" class="btn primary" id="applyStaffFilter">Apply filter</button><button type="button" class="btn" id="resetStaffFilter">All dates</button></div><div id="staffStatementContent" class="empty">Loading staff statement…</div>';
   modal('detailModal',true);
+  mountStatementToolbar('toggleStaffFilters','printStaffStatement','staffPeriodLabel');
   $('toggleStaffFilters').onclick=()=>{const p=$('staffFilterBar');p.hidden=!p.hidden;$('toggleStaffFilters').textContent=p.hidden?'⚙ Date filter':'✕ Hide filters'};
   $('printStaffStatement').onclick=()=>window.print();
   const render=async()=>{
@@ -1361,6 +1545,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261226-26" defer></script>
+<script src="assets/aquanic-ui.js?v=20261226-27" defer></script>
 </body>
 </html>
