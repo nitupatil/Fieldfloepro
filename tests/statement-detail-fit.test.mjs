@@ -10,7 +10,7 @@ test('statement detail v13 readable full width', () => {
   assert.match(css, /#detailModal td br\{display:inline/);
   assert.match(css, /body:has\(#detailModal\.show\) \.aq-float-actions\{display:none/);
   assert.match(css, /statement-summary\{display:grid!important;grid-template-columns:repeat\(auto-fit,minmax\(180px,1fr\)\)/);
-  assert.match(accounts, /aquanic-ui\.css\?v=20261226-18/);
+  assert.match(accounts, /aquanic-ui\.css\?v=20261226-19/);
   // customer/staff/supplier statement entry points still present
   assert.match(accounts, /customerLedger/);
   assert.match(accounts, /staffLedger/);

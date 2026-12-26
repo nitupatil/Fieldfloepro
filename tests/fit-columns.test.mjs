@@ -8,4 +8,4 @@ test('tables fit viewport: no min-width overflow, fixed layout',()=>{
   assert.ok(widths.length>=8);
   assert.equal(widths.slice(-8).reduce((a,b)=>a+b,0),100);
 });
-test('cache v10',()=>{assert.match(fs.readFileSync('Orders.html','utf8'),/20261226-18/)});
+test('cache v10',()=>{assert.match(fs.readFileSync('Orders.html','utf8'),/20261226-19/)});
