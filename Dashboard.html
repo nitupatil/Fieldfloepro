@@ -6,368 +6,11 @@
 <meta name="theme-color" content="#eef3fb">
 <link rel="icon" type="image/svg+xml" href="assets/aquanic-icon.svg">
 <meta name="description" content="Aquanic business operations dashboard.">
-<title>Overview | Aquanic</title>
+<title>Dashboard | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --blue:#2554e8;
-  --blue-dark:#173db8;
-  --orange:#ff6b22;
-  --orange-dark:#d94a07;
-  --navy:#0b1220;
-  --ink:#0b1220;
-  --ink-soft:#1e293b;
-  --muted:#334155;
-  --line:#cbd5e1;
-  --line-soft:#dce4f0;
-  --bg:#eef3fb;
-  --card:#ffffff;
-  --green:#047857;
-  --amber:#b45309;
-  --red:#b91c1c;
-  --purple:#6d28d9;
-  --sidebar:264px;
-  --radius:20px;
-  --shadow-3d:0 16px 36px -10px rgba(11,18,32,0.14), 0 4px 12px -2px rgba(11,18,32,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
-  --shadow-btn-orange:0 10px 22px -6px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
-  --shadow-btn-blue:0 10px 22px -6px rgba(37,84,232,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
-}
-*{box-sizing:border-box}
-html,body{max-width:100vw;overflow-x:hidden;margin:0;min-height:100%;font-size:15px}
-body{
-  font-family:'DM Sans',sans-serif;
-  color:var(--ink);
-  background:radial-gradient(circle at 0% 0%, #e1ebfc 0%, var(--bg) 45%, #e8effa 100%);
-  -webkit-font-smoothing:antialiased;
-}
-button,select,input{font:inherit;max-width:100%}
-button{cursor:pointer}
-a{text-decoration:none}
-.app{min-height:100vh}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-/* ===== FROSTED SIDEBAR ===== */
-.sidebar{
-  position:fixed;inset:0 auto 0 0;width:var(--sidebar);min-width:var(--sidebar);
-  background:rgba(255,255,255,0.97);backdrop-filter:blur(18px);
-  border-right:1px solid var(--line);color:var(--ink);padding:20px 15px;
-  display:flex;flex-direction:column;z-index:150;
-  overflow-y:auto;overscroll-behavior:contain;
-  box-shadow:12px 0 40px rgba(11,18,32,0.07);
-  transition:width .24s ease,transform .34s cubic-bezier(.22,1,.36,1);
-}
-.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
-.brand-mark{
-  width:40px;height:40px;min-width:40px;border-radius:13px;
-  background:linear-gradient(135deg,var(--orange),#ff9452);
-  display:grid;place-items:center;color:#fff;
-  box-shadow:0 8px 18px -4px rgba(255,107,34,0.45);flex:none;
-}
-.brand-mark svg{width:22px;height:22px}
-.brand-name{font:800 19px Manrope,sans-serif;color:var(--ink);letter-spacing:.4px;white-space:nowrap}
-.brand-name span{color:var(--blue);font-weight:800}
-.workspace{
-  margin:0 0 18px;padding:11px 14px;
-  border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);
-  border-radius:14px;display:flex;align-items:center;gap:10px;
-}
-.workspace-icon{
-  width:32px;height:32px;border-radius:10px;
-  background:linear-gradient(135deg,var(--blue),#4b7bff);
-  color:#fff;display:grid;place-items:center;font:800 14px Manrope;flex:none;
-}
-.workspace-copy{min-width:0}
-.workspace-copy strong{display:block;font-size:13px;font-weight:800;color:var(--ink)}
-.workspace-copy small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:1px}
-.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#475569;font-weight:800;padding:0 12px 10px}
-.nav{display:grid;gap:5px}
-.nav-link{
-  width:100%;height:48px;min-height:48px;padding:0 14px;border:0;border-radius:14px;
-  background:transparent;color:#1e293b;display:flex;align-items:center;gap:12px;
-  text-align:left;font:700 14.5px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
-  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
-}
-.nav-link svg{width:19px;height:19px;flex:none}
-.nav-link:hover{background:#eaf0fc;color:var(--ink);transform:translateX(4px)}
-.nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
-.sidebar-bottom{margin-top:auto}
-.help-card{margin:12px 2px 14px;padding:14px;border-radius:16px;background:#f1f5fb;border:1px solid var(--line)}
-.help-card strong{font-size:13px;color:var(--ink)}
-.help-card p{font-size:12px;line-height:1.45;color:var(--muted);margin:5px 0 10px;font-weight:600}
-.help-card button{border:0;background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow-btn-orange)}
-.profile-mini{border-top:1px solid var(--line);padding:14px 6px 2px;display:flex;align-items:center;gap:10px}
-.avatar{
-  width:40px;height:40px;border-radius:13px;
-  background:linear-gradient(135deg,var(--orange),#ff9452);
-  color:#fff;display:grid;place-items:center;font:800 15px Manrope;
-  box-shadow:0 8px 16px -4px rgba(255,107,34,0.4);flex:none;
-}
-.profile-text{min-width:0;flex:1}
-.profile-text strong{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.profile-text small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin-top:1px}
-.logout{border:1px solid var(--line);background:#f8fafc;color:#1e293b;padding:8px;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;transition:.2s}
-.logout:hover{background:#fee2e2;color:var(--red);border-color:#fca5a5}
-.logout svg{width:17px;height:17px}
-
-/* Desktop collapsed sidebar */
-.sidebar.collapsed{width:78px;min-width:78px;padding:20px 10px}
-.sidebar.collapsed .brand{padding-left:8px;justify-content:center}
-.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:none}
-.sidebar.collapsed .nav-link{justify-content:center;padding:0}
-.sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}
-
-/* ===== MAIN SHELL & TOPBAR (FULL WIDTH) ===== */
-.main{margin-left:var(--sidebar);min-height:100vh;transition:margin .24s ease}
-.main.expanded{margin-left:78px}
-.topbar{
-  height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
-  padding:0 18px;position:sticky;top:0;z-index:40;gap:12px;
-}
-.top-left,.top-actions{display:flex;align-items:center;gap:10px}
-.menu-btn{
-  width:44px;height:44px;border:1.5px solid var(--line);border-radius:12px;
-  background:#fff;color:var(--ink);display:grid;place-items:center;
-  box-shadow:0 4px 10px rgba(11,18,32,0.06);
-}
-.menu-btn svg{width:20px;height:20px}
-.crumb{font-size:14px;color:var(--muted);font-weight:700}
-.crumb strong{color:var(--ink);font-weight:800}
-.date-select{
-  height:44px;border:1.5px solid #cbd5e1;border-radius:13px;padding:0 14px;
-  background:#fff;color:var(--ink);font-size:14.5px;font-weight:800;outline:none;
-  box-shadow:0 4px 10px rgba(11,18,32,0.05);
-}
-.date-select:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14)}
-.icon-btn{
-  height:44px;width:44px;border:1.5px solid #cbd5e1;border-radius:13px;
-  background:#fff;color:var(--ink);display:grid;place-items:center;
-  box-shadow:0 4px 10px rgba(11,18,32,0.05);transition:.2s;
-}
-.icon-btn:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
-.icon-btn:disabled{opacity:.55;cursor:wait}
-.icon-btn svg{width:19px;height:19px}
-
-.content{
-  width:100%;max-width:none;margin:0;
-  padding:18px 16px 42px;
-  animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
-}
-
-/* ===== NOTICE BANNER ===== */
-.notice{
-  display:none;margin:0 0 16px;padding:12px 16px;
-  border:1.5px solid #f59e0b;background:#fffbeb;color:#78350f;
-  border-radius:14px;font-size:13.5px;font-weight:700;line-height:1.45;
-}
-.notice.show{display:block}
-
-/* ===== WELCOME HEADER ===== */
-.welcome{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:20px;flex-wrap:wrap}
-.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--orange-dark);margin-bottom:5px}
-.welcome h1{font:800 32px/1.12 Manrope,sans-serif;letter-spacing:-.5px;margin:0;color:var(--ink)}
-.welcome p{font-size:14.5px;color:var(--muted);font-weight:600;margin:6px 0 0}
-.welcome-actions{display:flex;gap:10px;flex-wrap:wrap}
-
-/* ===== 3D BUTTONS ===== */
-.btn{
-  height:44px;border:1.5px solid var(--line);border-radius:13px;padding:0 16px;
-  background:#fff;color:var(--ink);font:800 14px 'DM Sans',sans-serif;
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  box-shadow:0 4px 12px rgba(11,18,32,0.06);transition:all .2s cubic-bezier(.22,1,.36,1);
-}
-.btn svg{width:16px;height:16px}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,18,32,0.12)}
-.btn:active{transform:translateY(1px) scale(.97)}
-.btn.primary{
-  background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
-  color:#fff;box-shadow:var(--shadow-btn-orange);
-}
-.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
-
-/* ===== SECTION HEAD ===== */
-.section-head{display:flex;justify-content:space-between;align-items:center;margin:0 0 12px;gap:10px;flex-wrap:wrap}
-.section-head h2{font:800 19px Manrope,sans-serif;margin:0;color:var(--ink)}
-.section-head span{font-size:13.5px;color:var(--muted);font-weight:700}
-
-/* ===== 3D HIGH-CONTRAST KPI CARDS ===== */
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
-.kpi{
-  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
-  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:18px 20px;
-  box-shadow:var(--shadow-3d);min-width:0;
-  transition:transform .26s cubic-bezier(.22,1,.36,1),box-shadow .26s ease;
-  animation:cardPop .45s cubic-bezier(.22,1,.36,1) both;
-}
-.kpi:hover{transform:translateY(-4px) perspective(900px) rotateX(1.2deg);box-shadow:0 24px 48px -12px rgba(11,18,32,0.16)}
-.kpi-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.kpi-label{font-size:13.5px;color:#1e293b;font-weight:800}
-.kpi-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none}
-.kpi-icon svg{width:19px;height:19px}
-.ic-blue{background:#e0eaff;color:var(--blue-dark)}
-.ic-green{background:#d1fae5;color:var(--green)}
-.ic-orange{background:#ffedd5;color:var(--orange-dark)}
-.ic-purple{background:#ede9fe;color:var(--purple)}
-.kpi-value{font:800 30px/1.15 Manrope,sans-serif;letter-spacing:-.6px;margin:12px 0 6px;color:var(--ink);font-variant-numeric:tabular-nums}
-.kpi-foot{font-size:12.5px;color:#334155;font-weight:600}
-.kpi-foot em{font-style:normal;color:#1e293b;font-weight:700}
-.kpi-foot .live{color:var(--green);font-weight:800}
-
-/* ===== PANELS, CHARTS, STATUSES, TABLE & QUICK ACTIONS ===== */
-.dashboard-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(300px,.9fr);gap:14px;margin-bottom:16px}
-.bottom-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(300px,.95fr);gap:14px}
-.panel{
-  background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
-  box-shadow:var(--shadow-3d);min-width:0;overflow:hidden;
-}
-.panel-head{
-  padding:16px 20px;border-bottom:1px solid #dce4f0;
-  display:flex;justify-content:space-between;align-items:center;gap:12px;background:#f8faff;
-}
-.panel-title{font:800 18px Manrope,sans-serif;margin:0;color:var(--ink)}
-.panel-sub{font-size:13px;color:var(--muted);font-weight:600;margin-top:3px}
-.panel-action{
-  border:1px solid #bfd2ff;background:#e8f0ff;color:var(--blue-dark);
-  border-radius:10px;padding:7px 12px;font-size:13px;font-weight:800;white-space:nowrap;
-}
-.panel-action:hover{background:#dbe7ff}
-
-.chart-empty{
-  height:230px;margin:16px;border:1.5px dashed #cbd5e1;border-radius:14px;
-  background:linear-gradient(180deg,#f8fbff,#fff);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  text-align:center;padding:20px;
-}
-.empty-icon{width:44px;height:44px;border-radius:13px;background:#e0eaff;color:var(--blue-dark);display:grid;place-items:center;font-size:20px;font-weight:800;margin-bottom:10px}
-.chart-empty strong{font-size:15px;color:var(--ink);font-weight:800}
-.chart-empty p{font-size:13px;color:var(--muted);font-weight:600;line-height:1.5;max-width:280px;margin:5px 0 0}
-
-.status-list{padding:16px 20px;display:grid;gap:15px}
-.status-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
-.status-name{font-size:14.5px;color:var(--ink);font-weight:700}
-.status-value{font:800 15.5px Manrope,sans-serif;color:var(--ink)}
-.status-track{grid-column:1/-1;height:10px;border-radius:999px;background:#e2e8f0;overflow:hidden}
-.status-track span{display:block;width:0;height:100%;border-radius:999px;transition:width .5s ease}
-
-.table-wrap{overflow:auto;width:100%}
-table{width:100%;border-collapse:separate;border-spacing:0;min-width:520px}
-th{
-  text-align:left;background:#e8eef8;color:#0b1220;
-  font:800 12px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.5px;
-  padding:13px 14px;border-bottom:2px solid #cbd5e1;white-space:nowrap;
-}
-td{
-  font-size:14.5px;font-weight:600;color:#0b1220;
-  padding:13px 14px;border-bottom:1px solid #dce4f0;white-space:nowrap;
-}
-tbody tr:nth-child(even) td{background:#f8fafc}
-tbody tr:hover td{background:#edf4ff}
-tbody tr:last-child td{border-bottom:0}
-td strong{font:800 15px Manrope,sans-serif;color:#0b1220}
-.table-empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:14.5px;font-weight:700}
-
-.quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;padding:16px}
-.quick{
-  border:1.5px solid #cbd5e1;background:linear-gradient(180deg,#fff,#f8fbff);
-  border-radius:16px;padding:15px;text-align:left;display:flex;align-items:center;gap:12px;
-  color:var(--ink);box-shadow:0 6px 16px rgba(11,18,32,0.05);transition:.2s;
-}
-.quick:hover{border-color:var(--blue);background:#edf4ff;transform:translateY(-3px)}
-.quick-icon{
-  width:42px;height:42px;border-radius:12px;
-  background:linear-gradient(135deg,#e0eaff,#cddcff);color:var(--blue-dark);
-  display:grid;place-items:center;font-size:19px;font-weight:800;flex:none;
-}
-.quick:nth-child(odd) .quick-icon{
-  background:linear-gradient(135deg,#ffedd5,#fed7aa);color:var(--orange-dark);
-}
-.quick strong{display:block;font:800 15px Manrope,sans-serif;color:var(--ink)}
-.quick small{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:3px}
-
-/* ===== TOAST & OVERLAY ===== */
-.toast{
-  position:fixed;right:22px;bottom:22px;z-index:260;
-  background:var(--navy);color:#fff;padding:14px 18px;border-radius:14px;
-  box-shadow:0 18px 36px rgba(11,18,32,0.38);font-size:14px;font-weight:700;
-  opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;
-}
-.toast.show{opacity:1;transform:translateY(0)}
-.mobile-overlay{display:none}
-
-@keyframes cardPop{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes fadeSlide{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
-
-@media(max-width:1180px){
-  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .dashboard-grid,.bottom-grid{grid-template-columns:1fr}
-}
-@media(max-width:860px){
-  .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
-  .sidebar.mobile-open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
-  .sidebar.collapsed{width:280px;min-width:280px;padding:20px 15px}
-  .sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:initial}
-  .sidebar.collapsed .workspace,.sidebar.collapsed .profile-mini{display:flex}
-  .sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 14px}
-  .main,.main.expanded{margin-left:0}
-  .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
-  .topbar{height:64px;padding:0 12px}
-  .crumb{display:none}
-  .content{padding:14px 10px 36px}
-}
-@media(max-width:560px){
-  .welcome{align-items:flex-start;flex-direction:column}
-  .welcome h1{font-size:26px}
-  .welcome-actions{width:100%}
-  .welcome-actions .btn{flex:1}
-  .kpis{gap:10px}
-  .kpi{padding:14px;border-radius:16px}
-  .kpi-value{font-size:23px}
-  .kpi-label{font-size:12.5px}
-  .quick-grid{grid-template-columns:1fr}
-  .date-select{max-width:155px;font-size:13.5px}
-}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-
-/* ===== CONSISTENT ADMIN SIDEBAR — MATCH OVERVIEW ON EVERY PAGE ===== */
-.sidebar{
-  width:264px!important;min-width:264px!important;padding:20px 15px!important;
-  background:rgba(255,255,255,.97)!important;color:#0b1220!important;
-}
-.sidebar .brand{display:flex!important;align-items:center!important;gap:11px!important;padding:2px 8px 18px!important;}
-.sidebar .brand-name{font:800 19px Manrope,sans-serif!important;color:#0b1220!important;letter-spacing:.4px!important;}
-.sidebar .workspace{margin:0 0 18px!important;padding:11px 14px!important;min-height:54px!important;border:1px solid #d5dff5!important;border-radius:14px!important;display:flex!important;align-items:center!important;gap:10px!important;}
-.sidebar .workspace-copy strong{font-size:13px!important;font-weight:800!important;color:#0b1220!important;}
-.sidebar .workspace-copy small{font-size:11px!important;color:#334155!important;font-weight:600!important;}
-.sidebar .nav-label{font-size:11px!important;letter-spacing:1.3px!important;color:#475569!important;font-weight:800!important;padding:0 12px 10px!important;}
-.sidebar .nav{display:grid!important;gap:5px!important;}
-.sidebar .nav-link{
-  box-sizing:border-box!important;width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;
-  flex:0 0 48px!important;padding:0 14px!important;margin:0!important;border:0!important;border-radius:14px!important;
-  background:transparent!important;color:#1e293b!important;display:flex!important;align-items:center!important;gap:12px!important;
-  text-align:left!important;font:700 14.5px 'DM Sans',sans-serif!important;line-height:1.25!important;text-decoration:none!important;
-  white-space:nowrap!important;position:relative!important;left:0!important;transform:none!important;
-  transition:background-color .2s ease,color .2s ease,box-shadow .2s ease!important;
-}
-.sidebar .nav-link .nav-text{font:700 14.5px 'DM Sans',sans-serif!important;line-height:1.25!important;color:inherit!important;white-space:nowrap!important;}
-.sidebar .nav-link svg{width:19px!important;height:19px!important;min-width:19px!important;max-width:19px!important;flex:0 0 19px!important;opacity:1!important;}
-.sidebar .nav-link:hover{background:#eaf0fc!important;color:#0b1220!important;transform:none!important;left:0!important;}
-.sidebar .nav-link.active{background:linear-gradient(135deg,#2554e8,#4b7bff)!important;color:#fff!important;box-shadow:0 10px 22px -6px rgba(37,84,232,.42),inset 0 2px 0 rgba(255,255,255,.3)!important;}
-.sidebar .nav-link.active .nav-text{color:#fff!important;}
-.sidebar .profile-mini{padding:14px 6px 2px!important;gap:10px!important;}
-.sidebar .avatar{width:40px!important;height:40px!important;min-width:40px!important;border-radius:13px!important;font:800 15px Manrope,sans-serif!important;}
-.sidebar .profile-text strong{font-size:13.5px!important;color:#0b1220!important;}
-.sidebar .profile-text small{font-size:11.5px!important;color:#334155!important;}
-.sidebar .logout{width:36px!important;height:36px!important;color:#1e293b!important;}
-.sidebar.collapsed{width:78px!important;min-width:78px!important;padding:20px 10px!important;}
-.sidebar.collapsed .nav-link{width:100%!important;height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:center!important;padding:0!important;}
-@media(max-width:860px){
-  .sidebar{width:280px!important;min-width:280px!important;padding:20px 15px!important;}
-  .sidebar.collapsed{width:280px!important;min-width:280px!important;padding:20px 15px!important;}
-  .sidebar .nav-link{height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:flex-start!important;padding:0 14px!important;}
-}
-
-</style>
 
 <style>
 /* AQUANIC_FIXED_WORKSPACE_HEADER */
@@ -414,151 +57,78 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 @media(max-width:480px){.date-modal{padding:18px;border-radius:18px}.date-modal-fields{grid-template-columns:1fr}.date-modal-actions>*{flex:1}}
 </style>
 <link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-23">
+<link rel="stylesheet" href="assets/dashboard.css?v=20261226-24">
 </head>
-<body class="aq-shell">
+<body class="aq-shell aq-dashboard">
 <div class="app">
-<aside class="sidebar collapsed" id="sidebar">
+<aside class="sidebar" id="sidebar">
   <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
-  <div class="nav-label">Workspace</div>
-  <nav class="nav" aria-label="Main navigation">
-    <a class="nav-link active" data-page="Dashboard" href="Dashboard"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#f59e0b,#f97316)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/></svg></i><span class="nav-text">Overview</span></a>
-    <a class="nav-link" data-page="Orders" href="Orders"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#2563eb,#06b6d4)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 1.5V8h4.5ZM8 12h8v2H8Zm0 4h8v2H8Z"/></svg></i><span class="nav-text">Orders</span></a>
-    <a class="nav-link" data-page="POS" href="POS"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#16a34a,#84cc16)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6Z"/><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="2"/></svg></i><span class="nav-text">Point of sale</span></a>
-    <a class="nav-link" data-page="Customers" href="Customers"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#db2777,#f472b6)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4 3.4-6 7-6s6.4 2 7 6ZM17 4.6a4 4 0 0 1 0 7.2c2.7.7 4.4 2.8 5 6.2h-3.2c-.5-2.6-1.7-4.3-3.8-5.1Z"/></svg></i><span class="nav-text">Customers</span></a>
-    <a class="nav-link" data-page="Map" href="Map"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#0891b2,#22d3ee)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9.5A2.5 2.5 0 1 0 12 6a2.5 2.5 0 0 0 0 5.5Z"/></svg></i><span class="nav-text">Live map</span></a>
-    <a class="nav-link" data-page="Inventory" href="Inventory"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#0284c7,#38bdf8)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11Zm0 15.5A3.5 3.5 0 0 0 15.5 14c0-1-.5-2.2-1.2-3.4-.6 1-1.4 1.6-2.3 1.9Z"/></svg></i><span class="nav-text">Inventory &amp; jars</span></a>
-    <a class="nav-link" data-page="Accounts" href="Accounts"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#059669,#34d399)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 4v2h8V7Zm1.2 4.2h5.6l-2 2.3h2v1.7h-2.3l2.3 2.8h-2.2l-2.3-2.9V18H9v-2.9l-2.3 2.9H4.5l2.3-2.8H4.5v-1.7h2l-2-2.3Z" transform="translate(1.5 0) scale(.92)"/></svg></i><span class="nav-text">Accounts</span></a>
-    <a class="nav-link" data-page="Reorder" href="Reorder"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg></i><span class="nav-text">Repeated Orders</span></a>
-    <a class="nav-link" data-page="EmployeeSetup" href="EmployeeSetup"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#ea580c,#fbbf24)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c.6-4 3.4-6 7-6 1.5 0 2.8.3 3.9 1L12 18l2 2 7-7-2-2-2.5 2.5A9.6 9.6 0 0 0 10 13c-3.6 0-6.4 2-7 6Z"/></svg></i><span class="nav-text">Employees</span></a>
-    <a class="nav-link" data-page="Coupons" href="Coupons"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#c026d3,#e879f9)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a3 3 0 0 0 0-6Zm10-1v2h2V7Zm0 4v2h2v-2Zm0 4v2h2v-2Z"/></svg></i><span class="nav-text">Coupons</span></a>
-    <a class="nav-link" data-page="Reports" href="Reports"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#4f46e5,#818cf8)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 20V10h3v10Zm6.5 0V4h3v16ZM17 20v-7h3v7Z"/></svg></i><span class="nav-text">Reports</span></a>
-    <a class="nav-link" data-page="Settings" href="Settings"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#475569,#94a3b8)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3H9.1l-.4 3a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 3h5.8l.4-3a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg></i><span class="nav-text">Settings</span></a>
-      <a class="nav-link" data-page="WhatsApp" href="WhatsApp"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#128c4a,#25d366)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg></i><span class="nav-text">WhatsApp Centre</span></a>
-    <a class="nav-link" data-page="Calendar" href="Calendar"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#dc2626,#fb7185)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3h2V1h2v2h6V1h2v2h2a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 6v11h14V9Z"/></svg></i><span class="nav-text">Settlement Calendar</span></a>
-    </nav>
+  <div class="nav-label">Workspace</div><nav class="nav" aria-label="Main navigation"><a class="nav-link active" data-page="Dashboard" href="Dashboard"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4z M13 4h7v5h-7z M13 11h7v9h-7z M4 13h7v7H4z"/></svg></i><span class="nav-text">Overview</span></a><a class="nav-link" data-page="Orders" href="Orders"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l2 4v14H4V7z M4 7h16 M9 12h6 M9 16h6"/></svg></i><span class="nav-text">Orders</span></a><a class="nav-link" data-page="POS" href="POS"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 8h8v8H8z"/></svg></i><span class="nav-text">Point of sale</span></a><a class="nav-link" data-page="Customers" href="Customers"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c0-4 2.5-6 7-6s7 2 7 6 M17 4a4 4 0 0 1 0 7 M18 15c2.5.7 4 2.4 4 6"/></svg></i><span class="nav-text">Customers</span></a><a class="nav-link" data-page="Map" href="Map"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z M12 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></i><span class="nav-text">Live map</span></a><a class="nav-link" data-page="Inventory" href="Inventory"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4z M4 7v10l8 4 8-4V7 M12 11v10"/></svg></i><span class="nav-text">Inventory & jars</span></a><a class="nav-link" data-page="Accounts" href="Accounts"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16 M8 15h3"/></svg></i><span class="nav-text">Accounts</span></a><a class="nav-link" data-page="Reorder" href="Reorder"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3 M20 16H7l3 3"/></svg></i><span class="nav-text">Repeated Orders</span></a><a class="nav-link" data-page="EmployeeSetup" href="EmployeeSetup"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 3-6 8-6s8 2 8 6"/></svg></i><span class="nav-text">Employees</span></a><a class="nav-link" data-page="Coupons" href="Coupons"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M8 9h.01 M16 15h.01 M9 15l6-6"/></svg></i><span class="nav-text">Coupons</span></a><a class="nav-link" data-page="Reports" href="Reports"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5 M4 19h17 M8 15l3-4 3 2 5-7"/></svg></i><span class="nav-text">Reports</span></a><a class="nav-link" data-page="Settings" href="Settings"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3"/></svg></i><span class="nav-text">Settings</span></a><a class="nav-link" data-page="WhatsApp" href="WhatsApp"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z M9 8c1 3 3 5 6 6"/></svg></i><span class="nav-text">WhatsApp Centre</span></a><a class="nav-link" data-page="Calendar" href="Calendar"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16"/></svg></i><span class="nav-text">Settlement Calendar</span></a></nav>
   <div class="sidebar-bottom">
-    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Aquanic works ↗</button></div>
-    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
+    <div class="help-card"><strong>Need a hand?</strong><p>Your Aquanic operations workspace.</p><button type="button" id="helpBtn">Dashboard help ↗</button></div>
+    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div></div>
   </div>
 </aside>
 <div class="mobile-overlay" id="mobileOverlay"></div>
-
 <main class="main" id="main">
-  <header class="topbar">
-    <div class="top-left">
-      <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <strong>Overview</strong></div>
-    </div>
-    <div class="top-actions">
-      <select class="date-select" id="dateRange" aria-label="Dashboard date range">
-        <option value="today">Today</option>
-        <option value="yesterday">Yesterday</option>
-        <option value="week">This week</option>
-        <option value="month" selected>This month</option>
-        <option value="custom">Custom range</option>
-      </select>
-      <button type="button" class="icon-btn" id="refreshBtn" title="Refresh dashboard" aria-label="Refresh dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button>
-    </div>
-  </header>
-
-  <div class="content">
-    <div class="notice" id="dataNotice" role="status">Connecting to live Aquanic data…</div>
-
-    <section class="welcome">
-      <div>
-        <div class="eyebrow">Business overview</div>
-        <h1>Good day, <span id="greetingName">Administrator</span></h1>
-        <p>Here’s what’s happening across your Aquanic workspace.</p>
-      </div>
-      <div class="welcome-actions">
-        <button type="button" class="btn" id="exportBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m-4-4 4 4 4-4M4 17v3h16v-3"/></svg>Export overview</button>
-        <a class="btn primary" href="Orders"><span style="font-size:17px">＋</span> New order</a>
-      </div>
-    </section>
-
-    <div class="section-head">
-      <h2>Performance snapshot</h2>
-      <span id="rangeLabel">For this month</span>
-    </div>
-
-    <section class="kpis" aria-label="Business performance indicators">
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Delivered sales</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18V6m0 12h16M8 15v-4m4 4V6m4 9V9m4 6V4"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Order value · <em>Awaiting data</em></div></article>
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total orders</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12l2 4v14H4V7l2-4Z"/><path d="M4 7h16M9 12h6"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Orders placed · <em>Awaiting data</em></div></article>
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total customers</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M17 5a3.5 3.5 0 0 1 0 6.5"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">All customer accounts · <em>Awaiting data</em></div></article>
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Active customers</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.6-3.4 2.9-5.1 7-5.1s6.4 1.7 7 5.1"/><path d="m16.5 5.5 1.5 1.5 3-3"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Customers with recent activity · <em>Awaiting data</em></div></article>
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Pending deliveries</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h11v11H3zM14 10h4l3 3v4h-7z"/><circle cx="7.5" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Awaiting delivery · <em>Awaiting data</em></div></article>
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Net collections</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18m-9 4h3"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Payments received · <em>Awaiting data</em></div></article>
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Outstanding due</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m3-7c-.5-1-1.4-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 2 3 2 3 .8 3 2-1.3 2-3 2c-1.5 0-2.5-.5-3-1.5"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Receivables · <em>Awaiting data</em></div></article>
-      <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total expenses</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v14H4zM8 9h8m-8 4h5"/><path d="m16 16 2 2 3-4"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Recorded expenses · <em>Awaiting data</em></div></article>
-    </section>
-
-    <div class="dashboard-grid">
-      <section class="panel">
-        <div class="panel-head">
-          <div><h2 class="panel-title">Sales overview</h2><div class="panel-sub">Revenue trend for the selected period</div></div>
-          <a class="panel-action" href="Reports">View report ↗</a>
-        </div>
-        <div id="salesChart" class="chart-empty"><div class="empty-icon">↗</div><strong>Loading sales data…</strong><p>Sales trend will appear here.</p></div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <div><h2 class="panel-title">Orders by status</h2><div class="panel-sub">Current order pipeline</div></div>
-          <a class="panel-action" href="Orders">All orders ↗</a>
-        </div>
-        <div class="status-list" id="statusList"><div class="table-empty">Loading order pipeline…</div></div>
-      </section>
-    </div>
-
-    <div class="bottom-grid">
-      <section class="panel">
-        <div class="panel-head">
-          <div><h2 class="panel-title">Recent orders</h2><div class="panel-sub">Latest customer orders across Aquanic</div></div>
-          <a class="panel-action" href="Orders">View all ↗</a>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead>
-            <tbody id="recentOrders"><tr><td colspan="5" class="table-empty">Loading recent orders…</td></tr></tbody>
-          </table>
-        </div>
-      </section>
-
-      <section class="panel">
-        <div class="panel-head">
-          <div><h2 class="panel-title">Quick actions</h2><div class="panel-sub">Common workspace tasks</div></div>
-        </div>
-        <div class="quick-grid">
-          <button type="button" class="quick" data-module="Create order"><span class="quick-icon">＋</span><span><strong>Create an order</strong><small>Record a customer order</small></span></button>
-          <button type="button" class="quick" data-module="Point of sale"><span class="quick-icon">▣</span><span><strong>Open POS</strong><small>Create a walk-in sale</small></span></button>
-          <button type="button" class="quick" data-module="Add customer"><span class="quick-icon">＋</span><span><strong>Add customer</strong><small>Save a new customer</small></span></button>
-          <button type="button" class="quick" data-module="Record expense"><span class="quick-icon">₹</span><span><strong>Record expense</strong><small>Track business spending</small></span></button>
-        </div>
-      </section>
+<header class="topbar">
+  <div class="top-left">
+    <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    <div class="crumb">Aquanic <span style="padding:0 6px;color:#9aa6b6">/</span><strong>Dashboard</strong></div>
+    <div class="global-search">
+      <span class="search-glyph">⌕</span><input id="moduleSearch" type="search" placeholder="Search modules..." autocomplete="off" aria-label="Search Aquanic modules" aria-expanded="false" aria-controls="moduleSearchResults">
+      <span class="search-shortcut">Modules</span><div class="search-results" id="moduleSearchResults" role="listbox"></div>
     </div>
   </div>
-</main>
-
-<div class="date-modal-backdrop" id="customDateModal" aria-hidden="true">
-  <section class="date-modal" role="dialog" aria-modal="true" aria-labelledby="customDateTitle">
-    <div class="date-modal-head">
-      <div><span class="date-modal-kicker">DASHBOARD FILTER</span><h2 id="customDateTitle">Choose date range</h2><p>Select the start and end dates for your overview.</p></div>
-      <button type="button" class="date-modal-close" id="customDateCancel" aria-label="Close">×</button>
+  <div class="top-actions">
+    <select class="date-select" id="dateRange" aria-label="Dashboard date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="month" selected>This month</option><option value="custom">Custom range</option></select>
+    <button type="button" class="icon-btn" id="refreshBtn" title="Refresh dashboard" aria-label="Refresh dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14 5l2-2 M20 20v-4h-4"/></svg></button>
+    <div class="profile-menu-wrap">
+      <button type="button" class="profile-menu-btn" id="profileMenuBtn" aria-haspopup="true" aria-expanded="false"><span class="profile-dot">A</span><span class="profile-label">Account</span>⌄</button>
+      <div class="profile-dropdown" id="profileDropdown"><div class="profile-caption">Signed in to Aquanic</div><button type="button" id="logoutBtn">Sign out</button></div>
     </div>
-    <div class="date-modal-fields">
-      <label>From date<input type="date" id="customDateFrom"></label>
-      <label>To date<input type="date" id="customDateTo"></label>
-    </div>
-    <div class="date-modal-error" id="customDateError" role="alert"></div>
-    <div class="date-modal-actions">
-      <button type="button" class="date-cancel-btn" id="customDateCancelAlt" onclick="document.getElementById('customDateCancel').click()">Cancel</button>
-      <button type="button" class="date-apply-btn" id="customDateApply">Apply date range</button>
-    </div>
+  </div>
+</header>
+<div class="content">
+  <div class="notice" id="dataNotice" role="status">Connecting to live Aquanic data…</div>
+  <section class="welcome">
+    <div><div class="eyebrow">Aquanic · Business intelligence</div><h1>Good day, <span id="greetingName">Administrator</span></h1><p>Live operating and financial position across your water delivery business.</p></div>
+    <div class="welcome-actions"><button type="button" class="btn" id="exportBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4 M4 17v4h16v-4"/></svg>Export overview</button><a class="btn primary" href="Orders"><span style="font-size:16px">＋</span> New order</a></div>
   </section>
+  <div class="section-head"><h2>Performance snapshot</h2><span id="rangeLabel">For this month</span></div>
+  <section class="kpis" aria-label="Business performance indicators">
+    <article class="kpi"><div class="kpi-top"><span class="kpi-label">Delivered sales</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18 M12 3v18 M7 7h7a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h8"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Delivered order value · <em>Awaiting data</em></div></article>
+    <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total orders</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l2 4v14H4V7z M4 7h16 M9 12h6"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Orders placed · <em>Awaiting data</em></div></article>
+    <article class="kpi"><div class="kpi-top"><span class="kpi-label">Total customers</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c0-4 2.5-6 7-6s7 2 7 6"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">All customer accounts · <em>Awaiting data</em></div></article>
+    <article class="kpi"><div class="kpi-top"><span class="kpi-label">Active customers</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0z M8 12l2.5 2.5L16 9"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Active accounts · <em>Awaiting data</em></div></article>
+    <article class="kpi"><div class="kpi-top"><span class="kpi-label">Pending deliveries</span><span class="kpi-icon ic-orange"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h12v12H3z M15 10h4l3 3v5h-7z M7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z M18 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></span></div><div class="kpi-value">—</div><div class="kpi-foot">Open orders · <em>Awaiting data</em></div></article>
+    <article class="kpi"><div class="kpi-top"><span class="kpi-label">Net collections</span><span class="kpi-icon ic-green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18v13H3z M3 10h18 M7 15h4"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Water collections, net of refunds · <em>Awaiting data</em></div></article>
+    <article class="kpi"><div class="kpi-top"><span class="kpi-label">Outstanding due</span><span class="kpi-icon ic-purple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20 M17 6H9a3 3 0 0 0 0 6h6a3 3 0 0 1 0 6H6"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Lifetime delivered receivables · <em>Awaiting data</em></div></article>
+    <article class="kpi"><div class="kpi-top"><span class="kpi-label">Operating expenses</span><span class="kpi-icon ic-blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M8 9h8 M8 13h5"/></svg></span></div><div class="kpi-value">₹—</div><div class="kpi-foot">Recorded in selected period · <em>Awaiting data</em></div></article>
+  </section>
+  <div class="dashboard-grid">
+    <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Sales overview</h2><div class="panel-sub">Delivered sales trend for the selected period</div></div><a class="panel-action" href="Reports">View report ↗</a></div><div id="salesChart" class="chart-empty"><div class="empty-icon">↗</div><strong>Loading sales data…</strong><p>Sales trend will appear here.</p></div></section>
+    <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Orders by status</h2><div class="panel-sub">Order pipeline · selected period</div></div><a class="panel-action" href="Orders">All orders ↗</a></div><div class="status-list" id="statusList"><div class="table-empty">Loading order pipeline…</div></div></section>
+  </div>
+  <div class="bottom-grid">
+    <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Recent orders</h2><div class="panel-sub">Latest eight orders in the selected period</div></div><a class="panel-action" href="Orders">View all ↗</a></div><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody id="recentOrders"><tr><td colspan="5" class="table-empty">Loading recent orders…</td></tr></tbody></table></div></section>
+    <section class="panel"><div class="panel-head"><div><h2 class="panel-title">Quick actions</h2><div class="panel-sub">Common workspace tasks</div></div></div><div class="quick-grid">
+      <button type="button" class="quick" data-module="Create order"><span class="quick-icon">＋</span><span><strong>Create an order</strong><small>Record a customer order</small></span></button>
+      <button type="button" class="quick" data-module="Point of sale"><span class="quick-icon">▣</span><span><strong>Open POS</strong><small>Create a walk-in sale</small></span></button>
+      <button type="button" class="quick" data-module="Add customer"><span class="quick-icon">＋</span><span><strong>Add customer</strong><small>Save a new customer</small></span></button>
+      <button type="button" class="quick" data-module="Record expense"><span class="quick-icon">₹</span><span><strong>Record expense</strong><small>Track business spending</small></span></button>
+    </div></section>
+  </div>
 </div>
+</main>
+<div class="date-modal-backdrop" id="customDateModal" aria-hidden="true"><section class="date-modal" role="dialog" aria-modal="true" aria-labelledby="customDateTitle">
+  <div class="date-modal-head"><div><span class="date-modal-kicker">DASHBOARD FILTER</span><h2 id="customDateTitle">Choose date range</h2><p>Select the start and end dates for your overview.</p></div><button type="button" class="date-modal-close" id="customDateCancel" aria-label="Close">×</button></div>
+  <div class="date-modal-fields"><label>From date<input type="date" id="customDateFrom"></label><label>To date<input type="date" id="customDateTo"></label></div>
+  <div class="date-modal-error" id="customDateError" role="alert"></div><div class="date-modal-actions"><button type="button" class="date-cancel-btn" id="customDateCancelAlt" onclick="document.getElementById('customDateCancel').click()">Cancel</button><button type="button" class="date-apply-btn" id="customDateApply">Apply date range</button></div>
+</section></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="more-sheet-backdrop" id="moreSheet" aria-hidden="true"><section class="more-sheet" role="dialog" aria-modal="true" aria-label="More Aquanic modules"><div class="sheet-handle"></div><div class="sheet-head">All modules<button type="button" id="closeMoreSheet" aria-label="Close">×</button></div><div class="more-sheet-grid" id="moreSheetLinks"></div></section></div>
 </div>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const SUPABASE_URL='https://pldwrbjolcytodqedrqc.supabase.co';
@@ -705,7 +275,7 @@ async function loadDashboard(){
   finally{loading=false;$('refreshBtn').disabled=false}
 }
 const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
-$('menuBtn').addEventListener('click',()=>{if(window.innerWidth<=860){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{sidebar.classList.toggle('collapsed');main.classList.toggle('expanded')}});
+$('menuBtn').addEventListener('click',()=>{if(window.innerWidth<768){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{const collapsed=sidebar.classList.toggle('collapsed');main.classList.toggle('expanded',collapsed);document.body.classList.toggle('aq-side-collapsed',collapsed);try{localStorage.setItem('aqSidebarCollapsed',collapsed?'1':'0')}catch(e){}}});
 overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('./')});
 let lastNonCustomRange='month';
@@ -747,14 +317,12 @@ $('refreshBtn').addEventListener('click',loadDashboard);
 $('exportBtn').addEventListener('click',()=>{if(!lastDashboardData){toast('Load dashboard data first.');return}const d=lastDashboardData,rows=[['Metric','Value'],['Period',d.bounds.from+' to '+d.bounds.to],['Delivered sales (period)',d.sales],['Delivered orders (period)',d.deliveredCount],['Orders placed (period)',d.orders.length],['Pending deliveries (all open)',d.pending],['Total customers',d.customers],['Active customers',d.active],['Gross collections (period)',d.grossCollections],['Refunds (period)',d.periodRefunds],['Net collections (period)',d.collections],['Outstanding due (all time)',d.outstanding],['Customer advances held (all time)',d.advances],['Total expenses (period)',d.expenseTotal]];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));const a=document.createElement('a');a.href=url;a.download='aquanic-dashboard-'+d.bounds.from+'.csv';a.click();URL.revokeObjectURL(url)});
 $('helpBtn').addEventListener('click',()=>toast('Overview is now reading live orders and customer records from Supabase.'));
 document.querySelectorAll('[data-module]').forEach(node=>node.addEventListener('click',()=>{const module=node.dataset.module;if(module==='Point of sale'){location.href='POS';return}if(module==='Create order'){location.href='POS';return}if(module==='Add customer'){location.href='Customers';return}if(module==='Record expense'){location.href='Accounts#expense';return}toast(module+' module is not connected yet.')}));
-window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
+window.addEventListener('resize',()=>{if(window.innerWidth>=768){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
 boot();
 </script>
 <script>
 (()=>{const page=((location.pathname.split('/').pop()||'Dashboard').replace(/\.html$/i,'')).toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
 </script>
-
-
 <script>
 (()=>{
  const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
@@ -762,7 +330,7 @@ boot();
  let timer=null;
  const refreshData=async()=>{await loadDashboard();};
  const channel=client.channel('aquanic-live-dashboard')
-  .on('postgres_changes',{event:'*',schema:'public'},payload=>{if(payload&&payload.table&&!['orders','order_items','order_payments','customers','customer_account_entries','expenses'].includes(payload.table))return;if(document.querySelector('.modal.show,.modal.open'))return;
+  .on('postgres_changes',{event:'*',schema:'public'},payload=>{if(payload&&payload.table&&!['orders','order_items','order_payments','order_refunds','customers','customer_account_entries','business_expenses','expenses'].includes(payload.table))return;if(document.querySelector('.modal.show,.modal.open'))return;
    if(document.visibilityState!=='visible')return;
    clearTimeout(timer);
    timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
@@ -771,7 +339,31 @@ boot();
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261226-23" defer></script>
+<script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
+<script src="assets/aquanic-ui.js?v=20261226-23" defer></script><style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>
+(function(){
+  const search=document.getElementById('moduleSearch'),results=document.getElementById('moduleSearchResults');
+  const links=[...document.querySelectorAll('#sidebar .nav-link')];
+  function render(q){const term=String(q||'').trim().toLowerCase();const found=links.filter(a=>!term||a.textContent.toLowerCase().includes(term));results.innerHTML=found.length?found.map(a=>'<a role="option" href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a>').join(''):'<div class="search-empty">No matching Aquanic module</div>';results.classList.add('open');search.setAttribute('aria-expanded','true')}
+  search.addEventListener('focus',()=>render(search.value));search.addEventListener('input',()=>render(search.value));
+  search.addEventListener('keydown',e=>{if(e.key==='Escape'){results.classList.remove('open');search.setAttribute('aria-expanded','false')}if(e.key==='Enter'){const first=results.querySelector('a');if(first)location.href=first.getAttribute('href')}});
+  document.addEventListener('click',e=>{if(!e.target.closest('.global-search')){results.classList.remove('open');search.setAttribute('aria-expanded','false')}});
+  const profileBtn=document.getElementById('profileMenuBtn'),profile=document.getElementById('profileDropdown');
+  profileBtn.addEventListener('click',()=>{const open=!profile.classList.contains('open');profile.classList.toggle('open',open);profileBtn.setAttribute('aria-expanded',String(open))});
+  document.addEventListener('click',e=>{if(!e.target.closest('.profile-menu-wrap')){profile.classList.remove('open');profileBtn.setAttribute('aria-expanded','false')}});
+  const moduleNames=[['Inventory','Inventory'],['Accounts','Accounts'],['Map','Live map'],['Reorder','Repeated Orders'],['EmployeeSetup','Employees'],['Coupons','Coupons'],['Reports','Reports'],['Settings','Settings'],['WhatsApp','WhatsApp Centre'],['Calendar','Settlement Calendar']];
+  const sheet=document.getElementById('moreSheet');
+  document.getElementById('moreSheetLinks').innerHTML=moduleNames.map(x=>'<a href="'+x[0]+'">'+x[1]+'</a>').join('');
+  function closeSheet(){sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')}
+  function openSheet(){sheet.classList.add('open');sheet.setAttribute('aria-hidden','false')}
+  document.getElementById('closeMoreSheet').addEventListener('click',closeSheet);
+  sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSheet();profile.classList.remove('open')}});
+  document.addEventListener('DOMContentLoaded',function(){
+    const more=document.querySelector('#aqBottomNav [data-aq-more]');if(more){more.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();openSheet()},true)}const appbar=document.querySelector('.aq-appbar'),mobileInput=appbar&&appbar.querySelector('.aq-mobile-search input');if(appbar&&mobileInput){const mobileResults=document.createElement('div');mobileResults.className='search-results mobile-search-results';mobileResults.style.cssText='position:absolute;top:51px;left:10px;right:10px;max-height:55vh;overflow:auto;background:#fff;border:1px solid #e1e7f0;border-radius:10px;box-shadow:0 14px 32px rgba(16,29,54,.14);z-index:260';appbar.appendChild(mobileResults);search.addEventListener('input',function(){if(window.innerWidth<768){mobileResults.innerHTML=results.innerHTML;mobileResults.classList.toggle('open',!!search.value.trim())}});mobileInput.addEventListener('focus',function(){if(search.value.trim()){mobileResults.innerHTML=results.innerHTML;mobileResults.classList.add('open')}});mobileInput.addEventListener('input',function(){if(!mobileInput.value.trim())mobileResults.classList.remove('open')});mobileResults.addEventListener('click',function(e){if(e.target.closest('a'))mobileResults.classList.remove('open')})}
+    const role=document.getElementById('userRole');if(role&&window.currentProfile)role.textContent=String(window.currentProfile.role||'Administrator').replace(/_/g,' ');
+  });
+})();
+</script>
 </body>
 </html>
