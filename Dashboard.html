@@ -57,7 +57,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 @media(max-width:480px){.date-modal{padding:18px;border-radius:18px}.date-modal-fields{grid-template-columns:1fr}.date-modal-actions>*{flex:1}}
 </style>
 <link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-23">
-<link rel="stylesheet" href="assets/dashboard.css?v=20261226-27">
+<link rel="stylesheet" href="assets/dashboard.css?v=20261226-28">
 </head>
 <body class="aq-shell aq-dashboard">
 <div class="app">
@@ -402,7 +402,7 @@ boot();
   document.body.classList.remove('aq-hide-summary');
   var grid=document.querySelector('body.aq-dashboard .content .kpis');
   if(!grid)return;
-  var desktop=window.matchMedia('(min-width:1200px)').matches;
+  var desktop=window.matchMedia('(min-width:1024px)').matches;
   var twoCols=window.matchMedia('(min-width:768px) and (max-width:1199px)').matches || window.matchMedia('(max-width:767px)').matches;
   var set=function(node,prop,value){node.style.setProperty(prop,value,'important')};
   set(grid,'display','grid');
@@ -441,7 +441,7 @@ boot();
  function init(){
   lockDashboardKpis();
   window.addEventListener('resize',lockDashboardKpis,{passive:true});
-  if(window.matchMedia){var mq=window.matchMedia('(min-width:1200px)');if(mq.addEventListener)mq.addEventListener('change',lockDashboardKpis);else if(mq.addListener)mq.addListener(lockDashboardKpis)}
+  if(window.matchMedia){var mq=window.matchMedia('(min-width:1024px)');if(mq.addEventListener)mq.addEventListener('change',lockDashboardKpis);else if(mq.addListener)mq.addListener(lockDashboardKpis)}
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();

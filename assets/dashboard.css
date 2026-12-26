@@ -367,3 +367,52 @@ html body.aq-shell.aq-dashboard .aq-chart-label{display:block!important;flex:non
   overflow:visible!important;
  }
 }
+
+
+/* CORRECTION ROUND 4 — scaled laptop desktop breakpoint.
+   Four compact KPI columns from 1024 CSS px upward; two below.
+   Grid items explicitly reset flex sizing so shared flex-basis rules cannot
+   create an unintended two-column layout. */
+@media (min-width:1024px){
+ html body.aq-shell.aq-dashboard.aq-erp-v18 .content>.kpis{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  grid-auto-columns:auto!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+  gap:9px!important;
+ }
+ html body.aq-shell.aq-dashboard.aq-erp-v18 .content>.kpis>.kpi{
+  display:block!important;
+  box-sizing:border-box!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  flex:initial!important;
+  overflow:visible!important;
+  white-space:normal!important;
+ }
+}
+@media (min-width:768px) and (max-width:1023px){
+ html body.aq-shell.aq-dashboard.aq-erp-v18 .content>.kpis{
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  overflow:visible!important;
+ }
+ html body.aq-shell.aq-dashboard.aq-erp-v18 .content>.kpis>.kpi{
+  min-width:0!important;
+  max-width:none!important;
+  flex:initial!important;
+  white-space:normal!important;
+ }
+}
+@media (max-width:767px){
+ html body.aq-shell.aq-dashboard .content>.kpis{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+}
