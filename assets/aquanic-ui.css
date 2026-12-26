@@ -1810,3 +1810,28 @@ html body.aq-shell :focus-visible{outline:2px solid var(--aq-blue2)!important;ou
  html body.aq-shell .sidebar.mobile-open,html body.aq-shell .sidebar.open{display:block!important}
  html body.aq-shell .main,html body.aq-shell .main-wrap{margin-left:0!important;width:100%!important}
 }
+
+/* ===== v18 EXPANDED SIDEBAR / SEARCH / TAGLINE CLIP FIX =====
+   Old fixed-rail rules capped .nav-link and .aq-brand at 54px
+   (min/max-width !important) and set nav-link font-size:0, so the
+   expanded 232px sidebar showed icons only: labels and the
+   "Freshness in Every Drop" tagline were clipped inside 54px
+   boxes. The topbar also matched .main>:not(header) scroller
+   rule (overflow-x:hidden), clipping the search dropdown. */
+@media(min-width:768px){
+ html body.aq-shell.aq-erp-v18 .sidebar{z-index:900!important}
+ html body.aq-shell.aq-erp-v18 .sidebar .nav{display:flex!important;flex-direction:column!important;gap:2px!important;width:100%!important}
+ html body.aq-shell.aq-erp-v18 .sidebar .nav-link{width:100%!important;min-width:0!important;max-width:none!important;height:40px!important;min-height:40px!important;max-height:none!important;flex:0 0 auto!important;margin:0!important;font-size:13.5px!important;overflow:visible!important;box-sizing:border-box!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .nav-text{display:block!important;visibility:visible!important;opacity:1!important;flex:1 1 auto!important;min-width:0!important;font-size:13.5px!important;line-height:1.25!important;color:#dce9f7!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .nav-link.active .nav-text{color:#fff!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .nav-label{display:block!important;visibility:visible!important;opacity:1!important}
+ html body.aq-shell.aq-erp-v18 .sidebar .brand,html body.aq-shell.aq-erp-v18 .sidebar .aq-brand{width:100%!important;min-width:0!important;max-width:none!important;margin:0 0 10px!important;box-sizing:border-box!important;overflow:visible!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .aq-brand{flex-direction:column!important;align-items:flex-start!important;gap:5px!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .aq-logo{max-width:170px!important;width:auto!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .aq-brand-sub{display:block!important;visibility:visible!important;opacity:1!important;width:100%!important;max-width:none!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.3!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .profile,html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .profile-text,html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .avatar,html body.aq-shell.aq-erp-v18:not(.aq-side-collapsed) .sidebar .logout{visibility:visible!important;opacity:1!important}
+ html body.aq-shell.aq-erp-v18 .main>.aq-erp-topbar,html body.aq-shell.aq-erp-v18 .main-wrap>.aq-erp-topbar{flex:0 0 54px!important;overflow:visible!important;position:sticky!important;top:0!important;z-index:950!important}
+ html body.aq-shell.aq-erp-v18 .aq-erp-search{overflow:visible!important;z-index:960}
+ html body.aq-shell.aq-erp-v18 .aq-erp-results{z-index:970!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+ html body.aq-shell.aq-erp-v18 .aq-erp-results.open{display:block!important}
+}
