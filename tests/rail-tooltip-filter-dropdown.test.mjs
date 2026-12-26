@@ -9,10 +9,10 @@ test('rail hover shows name tooltip only, menu does not expand on hover',()=>{
  assert.ok(js.includes("a.dataset.aqTip = name"));
  assert.ok(js.includes("railSidebar.classList.contains('collapsed')"));
 });
-test('rail fixed, never expands',()=>{
+test('sidebar labeled, collapsible v18',()=>{
  assert.ok(!js.includes('aq-rail-toggle'));
-  assert.ok(js.includes('fixed icon rail'));
- assert.ok(js.includes('fixed icon rail'));
+  assert.ok(js.includes('aq-erp-v18'));
+ assert.ok(js.includes('aq-erp-v18'));
 });
 test('column filter is dropdown All + unique sorted values, blank, limit',()=>{
  assert.ok(js.includes("document.createElement('select')"));
@@ -31,4 +31,4 @@ test('dropdown selection exact-filters, clear resets, selection preserved',()=>{
  assert.ok(js.includes("i.value = ''"));
  assert.match(css,/select\.aq-col-filter/);
 });
-test('asset version 19',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-17'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-17'))});
+test('asset version 19',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-18'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-18'))});
