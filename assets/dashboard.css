@@ -346,3 +346,24 @@ html body.aq-shell.aq-dashboard .aq-chart-label{display:block!important;flex:non
   display:none!important;
  }
 }
+
+
+/* ROUND 3 fallback: Dashboard summary chips must remain visible even though
+   shared aquanic-ui.js sets body.aq-hide-summary globally. Runtime inline
+   !important layout lock in Dashboard.html is authoritative. */
+@media(min-width:1200px){
+ html body.aq-shell.aq-dashboard.aq-hide-summary.aq-erp-v18:not(.aq-accounts):has(.sidebar) .content>.kpis{
+  display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;grid-auto-columns:auto!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;
+ }
+}
+@media(max-width:1199px){
+ html body.aq-shell.aq-dashboard .content>.kpis{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;grid-auto-columns:auto!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow:visible!important;
+ }
+}

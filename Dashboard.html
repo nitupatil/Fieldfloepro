@@ -57,7 +57,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 @media(max-width:480px){.date-modal{padding:18px;border-radius:18px}.date-modal-fields{grid-template-columns:1fr}.date-modal-actions>*{flex:1}}
 </style>
 <link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-23">
-<link rel="stylesheet" href="assets/dashboard.css?v=20261226-26">
+<link rel="stylesheet" href="assets/dashboard.css?v=20261226-27">
 </head>
 <body class="aq-shell aq-dashboard">
 <div class="app">
@@ -389,5 +389,63 @@ boot();
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',repairDashboardChrome,{once:true});else repairDashboardChrome();
 })();
 </script>
+
+<script>
+/* Dashboard-only KPI layout lock.
+   Shared aquanic-ui.js adds aq-hide-summary to body and the shared
+   stylesheet also forces desktop KPI strips into column auto-flow.
+   Apply after the deferred shared script has run, using inline important
+   declarations so no shared stylesheet selector can override this page. */
+(function(){
+ function lockDashboardKpis(){
+  if(!document.body.classList.contains('aq-dashboard'))return;
+  document.body.classList.remove('aq-hide-summary');
+  var grid=document.querySelector('body.aq-dashboard .content .kpis');
+  if(!grid)return;
+  var desktop=window.matchMedia('(min-width:1200px)').matches;
+  var twoCols=window.matchMedia('(min-width:768px) and (max-width:1199px)').matches || window.matchMedia('(max-width:767px)').matches;
+  var set=function(node,prop,value){node.style.setProperty(prop,value,'important')};
+  set(grid,'display','grid');
+  set(grid,'grid-template-columns',desktop?'repeat(4,minmax(0,1fr))':(twoCols?'repeat(2,minmax(0,1fr))':'repeat(2,minmax(0,1fr))'));
+  set(grid,'grid-auto-flow','row');
+  set(grid,'grid-auto-columns','auto');
+  set(grid,'grid-auto-rows','minmax(0,auto)');
+  set(grid,'width','100%');
+  set(grid,'max-width','100%');
+  set(grid,'min-width','0');
+  set(grid,'box-sizing','border-box');
+  set(grid,'overflow-x','visible');
+  set(grid,'overflow-y','visible');
+  set(grid,'gap',desktop?'9px':'8px');
+  set(grid,'margin','0 0 12px');
+  set(grid,'padding','0');
+  grid.querySelectorAll(':scope > .kpi').forEach(function(card){
+   set(card,'display','block');
+   set(card,'box-sizing','border-box');
+   set(card,'width','auto');
+   set(card,'min-width','0');
+   set(card,'max-width','none');
+   set(card,'min-height',desktop?'88px':'98px');
+   set(card,'height','auto');
+   set(card,'flex','none');
+   set(card,'overflow','visible');
+   set(card,'white-space','normal');
+   set(card,'padding',desktop?'9px 11px':'10px');
+   set(card,'margin','0');
+   var label=card.querySelector('.kpi-label'),value=card.querySelector('.kpi-value'),foot=card.querySelector('.kpi-foot');
+   [label,value,foot].forEach(function(node){if(!node)return;set(node,'display','block');set(node,'min-width','0');set(node,'max-width','100%');set(node,'white-space','normal');set(node,'overflow','visible');set(node,'text-overflow','clip');set(node,'overflow-wrap','anywhere')});
+   if(value){set(value,'margin',desktop?'5px 0 2px':'5px 0 2px');set(value,'font-size',desktop?'clamp(17px,1.3vw,21px)':'20px');set(value,'line-height','1.15')}
+   if(foot){set(foot,'font-size',desktop?'9px':'10px');set(foot,'line-height','1.25')}
+  });
+ }
+ function init(){
+  lockDashboardKpis();
+  window.addEventListener('resize',lockDashboardKpis,{passive:true});
+  if(window.matchMedia){var mq=window.matchMedia('(min-width:1200px)');if(mq.addEventListener)mq.addEventListener('change',lockDashboardKpis);else if(mq.addListener)mq.addListener(lockDashboardKpis)}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+</script>
+
 </body>
 </html>
