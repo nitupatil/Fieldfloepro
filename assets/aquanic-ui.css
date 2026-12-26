@@ -1877,3 +1877,126 @@ html body.aq-shell :focus-visible{outline:2px solid var(--aq-blue2)!important;ou
  html body.aq-shell.aq-erp-v18:has(.sidebar) .orders-table td{
   padding:5px 7px!important;box-sizing:border-box!important}
 }
+
+/* ===== v21 DASHBOARD KPI STRIP FIT =====
+   With the 232px labeled sidebar expanded at 1438px, main is
+   ~1206px and the 8 Dashboard KPI chips (label + value, both
+   nowrap, in a nowrap overflow-x:auto flex strip) overflowed:
+   "Outstanding due" clipped, "Total expenses" off-screen until
+   the strip scrolled sideways. On desktop the strip is now an
+   equal-column grid (one column per chip, minmax(0,1fr)) with
+   overflow hidden, each chip stacks label over value and both
+   ellipsize inside their column, so every KPI fits the
+   remaining width with no horizontal scroll in both sidebar
+   states. Accounts keeps its own 4-column KPI grid; tablet
+   keeps 2 columns; mobile (<768) untouched. */
+@media(min-width:1200px){
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpis,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .stats,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .order-kpis,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .top-stats,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .summary-grid,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) #summaryCards{
+  display:grid!important;grid-auto-flow:column!important;
+  grid-auto-columns:minmax(0,1fr)!important;grid-template-columns:none!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow-x:hidden!important;overflow-y:hidden!important;
+  box-sizing:border-box!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpis>.kpi,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .stats>.stat,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .order-kpis>.order-kpi,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .top-stats>.top-stat,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .summary-grid>*,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) #summaryCards>.card{
+  display:flex!important;flex-direction:column!important;
+  align-items:flex-start!important;justify-content:center!important;
+  gap:1px!important;min-width:0!important;max-width:100%!important;
+  overflow:hidden!important;white-space:normal!important;
+  padding:4px 10px!important;box-sizing:border-box!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpi .kpi-label,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpi small,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .stat small,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .order-kpi small,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .top-stat small,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) #summaryCards .card small,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpi .kpi-value,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpi strong,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .stat strong,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .order-kpi strong,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .top-stat strong,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) #summaryCards .card strong{
+  display:block!important;max-width:100%!important;min-width:0!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important}
+}
+@media(min-width:768px) and (max-width:1199px){
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpis,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .stats,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .summary-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;width:100%!important;
+  overflow-x:hidden!important;max-width:100%!important;box-sizing:border-box!important}
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpis>.kpi,
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) .stats>.stat{
+  min-width:0!important;max-width:100%!important;overflow:hidden!important}
+}
+
+/* ===== v22 COMPLETE REDESIGN AUDIT FIXES =====
+   Audit of main v20 (+v21 KPI block above) at 1920/1440/1024/768/
+   390/360 found, besides the KPI strip: (1) tablet 768-820 was a
+   broken hybrid - sidebar hidden by the old max-820 mobile rules
+   while main kept the 68px rail offset, leaving a blank left strip,
+   and bottom nav + mobile appbar + ERP topbar all showed together;
+   (2) Inventory #summaryCards cards were each ~full-width in a
+   nowrap strip scrolling ~4 screens (fixed by the v21 grid; the
+   card sub-label also needs ellipsis); (3) mobile More-sheet tiles
+   were pinned to 48px by the old fixed-rail rule, breaking labels
+   mid-word ("Overvie w"); (4) Coupons row action buttons overflowed
+   their table cell at tablet width; (5) Delivery mobile filter row
+   extended 12px past both viewport edges. Presentation only. */
+/* (1) Tablet 768-820: proper tablet shell (icon rail + top header,
+   adapted tables), mobile app shell only below 768. */
+@media(min-width:768px) and (max-width:820px){
+ html body.aq-shell.aq-erp-v18 .sidebar{display:flex!important;position:fixed!important;left:0!important;top:0!important;bottom:0!important;height:auto!important;max-height:none!important;border-radius:0!important;z-index:900!important}
+ html body.aq-shell #aqBottomNav,html body.aq-shell .aq-appbar{display:none!important}
+ html body.aq-shell .content,html body.aq-shell .order-content,html body.aq-shell [class*="-content"],html body.aq-shell main .wrap{padding:14px 14px 24px!important}
+ html body.aq-shell .table-scroll,html body.aq-shell .table-wrap,html body.aq-shell .tablewrap,html body.aq-shell .ledgerwrap,html body.aq-shell .history-scroll{overflow-x:hidden!important;overflow-y:auto!important;background:#fff!important;border:1px solid var(--aq-border)!important;border-radius:10px!important}
+ html body.aq-shell table{display:table!important;background:#fff!important}
+ html body.aq-shell thead{display:table-header-group!important}
+ html body.aq-shell tbody{display:table-row-group!important}
+ html body.aq-shell tfoot{display:table-footer-group!important}
+ html body.aq-shell tbody tr,html body.aq-shell tfoot tr{display:table-row!important;background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;box-shadow:none!important}
+ html body.aq-shell tbody td{display:table-cell!important;width:auto!important;min-height:0!important;padding:5px 9px!important;border-bottom:1px solid #edf2f8!important;white-space:normal!important;text-align:left!important;font-size:12.8px!important}
+ html body.aq-shell tbody td::before{content:none!important}
+ html body.aq-shell tbody td:empty{display:table-cell!important}
+ html body.aq-shell td input,html body.aq-shell td select{max-width:100%!important;min-height:36px!important;font-size:13px!important}
+ html body.aq-shell .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ html body.aq-shell .m-cart-bar{left:calc(var(--aq-side) + 10px)!important;right:10px!important;bottom:12px!important}
+}
+/* (2) Inventory summary card sub-label ellipsizes inside its column */
+@media(min-width:768px){
+ html body.aq-shell.aq-erp-v18 #summaryCards>.card span{display:block!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+}
+/* (3) Mobile More sheet: tiles fill their grid column, labels wrap
+   at word boundaries only */
+@media(max-width:767px){
+ html body.aq-shell .sidebar.mobile-open .nav-link,html body.aq-shell .sidebar.open .nav-link{width:100%!important;min-width:0!important;max-width:none!important;justify-self:stretch!important}
+ html body.aq-shell .sidebar.mobile-open .nav-text,html body.aq-shell .sidebar.open .nav-text{overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important}
+}
+/* (4) Tablet row actions wrap inside their cell instead of
+   overflowing past the table/viewport edge */
+@media(min-width:768px) and (max-width:1199px){
+ html body.aq-shell.aq-erp-v18 table td .btn,html body.aq-shell.aq-erp-v18 table td button{max-width:100%!important;white-space:normal!important;line-height:1.25!important}
+}
+/* (5) Delivery mobile filter chips scroll inside the content width */
+@media(max-width:767px){
+ body.aq-transitions .admin-delivery-filters{margin:0 0 12px!important;padding:2px 0 6px!important;max-width:100%!important;box-sizing:border-box!important}
+}
+/* v22 follow-up from re-audit: Inventory summary strip also fits
+   tablet (v21 tablet rule covered .kpis/.stats/.summary-grid only),
+   and action-button cells may wrap their buttons onto two lines. */
+@media(min-width:768px) and (max-width:1199px){
+ html body.aq-shell.aq-erp-v18:not(.aq-accounts):has(.sidebar) #summaryCards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-flow:row!important;width:100%!important;max-width:100%!important;overflow-x:hidden!important;box-sizing:border-box!important}
+ html body.aq-shell.aq-erp-v18 #summaryCards>.card{min-width:0!important;max-width:100%!important;overflow:hidden!important}
+ html body.aq-shell.aq-erp-v18 table td:has(>button),html body.aq-shell.aq-erp-v18 table td:has(>.btn){white-space:normal!important;overflow:visible!important}
+}
