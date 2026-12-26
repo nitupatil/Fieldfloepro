@@ -447,7 +447,7 @@
     var active = page === t.href.toLowerCase();
     return '<a class="aq-tab' + (t.fab ? ' aq-tab-fab' : '') + (active ? ' active' : '') +
       '" href="' + t.href + '"' + (active ? ' aria-current="page"' : '') + '>' +
-      (t.fab ? '<span class="aq-fab">' + ICONS[t.icon] + '</span>' : ICONS[t.icon]) +
+      (t.fab ? '<span class="aq-fab">' + ICONS[t.icon] + '</span>' : '<span class="aq-tab-ico">' + ICONS[t.icon] + '</span>') +
       '<span>' + t.label + '</span></a>';
   }).join('');
   body.appendChild(nav);
@@ -456,13 +456,29 @@
   /* Mobile app: app bar, More tab, table-card labels */
   var more = document.createElement('button');
   more.type='button'; more.className='aq-tab'; more.dataset.aqMore='1'; more.setAttribute('aria-expanded','false');
-  more.innerHTML = ICONS.menu + '<span>More</span>'; nav.appendChild(more);
+  more.innerHTML = '<span class="aq-tab-ico">' + ICONS.menu + '</span><span>More</span>'; nav.appendChild(more);
   var title = (document.querySelector('h1')||{}).textContent || document.title.replace(/\s*[-|].*$/,'') || 'Aquanic';
   var bar=document.createElement('div'); bar.className='aq-appbar';
   bar.innerHTML='<img src="assets/aquanic-logo.svg" alt="Aquanic" onerror="this.style.display=\'none\'"><div><strong>Aquanic</strong><small></small></div><button type="button" aria-label="Refresh">↻</button>';
   bar.querySelector('small').textContent=title.trim();
   bar.querySelector('button').addEventListener('click',function(){location.reload();});
   document.body.insertBefore(bar, document.body.firstChild);
+  /* Blinkit-style search pill: mirrors the page's own search box */
+  var pageSearch = document.querySelector('input[type="search"], input[placeholder*="earch" i]');
+  if (pageSearch) {
+    var pill = document.createElement('label'); pill.className = 'aq-mobile-search';
+    pill.innerHTML = '<span aria-hidden="true">⌕</span>';
+    var pillInput = document.createElement('input');
+    pillInput.type = 'search'; pillInput.placeholder = pageSearch.placeholder || 'Search…';
+    pillInput.setAttribute('aria-label', 'Search');
+    pill.appendChild(pillInput); bar.appendChild(pill);
+    pillInput.addEventListener('input', function () {
+      pageSearch.value = pillInput.value;
+      pageSearch.dispatchEvent(new Event('input', { bubbles: true }));
+      pageSearch.dispatchEvent(new Event('keyup', { bubbles: true }));
+    });
+    pageSearch.addEventListener('input', function () { if (pillInput.value !== pageSearch.value) pillInput.value = pageSearch.value; });
+  }
   function labelCards(){
     document.querySelectorAll('table').forEach(function(t){
       var heads=[].map.call(t.querySelectorAll('thead th'),function(th){return th.textContent.trim();});
