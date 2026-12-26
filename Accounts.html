@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#f2f5fb">
-<meta name="accounts-statement-version" content="20261226-10">
+<meta name="accounts-statement-version" content="20261226-11">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -533,8 +533,40 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 @media (max-width: 900px) {
   header.topbar, header.top { left: 0 !important; }
 }
+
+/* Statement table geometry hardening v10: enforce a true five-column grid
+   on every row, including totals, after all legacy Accounts rules. */
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table{
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  table-layout:fixed!important;border-collapse:collapse!important;
+}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(1){width:14%!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(2){width:40%!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(3){width:15%!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(4){width:15%!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(5){width:16%!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead th:nth-child(1),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(1),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(1){width:14%!important;text-align:left!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead th:nth-child(2),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(2){width:40%!important;text-align:left!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead th:nth-child(3),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(3),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(3){width:15%!important;text-align:right!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead th:nth-child(4),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(4),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(4){width:15%!important;text-align:right!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead th:nth-child(5),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(5),
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(5){width:16%!important;text-align:right!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td.num,
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th.num{white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;text-align:right!important;font-size:14.5px!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot tr{height:40px!important;min-height:40px!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td{height:40px!important;min-height:40px!important;padding:7px 6px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;vertical-align:middle!important}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td.stmt-total-label{font-size:12px!important;text-align:left!important}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-30">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-31">
 
 <style id="accounts-statement-layout-v07">
 /* Customer + staff statements: explicit five-column geometry.
@@ -1491,7 +1523,7 @@ async function customerLedger(id){
     $('statementContent').innerHTML='<div class="statement-print-head"><img src="assets/aquanic-logo.svg" alt="Aquanic"><div><strong>AQUANIC · CUSTOMER ACCOUNT STATEMENT</strong><br>Freshness in Every Drop</div></div>'+'<div class="stmt-head"><div><div class="stmt-name">'+esc(c?.customer_name||'Customer')+'</div><div class="stmt-meta">Customer #'+esc(id)+' · '+(esc(c?.contact_number||'No mobile number'))+'</div></div><div class="stmt-period"><div><span>Period</span><strong>'+(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present')+'</strong></div><div><span>Generated</span><strong>'+fmt(new Date())+'</strong></div></div></div>'
     +'<div class="statement-summary stmt-cards"><div class="statement-stat"><small>Opening balance</small><strong>'+money(opening)+'</strong><span>'+(opening>0?'Due at start':opening<0?'Advance':'Nil')+'</span></div><div class="statement-stat stmt-card-debit"><small>Total debit · added to due</small><strong>'+money(debit)+'</strong><span>Orders &amp; charges</span></div><div class="statement-stat stmt-card-credit"><small>Total credit · paid / reduced</small><strong>'+money(credit)+'</strong><span>Received</span></div><div class="statement-stat stmt-card-close"><small>Closing balance</small><strong>'+money(Math.abs(balance))+'</strong><span>'+(balance>0?'Customer due':balance<0?'Advance':'Settled')+'</span></div></div>'
     +'<p class="statement-note"><b>How to read:</b> Debit adds to customer due; credit reduces it. <b>Dr</b> = customer owes Aquanic; <b>Cr</b> = advance. Deposits held (separate): '+money(depHeld)+(depRow.chargedUnpaid>0?' · unpaid deposit: '+money(depRow.chargedUnpaid):'')+(depRow.overRefunded>0?' · over-refunded: '+money(depRow.overRefunded):'')+'. Undelivered orders: '+money(openDue)+' · Collectable: '+money(Math.max(0,balance)+openDue+depRow.chargedUnpaid)+'.</p>'
-    +'<div class="statement-table-wrap"><table class="statement-table stmt-table"><colgroup><col style="width:14%"><col style="width:40%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Particulars</th><th class="num">Debit (₹)<small>Added to due</small></th><th class="num">Credit (₹)<small>Paid / reduced</small></th><th class="num">Balance (₹)</th></tr></thead><tbody><tr class="stmt-opening"><td class="stmt-date">'+(from?fmt(from):'—')+'</td><td><strong>Opening balance</strong><div class="stmt-part">Balance brought forward</div></td><td class="num">—</td><td class="num">—</td><td class="num stmt-bal">'+money(Math.abs(opening))+(opening>0?' Dr':opening<0?' Cr':'')+'</td></tr>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="5">No transactions in the selected period.</td></tr>')+'</tbody><tfoot><tr><td colspan="2">TOTAL FOR PERIOD · CLOSING BALANCE</td><td class="num stmt-debit">'+money(debit)+'</td><td class="num stmt-credit">'+money(credit)+'</td><td class="num stmt-bal">'+money(Math.abs(balance))+(balance>0?' Dr':balance<0?' Cr':'')+'</td></tr></tfoot></table></div>'
+    +'<div class="statement-table-wrap"><table class="statement-table stmt-table"><colgroup><col style="width:14%"><col style="width:40%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Particulars</th><th class="num">Debit (₹)<small>Added to due</small></th><th class="num">Credit (₹)<small>Paid / reduced</small></th><th class="num">Balance (₹)</th></tr></thead><tbody><tr class="stmt-opening"><td class="stmt-date">'+(from?fmt(from):'—')+'</td><td><strong>Opening balance</strong><div class="stmt-part">Balance brought forward</div></td><td class="num">—</td><td class="num">—</td><td class="num stmt-bal">'+money(Math.abs(opening))+(opening>0?' Dr':opening<0?' Cr':'')+'</td></tr>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="5">No transactions in the selected period.</td></tr>')+'</tbody><tfoot><tr><td class="stmt-total-label">TOTAL</td><td class="stmt-total-label">FOR PERIOD · CLOSING BALANCE</td><td class="num stmt-debit">'+money(debit)+'</td><td class="num stmt-credit">'+money(credit)+'</td><td class="num stmt-bal">'+money(Math.abs(balance))+(balance>0?' Dr':balance<0?' Cr':'')+'</td></tr></tfoot></table></div>'
     +'<div class="statement-footer">Aquanic · Freshness in Every Drop. This statement is generated from recorded transactions. Please contact us if you notice any discrepancy.</div>';
     }catch(err){
       const message=err?.message||String(err||'Unknown error');
@@ -1539,7 +1571,7 @@ async function staffLedger(id){
     $('staffStatementContent').innerHTML='<div class="statement-print-head"><img src="assets/aquanic-logo.svg" alt="Aquanic"><div><strong>AQUANIC · STAFF ACCOUNT STATEMENT</strong><br>Freshness in Every Drop</div></div>'+'<div class="stmt-head"><div><div class="stmt-name">'+esc(staff?.full_name||'Staff')+'</div><div class="stmt-meta">Staff account</div></div><div class="stmt-period"><div><span>Period</span><strong>'+(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present')+'</strong></div><div><span>Generated</span><strong>'+fmt(new Date())+'</strong></div></div></div>'
     +'<div class="statement-summary stmt-cards"><div class="statement-stat"><small>Opening balance</small><strong>'+money(opening)+'</strong><span>'+(opening>0?'Payable at start':opening<0?'Staff owes Aquanic':'Nil')+'</span></div><div class="statement-stat stmt-card-debit"><small>Total debit · reduced</small><strong>'+money(debit)+'</strong><span>Settled / collected</span></div><div class="statement-stat stmt-card-credit"><small>Total credit · added</small><strong>'+money(credit)+'</strong><span>Commission added</span></div><div class="statement-stat stmt-card-close"><small>Closing balance</small><strong>'+money(Math.abs(balance))+'</strong><span>'+(balance>0?'Staff payable':balance<0?'Staff owes Aquanic':'Settled')+'</span></div></div>'
     +'<p class="statement-note"><b>How to read:</b> Credit adds to staff payable (commission); debit reduces it (settlement / cash collected). <b>Cr</b> = Aquanic owes staff; <b>Dr</b> = staff owes Aquanic.</p>'
-    +'<div class="statement-table-wrap"><table class="statement-table stmt-table"><colgroup><col style="width:14%"><col style="width:40%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Particulars</th><th class="num">Debit (₹)<small>Reduced / paid out</small></th><th class="num">Credit (₹)<small>Added / earned</small></th><th class="num">Balance (₹)</th></tr></thead><tbody><tr class="stmt-opening"><td class="stmt-date">'+(from?fmt(from):'—')+'</td><td><strong>Opening balance</strong><div class="stmt-part">Balance brought forward</div></td><td class="num">—</td><td class="num">—</td><td class="num stmt-bal">'+money(Math.abs(opening))+(opening>0?' Cr':opening<0?' Dr':'')+'</td></tr>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="5">No transactions in the selected period.</td></tr>')+'</tbody><tfoot><tr><td colspan="2">TOTAL FOR PERIOD · CLOSING BALANCE</td><td class="num stmt-debit">'+money(debit)+'</td><td class="num stmt-credit">'+money(credit)+'</td><td class="num stmt-bal">'+money(Math.abs(balance))+(balance>0?' Cr':balance<0?' Dr':'')+'</td></tr></tfoot></table></div>'
+    +'<div class="statement-table-wrap"><table class="statement-table stmt-table"><colgroup><col style="width:14%"><col style="width:40%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Particulars</th><th class="num">Debit (₹)<small>Reduced / paid out</small></th><th class="num">Credit (₹)<small>Added / earned</small></th><th class="num">Balance (₹)</th></tr></thead><tbody><tr class="stmt-opening"><td class="stmt-date">'+(from?fmt(from):'—')+'</td><td><strong>Opening balance</strong><div class="stmt-part">Balance brought forward</div></td><td class="num">—</td><td class="num">—</td><td class="num stmt-bal">'+money(Math.abs(opening))+(opening>0?' Cr':opening<0?' Dr':'')+'</td></tr>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="5">No transactions in the selected period.</td></tr>')+'</tbody><tfoot><tr><td class="stmt-total-label">TOTAL</td><td class="stmt-total-label">FOR PERIOD · CLOSING BALANCE</td><td class="num stmt-debit">'+money(debit)+'</td><td class="num stmt-credit">'+money(credit)+'</td><td class="num stmt-bal">'+money(Math.abs(balance))+(balance>0?' Cr':balance<0?' Dr':'')+'</td></tr></tfoot></table></div>'
     +'<div class="statement-footer">Aquanic · Staff account statement · Credit adds to staff balance (payable to staff); debit reduces it (settled / collected).</div>';
     }catch(err){
       const message=err?.message||String(err||'Unknown error');
@@ -1701,6 +1733,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261226-31" defer></script>
+<script src="assets/aquanic-ui.js?v=20261226-32" defer></script>
 </body>
 </html>
