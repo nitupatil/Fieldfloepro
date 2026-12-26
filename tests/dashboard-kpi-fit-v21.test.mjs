@@ -10,6 +10,6 @@ test('v21 KPI strip fits expanded desktop, no h-scroll',()=>{
  assert.match(v21,/overflow-x:hidden!important/);
  assert.match(v21,/\.kpis>\.kpi,[\s\S]*?flex-direction:column!important/);
  assert.match(v21,/\.kpi \.kpi-label,[\s\S]*?text-overflow:ellipsis!important/);
- assert.match(fs.readFileSync('Dashboard.html','utf8'),/aquanic-ui\.css\?v=20261226-22/);
+ assert.match(fs.readFileSync('Dashboard.html','utf8'),/aquanic-ui\.css\?v=20261226-23/);
  assert.equal((fs.readFileSync('Dashboard.html','utf8').match(/class="kpi"/g)||[]).length,8);
 });

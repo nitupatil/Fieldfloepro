@@ -16,5 +16,5 @@ test('v20 tables fit remaining width, no h-scroll; accounts screens follow sideb
  assert.match(v20,/\.table-scroll,[\s\S]*?overflow-x:hidden!important/);
  assert.match(v20,/:has\(\.sidebar\) table\{[\s\S]*?table-layout:fixed!important/);
  assert.match(v20,/aq-accounts\.aq-erp-v18:has\(\.sidebar\) \.screen,[\s\S]*?left:var\(--aq-side\)!important/);
- assert.match(fs.readFileSync('Orders.html','utf8'),/aquanic-ui\.css\?v=20261226-22/);
+ assert.match(fs.readFileSync('Orders.html','utf8'),/aquanic-ui\.css\?v=20261226-23/);
 });
