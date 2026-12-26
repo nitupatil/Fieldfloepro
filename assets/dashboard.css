@@ -256,3 +256,93 @@ html body.aq-shell.aq-dashboard .aq-chart-bar-area{display:flex!important;align-
 html body.aq-shell.aq-dashboard .aq-chart-bar{display:block!important;width:min(72%,34px)!important;min-height:2px!important;max-height:100%!important;background:#2e63b8!important;border-radius:4px 4px 0 0!important;box-shadow:none!important;transition:height .15s ease!important}
 html body.aq-shell.aq-dashboard .aq-chart-label{display:block!important;flex:none!important;height:18px!important;max-width:100%!important;margin-top:6px!important;color:#738198!important;font-size:9px!important;font-weight:600!important;line-height:18px!important;text-align:center!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important}
 @media(max-width:560px){html body.aq-shell.aq-dashboard .aq-sales-chart{grid-template-columns:43px minmax(0,1fr)!important;margin:8px!important;padding:10px 8px 10px 4px!important}html body.aq-shell.aq-dashboard .aq-chart-bars{gap:2px!important}html body.aq-shell.aq-dashboard .aq-chart-label{font-size:8px!important}}
+
+
+/* DASHBOARD CORRECTION ROUND 2 — defeat shared v21 horizontal KPI strip
+   at desktop only; retain two-column tablet/mobile layouts. */
+@media (min-width:1200px){
+ html body.aq-shell.aq-dashboard.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpis{
+  display:grid!important;
+  grid-template-columns:repeat(4,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  grid-auto-columns:auto!important;
+  grid-auto-rows:minmax(0,auto)!important;
+  align-items:stretch!important;
+  gap:9px!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  overflow:visible!important;
+  overflow-x:visible!important;
+  overflow-y:visible!important;
+  margin:0 0 12px!important;
+  padding:0!important;
+ }
+ html body.aq-shell.aq-dashboard.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpis>.kpi{
+  box-sizing:border-box!important;
+  min-width:0!important;
+  min-height:88px!important;
+  height:auto!important;
+  padding:9px 11px!important;
+  overflow:visible!important;
+ }
+ html body.aq-shell.aq-dashboard.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpis>.kpi .kpi-value{
+  margin:5px 0 2px!important;
+  font-size:clamp(17px,1.3vw,21px)!important;
+  line-height:1.15!important;
+ }
+ html body.aq-shell.aq-dashboard.aq-erp-v18:not(.aq-accounts):has(.sidebar) .kpis>.kpi .kpi-foot{
+  font-size:9px!important;
+  line-height:1.25!important;
+ }
+}
+
+/* Collapsed desktop rail only: replace the shared oversized logo plaque
+   with the compact square Aquanic droplet mark. Expanded logo is untouched. */
+@media (min-width:768px){
+ html body.aq-shell.aq-dashboard.aq-erp-v18 .sidebar.collapsed .brand,
+ html body.aq-shell.aq-dashboard.aq-erp-v18.aq-side-collapsed .sidebar .brand{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:46px!important;
+  min-height:46px!important;
+  max-height:46px!important;
+  padding:0!important;
+  margin:0 0 10px!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+ }
+ html body.aq-shell.aq-dashboard.aq-erp-v18 .sidebar.collapsed .aq-logo,
+ html body.aq-shell.aq-dashboard.aq-erp-v18.aq-side-collapsed .sidebar .aq-logo{
+  content:url("aquanic-icon.svg")!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  flex:0 0 30px!important;
+  width:30px!important;
+  min-width:30px!important;
+  max-width:30px!important;
+  height:30px!important;
+  min-height:30px!important;
+  max-height:30px!important;
+  padding:0!important;
+  margin:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+ }
+ html body.aq-shell.aq-dashboard.aq-erp-v18 .sidebar.collapsed .aq-brand-sub,
+ html body.aq-shell.aq-dashboard.aq-erp-v18.aq-side-collapsed .sidebar .aq-brand-sub{
+  display:none!important;
+ }
+}
