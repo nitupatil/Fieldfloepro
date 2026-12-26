@@ -452,6 +452,27 @@
   }).join('');
   body.appendChild(nav);
 
+
+  /* Mobile app: app bar, More tab, table-card labels */
+  var more = document.createElement('button');
+  more.type='button'; more.className='aq-tab'; more.dataset.aqMore='1'; more.setAttribute('aria-expanded','false');
+  more.innerHTML = ICONS.menu + '<span>More</span>'; nav.appendChild(more);
+  var title = (document.querySelector('h1')||{}).textContent || document.title.replace(/\s*[-|].*$/,'') || 'Aquanic';
+  var bar=document.createElement('div'); bar.className='aq-appbar';
+  bar.innerHTML='<img src="assets/aquanic-logo.svg" alt="Aquanic" onerror="this.style.display=\'none\'"><div><strong>Aquanic</strong><small></small></div><button type="button" aria-label="Refresh">↻</button>';
+  bar.querySelector('small').textContent=title.trim();
+  bar.querySelector('button').addEventListener('click',function(){location.reload();});
+  document.body.insertBefore(bar, document.body.firstChild);
+  function labelCards(){
+    document.querySelectorAll('table').forEach(function(t){
+      var heads=[].map.call(t.querySelectorAll('thead th'),function(th){return th.textContent.trim();});
+      t.querySelectorAll('tbody tr').forEach(function(tr){
+        [].forEach.call(tr.children,function(td,i){ if(heads[i]) td.dataset.label=heads[i]; });
+      });
+    });
+  }
+  labelCards(); new MutationObserver(labelCards).observe(document.body,{childList:true,subtree:true});
+
   /* ---------- Drawer toggle (existing sidebar + overlay) ---------- */
   var sidebar = document.querySelector('.sidebar');
   var drawerOverlay = document.getElementById('mobileOverlay') ||

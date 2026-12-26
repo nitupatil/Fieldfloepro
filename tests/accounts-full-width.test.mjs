@@ -7,7 +7,7 @@ test('Accounts scoped + screen pinned to rail, no 264px offset',()=>{
  assert.match(css,/body\.aq-accounts \.screen\{left:68px!important;right:0!important/);
  assert.match(css,/body\.aq-accounts \.screenbody\{[^}]*padding:0!important/);
  assert.match(css,/body\.aq-accounts \.panel table[^{]*\{[^}]*min-width:0!important;table-layout:fixed!important/);
- assert.match(acc,/aquanic-ui\.css\?v=20261226-13/);
+ assert.match(acc,/aquanic-ui\.css\?v=20261226-14/);
 });
 test('collapsed rail baked in + summary full width',()=>{
  for(const f of ['Orders.html','Accounts.html','Dashboard.html','Customers.html']){

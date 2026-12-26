@@ -35,8 +35,8 @@ test('every ERP page loads sheet layer, cache-busted', () => {
   for (const p of pages) {
     const html = readFileSync(new URL(p, root), 'utf8');
     if (html.includes('aquanic-ui.css')) {
-      assert.ok(html.includes('aquanic-ui.css?v=20261226-13'), p);
-      assert.ok(html.includes('aquanic-ui.js?v=20261226-13'), p);
+      assert.ok(html.includes('aquanic-ui.css?v=20261226-14'), p);
+      assert.ok(html.includes('aquanic-ui.js?v=20261226-14'), p);
     }
   }
   for (const p of ['Calendar.html', 'WhatsApp.html']) {
@@ -66,7 +66,7 @@ test('fixed rail, no hamburger/menu text, floating add/refresh, table at top', (
   assert.match(css, /\.aq-float-refresh\{width:44px/);
   assert.match(js, /aq-float-actions/);
   assert.ok(!js.includes('<span>Live</span>'));
-  assert.ok(!js.includes('<span>More</span>'));
+  // mobile More tab allowed;
 });
 
 test('force fix v4: no live pill/hamburger/expand/header, 2-line rows', () => {
