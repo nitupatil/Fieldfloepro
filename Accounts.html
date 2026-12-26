@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#f2f5fb">
-<meta name="accounts-statement-version" content="20261226-11">
+<meta name="accounts-statement-version" content="20261226-12">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -566,7 +566,7 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
 html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td{height:40px!important;min-height:40px!important;padding:7px 6px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;vertical-align:middle!important}
 html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td.stmt-total-label{font-size:12px!important;text-align:left!important}
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-31">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-32">
 
 <style id="accounts-statement-layout-v07">
 /* Customer + staff statements: explicit five-column geometry.
@@ -1282,7 +1282,94 @@ window.printCollectionReceipt=function(index){
   if(!x)return;
   const w=window.open('','_blank');
   if(!w){toast('Allow pop-ups to print the receipt.');return}
-  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquanic Payment Receipt</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,sans-serif;color:#0b1220;padding:28px;margin:0}.receipt{width:100%;max-width:620px;margin:auto;border:1px solid #cbd5e1;border-radius:12px;padding:26px;break-inside:avoid;page-break-inside:avoid}.head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #2554e8;padding-bottom:14px}.brand{font-size:23px;font-weight:900;color:#173db8}.muted{color:#475569;font-size:12px}.amount{font-size:27px;font-weight:900;color:#047857;margin:18px 0}.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e2e8f0}.foot{text-align:center;border-top:1px solid #cbd5e1;margin-top:22px;padding-top:12px;font-size:12px;color:#475569}@media print{body{padding:0}.receipt{border:0;padding:8px}.no-print{display:none!important}}</style></head><body><main class="receipt"><div class="head"><div><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div></div><div style="text-align:right"><b>PAYMENT RECEIPT</b><div class="muted">'+esc(x.receipt)+'</div><div class="muted">'+esc(fmt(x.date))+'</div></div></div><div class="amount">'+money(x.amount)+'</div><div class="line"><b>Received from</b><span>'+esc(x.name||x.party)+'</span></div><div class="line"><b>Mobile</b><span>'+esc(x.mobile||'—')+'</span></div><div class="line"><b>Order / Reference</b><span>'+esc(x.orderId?'Order #'+x.orderId:x.reference)+'</span></div><div class="line"><b>Payment mode</b><span>'+esc(x.mode)+'</span></div><div class="line"><b>Receipt reference</b><span>'+esc(x.reference||x.receipt)+'</span></div><div class="foot"><b>Payment successfully recorded.</b><br>Thank you for choosing Aquanic.</div></main><div class="no-print" style="text-align:center;margin:16px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print / Save PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>';
+  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquanic Payment Receipt</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font-family:Arial,sans-serif;color:#0b1220;padding:28px;margin:0}.receipt{width:100%;max-width:620px;margin:auto;border:1px solid #cbd5e1;border-radius:12px;padding:26px;break-inside:avoid;page-break-inside:avoid}.head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #2554e8;padding-bottom:14px}.brand{font-size:23px;font-weight:900;color:#173db8}.muted{color:#475569;font-size:12px}.amount{font-size:27px;font-weight:900;color:#047857;margin:18px 0}.line{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e2e8f0}.foot{text-align:center;border-top:1px solid #cbd5e1;margin-top:22px;padding-top:12px;font-size:12px;color:#475569}@media print{body{padding:0}.receipt{border:0;padding:8px}.no-print{display:none!important}}</style><style id="accounts-statement-grid-v12">
+/* Final statement-sheet overrides, intentionally last so legacy shared rules cannot narrow cells. */
+@media screen{
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(1){width:14%!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(2){width:40%!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(3),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(4){width:15%!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table col:nth-child(5){width:16%!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(1),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(1),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(1){width:14%!important;text-align:left!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(2),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(2){width:40%!important;text-align:left!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(3),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(3),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(3){width:15%!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(4),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(4),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(4){width:15%!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(5),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(5),
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(5){width:16%!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2){text-align:left!important;white-space:normal!important;overflow:visible!important;overflow-wrap:normal!important;word-break:normal!important;padding:6px 10px!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2) strong,
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2) .stmt-part,
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2) div{display:block!important;box-sizing:border-box!important;width:100%!important;max-width:none!important;min-width:0!important;inline-size:100%!important;max-inline-size:none!important;margin:0!important;padding:0!important;text-align:left!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:normal!important;word-break:normal!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2) strong{font-size:14.5px!important;line-height:1.18!important;font-weight:800!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2) .stmt-part{font-size:12px!important;line-height:1.18!important;margin-top:2px!important;color:#52627c!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th,
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td{border:1px solid #b6c2d2!important;box-sizing:border-box!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td{font-size:14.5px!important;line-height:1.2!important;padding:6px 10px!important;vertical-align:middle!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody tr:nth-child(even) td{background:#f7f9fc!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody tr:hover td{background:#edf4ff!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td.stmt-date{text-align:left!important;white-space:nowrap!important;font-size:13px!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td.num{text-align:right!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:keep-all!important;font-variant-numeric:tabular-nums!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot{display:table-row-group!important;position:static!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot tr{height:38px!important;min-height:38px!important;position:sticky!important;bottom:0!important;z-index:7!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td{height:38px!important;min-height:38px!important;padding:6px 9px!important;background:#10264a!important;background-color:#10264a!important;color:#fff!important;border:1px solid #29466f!important;border-top:2px solid #29466f!important;font-size:12.5px!important;font-weight:800!important;line-height:1.15!important;vertical-align:middle!important;white-space:nowrap!important;overflow:visible!important;text-align:right!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:first-child,
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(2){text-align:left!important}
+ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(2){white-space:normal!important}
+ @media(max-width:700px){
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td{padding:5px 4px!important;font-size:12px!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2) strong{font-size:12px!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tbody td:nth-child(2) .stmt-part{font-size:10.5px!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td{padding:5px 3px!important;font-size:10px!important}
+ }
+}
+@media print{
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table,
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table th,
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table td,
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table th,
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table td{border:1px solid #9aaabd!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table tfoot td,
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table tfoot td{background:#10264a!important;background-color:#10264a!important;color:#fff!important;border:1px solid #29466f!important;font-weight:800!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table thead th,
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table thead th{background:#10264a!important;background-color:#10264a!important;color:#fff!important;border:1px solid #29466f!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table th:nth-child(1),
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table td:nth-child(1),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table th:nth-child(1),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table td:nth-child(1){width:14%!important}
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table th:nth-child(2),
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table td:nth-child(2),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table th:nth-child(2),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table td:nth-child(2){width:40%!important;text-align:left!important}
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table th:nth-child(3),
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table td:nth-child(3),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table th:nth-child(3),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table td:nth-child(3){width:15%!important}
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table th:nth-child(4),
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table td:nth-child(4),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table th:nth-child(4),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table td:nth-child(4){width:15%!important}
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table th:nth-child(5),
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table td:nth-child(5),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table th:nth-child(5),
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table td:nth-child(5){width:16%!important}
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table tbody td:nth-child(2) strong,
+ html body.aq-shell.aq-accounts #detailModal #statementContent .statement-table tbody td:nth-child(2) .stmt-part,
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table tbody td:nth-child(2) strong,
+ html body.aq-shell.aq-accounts #detailModal #staffStatementContent .statement-table tbody td:nth-child(2) .stmt-part{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;margin:0!important;text-align:left!important;white-space:normal!important;overflow-wrap:normal!important}
+}
+</style>
+</head><body><main class="receipt"><div class="head"><div><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div></div><div style="text-align:right"><b>PAYMENT RECEIPT</b><div class="muted">'+esc(x.receipt)+'</div><div class="muted">'+esc(fmt(x.date))+'</div></div></div><div class="amount">'+money(x.amount)+'</div><div class="line"><b>Received from</b><span>'+esc(x.name||x.party)+'</span></div><div class="line"><b>Mobile</b><span>'+esc(x.mobile||'—')+'</span></div><div class="line"><b>Order / Reference</b><span>'+esc(x.orderId?'Order #'+x.orderId:x.reference)+'</span></div><div class="line"><b>Payment mode</b><span>'+esc(x.mode)+'</span></div><div class="line"><b>Receipt reference</b><span>'+esc(x.reference||x.receipt)+'</span></div><div class="foot"><b>Payment successfully recorded.</b><br>Thank you for choosing Aquanic.</div></main><div class="no-print" style="text-align:center;margin:16px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print / Save PDF</button></div><script>window.onload=()=>setTimeout(()=>window.print(),250)<\/script></body></html>';
   w.document.open();w.document.write(html);w.document.close();
 };
 
@@ -1733,6 +1820,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261226-32" defer></script>
+<script src="assets/aquanic-ui.js?v=20261226-33" defer></script>
 </body>
 </html>
