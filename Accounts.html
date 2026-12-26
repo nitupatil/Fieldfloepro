@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#f2f5fb">
-<meta name="accounts-statement-version" content="20261226-06">
+<meta name="accounts-statement-version" content="20261226-07">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -534,9 +534,9 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-26">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-27">
 
-<style id="accounts-statement-layout-v06">
+<style id="accounts-statement-layout-v07">
 /* Customer + staff statements: explicit five-column geometry.
    Colgroup is intentional: cell-only width rules were not reliably
    controlling the browser's fixed-table column sizing. */
@@ -816,6 +816,46 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th,
     html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td{font-size:14.5px!important;padding:6px 4px!important}
   }
+  /* Explicit five-column geometry. The legacy shared rules still assign
+     12/17/29/14/14/14 widths to six possible columns; override those cell
+     widths directly as well as the colgroup so fixed table layout is stable. */
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table{
+    width:100%!important;min-width:0!important;max-width:100%!important;
+    table-layout:fixed!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(1),
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td:nth-child(1){width:14%!important;text-align:left!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(2),
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td:nth-child(2){width:40%!important;text-align:left!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(3),
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td:nth-child(3){width:15%!important;text-align:right!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(4),
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td:nth-child(4){width:15%!important;text-align:right!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table th:nth-child(5),
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table td:nth-child(5){width:16%!important;text-align:right!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:first-child{
+    width:54%!important;text-align:left!important;white-space:normal!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(2){width:15%!important;text-align:right!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(3){width:15%!important;text-align:right!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(4){width:16%!important;text-align:right!important}
+  /* Dark frozen header: explicit foreground/background, including sublabels. */
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead th{
+    position:sticky!important;top:0!important;z-index:8!important;
+    background:#10264a!important;color:#fff!important;
+    border-color:#29466f!important;text-shadow:none!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead th small{
+    display:block!important;color:#e2eaf6!important;font-size:10px!important;
+    font-weight:600!important;opacity:1!important;
+  }
+  /* No filter controls are rendered as a table row; suppress legacy blank
+     secondary header rows/pseudo rows if injected by a shared table rule. */
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead tr:not(:first-child),
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead tr:empty{display:none!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead::after,
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table thead tr::after{content:none!important;display:none!important}
+
 }
 </style>
 </head>
@@ -1545,6 +1585,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261226-27" defer></script>
+<script src="assets/aquanic-ui.js?v=20261226-28" defer></script>
 </body>
 </html>
