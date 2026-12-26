@@ -75,12 +75,17 @@
      Mobile drawer/bottom nav unchanged. ---------- */
   var railSidebar = document.querySelector('.sidebar');
   if (railSidebar) {
+    body.classList.add('aq-erp-v18');
     var applyRail = function () {
-      railSidebar.classList.add('collapsed');
+      var saved = null;
+      try { saved = localStorage.getItem('aqSidebarCollapsed'); } catch (e) {}
+      var collapsed = saved !== null ? saved === '1' : window.innerWidth < 1200;
+      body.classList.toggle('aq-side-collapsed', collapsed);
+      railSidebar.classList.toggle('collapsed', collapsed);
       var main = document.querySelector('.main, .main-wrap');
-      if (main) main.classList.add('expanded');
+      if (main) main.classList.toggle('expanded', collapsed);
     };
-    applyRail(); /* fixed icon rail: never expands/shrinks */
+    applyRail();
     railSidebar.querySelectorAll('.nav-link').forEach(function (a) {
       var label = a.querySelector('.nav-text') || a.querySelector('span');
       var name = (label && label.textContent.trim()) || a.textContent.trim();
@@ -348,17 +353,62 @@
      header, hamburger (all variants), expand control, Live pill. */
   document.querySelectorAll('header.topbar, header.top, .menu-btn, #menuBtn,' +
     ' .ff-menu-toggle, #ffMenuToggle, #menu, [class*="rail-toggle"], [class*="aq-live"],' +
-    ' #aqLiveDot, .aq-summary-toggle, .crumb, .aq-app-title, .heading,' +
-    ' .sidebar .nav-text, .sidebar .nav-label, .sidebar .profile-text,' +
-    ' .sidebar .logout, .sidebar .help-card, .sidebar .workspace')
+    ' #aqLiveDot, .aq-summary-toggle, .aq-app-title, .heading, .sidebar .help-card')
     .forEach(function (el) {
       el.style.setProperty('display', 'none', 'important');
     });
   var rail = document.querySelector('.sidebar');
-  if (rail) {
-    rail.classList.add('collapsed');
-    rail.style.setProperty('width', window.innerWidth <= 900 ? '56px' : '68px', 'important');
-    rail.style.setProperty('transform', 'none', 'important');
+  if (rail) rail.style.setProperty('transform', 'none', 'important');
+
+  /* ---------- Desktop ERP top header: breadcrumb/search/quick/profile ---------- */
+  var mainEl = document.querySelector('.main, .main-wrap');
+  if (mainEl && rail) {
+    var modules = [];
+    rail.querySelectorAll('.nav-link').forEach(function (a) {
+      var label = a.querySelector('.nav-text');
+      modules.push({ name: (label ? label.textContent : a.textContent).trim(), href: a.getAttribute('href') });
+    });
+    var pageTitle = TITLES[page] || 'Aquanic';
+    var topbar = document.createElement('div');
+    topbar.className = 'aq-erp-topbar';
+    topbar.innerHTML = '<button type="button" class="aq-collapse-btn" aria-label="Collapse or expand menu">☰</button>' +
+      '<nav class="aq-erp-crumb" aria-label="Breadcrumb"><span>Workspace</span><span>/</span><strong></strong></nav>' +
+      '<div class="aq-erp-search"><span aria-hidden="true">⌕</span><input type="search" placeholder="Search modules…  ( / )" aria-label="Search modules"><div class="aq-erp-results" role="listbox"></div></div>' +
+      '<div class="aq-erp-quick"><a href="POS">+ New order</a><a class="alt" href="Customers">Customers</a></div>' +
+      '<a class="aq-erp-iconbtn" href="WhatsApp" title="Notifications / WhatsApp" aria-label="Notifications">🔔</a>' +
+      '<button type="button" class="aq-erp-iconbtn aq-erp-refresh" title="Refresh" aria-label="Refresh">↻</button>' +
+      '<a class="aq-erp-avatar" href="Settings" title="Profile & settings" aria-label="Profile and settings">A</a>';
+    topbar.querySelector('.aq-erp-crumb strong').textContent = pageTitle;
+    var userNameEl = document.getElementById('userName');
+    if (userNameEl && userNameEl.textContent.trim())
+      topbar.querySelector('.aq-erp-avatar').textContent = userNameEl.textContent.trim().charAt(0).toUpperCase();
+    mainEl.insertBefore(topbar, mainEl.firstChild);
+    topbar.querySelector('.aq-collapse-btn').addEventListener('click', function () {
+      var collapsed = !body.classList.contains('aq-side-collapsed');
+      body.classList.toggle('aq-side-collapsed', collapsed);
+      rail.classList.toggle('collapsed', collapsed);
+      try { localStorage.setItem('aqSidebarCollapsed', collapsed ? '1' : '0'); } catch (e) {}
+    });
+    topbar.querySelector('.aq-erp-refresh').addEventListener('click', function () { location.reload(); });
+    var searchInput = topbar.querySelector('.aq-erp-search input');
+    var results = topbar.querySelector('.aq-erp-results');
+    var renderResults = function () {
+      var q = searchInput.value.trim().toLowerCase();
+      var hits = modules.filter(function (m) { return !q || m.name.toLowerCase().indexOf(q) !== -1; });
+      results.innerHTML = hits.map(function (m) { return '<a role="option" href="' + m.href + '">' + m.name + '</a>'; }).join('') ||
+        '<a role="option" aria-disabled="true">No module found</a>';
+      results.classList.add('open');
+    };
+    searchInput.addEventListener('focus', renderResults);
+    searchInput.addEventListener('input', renderResults);
+    searchInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { var first = results.querySelector('a[href]'); if (first) location.href = first.getAttribute('href'); }
+      if (e.key === 'Escape') results.classList.remove('open');
+    });
+    document.addEventListener('click', function (e) { if (!topbar.contains(e.target)) results.classList.remove('open'); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); searchInput.focus(); }
+    });
   }
 
 
@@ -504,7 +554,7 @@
   function setDrawer(open) {
     if (!sidebar) return;
     sidebar.classList.toggle(openClass, open);
-    if(open)sidebar.classList.remove('collapsed');else sidebar.classList.add('collapsed');
+    if(open)sidebar.classList.remove('collapsed');else if(window.innerWidth<768)sidebar.classList.add('collapsed');
     if (drawerOverlay) drawerOverlay.classList.toggle('show', open);
     if (moreBtn) moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
