@@ -504,7 +504,7 @@
   function setDrawer(open) {
     if (!sidebar) return;
     sidebar.classList.toggle(openClass, open);
-    sidebar.classList.add('collapsed');
+    if(open)sidebar.classList.remove('collapsed');else sidebar.classList.add('collapsed');
     if (drawerOverlay) drawerOverlay.classList.toggle('show', open);
     if (moreBtn) moreBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
   }

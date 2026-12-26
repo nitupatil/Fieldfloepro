@@ -22,4 +22,4 @@ test('excel table grid + column filter row wiring',()=>{
  assert.ok(js.includes('Filter by '));
  assert.match(css,/aq-row-due/);assert.match(css,/aq-row-paid/);
 });
-test('asset version 17',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-15'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-15'))});
+test('asset version 17',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-16'));assert.ok(read('Orders.html').includes('aquanic-ui.js?v=20261226-16'))});
