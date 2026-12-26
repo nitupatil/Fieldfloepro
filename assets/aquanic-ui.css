@@ -1702,3 +1702,35 @@ html body.aq-accounts #detailModal .pill{max-width:100%!important;box-sizing:bor
  html body.aq-shell .setting-card .card-copy{flex:1!important;text-align:left!important}
  html body.aq-shell .cards:has(.setting-card){grid-template-columns:1fr!important}
 }
+
+/* ===== ERP REDESIGN v17: Tally-inspired desktop + ecommerce mobile ===== */
+:root{--aq-navy:#0b2a4a;--aq-blue:#1565c0;--aq-blue2:#1e88e5;--aq-bg:#f4f7fb;--aq-card:#fff;--aq-border:#dbe4ef;--aq-text:#16283c;--aq-muted:#64798f;--aq-green:#1b8a4b;--aq-amber:#b7791f;--aq-red:#c62828;--aq-radius:10px;--aq-font:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html body.aq-shell{font-family:var(--aq-font)!important;color:var(--aq-text)}
+html body.aq-shell :focus-visible{outline:2px solid var(--aq-blue2)!important;outline-offset:1px}
+@media(min-width:821px){
+ html body.aq-shell{background:var(--aq-bg)!important}
+ html body.aq-shell .sidebar{background:linear-gradient(180deg,var(--aq-navy),#0e3a63)!important;border-right:1px solid #123f6e!important}
+ html body.aq-shell table thead th{background:#eaf1f9!important;color:var(--aq-navy)!important;font-size:11px!important;letter-spacing:.04em;text-transform:uppercase;border-bottom:2px solid #c9d9ec!important}
+ html body.aq-shell table tbody tr:nth-child(even){background:#f8fbff}
+ html body.aq-shell table tbody tr:hover{background:#eef5fd!important}
+ html body.aq-shell table td,html body.aq-shell table th{border-color:var(--aq-border)!important}
+ html body.aq-shell input,html body.aq-shell select,html body.aq-shell textarea{border:1px solid var(--aq-border)!important;border-radius:7px!important;font-family:var(--aq-font)!important}
+ html body.aq-shell button{font-family:var(--aq-font)!important;border-radius:7px}
+ html body.aq-shell .kpi,html body.aq-shell .stat,html body.aq-shell .card{border:1px solid var(--aq-border)!important;border-radius:var(--aq-radius)!important;background:var(--aq-card)}
+ html body.aq-shell .badge,html body.aq-shell .pill,html body.aq-shell .status{border-radius:999px!important;font-weight:600}
+}
+/* Tablet 821-1199: adapted tables, two-column summaries */
+@media(min-width:821px) and (max-width:1199px){
+ html body.aq-shell .kpis,html body.aq-shell .stats,html body.aq-shell .summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ html body.aq-shell table{font-size:12px!important}
+ html body.aq-shell .dash-grid,html body.aq-shell .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+/* Mobile <768 ecommerce polish (extends v14-v16) */
+@media(max-width:767px){
+ html body.aq-shell{background:#f6f8fc!important}
+ html body.aq-shell .card,html body.aq-shell .panel,html body.aq-shell .kpi{border-radius:16px!important;box-shadow:0 2px 10px rgba(11,42,74,.07)!important;border:none!important}
+ html body.aq-shell button{min-height:44px}
+ html body.aq-shell input,html body.aq-shell select{font-size:16px!important;min-height:46px;border-radius:12px!important}
+ html body.aq-shell .badge,html body.aq-shell .pill,html body.aq-shell .status{border-radius:999px!important;font-weight:600}
+}
+@media(prefers-reduced-motion:reduce){html body.aq-shell *{transition:none!important;animation:none!important}}
