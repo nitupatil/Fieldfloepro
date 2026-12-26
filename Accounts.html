@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#f2f5fb">
-<meta name="accounts-statement-version" content="20261226-08">
+<meta name="accounts-statement-version" content="20261226-09">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -534,7 +534,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-28">
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-29">
 
 <style id="accounts-statement-layout-v07">
 /* Customer + staff statements: explicit five-column geometry.
@@ -1414,6 +1414,14 @@ $('screenBody').addEventListener('click',e=>{
   if(staffBtn){staffLedger(staffBtn.dataset.staffStatement);return}
 });
 
+
+function statementAwait(promise,label,timeoutMs=25000){
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error(label+' did not respond within '+Math.round(timeoutMs/1000)+' seconds. Check the connection and retry.')),timeoutMs);
+    Promise.resolve(promise).then(value=>{clearTimeout(timer);resolve(value)},error=>{clearTimeout(timer);reject(error)});
+  });
+}
+
 function mountStatementToolbar(filterId,printId,refreshId,periodId){
   const head=$('detailModal').querySelector('.dialoghead');
   const row=$('detailBody').querySelector('.statement-filter-toggle');
@@ -1435,24 +1443,26 @@ async function customerLedger(id){
   mountStatementToolbar('toggleStatementFilters','printStatement','refreshStatement','statementPeriodLabel');
   $('toggleStatementFilters').onclick=()=>{const panel=$('statementFilterBar');panel.hidden=!panel.hidden;$('toggleStatementFilters').title=panel.hidden?'Date filter':'Hide date filter';$('toggleStatementFilters').setAttribute('aria-label',$('toggleStatementFilters').title)};
   const render=async()=>{
+    $('statementContent').innerHTML='<div class="empty">Loading customer statement…</div>';
+    try{
     const from=$('statementFrom').value,to=$('statementTo').value;
     if(from&&to&&from>to){toast('From date cannot be later than To date');return}
     $('statementPeriodLabel').textContent=(from||to)?(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present'):'All dates';
     // Fetch ALL-TIME, then split opening (before From) vs period rows, so the
     // closing balance is the true lifetime balance. Payments/refunds are
     // dated by received_at/refunded_at regardless of the order's date.
-    const [or,er]=await Promise.all([
+    const [or,er]=await statementAwait(Promise.all([
       db.from('orders').select('order_id,order_date,delivered_at,total_amount,amount_received,order_status').eq('customer_id',Number(id)).order('order_date',{ascending:true}).limit(5000),
       db.from('customer_account_entries').select('entry_id,customer_id,entry_date,reference,notes,entry_type,debit,credit').eq('customer_id',Number(id)).order('entry_date',{ascending:true}).limit(5000)
-    ]);
+    ]),'Customer statement data');
     if(or.error||er.error){$('statementContent').innerHTML='<div class="notice">Could not load statement: '+esc(or.error?.message||er.error?.message)+'</div>';return}
     const allOrders=or.data||[],orderIds=allOrders.map(x=>x.order_id);
     let paymentRows=[],refundRows=[];
     if(orderIds.length){
-      const [pr,rr]=await Promise.all([
+      const [pr,rr]=await statementAwait(Promise.all([
         db.from('order_payments').select('payment_id,order_id,amount,payment_mode,payment_reference,received_at,notes').in('order_id',orderIds).order('received_at',{ascending:true}).limit(5000),
         db.from('order_refunds').select('refund_id,order_id,amount,refund_mode,reference,refunded_at').in('order_id',orderIds).order('refunded_at',{ascending:true}).limit(5000)
-      ]);
+      ]),'Customer payment/refund history');
       if(pr.error||rr.error){$('statementContent').innerHTML='<div class="notice">Could not load payment/refund history: '+esc(pr.error?.message||rr.error?.message)+'</div>';return}
       paymentRows=pr.data||[];refundRows=rr.data||[];
     }
@@ -1482,6 +1492,12 @@ async function customerLedger(id){
     +'<p class="statement-note"><b>How to read:</b> Debit adds to customer due; credit reduces it. <b>Dr</b> = customer owes Aquanic; <b>Cr</b> = advance. Deposits held (separate): '+money(depHeld)+(depRow.chargedUnpaid>0?' · unpaid deposit: '+money(depRow.chargedUnpaid):'')+(depRow.overRefunded>0?' · over-refunded: '+money(depRow.overRefunded):'')+'. Undelivered orders: '+money(openDue)+' · Collectable: '+money(Math.max(0,balance)+openDue+depRow.chargedUnpaid)+'.</p>'
     +'<div class="statement-table-wrap"><table class="statement-table stmt-table"><colgroup><col style="width:14%"><col style="width:40%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Particulars</th><th class="num">Debit (₹)<small>Added to due</small></th><th class="num">Credit (₹)<small>Paid / reduced</small></th><th class="num">Balance (₹)</th></tr></thead><tbody><tr class="stmt-opening"><td class="stmt-date">'+(from?fmt(from):'—')+'</td><td><strong>Opening balance</strong><div class="stmt-part">Balance brought forward</div></td><td class="num">—</td><td class="num">—</td><td class="num stmt-bal">'+money(Math.abs(opening))+(opening>0?' Dr':opening<0?' Cr':'')+'</td></tr>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="5">No transactions in the selected period.</td></tr>')+'</tbody><tfoot><tr><td colspan="2">TOTAL FOR PERIOD · CLOSING BALANCE</td><td class="num stmt-debit">'+money(debit)+'</td><td class="num stmt-credit">'+money(credit)+'</td><td class="num stmt-bal">'+money(Math.abs(balance))+(balance>0?' Dr':balance<0?' Cr':'')+'</td></tr></tfoot></table></div>'
     +'<div class="statement-footer">Aquanic · Freshness in Every Drop. This statement is generated from recorded transactions. Please contact us if you notice any discrepancy.</div>';
+    }catch(err){
+      const message=err?.message||String(err||'Unknown error');
+      $('statementContent').innerHTML='<div class="notice">Statement could not be loaded: '+esc(message)+' <button type="button" class="btn" id="retryCustomerStatement">Retry</button></div>';
+      const retry=$('retryCustomerStatement');if(retry)retry.onclick=render;
+      console.error('Customer statement render failed:',err);
+    }
   };
   $('applyStatement').onclick=render;
   $('resetStatement').onclick=()=>{$('statementFrom').value='';$('statementTo').value='';render()};
@@ -1498,13 +1514,15 @@ async function staffLedger(id){
   mountStatementToolbar('toggleStaffFilters','printStaffStatement','refreshStaffStatement','staffPeriodLabel');
   $('toggleStaffFilters').onclick=()=>{const p=$('staffFilterBar');p.hidden=!p.hidden;$('toggleStaffFilters').title=p.hidden?'Date filter':'Hide date filter';$('toggleStaffFilters').setAttribute('aria-label',$('toggleStaffFilters').title)};
   const render=async()=>{
+    $('staffStatementContent').innerHTML='<div class="empty">Loading staff statement…</div>';
+    try{
     const from=$('staffFrom').value,to=$('staffTo').value;if(from&&to&&from>to){toast('From date cannot be later than To date');return}
     $('staffPeriodLabel').textContent=(from||to)?(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present'):'All dates';
-    const [cashRes,ordersRes,settleRes]=await Promise.all([
+    const [cashRes,ordersRes,settleRes]=await statementAwait(Promise.all([
       db.from('delivery_staff_cash_ledger').select('entry_id,entry_date,entry_type,amount,payment_mode,reference,notes,related_order_id,related_refill_id').eq('employee_id',id).order('entry_date',{ascending:true}).limit(5000),
       db.from('orders').select('order_id,delivered_at,delivery_commission_amount,commission_status,commission_paid_at').eq('assigned_delivery_person',id).eq('order_status','delivered').order('delivered_at',{ascending:true}).limit(5000),
       db.from('commission_settlements').select('settlement_id,amount,payment_mode,reference,notes,paid_at').eq('employee_id',id).order('paid_at',{ascending:true}).limit(5000)
-    ]);
+    ]),'Staff statement data');
     const err=cashRes.error||ordersRes.error||settleRes.error;if(err){$('staffStatementContent').innerHTML='<div class="notice">Unable to load staff statement: '+esc(err.message)+'</div>';return}
     const entries=[];
     (cashRes.data||[]).forEach(x=>{let sign=1,label=safeLabel(x.entry_type);if(x.entry_type==='customer_collection'||x.entry_type==='received_from_admin')sign=-1;entries.push({date:x.entry_date,particular:label+(x.notes?' · '+x.notes:''),reference:x.reference||(x.related_order_id?'Order #'+x.related_order_id:x.related_refill_id?'Refill #'+x.related_refill_id:'Ledger #'+x.entry_id),mode:x.payment_mode||'—',amount:sign*Number(x.amount||0)})});
@@ -1521,6 +1539,12 @@ async function staffLedger(id){
     +'<p class="statement-note"><b>How to read:</b> Credit adds to staff payable (commission); debit reduces it (settlement / cash collected). <b>Cr</b> = Aquanic owes staff; <b>Dr</b> = staff owes Aquanic.</p>'
     +'<div class="statement-table-wrap"><table class="statement-table stmt-table"><colgroup><col style="width:14%"><col style="width:40%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup><thead><tr><th>Date</th><th>Particulars</th><th class="num">Debit (₹)<small>Reduced / paid out</small></th><th class="num">Credit (₹)<small>Added / earned</small></th><th class="num">Balance (₹)</th></tr></thead><tbody><tr class="stmt-opening"><td class="stmt-date">'+(from?fmt(from):'—')+'</td><td><strong>Opening balance</strong><div class="stmt-part">Balance brought forward</div></td><td class="num">—</td><td class="num">—</td><td class="num stmt-bal">'+money(Math.abs(opening))+(opening>0?' Cr':opening<0?' Dr':'')+'</td></tr>'+(rows.length?rows.join(''):'<tr><td class="statement-empty" colspan="5">No transactions in the selected period.</td></tr>')+'</tbody><tfoot><tr><td colspan="2">TOTAL FOR PERIOD · CLOSING BALANCE</td><td class="num stmt-debit">'+money(debit)+'</td><td class="num stmt-credit">'+money(credit)+'</td><td class="num stmt-bal">'+money(Math.abs(balance))+(balance>0?' Cr':balance<0?' Dr':'')+'</td></tr></tfoot></table></div>'
     +'<div class="statement-footer">Aquanic · Staff account statement · Credit adds to staff balance (payable to staff); debit reduces it (settled / collected).</div>';
+    }catch(err){
+      const message=err?.message||String(err||'Unknown error');
+      $('staffStatementContent').innerHTML='<div class="notice">Staff statement could not be loaded: '+esc(message)+' <button type="button" class="btn" id="retryStaffStatement">Retry</button></div>';
+      const retry=$('retryStaffStatement');if(retry)retry.onclick=render;
+      console.error('Staff statement render failed:',err);
+    }
   };
   $('printStaffStatement').onclick=()=>window.print();
   $('refreshStaffStatement').onclick=render;
@@ -1675,6 +1699,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261226-29" defer></script>
+<script src="assets/aquanic-ui.js?v=20261226-30" defer></script>
 </body>
 </html>
