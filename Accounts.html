@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#f2f5fb">
-<meta name="accounts-statement-version" content="20261226-01">
+<meta name="accounts-statement-version" content="20261226-02">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -439,6 +439,58 @@ button{cursor:pointer}
 #statementContent .statement-table th:nth-child(2),#statementContent .statement-table td:nth-child(2),#staffStatementContent .statement-table th:nth-child(2),#staffStatementContent .statement-table td:nth-child(2){width:40%;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere}
 #statementContent .statement-table th:nth-child(3),#statementContent .statement-table td:nth-child(3),#statementContent .statement-table th:nth-child(4),#statementContent .statement-table td:nth-child(4),#statementContent .statement-table th:nth-child(5),#statementContent .statement-table td:nth-child(5),#staffStatementContent .statement-table th:nth-child(3),#staffStatementContent .statement-table td:nth-child(3),#staffStatementContent .statement-table th:nth-child(4),#staffStatementContent .statement-table td:nth-child(4),#staffStatementContent .statement-table th:nth-child(5),#staffStatementContent .statement-table td:nth-child(5){width:16%;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 #statementContent .statement-note,#staffStatementContent .statement-note{font-size:12.5px;line-height:1.4;color:#334155;margin:0 0 10px}
+
+/* ACCOUNTS STATEMENT DESCENDANT WIDTH + HEADER ALIGNMENT v=20261226-02 */
+#statementContent .statement-table td:nth-child(2)>strong,
+#staffStatementContent .statement-table td:nth-child(2)>strong,
+#statementContent .statement-table td:nth-child(2)>.stmt-part,
+#staffStatementContent .statement-table td:nth-child(2)>.stmt-part{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  inline-size:100%!important;
+  max-inline-size:none!important;
+  margin:0!important;
+  text-align:left!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+#statementContent .stmt-head>div:first-child,
+#staffStatementContent .stmt-head>div:first-child{
+  display:block!important;
+  flex:1 1 65%!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:left!important;
+}
+#statementContent .stmt-eyebrow,#staffStatementContent .stmt-eyebrow,
+#statementContent .stmt-name,#staffStatementContent .stmt-name,
+#statementContent .stmt-meta,#staffStatementContent .stmt-meta{
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  margin-left:0!important;
+  padding-left:0!important;
+  text-align:left!important;
+}
+@media print{
+  #statementContent .statement-table td:nth-child(2)>strong,
+  #staffStatementContent .statement-table td:nth-child(2)>strong,
+  #statementContent .statement-table td:nth-child(2)>.stmt-part,
+  #staffStatementContent .statement-table td:nth-child(2)>.stmt-part{
+    width:100%!important;max-width:none!important;inline-size:100%!important;max-inline-size:none!important;
+    display:block!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important;
+  }
+  #statementContent .stmt-head>div:first-child,#staffStatementContent .stmt-head>div:first-child{
+    flex:1 1 65%!important;min-width:0!important;text-align:left!important;
+  }
+}
+
 @media(max-width:700px){
  #statementContent .statement-note,#staffStatementContent .statement-note{font-size:12px}
  #statementContent .statement-table th,#statementContent .statement-table td,#staffStatementContent .statement-table th,#staffStatementContent .statement-table td{font-size:12px;padding:7px 4px}
@@ -1196,6 +1248,6 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261226-24" defer></script>
+<script src="assets/aquanic-ui.js?v=20261226-25" defer></script>
 </body>
 </html>
