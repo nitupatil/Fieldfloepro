@@ -20,4 +20,4 @@ test('realtime filtered tables, fallback poll, live dot',()=>{
  assert.ok(read('assets/aquanic-ui.js').includes('aqLiveDot'));
  assert.ok(read('supabase/migrations/202612240010_realtime_publication.sql').includes('supabase_realtime'));
 });
-test('asset version bumped',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-22'))});
+test('asset version bumped',()=>{assert.ok(read('Orders.html').includes('aquanic-ui.css?v=20261226-23'))});

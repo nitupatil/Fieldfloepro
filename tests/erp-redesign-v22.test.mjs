@@ -24,7 +24,7 @@ test('v22 inventory summary sub-label and tablet row actions fit',()=>{
 test('v22 cache version on every page',()=>{
  for(const f of fs.readdirSync('.').filter(x=>x.endsWith('.html')).concat(['shop/index.html'])){
   const t=fs.readFileSync(f,'utf8');
-  if(t.includes('aquanic-ui.css')) assert.ok(t.includes('aquanic-ui.css?v=20261226-22'),f);
-  if(t.includes('aquanic-ui.js')) assert.ok(t.includes('aquanic-ui.js?v=20261226-22'),f);
+  if(t.includes('aquanic-ui.css')) assert.ok(t.includes('aquanic-ui.css?v=20261226-23'),f);
+  if(t.includes('aquanic-ui.js')) assert.ok(t.includes('aquanic-ui.js?v=20261226-23'),f);
  }
 });
