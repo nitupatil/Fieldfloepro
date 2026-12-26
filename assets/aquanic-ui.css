@@ -1624,3 +1624,81 @@ html body.aq-accounts #detailModal .pill{max-width:100%!important;box-sizing:bor
  html body.aq-shell .sidebar.mobile-open .nav-text,html body.aq-shell .sidebar.open .nav-text,html body.aq-shell .sidebar.mobile-open .nav-link span:not(.aq-nav-ico),html body.aq-shell .sidebar.open .nav-link span:not(.aq-nav-ico){color:#24334d!important;font-weight:600}
  html body.aq-shell .aq-float-actions{bottom:calc(92px + env(safe-area-inset-bottom))!important}
 }
+
+/* ===== MOBILE FIX v16: 363px fit, More sheet, POS square ===== */
+@media(max-width:820px){
+ html,body{max-width:100%!important;overflow-x:clip!important}
+ html body.aq-shell *{box-sizing:border-box!important;min-width:0}
+ html body.aq-shell img,html body.aq-shell video,html body.aq-shell canvas,html body.aq-shell svg{max-width:100%!important}
+ html body.aq-shell h1{font-size:20px!important} html body.aq-shell h2{font-size:16px!important}
+ .aq-mobile-search{display:none!important} /* page search stays: no duplicate */
+ html body.aq-shell .aq-float-actions{display:none!important} /* appbar refresh + bottom POS instead */
+ /* Bottom nav: compact, labels fully visible */
+ html body.aq-shell #aqBottomNav{padding:4px 6px calc(4px + env(safe-area-inset-bottom))!important}
+ html body.aq-shell .aq-tab{min-height:52px!important;gap:1px!important;font-size:10.5px!important;line-height:1.15!important}
+ html body.aq-shell .aq-tab-ico{width:34px!important;height:26px!important}
+ html body.aq-shell .aq-tab svg{width:20px!important;height:20px!important}
+ html body.aq-shell .aq-tab .aq-fab{width:46px!important;height:46px!important;margin-top:-18px!important;border-width:3px!important}
+ html body.aq-shell .content,html body.aq-shell .order-content,html body.aq-shell [class*="-content"]{padding:12px 12px calc(84px + env(safe-area-inset-bottom))!important}
+ /* More sheet: full-width bottom sheet, icon grid with visible labels */
+ html body.aq-shell .sidebar.mobile-open,html body.aq-shell .sidebar.open{transform:none!important;left:0!important;right:0!important;width:100%!important;max-width:100%!important;max-height:82dvh!important;padding:18px 14px calc(16px + env(safe-area-inset-bottom))!important;display:block!important}
+ html body.aq-shell .sidebar.mobile-open .brand,html body.aq-shell .sidebar.open .brand,html body.aq-shell .sidebar.mobile-open .workspace,html body.aq-shell .sidebar.open .workspace,html body.aq-shell .sidebar.mobile-open .profile,html body.aq-shell .sidebar.open .profile,html body.aq-shell .sidebar.mobile-open .logout,html body.aq-shell .sidebar.open .logout,html body.aq-shell .sidebar.mobile-open .help-card,html body.aq-shell .sidebar.open .help-card{display:none!important}
+ html body.aq-shell .sidebar.mobile-open nav,html body.aq-shell .sidebar.open nav{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+ html body.aq-shell .sidebar.mobile-open .nav-link,html body.aq-shell .sidebar.open .nav-link{width:100%!important;height:78px!important;min-height:78px!important;flex-direction:column!important;justify-content:center!important;gap:6px!important;padding:8px 2px!important;text-align:center!important;background:#f5f8fd!important}
+ html body.aq-shell .sidebar.mobile-open .nav-text,html body.aq-shell .sidebar.open .nav-text,html body.aq-shell .sidebar.mobile-open .nav-link span:not(.aq-nav-ico),html body.aq-shell .sidebar.open .nav-link span:not(.aq-nav-ico){display:block!important;font-size:11px!important;line-height:1.2!important;color:#24334d!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ /* Compact data cards (Orders etc): not taller than screen */
+ html body.aq-shell tbody tr{padding:10px 12px!important;margin-bottom:10px!important}
+ html body.aq-shell tbody td{min-height:32px!important;padding:5px 0!important;font-size:13.5px!important;gap:10px!important}
+ html body.aq-shell tbody td::before{flex:0 0 34%!important;font-size:10px!important}
+ html body.aq-shell tbody td:first-child{font-size:15px!important}
+ html body.aq-shell td button,html body.aq-shell td .btn,html body.aq-shell td .smallbtn{min-height:36px!important;padding:6px 10px!important;font-size:12.5px!important}
+ html body.aq-shell td input,html body.aq-shell td select{min-height:38px!important;max-width:62%!important}
+ /* Dashboard: smaller KPIs + chart */
+ html body.aq-shell .kpi,html body.aq-shell .stat{min-height:0!important;padding:12px!important}
+ html body.aq-shell .kpi strong,html body.aq-shell .stat strong{font-size:18px!important}
+ html body.aq-shell .chart-empty,html body.aq-shell #salesChart{height:170px!important;min-height:0!important;padding:14px!important}
+ html body.aq-shell .panel,html body.aq-shell .card{padding:14px!important;margin-bottom:12px!important}
+ /* Inventory tabs + cards fit */
+ html body.aq-shell .tabs{flex-wrap:wrap!important;overflow:visible!important;gap:7px!important}
+ html body.aq-shell .tab{flex:1 1 30%!important;min-height:42px!important;padding:8px 6px!important;font-size:12px!important;white-space:normal!important}
+ html body.aq-shell .cards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ html body.aq-shell .cards .card{width:auto!important;margin:0!important}
+ html body.aq-shell .card strong{font-size:24px!important;margin:6px 0 3px!important}
+ html body.aq-shell .formgrid{grid-template-columns:1fr!important;gap:10px!important}
+ /* Reports hub blocks compact */
+ html body.aq-shell .hub-block{width:100%!important;min-height:0!important;height:auto!important;padding:16px!important;text-align:left!important}
+ html body.aq-shell .hub-block h2{font-size:18px!important}
+ /* Generic grids/forms fit */
+ html body.aq-shell [class*="grid"]{max-width:100%!important}
+ html body.aq-shell .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+ /* POS: square product tiles, clear brand/name/dimension/price */
+ html body.aq-shell .m-tabs{top:64px!important}
+ html body.aq-shell .pos-wrap{padding:10px 10px calc(168px + env(safe-area-inset-bottom))!important}
+ html body.aq-shell .categories{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%!important;padding:2px 0 8px!important;scrollbar-width:none}
+ html body.aq-shell .categories::-webkit-scrollbar{display:none}
+ html body.aq-shell .cat{flex:none!important;height:38px!important;border-radius:999px!important}
+ html body.aq-shell .product-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:0!important;overflow:visible!important}
+ html body.aq-shell .product{aspect-ratio:1/1!important;min-height:0!important;height:auto!important;width:100%!important;border-radius:18px!important;padding:10px!important;gap:4px!important;justify-content:flex-start!important;overflow:hidden!important}
+ html body.aq-shell .product-photo{width:100%!important;height:auto!important;flex:1 1 auto!important;min-height:0!important;object-fit:contain!important;border-radius:12px!important}
+ html body.aq-shell .product-icon{width:100%!important;height:auto!important;flex:1 1 auto!important;min-height:44px!important;border-radius:12px!important;font-size:34px!important}
+ html body.aq-shell .product strong{font-size:13.5px!important;line-height:1.25!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important}
+ html body.aq-shell .product span{font-size:15px!important}
+ html body.aq-shell .product small{font-size:11.5px!important;color:#475569!important}
+ html body.aq-shell .m-cart-bar{left:10px!important;right:10px!important;bottom:calc(72px + env(safe-area-inset-bottom))!important;z-index:900!important}
+ html body.aq-shell .catalog-head{padding:8px!important} html body.aq-shell .catalog-head .search{min-width:0!important;width:100%!important}
+}
+@media(max-width:820px){
+ html body.aq-shell .hub-grid{grid-template-columns:1fr!important;gap:12px!important}
+ html body.aq-shell .hub-block{gap:12px!important}
+ html body.aq-shell .hub-icon{width:48px!important;height:48px!important;font-size:24px!important}
+ html body.aq-shell .settings-grid,html body.aq-shell .setting-grid{grid-template-columns:1fr!important;gap:10px!important}
+ html body.aq-shell .setting-card{width:100%!important;min-height:0!important;height:auto!important;padding:14px!important;text-align:left!important}
+}
+@media(max-width:820px){
+ html body.aq-shell #summaryCards{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;overflow:visible!important;flex-wrap:wrap!important}
+ html body.aq-shell #summaryCards>.card{flex:none!important;white-space:normal!important;width:auto!important}
+ html body.aq-shell .setting-card{display:flex!important;align-items:center!important;gap:12px!important}
+ html body.aq-shell .setting-card .card-icon{width:44px!important;height:44px!important;flex:none!important;font-size:20px!important}
+ html body.aq-shell .setting-card .card-copy{flex:1!important;text-align:left!important}
+ html body.aq-shell .cards:has(.setting-card){grid-template-columns:1fr!important}
+}
