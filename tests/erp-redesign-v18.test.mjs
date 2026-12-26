@@ -9,6 +9,6 @@ test('v18 desktop labeled collapsible sidebar + top header',()=>{
 });
 test('cache v18 all shell pages',()=>{
  for(const f of fs.readdirSync('.').filter(f=>f.endsWith('.html'))){
-  const t=fs.readFileSync(f,'utf8'); if(t.includes('aquanic-ui.css')) assert.ok(t.includes('20261226-23'),f);
+  const t=fs.readFileSync(f,'utf8'); if(t.includes('aquanic-ui.css')) assert.ok(t.includes('20261226-24'),f);
  }
 });

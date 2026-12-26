@@ -11,5 +11,5 @@ test('no right white space: content cap removed, table full width',()=>{
 });
 test('cache v8 everywhere',()=>{
   for(const p of ['Orders','Accounts','Calendar','WhatsApp','Delivery','Dashboard','Customers'])
-    assert.match(fs.readFileSync(p+'.html','utf8'),/20261226-23/,p);
+    assert.match(fs.readFileSync(p+'.html','utf8'),/20261226-24/,p);
 });

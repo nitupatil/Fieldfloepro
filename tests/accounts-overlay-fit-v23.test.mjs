@@ -11,7 +11,7 @@ test('accounts v23 overlay above topbar, statement fit, pills, kpi, collapsed ta
  assert.match(css,/\.panel th,[\s\S]*?white-space:normal!important/);
  assert.match(css,/has\(\.screen\.open\) \.aq-float-actions/);
  assert.match(css,/\.screenbody\{padding:12px 16px 40px!important/);
- assert.ok(acc.includes('aquanic-ui.css?v=20261226-23'));
+ assert.ok(acc.includes('aquanic-ui.css?v=20261226-24'));
 });
 test('bank statement format customer/staff/supplier + summary cards',()=>{
  const css2=fs.readFileSync('assets/aquanic-ui.css','utf8');

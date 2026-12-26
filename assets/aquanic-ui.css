@@ -2181,3 +2181,26 @@ html body.aq-accounts .stmt-table tfoot .stmt-debit,html body.aq-accounts .stmt-
  html body.aq-shell.aq-accounts.aq-erp-v18 #home .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 html body.aq-accounts .stmt-table .aq-col-filter,html body.aq-accounts .stmt-table th select{display:none!important}
+
+/* ===== STATEMENT POLISH v24 2026-12-26 =====
+   Bank-statement table only: (1) the injected column-filter row had its
+   selects hidden but the row itself stayed as an empty dark strip — hide
+   the whole row; (2) Particulars wider, Debit/Credit narrower;
+   (3) generic sticky thead height:30px clipped the Debit/Credit
+   sublabels ("Added to due" / "Paid / reduced") — let the statement
+   header size to its two lines. */
+html body.aq-accounts .stmt-table tr.aq-filter-row{display:none!important}
+html body.aq-accounts .stmt-table thead th{height:auto!important;min-height:46px!important;white-space:normal!important;line-height:1.25!important;vertical-align:middle!important;overflow:visible!important}
+html body.aq-accounts .stmt-table th:nth-child(1),html body.aq-accounts .stmt-table td:nth-child(1){width:13%!important}
+html body.aq-accounts .stmt-table th:nth-child(2),html body.aq-accounts .stmt-table td:nth-child(2){width:46%!important}
+html body.aq-accounts .stmt-table th:nth-child(3),html body.aq-accounts .stmt-table td:nth-child(3),
+html body.aq-accounts .stmt-table th:nth-child(4),html body.aq-accounts .stmt-table td:nth-child(4){width:12%!important}
+html body.aq-accounts .stmt-table th:nth-child(5),html body.aq-accounts .stmt-table td:nth-child(5){width:17%!important}
+@media(max-width:767px){
+ html body.aq-accounts .stmt-table thead th{min-height:42px!important}
+ html body.aq-accounts .stmt-table th:nth-child(1),html body.aq-accounts .stmt-table td:nth-child(1){width:19%!important}
+ html body.aq-accounts .stmt-table th:nth-child(2),html body.aq-accounts .stmt-table td:nth-child(2){width:33%!important}
+ html body.aq-accounts .stmt-table th:nth-child(3),html body.aq-accounts .stmt-table td:nth-child(3),
+ html body.aq-accounts .stmt-table th:nth-child(4),html body.aq-accounts .stmt-table td:nth-child(4){width:15%!important}
+ html body.aq-accounts .stmt-table th:nth-child(5),html body.aq-accounts .stmt-table td:nth-child(5){width:18%!important}
+}

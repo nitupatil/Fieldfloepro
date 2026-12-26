@@ -35,8 +35,8 @@ test('every ERP page loads sheet layer, cache-busted', () => {
   for (const p of pages) {
     const html = readFileSync(new URL(p, root), 'utf8');
     if (html.includes('aquanic-ui.css')) {
-      assert.ok(html.includes('aquanic-ui.css?v=20261226-23'), p);
-      assert.ok(html.includes('aquanic-ui.js?v=20261226-23'), p);
+      assert.ok(html.includes('aquanic-ui.css?v=20261226-24'), p);
+      assert.ok(html.includes('aquanic-ui.js?v=20261226-24'), p);
     }
   }
   for (const p of ['Calendar.html', 'WhatsApp.html']) {
