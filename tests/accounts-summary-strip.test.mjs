@@ -17,5 +17,5 @@ test('labels ellipsize, value whole, detail own line', () => {
 test('kpi labels carry hover titles, cache v12', () => {
   assert.match(acc, /<small title="Staff commission pending">/);
   assert.match(acc, /<span title="Excl\. jar deposits/);
-  assert.match(acc, /aquanic-ui\.css\?v=20261226-19/);
+  assert.match(acc, /aquanic-ui\.css\?v=20261226-20/);
 });

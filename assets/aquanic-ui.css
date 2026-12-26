@@ -1835,3 +1835,45 @@ html body.aq-shell :focus-visible{outline:2px solid var(--aq-blue2)!important;ou
  html body.aq-shell.aq-erp-v18 .aq-erp-results{z-index:970!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
  html body.aq-shell.aq-erp-v18 .aq-erp-results.open{display:block!important}
 }
+
+/* ===== v20 EXPANDED SIDEBAR MAIN OFFSET FIX =====
+   Root cause: the old sheet-UI rule
+   body.aq-shell:has(.sidebar:not(.collapsed)) .main{margin-left:208px}
+   (4 classes) out-specifies the v18 rule
+   html body.aq-shell.aq-erp-v18 .main{margin-left:var(--aq-side)}
+   (3 classes), so with the 232px labeled sidebar expanded, main
+   still started at 208px and the sidebar covered its left 24px
+   ("Total orders" -> "tal orders", ORDER column hidden) on every
+   page. The :has(.sidebar) selectors below carry 4 classes +
+   2 elements, beating the old :has rules in BOTH states, so main
+   always starts exactly at the sidebar's right edge (232px
+   expanded / 68px collapsed) and tables fit the remaining width
+   with no horizontal scroll at 1440px. */
+@media(min-width:768px){
+ html body.aq-shell.aq-erp-v18:has(.sidebar) .main,
+ html body.aq-shell.aq-erp-v18:has(.sidebar) .main-wrap,
+ html body.aq-shell.aq-erp-v18:has(.sidebar) .main.expanded,
+ html body.aq-shell.aq-erp-v18:has(.sidebar) .main-wrap.expanded{
+  margin-left:var(--aq-side)!important;
+  width:calc(100% - var(--aq-side))!important;
+  max-width:calc(100% - var(--aq-side))!important;
+  min-width:0!important;box-sizing:border-box!important}
+ html body.aq-shell.aq-erp-v18:has(.sidebar) .table-scroll,
+ html body.aq-shell.aq-erp-v18:has(.sidebar) .table-wrap,
+ html body.aq-shell.aq-erp-v18:has(.sidebar) .tablewrap{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  overflow-x:hidden!important;box-sizing:border-box!important}
+ html body.aq-shell.aq-erp-v18:has(.sidebar) table{
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  table-layout:fixed!important;box-sizing:border-box!important}
+ html body.aq-accounts.aq-erp-v18:has(.sidebar) .screen,
+ html body.aq-accounts.aq-erp-v18:has(.sidebar) #detailModal{
+  left:var(--aq-side)!important;right:0!important;
+  width:calc(100% - var(--aq-side))!important;max-width:none!important;
+  box-sizing:border-box!important}
+}
+@media(min-width:768px) and (max-width:1500px){
+ html body.aq-shell.aq-erp-v18:has(.sidebar) .orders-table th,
+ html body.aq-shell.aq-erp-v18:has(.sidebar) .orders-table td{
+  padding:5px 7px!important;box-sizing:border-box!important}
+}
