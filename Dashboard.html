@@ -57,7 +57,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 @media(max-width:480px){.date-modal{padding:18px;border-radius:18px}.date-modal-fields{grid-template-columns:1fr}.date-modal-actions>*{flex:1}}
 </style>
 <link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-23">
-<link rel="stylesheet" href="assets/dashboard.css?v=20261226-24">
+<link rel="stylesheet" href="assets/dashboard.css?v=20261226-25">
 </head>
 <body class="aq-shell aq-dashboard">
 <div class="app">
@@ -188,17 +188,25 @@ function renderStatuses(rows){
   $('statusList').innerHTML=labels.map(([k,label])=>'<div class="status-row"><span class="status-name">'+label+'</span><strong class="status-value">'+(counts[k]||0)+'</strong><div class="status-track"><span style="width:'+Math.round((counts[k]||0)/max*100)+'%;background:'+(k==='delivered'?'#047857':k==='out_for_delivery'?'#ff6b22':k==='assigned'?'#2554e8':k==='cancelled'?'#b91c1c':'#475569')+'"></span></div></div>').join('');
 }
 function renderChart(rows,bounds){
-  const node=$('salesChart');const days={};rows.forEach(o=>{const d=istDate(deliveredDate(o));if(d)days[d]=(days[d]||0)+Number(o.total_amount||0)});
-  // Fill every IST calendar day in the selected range (incl. today, even at
-  // ₹0) so the last bar is always the period end, never a stale UTC day.
-  let keys=[];const span=Math.round((new Date(bounds.to+'T12:00:00Z')-new Date(bounds.from+'T12:00:00Z'))/86400000);
-  if(span>=0&&span<=31){for(let i=0;i<=span;i++){const k=shiftDate(bounds.from,i);keys.push(k);if(!(k in days))days[k]=0}}
-  else keys=Object.keys(days).sort();
-  if(!rows.length&&!keys.length){node.style='';node.className='chart-empty';node.innerHTML='<div class="empty-icon">↗</div><strong>No sales in this period</strong><p>Delivered orders in the selected date range will appear here.</p>';return}
-  if(keys.length>14){const buckets={};keys.forEach(k=>{const wk=k.slice(0,7);buckets[wk]=(buckets[wk]||0)+days[k]});keys=Object.keys(buckets).sort();Object.keys(days).forEach(k=>delete days[k]);Object.assign(days,buckets)}
-  const max=Math.max(1,...keys.map(k=>days[k]||0));
-  node.className='chart-empty';node.style.height='230px';node.style.display='flex';node.style.flexDirection='row';node.style.alignItems='end';node.style.justifyContent='space-around';node.style.gap='8px';node.style.padding='20px 18px 26px';
-  node.innerHTML=keys.map(k=>'<div title="'+k+': '+money(days[k])+'" style="flex:1;max-width:52px;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:6px"><div style="width:100%;height:'+Math.max(6,days[k]/max*100)+'%;background:linear-gradient(180deg,#ff6b22,#2554e8);border-radius:8px 8px 3px 3px;min-height:6px;box-shadow:0 4px 10px rgba(37,84,232,0.25)"></div><small style="font-size:11.5px;font-weight:800;color:#0b1220;white-space:nowrap">'+(k.length===7?k.slice(5):k.slice(5))+'</small></div>').join('');
+  const node=$('salesChart'),daily={};
+  rows.forEach(o=>{const d=istDate(deliveredDate(o));if(d)daily[d]=(daily[d]||0)+Number(o.total_amount||0)});
+  const span=Math.round((new Date(bounds.to+'T12:00:00Z')-new Date(bounds.from+'T12:00:00Z'))/86400000);
+  let dates=[];
+  if(span>=0&&span<=31){for(let i=0;i<=span;i++){const key=shiftDate(bounds.from,i);dates.push(key);if(!(key in daily))daily[key]=0}}
+  else dates=Object.keys(daily).sort();
+  if(!dates.length){node.className='chart-empty';node.removeAttribute('style');node.innerHTML='<div class="empty-icon">↗</div><strong>No sales in this period</strong><p>Delivered orders in the selected date range will appear here.</p>';return}
+  let points=dates.map(date=>({key:date,label:date.slice(5),value:Number(daily[date]||0)}));
+  if(points.length>21){
+    const weeks={};
+    points.forEach(p=>{const d=new Date(p.key+'T12:00:00Z');const monday=new Date(d);monday.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));const key=monday.toISOString().slice(0,10);if(!weeks[key])weeks[key]={key,label:'Wk '+(Object.keys(weeks).length+1),value:0};weeks[key].value+=p.value});
+    points=Object.values(weeks);
+  }
+  const max=Math.max(1,...points.map(p=>p.value));
+  const moneyShort=v=>v>=100000?'₹'+(v/100000).toFixed(1)+'L':v>=1000?'₹'+(v/1000).toFixed(1)+'k':'₹'+Math.round(v).toLocaleString('en-IN');
+  const ticks=[max,max*.75,max*.5,max*.25,0];
+  const bars=points.map(p=>{const height=p.value>0?Math.max(3,p.value/max*100):1.5;return '<div class="aq-chart-column" title="'+p.key+': '+money(p.value)+'"><div class="aq-chart-bar-area"><span class="aq-chart-bar" style="height:'+height.toFixed(2)+'%"></span></div><span class="aq-chart-label">'+p.label+'</span></div>'}).join('');
+  node.className='aq-sales-chart';node.removeAttribute('style');
+  node.innerHTML='<div class="aq-chart-ylabels">'+ticks.map(v=>'<span>'+moneyShort(v)+'</span>').join('')+'</div><div class="aq-chart-plot"><div class="aq-chart-gridlines">'+ticks.map(()=>'<i></i>').join('')+'</div><div class="aq-chart-bars">'+bars+'</div></div>';
 }
 async function loadDashboard(){
   if(loading)return;loading=true;$('refreshBtn').disabled=true;
@@ -363,6 +371,22 @@ boot();
     const more=document.querySelector('#aqBottomNav [data-aq-more]');if(more){more.addEventListener('click',function(e){e.preventDefault();e.stopImmediatePropagation();openSheet()},true)}const appbar=document.querySelector('.aq-appbar'),mobileInput=appbar&&appbar.querySelector('.aq-mobile-search input');if(appbar&&mobileInput){const mobileResults=document.createElement('div');mobileResults.className='search-results mobile-search-results';mobileResults.style.cssText='position:absolute;top:51px;left:10px;right:10px;max-height:55vh;overflow:auto;background:#fff;border:1px solid #e1e7f0;border-radius:10px;box-shadow:0 14px 32px rgba(16,29,54,.14);z-index:260';appbar.appendChild(mobileResults);search.addEventListener('input',function(){if(window.innerWidth<768){mobileResults.innerHTML=results.innerHTML;mobileResults.classList.toggle('open',!!search.value.trim())}});mobileInput.addEventListener('focus',function(){if(search.value.trim()){mobileResults.innerHTML=results.innerHTML;mobileResults.classList.add('open')}});mobileInput.addEventListener('input',function(){if(!mobileInput.value.trim())mobileResults.classList.remove('open')});mobileResults.addEventListener('click',function(e){if(e.target.closest('a'))mobileResults.classList.remove('open')})}
     const role=document.getElementById('userRole');if(role&&window.currentProfile)role.textContent=String(window.currentProfile.role||'Administrator').replace(/_/g,' ');
   });
+})();
+</script>
+<script>
+(function(){
+ function repairDashboardChrome(){
+  var floatWrap=document.querySelector('.aq-float-actions'),overlay=document.querySelector('.aq-recent-overlay');
+  if(overlay){var panel=overlay.querySelector('.aq-recent-box > .panel,.aq-recent-box > section,.aq-recent-box > .card'),grid=document.querySelector('.bottom-grid');if(panel&&grid&&!grid.contains(panel))grid.insertBefore(panel,grid.firstElementChild);overlay.remove();}
+  var topbar=document.querySelector('.aq-erp-topbar'),refresh=document.getElementById('refreshBtn');
+  if(refresh&&topbar){var old=topbar.querySelector('.aq-erp-refresh');refresh.type='button';refresh.className='aq-erp-iconbtn aq-erp-refresh';refresh.title='Refresh dashboard';refresh.setAttribute('aria-label','Refresh dashboard');refresh.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14 5l2-2 M20 20v-4h-4"/></svg>';if(old)old.replaceWith(refresh);else if(!topbar.contains(refresh))topbar.appendChild(refresh);}
+  if(floatWrap)floatWrap.remove();
+  function closeSearch(input){var wrap=input.closest('.aq-erp-search,.global-search');if(!wrap)return;var list=wrap.querySelector('.aq-erp-results,.search-results');if(list)list.classList.remove('open');input.setAttribute('aria-expanded','false');}
+  document.querySelectorAll('.aq-erp-search input,.global-search input').forEach(function(input){input.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closeSearch(input);input.blur();}},true);});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.aq-erp-search input,.global-search input').forEach(closeSearch);},true);
+  document.addEventListener('click',function(e){document.querySelectorAll('.aq-erp-search,.global-search').forEach(function(wrap){if(!wrap.contains(e.target)){var list=wrap.querySelector('.aq-erp-results,.search-results');if(list)list.classList.remove('open');var input=wrap.querySelector('input');if(input)input.setAttribute('aria-expanded','false');}});},true);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',repairDashboardChrome,{once:true});else repairDashboardChrome();
 })();
 </script>
 </body>
