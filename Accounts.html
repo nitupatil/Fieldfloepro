@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#f2f5fb">
-<meta name="accounts-statement-version" content="20261227-10">
-<meta name="accounts-css-version" content="20261227-10">
-<meta name="accounts-js-version" content="20261227-10">
+<meta name="accounts-statement-version" content="20261227-14">
+<meta name="accounts-css-version" content="20261227-14">
+<meta name="accounts-js-version" content="20261227-14">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -364,16 +364,19 @@ button{cursor:pointer}
   #statementContent .statement-table-wrap .statement-table th:nth-child(3),#statementContent .statement-table-wrap .statement-table td:nth-child(3),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(3),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(3){width:15%!important}
   #statementContent .statement-table-wrap .statement-table th:nth-child(4),#statementContent .statement-table-wrap .statement-table td:nth-child(4),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(4),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(4){width:15%!important}
   #statementContent .statement-table-wrap .statement-table th:nth-child(5),#statementContent .statement-table-wrap .statement-table td:nth-child(5),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(5),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(5){width:16%!important;white-space:nowrap!important;font-size:9.5pt!important}
-  #statementContent .statement-print-table,#staffStatementContent .statement-print-table{display:none!important}
-  @media print{
-   #statementContent .statement-table-wrap>:not(.statement-print-table),#staffStatementContent .statement-table-wrap>:not(.statement-print-table){display:none!important}
-   #statementContent .statement-table-wrap>.statement-print-table,#staffStatementContent .statement-table-wrap>.statement-print-table{display:table!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important}
-   #statementContent .statement-print-table thead,#staffStatementContent .statement-print-table thead{display:table-header-group!important}
-   #statementContent .statement-print-table tbody,#staffStatementContent .statement-print-table tbody{display:table-row-group!important}
-   #statementContent .statement-print-table tfoot,#staffStatementContent .statement-print-table tfoot{display:table-row-group!important}
-   #statementContent .statement-print-table th,#statementContent .statement-print-table td,#staffStatementContent .statement-print-table th,#staffStatementContent .statement-print-table td{font-size:10.5pt!important;padding:4px!important;border:1px solid #64748b!important;white-space:normal!important;overflow-wrap:anywhere!important;overflow:visible!important}
-   #statementContent .statement-print-table th:nth-child(5),#statementContent .statement-print-table td:nth-child(5),#staffStatementContent .statement-print-table th:nth-child(5),#staffStatementContent .statement-print-table td:nth-child(5){white-space:nowrap!important;font-size:9.5pt!important}
-  }
+  /* v14: one unified print table; preserve split screen tables. */
+  #statementContent .statement-table-wrap>:not(.statement-print-table),#staffStatementContent .statement-table-wrap>:not(.statement-print-table){display:none!important}
+  #statementContent .statement-table-wrap>.statement-print-table,#staffStatementContent .statement-table-wrap>.statement-print-table{display:table!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;margin:0!important}
+  #statementContent .statement-print-table col:nth-child(1),#staffStatementContent .statement-print-table col:nth-child(1){width:12%!important}
+  #statementContent .statement-print-table col:nth-child(2),#staffStatementContent .statement-print-table col:nth-child(2){width:39%!important}
+  #statementContent .statement-print-table col:nth-child(3),#staffStatementContent .statement-print-table col:nth-child(3){width:15%!important}
+  #statementContent .statement-print-table col:nth-child(4),#staffStatementContent .statement-print-table col:nth-child(4){width:15%!important}
+  #statementContent .statement-print-table col:nth-child(5),#staffStatementContent .statement-print-table col:nth-child(5){width:19%!important}
+  #statementContent .statement-print-table thead,#staffStatementContent .statement-print-table thead{display:table-header-group!important}
+  #statementContent .statement-print-table tbody,#staffStatementContent .statement-print-table tbody{display:table-row-group!important}
+  #statementContent .statement-print-table tfoot,#staffStatementContent .statement-print-table tfoot{display:table-row-group!important}
+  #statementContent .statement-print-table th,#statementContent .statement-print-table td,#staffStatementContent .statement-print-table th,#staffStatementContent .statement-print-table td{box-sizing:border-box!important;font-size:10.5pt!important;padding:4px!important;border:1px solid #64748b!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;overflow:visible!important}
+  #statementContent .statement-print-table th:nth-child(5),#statementContent .statement-print-table td:nth-child(5),#staffStatementContent .statement-print-table th:nth-child(5),#staffStatementContent .statement-print-table td:nth-child(5){width:19%!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:9.5pt!important}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 
@@ -1964,7 +1967,7 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261227-10" defer></script>
+<script src="assets/aquanic-ui.js?v=20261227-14" defer></script>
 <script>
 (()=>{
  const buildPrintTables=()=>{
