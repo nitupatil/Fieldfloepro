@@ -303,6 +303,43 @@ body.aq-dashboard .aq-dashboard-floats button svg{width:22px;height:22px;fill:no
  body.aq-dashboard .table-wrap tbody tr{margin-left:6px!important;width:calc(100% - 12px)!important}
 }
 
+
+/* FINAL KPI ACCENT BARS: target the actual direct article children in the dashboard KPI grid.
+   Use a pseudo-element so later border shorthand/reset rules cannot erase the visible 3px line. */
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi{
+ position:relative!important;
+}
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi::before{
+ content:""!important;
+ position:absolute!important;
+ display:block!important;
+ top:0!important;
+ left:0!important;
+ right:0!important;
+ height:3px!important;
+ border:0!important;
+ border-radius:16px 16px 0 0!important;
+ background:#2563eb!important;
+ z-index:5!important;
+ pointer-events:none!important;
+}
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi:nth-child(1)::before{background:#2563eb!important}
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi:nth-child(2)::before{background:#16a34a!important}
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi:nth-child(3)::before{background:#e65100!important}
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi:nth-child(4)::before{background:#7c3aed!important}
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi:nth-child(5)::before{background:#0891b2!important}
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi:nth-child(6)::before{background:#059669!important}
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi:nth-child(7)::before{background:#c026d3!important}
+body.aq-dashboard .content > section.kpis[aria-label="Business performance indicators"] > article.kpi:nth-child(8)::before{background:#475569!important}
+/* Match Accounts floating controls: circular white refresh above circular blue plus. */
+body.aq-dashboard .aq-dashboard-floats{display:flex!important;flex-direction:column!important;align-items:center!important}
+body.aq-dashboard .aq-dashboard-floats .aq-float-refresh{order:1!important;width:52px!important;height:52px!important;border-radius:50%!important;background:#fff!important;color:#315fe9!important}
+body.aq-dashboard .aq-dashboard-floats .aq-float-new{order:2!important;width:52px!important;height:52px!important;border-radius:50%!important}
+@media(max-width:767px){
+ body.aq-dashboard .aq-dashboard-floats .aq-float-refresh,
+ body.aq-dashboard .aq-dashboard-floats .aq-float-new{width:46px!important;height:46px!important;border-radius:50%!important}
+}
+
 </style>
 </head>
 <body class="aq-shell aq-dashboard">
