@@ -77,7 +77,7 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
 </div>
 <section class="card settlement-card settlement-reminders" data-settlement-panel="reminders">
 <div class="settlement-card-head"><span class="settlement-icon green">◷</span><div><h2 id="listTitle">Upcoming reminders</h2><p class="sub">Review, reschedule or cancel scheduled settlement messages.</p></div><button type="button" class="btn settlement-day-close" id="closeDaySheet">Done</button></div>
-<div class="row"><div class="settlement-list-tools"><input id="reminderSearch" type="search" placeholder="Search customer or reminder date" aria-label="Search reminders"><select id="statusFilter" style="max-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px"><option value="upcoming">Upcoming &amp; active</option><option value="all">All reminders</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="skipped">Skipped · no dues</option><option value="cancelled">Cancelled</option></select></div>
+<div class="row"><div class="settlement-list-tools"><input id="reminderSearch" type="search" placeholder="Search customer or reminder date" aria-label="Search reminders"><select id="statusFilter" style="max-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px"><option value="upcoming">Upcoming &amp; active</option><option value="all">All reminders</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="skipped">Skipped · no dues</option><option value="cancelled">Cancelled</option></select></div></div>
 <div class="list" id="reminderList" style="margin-top:14px"><div class="empty">Loading reminders…</div></div>
 </section>
 </div>
@@ -104,7 +104,7 @@ function updateSettlementKpis(){const t=today();const due=reminders.filter(r=>r.
 function renderCalendar(){
  const y=monthAnchor.getFullYear(),m=monthAnchor.getMonth();$('monthTitle').textContent=new Intl.DateTimeFormat('en-IN',{month:'long',year:'numeric'}).format(new Date(y,m,1));
  const first=new Date(y,m,1),offset=(first.getDay()+6)%7,days=new Date(y,m+1,0).getDate();
- const byDate={};reminders.filter(r=>r.is_active).forEach(r=>{const d=localDate(new Date(r.next_run_at));(byDate[d]||(byDate[d]={scheduled:0,sent:0,failed:0,processing:0,total:0}))[r.status in {scheduled:1,sent:1,failed:1,processing:1}?r.status:'scheduled']++;byDate[d].total++});
+ const byDate={};reminders.forEach(r=>{const d=localDate(new Date(r.next_run_at));(byDate[d]||(byDate[d]={scheduled:0,sent:0,failed:0,processing:0,total:0}))[r.status in {scheduled:1,sent:1,failed:1,processing:1}?r.status:'scheduled']++;byDate[d].total++});
  let html=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(x=>'<div class="weekday">'+x+'</div>').join('');
  for(let i=0;i<offset;i++)html+='<div class="day muted"></div>';
  for(let d=1;d<=days;d++){const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const info=byDate[key]||{total:0};const count=info.total;const cls=['day',key===today()?'today':'',key===selectedDate?'selected':''].filter(Boolean).join(' ');const dots=['scheduled','sent','failed','processing'].filter(k=>info[k]>0).map(k=>'<i class="calendar-status-dot '+k+'"></i>').join('');html+='<button type="button" class="'+cls+'" data-date="'+key+'"><b>'+d+'</b>'+(count?'<span class="day-dots">'+dots+'</span><span class="day-count">'+count+'</span>':'')+'</button>'}
