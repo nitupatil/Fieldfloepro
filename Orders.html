@@ -388,10 +388,52 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 }
 </style>
 <link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-23">
-</head>
+<style id="orders-accounts-parity">
+:root{--blue:#2554e8;--blue-dark:#173db8;--ink:#0b1220;--muted:#64748b;--line:#dce4f0;--sidebar:264px}
+body.aq-shell{background:#eef3fb;color:#0b1220;font-family:'DM Sans',sans-serif}
+body.aq-shell .sidebar{width:264px!important;min-width:264px!important;background:#fff!important;padding:20px 15px!important;box-shadow:12px 0 40px rgba(11,18,32,.07)}
+body.aq-shell .main{margin-left:264px!important}
+body.aq-shell .sidebar .nav-link{height:48px!important;min-height:48px!important;border-radius:14px!important;font-weight:700!important}
+body.aq-shell .sidebar .nav-link.active{background:linear-gradient(135deg,#2554e8,#4b7bff)!important;color:#fff!important;box-shadow:0 10px 22px -6px rgba(37,84,232,.42)!important}
+body.aq-shell .sidebar .aq-nav-ico{width:30px;height:30px;min-width:30px;border-radius:10px;display:grid;place-items:center;box-shadow:0 4px 10px rgba(15,23,42,.12)}
+body.aq-shell .sidebar .aq-nav-ico svg{width:17px;height:17px}
+body.aq-shell .topbar{height:70px!important;left:264px!important;right:0!important;padding:0 22px!important;background:rgba(255,255,255,.94)!important;z-index:160!important}
+body.aq-shell .top-left{gap:12px;min-width:0;flex:1}body.aq-shell .menu-btn{display:grid!important;width:42px;height:42px;border-radius:12px}
+body.aq-shell .crumb{white-space:nowrap;font-size:13px;color:#64748b}
+body.aq-shell .global-search{position:relative;display:flex;align-items:center;gap:8px;width:min(340px,34vw);height:42px;padding:0 12px;border:1px solid #dce4f0;border-radius:12px;background:#f8faff;color:#64748b}
+body.aq-shell .global-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;font:600 13px 'DM Sans',sans-serif;color:#0b1220}
+body.aq-shell .search-results{display:none;position:absolute;top:48px;left:0;right:0;max-height:320px;overflow:auto;background:#fff;border:1px solid #dce4f0;border-radius:12px;box-shadow:0 16px 36px rgba(15,23,42,.14);z-index:250;padding:6px}
+body.aq-shell .search-results.open{display:block}body.aq-shell .search-results a{display:block;padding:10px;color:#1e293b;font-size:13px}
+body.aq-shell .top-actions{gap:9px}body.aq-shell .top-actions .btn.primary,.order-heading .btn.primary{background:#2554e8!important;color:#fff!important;border:0}
+body.aq-shell .icon-btn{width:42px;height:42px;border:1px solid #dce4f0;border-radius:12px;background:#fff}
+.profile-menu-wrap{position:relative}.profile-menu-btn{height:42px;border:1px solid #dce4f0;background:#fff;border-radius:12px;padding:0 10px;display:flex;align-items:center;gap:8px;font-weight:700;color:#1e293b}
+.profile-dot{width:27px;height:27px;border-radius:9px;background:#e8efff;color:#2554e8;display:grid;place-items:center;font-size:12px;font-weight:800}
+.profile-dropdown{display:none;position:absolute;right:0;top:48px;min-width:160px;background:#fff;border:1px solid #dce4f0;border-radius:12px;padding:8px;box-shadow:0 14px 30px rgba(15,23,42,.14);z-index:260}.profile-dropdown.open{display:block}.profile-dropdown button{width:100%;padding:9px;border:0;border-radius:8px;background:#f8fafc;text-align:left;font-weight:700}
+.order-content{max-width:none!important;width:100%!important;margin:0!important;padding:22px 24px 44px!important}
+.order-heading{align-items:flex-end;margin:0 0 20px!important}.order-heading .eyebrow{color:#64748b!important;letter-spacing:1.25px}.order-heading h1{font:800 30px/1.15 Manrope,sans-serif!important}.order-heading p{color:#64748b!important;font-size:13.5px!important}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}.section-head h2{font:800 16px Manrope,sans-serif;margin:0;color:#0b1220}.section-head span{font-size:12px;color:#64748b;font-weight:600}
+.order-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important;margin-bottom:22px!important}
+.order-kpi{position:relative!important;overflow:hidden!important;border:1px solid #dce4f0!important;border-radius:17px!important;padding:17px 18px!important;background:#fff!important;box-shadow:0 5px 18px rgba(15,23,42,.045)!important}
+.order-kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;z-index:5;pointer-events:none;border-radius:17px 17px 0 0}
+.order-kpi:nth-child(1)::before{background:#2563eb!important}.order-kpi:nth-child(2)::before{background:#f59e0b!important}.order-kpi:nth-child(3)::before{background:#0891b2!important}.order-kpi:nth-child(4)::before{background:#16a34a!important}
+.order-kpi small{font-size:11px!important;letter-spacing:.55px;color:#64748b!important}.order-kpi strong{font:800 27px Manrope,sans-serif!important;margin-top:8px!important;color:#0b1220!important}
+.orders-panel{background:#fff!important;border:1px solid #dce4f0!important;border-radius:18px!important;box-shadow:0 5px 18px rgba(15,23,42,.045)!important;overflow:hidden!important}
+.orders-panel-head{display:flex;align-items:center;gap:12px;padding:17px 18px 13px}.orders-panel-icon{width:42px;height:42px;border-radius:13px;background:#e8efff;color:#2554e8;display:grid;place-items:center;font-size:21px;font-weight:800}
+.orders-panel-head h2{font:800 16px Manrope,sans-serif;margin:0;color:#0b1220}.orders-panel-head p{font-size:12px;color:#64748b;margin:4px 0 0}.orders-panel-count{margin-left:auto;background:#f1f5fb;border:1px solid #e2e8f0;border-radius:999px;padding:7px 11px;color:#64748b;font-size:11px;font-weight:800}
+.orders-tabs{display:flex;gap:7px;flex-wrap:wrap;padding:0 18px 14px;border-bottom:1px solid #e8edf5}.order-tab{height:34px;padding:0 13px;border:1px solid #dce4f0;border-radius:999px;background:#fff;color:#64748b;font-size:12px;font-weight:800}.order-tab.active{background:#e8efff;border-color:#b9ccff;color:#2149bd}
+.orders-toolbar{padding:14px 18px!important;background:#f8faff!important;border-bottom:1px solid #e2e8f0!important;gap:9px!important}.orders-toolbar input,.orders-toolbar select{height:42px!important;border:1px solid #dce4f0!important;border-radius:11px!important;font-size:13px!important;font-weight:600!important}.orders-toolbar input{min-width:240px!important}.orders-toolbar .btn{height:42px;border-radius:11px;padding:0 14px;font-size:12px}.orders-toolbar .btn.primary{background:#2554e8!important;color:#fff!important}
+.table-scroll{max-height:calc(100vh - 370px)!important;overflow:auto!important}.orders-table{min-width:1240px!important;border-collapse:collapse!important}.orders-table th{background:#f1f5fb!important;color:#475569!important;font:800 11px Manrope,sans-serif!important;border:1px solid #e2e8f0!important;padding:12px!important}.orders-table td{border:1px solid #e8edf5!important;font-size:12.5px!important;padding:12px!important;color:#1e293b!important}.orders-table tbody tr:nth-child(even) td{background:#fbfcff!important}.orders-table .cell-select{height:36px!important;border:1px solid #dce4f0!important;border-radius:9px!important;font-size:12px!important}
+.status-pill{border-radius:999px!important;padding:5px 9px!important;font-size:10px!important;font-weight:800!important}.orders-panel .aq-show-more{padding:13px 18px;border-top:1px solid #e8edf5;display:flex;align-items:center;justify-content:space-between;color:#64748b;font-size:12px;font-weight:700}
+.btn{border-radius:11px!important;font-weight:800!important}.btn.primary{background:#2554e8!important;border-color:#2554e8!important;color:#fff!important}.btn:not(.primary):not(.danger){background:#fff!important;border-color:#dce4f0!important;color:#334155!important}
+.aq-dashboard-floats{position:fixed;right:22px;bottom:22px;z-index:180;display:flex;flex-direction:column;align-items:center;gap:11px}.aq-dashboard-floats button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid #dce4f0;box-shadow:0 12px 28px rgba(15,23,42,.18);font-size:25px;font-weight:700}.aq-float-refresh{order:1;background:#fff;color:#2554e8}.aq-float-new{order:2;background:#2554e8;color:#fff;border-color:#2554e8!important}
+.more-sheet-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:500;align-items:flex-end}.more-sheet-backdrop.open{display:flex}.more-sheet{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:12px 16px calc(22px + env(safe-area-inset-bottom))}.sheet-handle{width:38px;height:4px;border-radius:4px;background:#cbd5e1;margin:0 auto 13px}.sheet-head{display:flex;justify-content:space-between;align-items:center;font:800 17px Manrope;margin-bottom:14px}.sheet-head button{width:38px;height:38px;border:0;border-radius:12px;background:#f1f5f9;font-size:23px}.more-sheet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.more-sheet-grid a{min-height:58px;border:1px solid #e2e8f0;border-radius:14px;padding:9px 7px;display:flex;align-items:center;justify-content:center;text-align:center;background:#f8faff;color:#1e293b;font-size:12px;font-weight:800}
+@media(max-width:1100px){.order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:900px){body.aq-shell .sidebar{transform:translateX(-105%);width:280px!important;min-width:280px!important;z-index:490!important}body.aq-shell .sidebar.mobile-open{transform:translateX(0)}body.aq-shell .main{margin-left:0!important}body.aq-shell .topbar{left:0!important;padding:0 12px!important;height:58px!important}body.aq-shell .crumb,body.aq-shell .global-search{display:none!important}.order-content{padding:14px 12px calc(100px + env(safe-area-inset-bottom))!important}.order-heading{align-items:flex-start;margin-bottom:14px!important}.order-heading h1{font-size:24px!important}.order-heading p{font-size:12px!important;max-width:270px}.order-heading .welcome-actions{width:100%}.order-heading .welcome-actions .btn{flex:1}.order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:14px!important}.order-kpi{padding:13px!important;border-radius:14px!important}.order-kpi strong{font-size:22px!important}.orders-panel{border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}.orders-panel-head{padding:10px 2px 12px}.orders-panel-count{display:none}.orders-tabs{padding:0 0 12px;overflow:auto;flex-wrap:nowrap;white-space:nowrap;border:0}.orders-toolbar{padding:12px!important;border:1px solid #e2e8f0!important;border-radius:16px!important;background:#fff!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}.orders-toolbar input{grid-column:1/-1;width:100%;min-width:0!important}.orders-toolbar select{width:100%;min-width:0!important}.orders-toolbar .btn{width:100%;min-width:0;flex:initial!important}.table-scroll{display:none!important}.mobile-cards{display:flex!important}.orders-panel .aq-show-more{padding:12px 2px;border:0}.aq-dashboard-floats{right:14px;bottom:calc(82px + env(safe-area-inset-bottom));gap:8px}.aq-dashboard-floats button{width:46px;height:46px}.toast{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom))}.more-sheet-grid a{min-height:60px}}
+@media(max-width:430px){.order-content{padding-left:10px!important;padding-right:10px!important}.order-kpi small{font-size:9px!important}.order-kpi strong{font-size:20px!important}.orders-toolbar{grid-template-columns:1fr 1fr!important}.m-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.m-card-controls .btn{min-height:46px}}
+</style></head>
 <body class="aq-shell">
 <div class="app">
-<aside class="sidebar collapsed" id="sidebar">
+<aside class="sidebar" id="sidebar">
   <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
   <div class="nav-label">Workspace</div>
   <nav class="nav" aria-label="Main navigation">
@@ -421,17 +463,15 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   <header class="topbar">
     <div class="top-left">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <strong>Orders</strong></div>
+      <div class="crumb">Aquanic <span style="padding:0 6px;color:#9aa6b6">/</span><strong>Orders</strong></div><div class="global-search"><span class="search-glyph">⌕</span><input id="moduleSearch" type="search" placeholder="Search modules..." autocomplete="off" aria-label="Search Aquanic modules" aria-expanded="false" aria-controls="moduleSearchResults"><span class="search-shortcut">Modules</span><div class="search-results" id="moduleSearchResults" role="listbox"></div></div>
     </div>
-    <div class="top-actions">
-      <a class="btn soft" href="POS">＋ New order (POS)</a>
-      <button type="button" class="icon-btn" id="refreshBtn" title="Refresh orders" aria-label="Refresh orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9a7 7 0 0 1 12-2L20 12M4 12l2.5 5a7 7 0 0 0 12-2"/></svg></button>
-    </div>
+    <div class="top-actions"><a class="btn primary" href="POS">＋ New order</a><button type="button" class="icon-btn" id="ordersBell" title="Notifications" aria-label="Notifications">♧</button><button type="button" class="icon-btn" id="refreshBtn" title="Refresh orders" aria-label="Refresh orders">↻</button><div class="profile-menu-wrap"><button type="button" class="profile-menu-btn" id="profileMenuBtn"><span class="profile-dot" id="topProfileDot">A</span>Account ⌄</button><div class="profile-dropdown" id="profileDropdown"><div class="profile-caption">Signed in to Aquanic</div><button type="button" id="topSignOut">Sign out</button></div></div></div>
   </header>
 
   <div class="order-content">
     <div class="notice" id="connectionNotice">Connecting securely to Aquanic…</div>
-
+    <section class="order-heading"><div><div class="eyebrow">AQUANIC · OPERATIONS</div><h1>Orders</h1><p>Review incoming orders, manage fulfilment and track customer payments.</p></div><div class="welcome-actions"><a class="btn primary" href="POS">＋ Create order</a><button type="button" class="btn" id="exportCsvTop">↓ Export CSV</button></div></section>
+    <div class="section-head"><h2>Order performance</h2><span>Live order register</span></div>
     <section class="order-kpis">
       <article class="order-kpi"><small>Total orders</small><strong id="totalOrders">—</strong></article>
       <article class="order-kpi kpi-amber"><small>Awaiting confirmation</small><strong id="pendingOrders">—</strong></article>
@@ -440,6 +480,8 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     </section>
 
     <section class="orders-panel">
+      <div class="orders-panel-head"><div class="orders-panel-icon">▤</div><div><h2>All orders</h2><p>Search, filter and manage every customer order.</p></div><span class="orders-panel-count" id="ordersPanelCount">Live register</span></div>
+      <div class="orders-tabs"><button type="button" class="order-tab active" data-order-tab="">All orders</button><button type="button" class="order-tab" data-order-tab="pending">Pending</button><button type="button" class="order-tab" data-order-tab="confirmed">Confirmed</button><button type="button" class="order-tab" data-order-tab="out_for_delivery">Out for delivery</button><button type="button" class="order-tab" data-order-tab="delivered">Delivered</button><button type="button" class="order-tab" data-order-tab="cancelled">Cancelled</button></div>
       <div class="orders-toolbar">
         <input id="search" type="search" placeholder="Search order no., customer, mobile or address…">
         <select id="statusFilter">
@@ -497,7 +539,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 </main>
 </div>
 
-<div class="toast" id="toast" role="status"></div>
+<div class="toast" id="toast" role="status"></div><div class="more-sheet-backdrop" id="moreSheet" aria-hidden="true"><section class="more-sheet" role="dialog" aria-modal="true" aria-label="More Aquanic modules"><div class="sheet-handle"></div><div class="sheet-head"><strong>More modules</strong><button type="button" id="closeMoreSheet" aria-label="Close">×</button></div><div class="more-sheet-grid" id="moreSheetLinks"></div></section></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/aquanic-maps.js?v=20261224-14"></script>
@@ -912,5 +954,20 @@ boot();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
 <script src="assets/aquanic-ui.js?v=20261226-23" defer></script>
-</body>
+<script>
+(function(){
+ const search=document.getElementById('moduleSearch'),results=document.getElementById('moduleSearchResults'),links=[...document.querySelectorAll('#sidebar .nav-link')];
+ function render(q){const term=String(q||'').trim().toLowerCase(),found=links.filter(a=>!term||a.textContent.toLowerCase().includes(term));results.innerHTML=found.length?found.map(a=>'<a role="option" href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a>').join(''):'<div>No matching Aquanic module</div>';results.classList.add('open');search.setAttribute('aria-expanded','true')}
+ search.addEventListener('focus',()=>render(search.value));search.addEventListener('input',()=>render(search.value));search.addEventListener('keydown',e=>{if(e.key==='Escape'){results.classList.remove('open');search.setAttribute('aria-expanded','false')}if(e.key==='Enter'){const first=results.querySelector('a');if(first)location.href=first.getAttribute('href')}});
+ document.addEventListener('click',e=>{if(!e.target.closest('.global-search'))results.classList.remove('open')});
+ const profileBtn=document.getElementById('profileMenuBtn'),profile=document.getElementById('profileDropdown');profileBtn.addEventListener('click',()=>profile.classList.toggle('open'));document.getElementById('topSignOut').addEventListener('click',()=>document.getElementById('logoutBtn').click());
+ const modules=[['Inventory','Inventory & jars'],['Accounts','Accounts'],['Map','Live map'],['Reorder','Repeated Orders'],['EmployeeSetup','Employees'],['Coupons','Coupons'],['Reports','Reports'],['Settings','Settings'],['WhatsApp','WhatsApp Centre'],['Calendar','Settlement Calendar']],sheet=document.getElementById('moreSheet');document.getElementById('moreSheetLinks').innerHTML=modules.map(x=>'<a href="'+x[0]+'">'+x[1]+'</a>').join('');
+ const close=()=>{sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')},open=()=>{sheet.classList.add('open');sheet.setAttribute('aria-hidden','false')};document.getElementById('closeMoreSheet').addEventListener('click',close);sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+ const more=document.querySelector('#aqBottomNav [data-aq-more]');if(more)more.addEventListener('click',e=>{e.preventDefault();e.stopImmediatePropagation();open()},true);
+ const dot=document.getElementById('topProfileDot');if(dot)dot.textContent=document.getElementById('avatar').textContent;
+ const floats=document.createElement('div');floats.className='aq-dashboard-floats';floats.innerHTML='<button type="button" class="aq-float-refresh" aria-label="Refresh orders">↻</button><button type="button" class="aq-float-new" aria-label="Create new order">＋</button>';document.body.appendChild(floats);floats.querySelector('.aq-float-refresh').addEventListener('click',()=>document.getElementById('refreshBtn').click());floats.querySelector('.aq-float-new').addEventListener('click',()=>location.href='POS');
+ document.querySelectorAll('[data-order-tab]').forEach(tab=>tab.addEventListener('click',()=>{document.getElementById('statusFilter').value=tab.dataset.orderTab;document.querySelectorAll('[data-order-tab]').forEach(x=>x.classList.toggle('active',x===tab));document.getElementById('statusFilter').dispatchEvent(new Event('change'))}));
+ document.getElementById('exportCsvTop').addEventListener('click',()=>document.getElementById('exportCsv').click());
+})();
+</script></body>
 </html>
