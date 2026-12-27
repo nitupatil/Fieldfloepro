@@ -2440,3 +2440,123 @@ html body.aq-accounts .stmt-table .aq-col-filter,html body.aq-accounts .stmt-tab
  html body.aq-shell .map-panel iframe,html body.aq-shell .map-panel #map,html body.aq-shell .map-panel .leaflet-container{height:100%!important;min-height:0!important}
  html body.aq-shell .cards{display:grid!important;align-content:start!important}
 }
+
+/* ===== v27 ULTRA-COMPACT TOP + MENU: table headers from top =====
+   User: Orders table started near page end. Summary compact like
+   statement blocks, every table same, menu compact all items fit
+   without scrolling, fixed. Only list scrolls (v26 kept). */
+@media screen{
+ /* slim topbar + content */
+ html body.aq-shell header.topbar,html body.aq-shell header.top,html body.aq-shell .aq-erp-topbar{
+  height:40px!important;min-height:40px!important;padding:0 10px!important}
+ html body.aq-shell .content,html body.aq-shell .order-content,html body.aq-shell .wrap,
+ html body.aq-shell main.shell{gap:6px!important;padding:6px 10px!important}
+ /* row 1: slim title/actions */
+ html body.aq-shell .heading,html body.aq-shell .welcome,html body.aq-shell .order-heading,
+ html body.aq-shell .delivery-page-heading,html body.aq-shell .reports-page-head{
+  min-height:30px!important;max-height:32px!important}
+ html body.aq-shell h1{font-size:17px!important}
+ html body.aq-shell h2{font-size:13.5px!important}
+ html body.aq-shell .btn,html body.aq-shell .smallbtn{min-height:30px!important;padding:4px 11px!important;font-size:12.5px!important}
+ html body.aq-shell input,html body.aq-shell select{min-height:30px!important;height:30px!important;font-size:12.5px!important}
+ html body.aq-shell .notice{padding:3px 9px!important;max-height:26px!important;font-size:11.5px!important}
+ /* row 2: statement-like compact summary strip, label+value one line */
+ html body.aq-shell .kpis,html body.aq-shell .stats,html body.aq-shell .order-kpis,
+ html body.aq-shell .customer-kpis,html body.aq-shell .employee-kpis,html body.aq-shell .inventory-kpis,
+ html body.aq-shell .settlement-kpis,html body.aq-shell .wa-kpis,html body.aq-shell .top-stats,
+ html body.aq-shell .map-status,html body.aq-shell .admin-delivery-summary,html body.aq-shell .profile-kpis,
+ html body.aq-shell .profit-cards,html body.aq-shell #summaryCards{gap:6px!important}
+ html body.aq-shell .kpi,html body.aq-shell .stat,html body.aq-shell .order-kpi,
+ html body.aq-shell .customer-kpi,html body.aq-shell .employee-kpi,html body.aq-shell .inventory-kpi,
+ html body.aq-shell .settlement-kpi,html body.aq-shell .wa-kpi,html body.aq-shell .top-stat,
+ html body.aq-shell .status-chip{
+  display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;padding:5px 10px!important;min-height:38px!important;height:38px!important;border-radius:9px!important}
+ html body.aq-shell .kpi-icon,html body.aq-shell .kpi-foot,html body.aq-shell .kpi-desc,
+ html body.aq-shell .stat-icon,html body.aq-shell .kpi span:last-child{display:none!important}
+ html body.aq-shell .kpi-top{display:contents!important}
+ html body.aq-shell .kpi small,html body.aq-shell .stat small,html body.aq-shell .order-kpi small,
+ html body.aq-shell .customer-kpi small,html body.aq-shell .employee-kpi small,html body.aq-shell .inventory-kpi small,
+ html body.aq-shell .settlement-kpi small,html body.aq-shell .wa-kpi small,html body.aq-shell .top-stat small,
+ html body.aq-shell .kpi-label{
+  font-size:10px!important;line-height:1.15!important;white-space:normal!important;overflow:hidden!important;
+  display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ html body.aq-shell .kpi strong,html body.aq-shell .stat strong,html body.aq-shell .order-kpi strong,
+ html body.aq-shell .customer-kpi strong,html body.aq-shell .employee-kpi strong,html body.aq-shell .inventory-kpi strong,
+ html body.aq-shell .settlement-kpi strong,html body.aq-shell .wa-kpi strong,html body.aq-shell .top-stat strong,
+ html body.aq-shell .kpi-value{font-size:17px!important;line-height:1!important;margin:0!important;white-space:nowrap!important}
+ /* Accounts home: 8 summary blocks one slim row */
+ html body.aq-accounts #home .kpis{grid-auto-flow:column!important;grid-template-columns:none!important}
+ /* row 3: slim panel head + tabs/search/filters, table right below */
+ html body.aq-shell .panel-head,html body.aq-shell .customer-module-head,html body.aq-shell .wa-section-head,
+ html body.aq-shell .settlement-card-head,html body.aq-shell .hub-head{
+  padding:4px 10px!important;min-height:32px!important;max-height:36px!important;overflow:hidden!important}
+ html body.aq-shell .customer-module-icon,html body.aq-shell .orders-panel-icon{display:none!important}
+ html body.aq-shell [class*="tabs"],html body.aq-shell .tab-group{padding:0!important;gap:4px!important}
+ html body.aq-shell [class*="tab"]{padding:4px 10px!important;font-size:12.5px!important;min-height:28px!important}
+ html body.aq-shell .toolbar,html body.aq-shell .tools,html body.aq-shell .orders-toolbar,
+ html body.aq-shell .history-filter-bar,html body.aq-shell .admin-delivery-filters,html body.aq-shell .wa-log-tools{
+  padding:0!important;gap:6px!important}
+ html body.aq-shell .panel,html body.aq-shell .orders-panel,html body.aq-shell .card{padding:6px 8px!important;gap:6px!important}
+ html body.aq-shell .orders-panel{row-gap:6px!important}
+ /* dense statement-like table, headers visible from top */
+ html body.aq-shell table{font-size:12.5px!important}
+ html body.aq-shell table thead th{padding:5px 8px!important;font-size:10.5px!important}
+ html body.aq-shell table tbody td{padding:4px 8px!important;line-height:1.3!important}
+ html body.aq-shell tr.aq-filter-row th{top:27px!important;padding:2px 5px!important}
+ html body.aq-shell tr.aq-filter-row select{height:22px!important;min-height:22px!important;font-size:11px!important}
+ html body.aq-shell .aq-show-more{padding:3px 8px!important;font-size:12px!important}
+ html body.aq-shell .dashboard-grid,html body.aq-shell .bottom-grid,html body.aq-shell .columns,html body.aq-shell .map-layout{gap:6px!important}
+ /* compact fixed menu: all items fit, no sidebar scroll */
+ @media(min-width:768px){
+  html body.aq-shell .sidebar{overflow-y:hidden!important;padding:8px 8px 6px!important;
+   display:flex!important;flex-direction:column!important}
+  html body.aq-shell .sidebar .brand,html body.aq-shell .sidebar .aq-brand{
+   flex:0 0 auto!important;min-height:0!important;padding:2px 4px 6px!important;margin:0!important}
+  html body.aq-shell .sidebar .aq-logo{max-height:34px!important;width:auto!important}
+  html body.aq-shell .sidebar .aq-brand-sub{font-size:9.5px!important;line-height:1.1!important;margin:0!important}
+  html body.aq-shell .sidebar .nav-label{font-size:9px!important;letter-spacing:1px!important;
+   margin:2px 6px 4px!important;padding:0!important}
+  html body.aq-shell .sidebar .nav{flex:1 1 auto!important;min-height:0!important;
+   display:flex!important;flex-direction:column!important;gap:2px!important;overflow:hidden!important}
+  html body.aq-shell .sidebar .nav-link{
+   flex:1 1 0!important;min-height:30px!important;max-height:38px!important;height:auto!important;
+   padding:3px 8px!important;gap:8px!important;border-radius:8px!important;font-size:13px!important}
+  html body.aq-shell .sidebar .aq-nav-ico{width:25px!important;height:25px!important;flex:0 0 25px!important;
+   font-size:13px!important;border-radius:7px!important}
+  html body.aq-shell .sidebar .nav-text{font-size:13px!important;line-height:1.1!important;white-space:nowrap!important}
+  html body.aq-shell .sidebar-bottom{flex:0 0 auto!important;margin-top:6px!important;padding:0!important}
+  html body.aq-shell .sidebar .help-card{display:none!important}
+  html body.aq-shell .sidebar .profile-mini{min-height:38px!important;padding:4px 6px!important;gap:7px!important}
+  html body.aq-shell .sidebar .avatar{width:28px!important;height:28px!important;flex:0 0 28px!important}
+  html.aq-side-collapsed body.aq-shell .sidebar .nav-link{padding:3px 0!important}
+ }
+ @media(min-width:768px) and (max-height:700px){
+  html body.aq-shell .sidebar .nav-link{min-height:26px!important}
+  html body.aq-shell .sidebar .aq-logo{max-height:26px!important}
+  html body.aq-shell .sidebar .aq-brand-sub,html body.aq-shell .sidebar .nav-label{display:none!important}
+  html body.aq-shell .sidebar .profile-mini{min-height:32px!important}
+ }
+ /* POS compact, current sale stays visible */
+ html body.aq-shell .pos-wrap{padding:6px 10px!important;gap:8px!important}
+ html body.aq-shell .cart-head h1{font-size:16px!important}
+ html body.aq-shell .summary{padding:7px 10px!important;margin-top:6px!important}
+ html body.aq-shell .sum-total strong{font-size:24px!important}
+ html body.aq-shell .submit-order{min-height:42px!important}
+ /* mobile APK compact top, cards/list from top */
+ @media(max-width:767px){
+  html body.aq-shell .content,html body.aq-shell .order-content,html body.aq-shell .wrap{padding:6px 8px!important;gap:6px!important}
+  html body.aq-shell h1{font-size:16px!important}
+  html body.aq-shell .kpi,html body.aq-shell .stat,html body.aq-shell .order-kpi,html body.aq-shell .customer-kpi,
+  html body.aq-shell .employee-kpi,html body.aq-shell .inventory-kpi,html body.aq-shell .settlement-kpi,
+  html body.aq-shell .wa-kpi,html body.aq-shell .top-stat,html body.aq-shell .status-chip{
+   flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;
+   min-height:42px!important;height:42px!important;padding:4px 7px!important;gap:1px!important}
+  html body.aq-shell .kpi strong,html body.aq-shell .order-kpi strong,html body.aq-shell .customer-kpi strong,
+  html body.aq-shell .employee-kpi strong,html body.aq-shell .inventory-kpi strong,html body.aq-shell .wa-kpi strong,
+  html body.aq-shell .top-stat strong,html body.aq-shell .stat strong,html body.aq-shell .kpi-value{font-size:15px!important}
+  html body.aq-accounts #home .kpis{grid-auto-flow:row!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+  html body.aq-shell input,html body.aq-shell select{font-size:16px!important;min-height:38px!important;height:38px!important}
+  html body.aq-shell .btn,html body.aq-shell .smallbtn{min-height:38px!important}
+ }
+}
