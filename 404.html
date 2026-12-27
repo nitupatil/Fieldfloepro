@@ -32,6 +32,41 @@
     color:#fff;font-weight:800;font-size:15px;text-decoration:none;
     box-shadow:0 10px 22px -6px rgba(255,107,34,.55)}
   .foot{margin-top:18px;font-size:12px;color:#8a97ad}
+
+/* Aquanic approved storefront / ERP visual language — 404 only */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap');
+:root{--aq-blue:#2454e8;--aq-navy:#14213a;--aq-ink:#172746;--aq-muted:#718096;--aq-line:#e5ebf4}
+html,body{width:100%;max-width:100%;min-height:100%;overflow-x:hidden}
+body{min-height:100dvh;padding:24px;background:radial-gradient(circle at 14% 12%,#e5edff 0%,transparent 38%),radial-gradient(circle at 90% 90%,#eaf3ff 0%,transparent 40%),#f3f6fc;color:var(--aq-ink);font-family:'DM Sans',Arial,sans-serif}
+.card{width:min(500px,100%);padding:32px 30px 27px;border:1px solid var(--aq-line);border-radius:25px;box-shadow:0 24px 65px -25px rgba(20,42,83,.24),0 8px 24px -12px rgba(37,84,232,.12);background:linear-gradient(180deg,#fff 0%,#fbfcff 100%)}
+.logo{height:48px;max-width:190px}
+.code{font:800 clamp(68px,12vw,86px)/1 Manrope,Arial,sans-serif;letter-spacing:-4px;color:var(--aq-blue);margin:25px 0 10px}
+h1{font:800 25px/1.2 Manrope,Arial,sans-serif;letter-spacing:-.6px;color:var(--aq-navy);margin:0 0 10px}
+p{color:var(--aq-muted);font-size:15px;line-height:1.65;margin:0 0 24px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;min-height:52px;padding:12px 16px;border-radius:14px;background:linear-gradient(135deg,#2454e8,#3569f1);color:#fff;font:800 14px Manrope,Arial,sans-serif;box-shadow:0 8px 18px -7px #2454e875;transition:transform .15s ease,box-shadow .15s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 12px 24px -7px #2454e880}
+.btn.secondary{background:#fff;color:#3155a8;border:1px solid #dce5f5;box-shadow:0 2px 6px #19345c08}
+.btn.secondary:hover{background:#f5f8ff}
+.foot{margin-top:23px;padding-top:15px;border-top:1px solid #e9eef6;color:#8794a8;font-size:12px}
+@media(max-width:600px){
+ body{display:flex;align-items:stretch;justify-content:center;min-height:100dvh;padding:0;background:#f3f6fc}
+ .card{width:100%;min-height:100dvh;border:0;border-radius:0;box-shadow:none;padding:calc(24px + env(safe-area-inset-top)) 20px calc(22px + env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:center}
+ .logo{height:44px;max-width:175px}
+ .code{font-size:clamp(76px,22vw,96px);margin:30px 0 12px}
+ h1{font-size:24px}
+ p{font-size:14px;margin-bottom:25px}
+ .actions{grid-template-columns:1fr;gap:10px}
+ .btn{min-height:54px;font-size:15px}
+ .foot{margin-top:24px}
+}
+@media(max-width:360px){
+ .card{padding-left:16px;padding-right:16px}
+ h1{font-size:22px}
+ p{font-size:13.5px}
+}
+@media(prefers-reduced-motion:reduce){.btn{transition:none}}
+
 </style>
 </head>
 <body>
@@ -42,7 +77,10 @@
     <h1>Page not found</h1>
     <p>This page may have moved, or the link is incorrect.<br>
        Head back to your Aquanic workspace to continue.</p>
-    <a class="btn" href="/">Go to Aquanic home</a>
+    <div class="actions">
+      <a class="btn" href="/">Go to Dashboard</a>
+      <a class="btn secondary" href="javascript:history.back()">Go back</a>
+    </div>
     <div class="foot">Aquanic · Freshness in Every Drop.</div>
   </main>
 </body>
