@@ -558,9 +558,12 @@ header.topbar + *, header.top + * {margin-top:64px!important}
           <button type="button" class="btn" data-go-hub>← Back</button>
           <h1>Customer Unsettled Bills</h1>
         </div>
+        <button type="button" class="btn soft bill-filter-open" id="billFilterOpen">☷ Filters</button>
       </div>
 
-      <div class="customer-filter-card">
+      <div class="report-filter-shade" id="reportFilterShade"></div>
+      <div class="customer-filter-card" id="customerFilterCard">
+        <button type="button" class="btn bill-filter-close" id="billFilterClose">Close filters ×</button>
         <label>Customer name
           <input id="billCustomer" list="billCustomerList" placeholder="Search customer by name or mobile…" autocomplete="off">
           <datalist id="billCustomerList"></datalist>
@@ -1085,6 +1088,11 @@ $('billCustomer').addEventListener('change',()=>{
   if(selectedBillCustomer())generateCustomerBill();
 });
 $('generateCustomerBill').addEventListener('click',generateCustomerBill);
+const closeReportFilters=()=>{$('customerFilterCard').classList.remove('open');$('reportFilterShade').classList.remove('show')};
+$('billFilterOpen').addEventListener('click',()=>{$('customerFilterCard').classList.add('open');$('reportFilterShade').classList.add('show')});
+$('billFilterClose').addEventListener('click',closeReportFilters);
+$('reportFilterShade').addEventListener('click',closeReportFilters);
+$('generateCustomerBill').addEventListener('click',closeReportFilters);
 $('downloadCustomerPdf').addEventListener('click',downloadCustomerPdf);
 $('printCustomerBill').addEventListener('click',printCustomerBill);
 $('closeBillModal').addEventListener('click',closeBillModal);
@@ -1147,6 +1155,16 @@ boot();
 @media(max-width:900px){.reports-page-head{align-items:flex-start!important;gap:12px!important}.reports-page-head h1{font-size:24px!important}.profit-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.profit-card{min-height:105px!important;padding:16px!important}.profit-card strong{font-size:26px!important}.customer-filter-card{grid-template-columns:repeat(2,minmax(0,1fr))!important}.customer-filter-card label:first-child,.customer-filter-card .btn{grid-column:1/-1!important}.hub-grid{grid-template-columns:1fr!important}}
 @media(max-width:760px){.reports-page-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;margin-bottom:14px!important}.reports-head-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}.reports-head-actions #refreshPnl{display:none!important}.reports-head-actions .btn{width:100%!important;min-width:0!important}.content{padding:14px 12px calc(130px + env(safe-area-inset-bottom))!important}.hub-head{padding:15px!important}.hub-head h1{font-size:18px!important}.hub-head p{font-size:12px!important}.hub-grid{gap:11px!important}.hub-block{min-height:0!important;padding:17px!important;gap:12px!important}.hub-block-top{align-items:center!important}.hub-icon{width:48px!important;height:48px!important;border-radius:14px!important;font-size:23px!important}.hub-block h2{font-size:16px!important}.hub-block p{font-size:12px!important}.view-bar{padding:13px!important}.view-bar h1{font-size:16px!important}.customer-filter-card{grid-template-columns:minmax(0,1fr)!important;padding:13px!important}.customer-filter-card label:first-child,.customer-filter-card .btn{grid-column:auto!important}.customer-filter-card input{width:100%!important;min-width:0!important}.profit-cards{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.profit-card{padding:15px!important;min-height:104px!important}.profit-card strong{font-size:24px!important}.statement-heading{padding:14px!important}.statement-table-wrap{overflow:visible!important}.profit-table{display:block!important;min-width:0!important;width:100%!important}.profit-table thead{display:none!important}.profit-table tbody{display:grid!important;gap:9px!important;padding:11px!important}.profit-table tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important;padding:12px!important;background:#fff!important;border:1px solid #e7ecf5!important;border-radius:12px!important;box-shadow:0 3px 10px rgba(20,35,70,.035)!important}.profit-table tbody tr td{display:block!important;padding:0!important;border:0!important;min-width:0!important;font-size:11.5px!important}.profit-table tbody tr td:first-child{overflow-wrap:anywhere!important}.profit-table tbody tr td small{font-size:10px!important}.profit-table tbody tr td.amount-col{text-align:right!important;white-space:nowrap!important;font-weight:800!important}.profit-table tbody tr.section-row{display:block!important;padding:10px 12px!important;background:#edf3ff!important;border:0!important}.profit-table tbody tr.section-row th{display:block!important;padding:0!important;background:transparent!important;border:0!important}.profit-table tbody tr.net-row{background:#edf8f2!important;border-color:#cdeedd!important}.profit-table tfoot{display:block!important;padding:0 11px 12px!important}.profit-table tfoot tr{display:grid!important;grid-template-columns:1fr auto!important;gap:8px!important;padding:13px!important;background:#14213d!important;border-radius:12px!important}.profit-table tfoot th{padding:0!important;border:0!important;font-size:11px!important}.profit-table tfoot th.amount-col{text-align:right!important}.statement-note{padding:12px 14px!important}.bill-table-wrap{max-width:100%!important}.modal-dialog{width:100%!important}.modal{align-items:flex-end!important;padding:0!important}.modal-dialog{border-radius:20px 20px 0 0!important;max-height:94dvh!important}.modal-foot{padding:12px!important}.modal-foot .btn{min-height:44px!important}.aq-float-actions{right:14px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important}}
 @media(max-width:380px){.reports-page-head h1{font-size:22px!important}.reports-head-actions{gap:7px!important}.reports-head-actions .btn{font-size:11px!important;padding:0 9px!important}.profit-card{padding:13px!important}.profit-card strong{font-size:21px!important}.report-tab{padding:0 12px!important;font-size:11px!important}}
+
+.bill-filter-open,.bill-filter-close{display:none!important}
+@media(max-width:760px){
+ .bill-filter-open{display:inline-flex!important;min-height:42px!important}
+ .report-filter-shade{display:none;position:fixed;inset:0;background:rgba(16,27,53,.48);backdrop-filter:blur(3px);z-index:210}
+ .report-filter-shade.show{display:block}
+ .customer-filter-card{display:none!important;position:fixed!important;z-index:220!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;width:100%!important;max-height:86dvh!important;overflow-y:auto!important;border-radius:22px 22px 0 0!important;padding:20px 16px calc(22px + env(safe-area-inset-bottom))!important;box-shadow:0 -18px 55px rgba(16,27,53,.2)!important;background:#fff!important}
+ .customer-filter-card.open{display:grid!important}
+ .bill-filter-close{display:inline-flex!important;grid-column:1/-1!important;justify-self:end!important;background:#f3f6fc!important;color:#53627a!important;border:1px solid #e4eaf3!important}
+}
 </style>
 
 <script id="reports-approved-bootstrap">
