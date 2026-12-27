@@ -2841,3 +2841,44 @@ html body.aq-accounts .stmt-table .aq-col-filter,html body.aq-accounts .stmt-tab
  html body#aq-shell.aq-shell table:not(.statement-table) thead th{height:24px!important;padding:3px 6px!important}
  html body#aq-shell.aq-shell table:not(.statement-table) thead tr.aq-filter-row th{top:24px!important;height:26px!important}
 }
+
+/* ===== v30 ORDER REGISTER DENSE (current Orders design) =====
+   Parallel Orders.html rewrite (Order Register) landed after v29;
+   PR52 only bumped cache. Its new classes left duplicate Create
+   Order overlapping the KPI strip, panel header stray at panel
+   bottom, shortcut bar covering footer. Fix on current design. */
+@media screen and (min-width:768px){
+ html body#aq-shell.aq-shell .orders-panel-header{display:none!important}
+ html body#aq-shell.aq-shell .order-heading .welcome-actions{display:none!important}
+ html body#aq-shell.aq-shell .order-heading .eyebrow,
+ html body#aq-shell.aq-shell .order-heading p{display:none!important}
+ html body#aq-shell.aq-shell .order-heading{align-items:center!important;margin:0!important}
+ html body#aq-shell.aq-shell .order-heading h1{font-size:16px!important;line-height:26px!important;margin:0!important}
+ html body#aq-shell.aq-shell .order-kpis{gap:6px!important;margin:0!important}
+ html body#aq-shell.aq-shell .order-kpi{background:#fff!important;border:1px solid #dbe4f0!important;border-top:3px solid #0f223d!important;border-radius:6px!important}
+ html body#aq-shell.aq-shell .order-kpi.kpi-amber{border-top-color:#d97706!important}
+ html body#aq-shell.aq-shell .order-kpi.kpi-blue{border-top-color:#1d4ed8!important}
+ html body#aq-shell.aq-shell .order-kpi.kpi-green{border-top-color:#16a34a!important}
+ html body#aq-shell.aq-shell .order-kpi strong{font-size:17px!important}
+ html body#aq-shell.aq-shell .erp-shortcut-bar{display:none!important}
+ html body#aq-shell.aq-shell .orders-panel{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-content:flex-start!important;flex:1 1 auto!important;min-height:0!important}
+ html body#aq-shell.aq-shell .orders-panel>.orders-tabs{flex:0 1 auto!important;order:1!important}
+ html body#aq-shell.aq-shell .orders-panel>.orders-toolbar{flex:1 1 480px!important;order:2!important;flex-wrap:nowrap!important}
+ html body#aq-shell.aq-shell .orders-panel>.table-scroll{flex:1 1 100%!important;order:3!important;min-height:0!important;max-height:none!important;overflow:auto!important}
+ html body#aq-shell.aq-shell .orders-panel>.aq-show-more{flex:1 1 100%!important;order:4!important}
+ html body#aq-shell.aq-shell .orders-panel>.mobile-cards{display:none!important}
+ html body#aq-shell.aq-shell table.orders-table{min-width:0!important;width:100%!important;table-layout:fixed!important}
+ html body#aq-shell.aq-shell .order-content{display:flex!important;flex-direction:column!important;gap:5px!important;padding:5px 10px 6px!important;min-height:0!important}
+}
+@media screen and (min-width:768px){
+ html body#aq-shell.aq-shell .order-content{height:calc(100dvh - 54px)!important;box-sizing:border-box!important;overflow:hidden!important}
+ html body#aq-shell.aq-shell .orders-panel{overflow:hidden!important}
+ html body#aq-shell.aq-shell .orders-panel>.table-scroll{flex:1 1 0!important}
+}
+@media screen and (min-width:768px){
+ html body#aq-shell.aq-shell .orders-panel{display:grid!important;grid-template-columns:auto minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr) auto!important}
+ html body#aq-shell.aq-shell .orders-panel>.orders-tabs{grid-column:1!important;grid-row:1!important}
+ html body#aq-shell.aq-shell .orders-panel>.orders-toolbar{grid-column:2!important;grid-row:1!important;min-width:0!important}
+ html body#aq-shell.aq-shell .orders-panel>.table-scroll{grid-column:1/-1!important;grid-row:2!important;width:100%!important;height:auto!important}
+ html body#aq-shell.aq-shell .orders-panel>.aq-show-more{grid-column:1/-1!important;grid-row:3!important}
+}
