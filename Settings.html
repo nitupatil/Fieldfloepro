@@ -402,6 +402,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <div class="eyebrow">Simple business controls</div>
       <h1>Settings</h1>
       <p>Choose a setting below. Edit the values in its popup and save them to your Aquanic database.</p>
+      <div class="settings-head-actions"><button type="button" class="btn primary" id="settingsEditAction">Edit settings</button></div>
     </div>
 
     <div id="notice" class="notice"></div>
@@ -986,6 +987,8 @@ load();
  const showQuick=()=>{const shade=document.getElementById('settingsQuickShade'),sheet=document.getElementById('settingsQuickSheet');if(shade&&sheet){shade.classList.add('show');sheet.classList.add('show');shade.setAttribute('aria-hidden','false')}};
  const hideQuick=()=>{document.getElementById('settingsQuickShade')?.classList.remove('show');const sheet=document.getElementById('settingsQuickSheet');if(sheet)sheet.classList.remove('show');const shade=document.getElementById('settingsQuickShade');if(shade)shade.setAttribute('aria-hidden','true')};
  const bind=()=>{
+  const editAction=document.getElementById('settingsEditAction');
+  if(editAction&&!editAction.dataset.bound){editAction.dataset.bound='1';editAction.addEventListener('click',showQuick)}
   const quick=document.getElementById('quickSettings');
   if(quick&&!quick.dataset.bound){quick.dataset.bound='1';quick.addEventListener('click',showQuick)}
   const close=document.getElementById('settingsQuickClose');
