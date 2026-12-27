@@ -435,7 +435,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     </div>
     <div class="top-actions">
       <a href="POS" class="btn soft">Open POS →</a>
-      <button type="button" class="btn primary" id="topAddBtn">＋ Add customer</button>
+      
     </div>
   </header>
 
@@ -446,8 +446,18 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
         <h1>Customers</h1>
         <p>Jar custody · account balances · delivery addresses</p>
       </div>
-      <span class="count-pill" id="count">Loading…</span>
+      <div class="customer-heading-actions">
+        <span class="count-pill" id="count">Loading…</span>
+        <button type="button" class="btn primary" id="topAddBtn">＋ Add customer</button>
+      </div>
     </div>
+
+    <section class="customer-kpis" aria-label="Customer summary">
+      <article class="customer-kpi kpi-total"><span>Total customers</span><strong id="kpiTotal">0</strong><small>Matching current view</small></article>
+      <article class="customer-kpi kpi-receivable"><span>Receivable</span><strong id="kpiReceivable">₹0.00</strong><small>Outstanding from customers</small></article>
+      <article class="customer-kpi kpi-payable"><span>Payable</span><strong id="kpiPayable">₹0.00</strong><small>Due to customers</small></article>
+      <article class="customer-kpi kpi-jars"><span>Jars with customers</span><strong id="kpiJars">0</strong><small>Net jar custody</small></article>
+    </section>
 
     <section class="panel">
       <div class="customer-module-head">
@@ -600,6 +610,10 @@ function render(){
     (x.whatsapp_number||'').toLowerCase().includes(q)
   );
   $('count').textContent=q?list.length+' of '+customers.length+' customers':customers.length+' customers';
+  $('kpiTotal').textContent=list.length.toLocaleString('en-IN');
+  $('kpiReceivable').textContent=money(list.reduce((n,x)=>n+Number(x._receivable||0),0));
+  $('kpiPayable').textContent=money(list.reduce((n,x)=>n+Number(x._payable||0),0));
+  $('kpiJars').textContent=list.reduce((n,x)=>n+Number(x._jarBalance||0),0).toLocaleString('en-IN');
 
   $('rows').innerHTML=list.map(x=>
     '<tr data-audit-table="customers" data-audit-id="'+x.customer_id+'">'+
@@ -1057,6 +1071,84 @@ body.aq-shell .sidebar .logout{background:#1c2942!important;border-color:#34435e
  body.aq-shell .customer-card-meta small{font-size:9px!important}
  body.aq-shell .customer-card-actions .btn{padding:0 8px!important}
 }
+
+/* ===== CUSTOMERS CORRECTION: VISIBLE PAGE HEADER, LIVE SUMMARY & ACCOUNTS CARD ===== */
+body.aq-shell .content>.heading{
+ display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;
+ align-items:center!important;justify-content:space-between!important;gap:18px!important;
+ min-height:74px!important;margin:0 0 16px!important;padding:4px 2px!important;
+}
+body.aq-shell .content>.heading>div{display:block!important;visibility:visible!important;min-width:0!important}
+body.aq-shell .content>.heading .eyebrow{display:block!important;color:#64748b!important;font-size:10px!important;letter-spacing:1.25px!important}
+body.aq-shell .content>.heading h1{display:block!important;visibility:visible!important;margin:3px 0 4px!important;font:800 30px/1.15 Manrope,sans-serif!important;color:#14213d!important}
+body.aq-shell .content>.heading p{display:block!important;visibility:visible!important;margin:0!important;color:#64748b!important;font:600 13px/1.45 'DM Sans',sans-serif!important}
+body.aq-shell .customer-heading-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;flex:none!important}
+body.aq-shell .customer-heading-actions .count-pill{white-space:nowrap!important}
+body.aq-shell .customer-heading-actions #topAddBtn{height:44px!important;min-height:44px!important;padding:0 17px!important;border-radius:11px!important;white-space:nowrap!important}
+body.aq-shell .customer-kpis{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;
+ width:100%!important;margin:0 0 18px!important;
+}
+body.aq-shell .customer-kpi{
+ position:relative!important;min-width:0!important;min-height:112px!important;padding:20px 18px 15px!important;
+ overflow:hidden!important;background:#fff!important;border:1px solid #dce4f0!important;border-radius:15px!important;
+ box-shadow:0 5px 18px rgba(15,35,70,.045)!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:5px!important;
+}
+body.aq-shell .customer-kpi:before{
+ content:""!important;position:absolute!important;top:0!important;left:0!important;right:0!important;height:5px!important;background:#2563eb!important;
+}
+body.aq-shell .customer-kpi>span{display:block!important;color:#64748b!important;font:800 10.5px/1.3 Manrope,sans-serif!important;text-transform:uppercase!important;letter-spacing:.55px!important}
+body.aq-shell .customer-kpi>strong{display:block!important;color:#14213d!important;font:800 27px/1.15 Manrope,sans-serif!important;font-variant-numeric:tabular-nums!important;overflow-wrap:anywhere!important}
+body.aq-shell .customer-kpi>small{display:block!important;color:#94a3b8!important;font:600 11px/1.35 'DM Sans',sans-serif!important}
+body.aq-shell .customer-kpi.kpi-total:before{background:#2563eb!important}
+body.aq-shell .customer-kpi.kpi-receivable:before{background:#16a36a!important}
+body.aq-shell .customer-kpi.kpi-payable:before{background:#e87936!important}
+body.aq-shell .customer-kpi.kpi-jars:before{background:#8b5cf6!important}
+body.aq-shell .customer-module-head{
+ background:linear-gradient(105deg,#f0f5ff 0%,#f8faff 62%,#fff 100%)!important;
+ border-bottom:1px solid #e4ebf6!important;padding:16px 18px!important;
+}
+body.aq-shell .customer-module-icon{background:#e2ebff!important;color:#315fe9!important}
+body.aq-shell .panel{background:#fff!important;border:1px solid #dce4f0!important;border-radius:17px!important;overflow:hidden!important}
+body.aq-shell .tools{background:#f7f9fe!important;border-bottom:1px solid #e7edf5!important}
+body.aq-shell .fab{display:none!important}
+body.aq-shell .aq-dashboard-floats{
+ position:fixed!important;right:22px!important;bottom:22px!important;z-index:1200!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important;
+}
+body.aq-shell .aq-dashboard-floats .aq-float-refresh,
+body.aq-shell .aq-dashboard-floats .aq-float-new{
+ width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;
+ border-radius:50%!important;display:grid!important;place-items:center!important;
+}
+body.aq-shell .aq-dashboard-floats .aq-float-refresh{order:1!important;background:#fff!important;color:#315fe9!important}
+body.aq-shell .aq-dashboard-floats .aq-float-new{order:2!important;background:linear-gradient(135deg,#2563eb,#4b7bff)!important;color:#fff!important}
+@media(max-width:900px){
+ body.aq-shell .content>.heading{align-items:center!important;min-height:0!important;margin-bottom:12px!important}
+ body.aq-shell .content>.heading h1{font-size:25px!important}
+ body.aq-shell .content>.heading p{font-size:12px!important}
+ body.aq-shell .customer-heading-actions{gap:7px!important}
+ body.aq-shell .customer-heading-actions .count-pill{display:none!important}
+ body.aq-shell .customer-heading-actions #topAddBtn{height:42px!important;min-height:42px!important;padding:0 12px!important;font-size:12px!important}
+ body.aq-shell .customer-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:12px!important}
+ body.aq-shell .customer-kpi{min-height:105px!important;padding:16px 13px 12px!important;border-radius:13px!important}
+ body.aq-shell .customer-kpi>strong{font-size:22px!important}
+ body.aq-shell .customer-kpi>span{font-size:9.5px!important}
+ body.aq-shell .customer-kpi>small{font-size:10px!important}
+ body.aq-shell .customer-module-head{background:linear-gradient(105deg,#f0f5ff,#fff)!important}
+ body.aq-shell .aq-dashboard-floats{right:14px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;gap:9px!important}
+ body.aq-shell .aq-dashboard-floats .aq-float-refresh,
+ body.aq-shell .aq-dashboard-floats .aq-float-new{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}
+}
+@media(max-width:430px){
+ body.aq-shell .content>.heading h1{font-size:23px!important}
+ body.aq-shell .content>.heading p{font-size:11px!important}
+ body.aq-shell .customer-heading-actions #topAddBtn{height:40px!important;min-height:40px!important;padding:0 10px!important;font-size:11px!important}
+ body.aq-shell .customer-kpi{min-height:105px!important;padding:14px 11px 11px!important}
+ body.aq-shell .customer-kpi>strong{font-size:20px!important}
+ body.aq-shell .customer-kpi>small{font-size:9.5px!important}
+}
+
 </style>
 
 </body>
