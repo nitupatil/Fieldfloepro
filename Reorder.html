@@ -1302,16 +1302,20 @@ body.aq-shell .reorder-mobile-bottom-spacer{height:16px!important}
 </style>
 <script id="reorder-page-bootstrap">
 (function(){
+ var observer=null,enhanceTimer=null,enhancing=false;
+ function setTextIfChanged(node,value){
+  if(node&&node.textContent!==String(value))node.textContent=String(value);
+ }
  function updateKpis(){
   var cards=document.querySelectorAll('.top-stats>.top-stat');
   if(cards.length!==4)return;
   var labels=['Active schedules','Due today','Paused schedules','Completed deliveries today'];
   var hints=['Currently enabled recurring plans','Scheduled customer drops for today','Temporarily stopped plans','Orders marked delivered today'];
   cards.forEach(function(card,i){
-   var small=card.querySelector('small');if(small)small.textContent=labels[i];
+   setTextIfChanged(card.querySelector('small'),labels[i]);
    var hint=card.querySelector('.kpi-hint');
    if(!hint){hint=document.createElement('span');hint.className='kpi-hint';card.appendChild(hint)}
-   hint.textContent=hints[i];
+   setTextIfChanged(hint,hints[i]);
   });
   var active=typeof schedules!=='undefined'&&Array.isArray(schedules)?schedules:[];
   var today=typeof window.istDayKey==='function'?window.istDayKey(new Date()):new Date().toISOString().slice(0,10);
@@ -1323,35 +1327,65 @@ body.aq-shell .reorder-mobile-bottom-spacer{height:16px!important}
   var completed=typeof monthOrders!=='undefined'&&Array.isArray(monthOrders)?monthOrders.filter(function(o){return o.order_status==='delivered'&&o._day===today}).length:0;
   var ids=['activeCount','monthExpectedJars','pausedCount','monthDeliveredJars'];
   var values=[active.filter(function(s){return s.is_active}).length,due,active.filter(function(s){return !s.is_active}).length,completed];
-  ids.forEach(function(id,i){var node=document.getElementById(id);if(node)node.textContent=values[i].toLocaleString('en-IN')});
+  ids.forEach(function(id,i){setTextIfChanged(document.getElementById(id),values[i].toLocaleString('en-IN'))});
  }
  function enhance(){
-  var heading=document.querySelector('.wrap>.heading');
-  if(heading){
-   heading.classList.add('reorder-page-heading');
-   heading.style.setProperty('display','flex','important');
-   heading.style.setProperty('visibility','visible','important');
-   heading.style.setProperty('opacity','1','important');
-   heading.querySelectorAll('.eyebrow,h1,p').forEach(function(el){el.style.setProperty('display','block','important');el.style.setProperty('visibility','visible','important');el.style.setProperty('opacity','1','important')});
-   if(!heading.querySelector('.reorder-heading-actions')){
-    var actions=document.createElement('div');actions.className='reorder-heading-actions';
-    var refresh=document.createElement('button');refresh.type='button';refresh.className='btn reorder-secondary';refresh.textContent='↻ Refresh';refresh.addEventListener('click',function(){document.getElementById('refreshBtn').click()});
-    var create=document.createElement('button');create.type='button';create.className='btn primary';create.textContent='＋ New schedule';create.addEventListener('click',function(){document.getElementById('openCreateBtn').click()});
-    actions.append(refresh,create);heading.appendChild(actions);
+  if(enhancing)return;
+  enhancing=true;
+  try{
+   var heading=document.querySelector('.wrap>.heading');
+   if(heading){
+    heading.classList.add('reorder-page-heading');
+    heading.style.setProperty('display','flex','important');
+    heading.style.setProperty('visibility','visible','important');
+    heading.style.setProperty('opacity','1','important');
+    heading.querySelectorAll('.eyebrow,h1,p').forEach(function(el){
+     el.style.setProperty('display','block','important');
+     el.style.setProperty('visibility','visible','important');
+     el.style.setProperty('opacity','1','important');
+    });
+    if(!heading.querySelector('.reorder-heading-actions')){
+     var actions=document.createElement('div');actions.className='reorder-heading-actions';
+     var refresh=document.createElement('button');refresh.type='button';refresh.className='btn reorder-secondary';refresh.textContent='↻ Refresh';
+     refresh.addEventListener('click',function(){var b=document.getElementById('refreshBtn');if(b)b.click()});
+     var create=document.createElement('button');create.type='button';create.className='btn primary';create.textContent='＋ New schedule';
+     create.addEventListener('click',function(){var b=document.getElementById('openCreateBtn');if(b)b.click()});
+     actions.append(refresh,create);heading.appendChild(actions);
+    }
    }
-  }
-  var wrap=document.querySelector('.aq-float-actions');
-  if(wrap&&!wrap.querySelector('.reorder-float-add')){
-   var add=document.createElement('button');add.type='button';add.className='reorder-float-add';add.textContent='+';add.setAttribute('aria-label','New schedule');add.title='New schedule';
-   add.addEventListener('click',function(){document.getElementById('openCreateBtn').click()});wrap.appendChild(add);
-  }
-  if(wrap){wrap.style.setProperty('display','flex','important');wrap.style.setProperty('visibility','visible','important');wrap.style.setProperty('opacity','1','important')}
-  document.querySelectorAll('.table-wrap table').forEach(function(table){
-   var heads=[...table.querySelectorAll('thead th')];
-   table.querySelectorAll('tbody tr').forEach(function(row){[...row.children].forEach(function(cell,i){if(cell.tagName==='TD'&&!cell.hasAttribute('colspan')&&heads[i])cell.setAttribute('data-label',heads[i].textContent.trim())})});
-  });
-  var nav=document.querySelector('.sidebar [data-page="Reorder"]');if(nav)nav.classList.add('active');
-  updateKpis();
+   var wrap=document.querySelector('.aq-float-actions');
+   if(wrap&&!wrap.querySelector('.reorder-float-add')){
+    var add=document.createElement('button');add.type='button';add.className='reorder-float-add';add.textContent='+';
+    add.setAttribute('aria-label','New schedule');add.title='New schedule';
+    add.addEventListener('click',function(){var b=document.getElementById('openCreateBtn');if(b)b.click()});
+    wrap.appendChild(add);
+   }
+   if(wrap){
+    wrap.style.setProperty('display','flex','important');
+    wrap.style.setProperty('visibility','visible','important');
+    wrap.style.setProperty('opacity','1','important');
+   }
+   document.querySelectorAll('.table-wrap table').forEach(function(table){
+    var heads=Array.prototype.slice.call(table.querySelectorAll('thead th'));
+    table.querySelectorAll('tbody tr').forEach(function(row){
+     Array.prototype.slice.call(row.children).forEach(function(cell,i){
+      if(cell.tagName==='TD'&&!cell.hasAttribute('colspan')&&heads[i]){
+       var label=heads[i].textContent.trim();
+       if(cell.getAttribute('data-label')!==label)cell.setAttribute('data-label',label);
+      }
+     });
+    });
+   });
+   var nav=document.querySelector('.sidebar [data-page="Reorder"]');if(nav)nav.classList.add('active');
+   updateKpis();
+   // The shared shell creates .aq-float-actions asynchronously. Stop observing
+   // as soon as both page heading and shared action host have been enhanced.
+   if(heading&&wrap&&observer){observer.disconnect();observer=null;clearTimeout(enhanceTimer);enhanceTimer=null}
+  }finally{enhancing=false}
+ }
+ function queueEnhance(){
+  if(enhanceTimer!==null)clearTimeout(enhanceTimer);
+  enhanceTimer=setTimeout(function(){enhanceTimer=null;enhance()},40);
  }
  if(typeof window.renderScheduleCards==='function'){
   var oldRenderSchedules=window.renderScheduleCards;
@@ -1361,8 +1395,13 @@ body.aq-shell .reorder-mobile-bottom-spacer{height:16px!important}
   var oldRenderCalendar=window.renderCustomerCalendar;
   window.renderCustomerCalendar=function(){var result=oldRenderCalendar.apply(this,arguments);updateKpis();return result};
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',enhance,{once:true});else enhance();
- new MutationObserver(enhance).observe(document.documentElement,{childList:true,subtree:true});
+ observer=new MutationObserver(function(){
+  if(enhancing)return;
+  queueEnhance();
+ });
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queueEnhance,{once:true});
+ else queueEnhance();
 })();
 </script>
 
