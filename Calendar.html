@@ -76,7 +76,7 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
 </section>
 </div>
 <section class="card settlement-card settlement-reminders" data-settlement-panel="reminders">
-<div class="settlement-card-head"><span class="settlement-icon green">◷</span><div><h2 id="listTitle">Upcoming reminders</h2><p class="sub">Review, reschedule or cancel scheduled settlement messages.</p></div></div>
+<div class="settlement-card-head"><span class="settlement-icon green">◷</span><div><h2 id="listTitle">Upcoming reminders</h2><p class="sub">Review, reschedule or cancel scheduled settlement messages.</p></div><button type="button" class="btn settlement-day-close" id="closeDaySheet">Done</button></div>
 <div class="row"><div class="settlement-list-tools"><input id="reminderSearch" type="search" placeholder="Search customer or reminder date" aria-label="Search reminders"><select id="statusFilter" style="max-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px"><option value="upcoming">Upcoming &amp; active</option><option value="all">All reminders</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="skipped">Skipped · no dues</option><option value="cancelled">Cancelled</option></select></div>
 <div class="list" id="reminderList" style="margin-top:14px"><div class="empty">Loading reminders…</div></div>
 </section>
@@ -110,7 +110,7 @@ function renderCalendar(){
  for(let d=1;d<=days;d++){const key=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');const info=byDate[key]||{total:0};const count=info.total;const cls=['day',key===today()?'today':'',key===selectedDate?'selected':''].filter(Boolean).join(' ');const dots=['scheduled','sent','failed','processing'].filter(k=>info[k]>0).map(k=>'<i class="calendar-status-dot '+k+'"></i>').join('');html+='<button type="button" class="'+cls+'" data-date="'+key+'"><b>'+d+'</b>'+(count?'<span class="day-dots">'+dots+'</span><span class="day-count">'+count+'</span>':'')+'</button>'}
  const total=Math.ceil((offset+days)/7)*7-(offset+days);for(let i=0;i<total;i++)html+='<div class="day muted"></div>';
  $('calendarGrid').innerHTML=html;
- $('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=selectedDate===b.dataset.date?null:b.dataset.date;renderCalendar();renderList();if(window.matchMedia('(max-width:760px)').matches)$('reminderList').scrollIntoView({behavior:'smooth',block:'start'})}));
+ $('calendarGrid').querySelectorAll('[data-date]').forEach(b=>b.addEventListener('click',()=>{selectedDate=selectedDate===b.dataset.date?null:b.dataset.date;document.body.classList.toggle('settlement-day-sheet',!!selectedDate&&window.matchMedia('(max-width:760px)').matches);renderCalendar();renderList();if(selectedDate){document.querySelector('[data-settlement-tab="reminders"]').click();if(window.matchMedia('(max-width:760px)').matches)$('reminderList').scrollIntoView({behavior:'smooth',block:'nearest'})}}));
  $('upcomingCount').textContent=reminders.filter(isUpcoming).length+' upcoming reminders';updateSettlementKpis();
 }
 function customerName(id){return customers.find(c=>Number(c.customer_id)===Number(id))?.customer_name||('Customer #'+id)}
@@ -142,7 +142,7 @@ $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();locati
 $('refreshBtn').addEventListener('click',async()=>{try{await Promise.all([loadCustomers(),loadReminders()]);toast('Calendar refreshed.')}catch(e){notice(e.message,true)}});
 $('scheduleForm').addEventListener('submit',saveSchedule);
 $('statusFilter').addEventListener('change',renderList);
-$('reminderSearch').addEventListener('input',renderList);\n$('reminderSearch').addEventListener('input',renderList);\n$('addReminderBtn').addEventListener('click',()=>{document.querySelector('[data-settlement-tab="schedule"]').click();$('scheduleForm').scrollIntoView({behavior:'smooth',block:'start'})});\ndocument.querySelectorAll('[data-settlement-tab]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-settlement-tab]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active))});document.querySelectorAll('[data-settlement-panel]').forEach(panel=>panel.classList.toggle('settlement-panel-active',panel.dataset.settlementPanel===tab.dataset.settlementTab))}));
+$('reminderSearch').addEventListener('input',renderList);\n$('closeDaySheet').addEventListener('click',()=>{document.body.classList.remove('settlement-day-sheet');selectedDate=null;renderCalendar();renderList();document.querySelector('[data-settlement-tab="calendar"]').click()});\n$('reminderSearch').addEventListener('input',renderList);\n$('addReminderBtn').addEventListener('click',()=>{document.querySelector('[data-settlement-tab="schedule"]').click();$('scheduleForm').scrollIntoView({behavior:'smooth',block:'start'})});\ndocument.querySelectorAll('[data-settlement-tab]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-settlement-tab]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active))});document.querySelectorAll('[data-settlement-panel]').forEach(panel=>panel.classList.toggle('settlement-panel-active',panel.dataset.settlementPanel===tab.dataset.settlementTab))}));
 $('prevMonth').addEventListener('click',()=>{monthAnchor=new Date(monthAnchor.getFullYear(),monthAnchor.getMonth()-1,1);renderCalendar()});
 $('nextMonth').addEventListener('click',()=>{monthAnchor=new Date(monthAnchor.getFullYear(),monthAnchor.getMonth()+1,1);renderCalendar()});
 init();
@@ -217,7 +217,7 @@ init();
 .settlement-reminders .pill.red{background:#fff0f0!important;color:#c43d48!important}
 .settlement-reminders .actions .btn{min-height:36px!important;border-radius:9px!important;font-size:10.5px!important;background:#fff!important;border:1px solid #e3e9f2!important;color:#53627a!important}
 .settlement-reminders .actions .btn.danger{color:#c43d48!important;border-color:#f4d7da!important;background:#fff8f8!important}
-.settlement-panel-active{scroll-margin-top:85px}.settlement-card[data-settlement-panel]:not(.settlement-panel-active){display:none!important}
+.settlement-panel-active{scroll-margin-top:85px}.settlement-day-close{display:none!important}.settlement-card[data-settlement-panel]:not(.settlement-panel-active){display:none!important}
 .aq-float-actions{z-index:190!important;right:18px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important}
 .aq-float-actions .aq-float-add{width:58px!important;height:58px!important;border-radius:50%!important;background:#2858e8!important;color:#fff!important;border:0!important;font-size:30px!important;box-shadow:0 12px 26px rgba(40,88,232,.32)!important;display:grid!important;place-items:center!important}
 .aq-float-actions .aq-float-refresh{width:42px!important;height:42px!important;border-radius:50%!important;background:#fff!important;border:1px solid #e0e7f2!important;color:#2858e8!important;box-shadow:0 5px 14px rgba(20,35,70,.1)!important;display:grid!important;place-items:center!important;font-size:20px!important}
@@ -244,7 +244,7 @@ init();
  .settlement-reminders .actions{display:grid!important;grid-template-columns:1fr 1fr!important}
  .settlement-reminders .actions .btn{min-height:42px!important}
  .settlement-schedule .row{align-items:stretch!important}.settlement-schedule .row .btn{flex:1!important;min-height:46px!important}
- .settlement-panel-active{scroll-margin-top:70px}
+ .settlement-panel-active{scroll-margin-top:70px}.settlement-day-sheet:before{content:"";position:fixed;inset:0;background:rgba(16,27,53,.38);z-index:149}.settlement-day-sheet .settlement-reminders{display:block!important;position:fixed!important;z-index:150!important;left:0!important;right:0!important;bottom:0!important;max-height:72dvh!important;overflow:auto!important;margin:0!important;border-radius:22px 22px 0 0!important;padding:16px 14px calc(24px + env(safe-area-inset-bottom))!important;box-shadow:0 -14px 45px rgba(16,27,53,.2)!important}.settlement-day-close{display:block!important;min-height:40px!important;border-radius:10px!important;background:#f3f6fb!important;border:1px solid #e4eaf3!important;color:#53627a!important;font-size:11px!important}
  .aq-float-actions{right:13px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important}
 }
 @media(max-width:380px){.settlement-kpi{padding:11px!important}.settlement-kpi strong{font-size:20px!important}.settlement-calendar .day{min-height:59px!important;padding:5px 3px!important}.settlement-tabs{gap:4px!important}.settlement-tab{font-size:9.5px!important}.settlement-card{padding:11px!important}}
