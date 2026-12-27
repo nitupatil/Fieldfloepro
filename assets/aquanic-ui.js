@@ -386,6 +386,7 @@
     topbar.querySelector('.aq-collapse-btn').addEventListener('click', function () {
       var collapsed = !body.classList.contains('aq-side-collapsed');
       body.classList.toggle('aq-side-collapsed', collapsed);
+      document.documentElement.classList.toggle('aq-side-collapsed', collapsed);
       rail.classList.toggle('collapsed', collapsed);
       try { localStorage.setItem('aqSidebarCollapsed', collapsed ? '1' : '0'); } catch (e) {}
     });

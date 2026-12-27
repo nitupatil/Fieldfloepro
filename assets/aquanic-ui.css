@@ -2181,3 +2181,262 @@ html body.aq-accounts .stmt-table tfoot .stmt-debit,html body.aq-accounts .stmt-
  html body.aq-shell.aq-accounts.aq-erp-v18 #home .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 html body.aq-accounts .stmt-table .aq-col-filter,html body.aq-accounts .stmt-table th select{display:none!important}
+
+/* ===== v26 FIXED ERP SHELL: 2-row top, only list scrolls =====
+   User: table from top like reference (clean dense rows, pills,
+   actions), summary fixed, entire page must NOT scroll - only
+   list/table entries scroll. POS Current Sale must show selected
+   items/qty/line total + totals clearly. Menu must not flicker
+   expand-then-short on page change: early inline script sets
+   html.aq-side-collapsed before paint, transitions off. */
+@media screen{
+ html:has(body.aq-shell){height:100%!important;overflow:hidden!important}
+ html body.aq-shell{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+ html body.aq-shell .app{height:100dvh!important;overflow:hidden!important}
+ /* --- no menu flicker: same width from first paint, no animation --- */
+ html body.aq-shell .sidebar,html body.aq-shell .main,html body.aq-shell .main-wrap,
+ html body.aq-shell header.topbar,html body.aq-shell header.top{transition:none!important;animation:none!important}
+ @media(min-width:768px){
+  html.aq-side-collapsed body.aq-shell{--aq-side:68px!important}
+  html:not(.aq-side-collapsed) body.aq-shell{--aq-side:232px!important}
+  html body.aq-shell .sidebar{width:var(--aq-side)!important;min-width:var(--aq-side)!important;max-width:var(--aq-side)!important;height:100dvh!important;position:fixed!important;left:0!important;top:0!important;overflow-y:auto!important;overflow-x:hidden!important;z-index:900!important;box-sizing:border-box!important}
+  html.aq-side-collapsed body.aq-shell .sidebar .nav-text,
+  html.aq-side-collapsed body.aq-shell .sidebar .nav-label,
+  html.aq-side-collapsed body.aq-shell .sidebar .aq-brand-sub,
+  html.aq-side-collapsed body.aq-shell .sidebar .profile-text,
+  html.aq-side-collapsed body.aq-shell .sidebar .help-card{display:none!important}
+  html.aq-side-collapsed body.aq-shell .sidebar .nav-link{justify-content:center!important;padding:0!important}
+  html.aq-side-collapsed body.aq-shell .sidebar .aq-logo{max-width:44px!important}
+  html body.aq-shell .main,html body.aq-shell .main-wrap,html body.aq-shell main.shell{
+   margin-left:var(--aq-side)!important;width:calc(100% - var(--aq-side))!important;max-width:calc(100% - var(--aq-side))!important}
+ }
+ /* --- fixed shell: header fixed, wrapper fills, list scrolls --- */
+ html body.aq-shell .main,html body.aq-shell .main-wrap,html body.aq-shell main.shell{
+  height:100dvh!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;
+  overflow:hidden!important;min-height:0!important;box-sizing:border-box!important}
+ html body.aq-shell header.topbar,html body.aq-shell header.top,html body.aq-shell .aq-erp-topbar{
+  flex:0 0 auto!important;position:relative!important;left:auto!important;right:auto!important;top:auto!important;
+  height:48px!important;min-height:48px!important;margin:0!important;z-index:850!important}
+ html body.aq-shell .main>header+*,html body.aq-shell .main-wrap>header+*{margin-top:0!important}
+ html body.aq-shell .content,html body.aq-shell .order-content,html body.aq-shell .wrap,
+ html body.aq-shell main.shell{
+  flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;display:flex!important;
+  flex-direction:column!important;gap:8px!important;padding:10px 14px!important;box-sizing:border-box!important}
+ html body.aq-shell main.shell{padding:10px 14px!important}
+ html body.aq-shell .content>*,html body.aq-shell .order-content>*,html body.aq-shell .wrap>*,
+ html body.aq-shell main.shell>*{flex:0 0 auto;min-height:0}
+ /* list-bearing areas take remaining height */
+ html body.aq-shell .panel,html body.aq-shell .orders-panel,html body.aq-shell .card,
+ html body.aq-shell .view-section.active,html body.aq-shell .delivery-view.active,
+ html body.aq-shell .columns,html body.aq-shell .dashboard-grid,html body.aq-shell .bottom-grid,
+ html body.aq-shell .map-layout,html body.aq-shell .pos-wrap,html body.aq-shell #home .grid,
+ html body.aq-shell .hub-grid,html body.aq-shell .cards,html body.aq-shell .settings-cards{
+  flex:1 1 auto!important;min-height:0!important}
+ html body.aq-shell .panel,html body.aq-shell .orders-panel,html body.aq-shell .card,
+ html body.aq-shell .view-section.active,html body.aq-shell .delivery-view.active{
+  display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ html body.aq-shell .panel>*,html body.aq-shell .orders-panel>*,html body.aq-shell .card>*,
+ html body.aq-shell .view-section.active>*,html body.aq-shell .delivery-view.active>*{flex:0 0 auto;min-height:0}
+ /* ONLY these scroll */
+ html body.aq-shell .table-scroll,html body.aq-shell .table-wrap,html body.aq-shell .tablewrap,
+ html body.aq-shell .mobile-cards,html body.aq-shell .mobile-orders,html body.aq-shell .list,
+ html body.aq-shell .panel-body,html body.aq-shell .product-grid,html body.aq-shell .cart-items,
+ html body.aq-shell #home .grid,html body.aq-shell .hub-grid,html body.aq-shell .cards,
+ html body.aq-shell .unmapped-list,html body.aq-shell .statement-table-wrap{
+  flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important}
+ html body.aq-shell .dashboard-grid,html body.aq-shell .bottom-grid{display:grid!important;gap:8px!important;overflow:hidden!important}
+ html body.aq-shell .dashboard-grid{flex:1.25 1 auto!important}
+ html body.aq-shell .bottom-grid{flex:1 1 auto!important}
+ html body.aq-shell .dashboard-grid .panel,html body.aq-shell .bottom-grid .panel{overflow:auto!important;height:100%!important}
+ html body.aq-shell .columns{display:grid!important;gap:8px!important;overflow:hidden!important}
+ html body.aq-shell .columns>.card{overflow:auto!important;height:100%!important}
+ html body.aq-shell .map-layout{display:grid!important;gap:8px!important;overflow:hidden!important}
+ html body.aq-shell .map-panel,html body.aq-shell .orders-panel{min-height:0!important;overflow:hidden!important}
+ html body.aq-shell .unmapped{flex:0 0 auto!important;max-height:132px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ html body.aq-shell section[id]{min-height:0}
+ html body.aq-shell .content>section:not(.hidden),html body.aq-shell .wrap>section:not(.hidden){
+  }
+ /* inventory/reorder/whatsapp tab sections fill + scroll inside */
+ html body.aq-shell .content>section.panel,html body.aq-shell .wrap>section.panel,
+ html body.aq-shell .content>section.card,html body.aq-shell .content>section:not(.hidden):has(.panel),
+ html body.aq-shell .content>section:not(.hidden):has(.table-wrap){
+  flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ html body.aq-shell .content>section:not(.hidden):has(.panel)>.panel{flex:1 1 auto!important;min-height:0!important}
+ html body.aq-shell .hidden{display:none!important}
+ /* --- 2-row compact top on every page --- */
+ html body.aq-shell .eyebrow,html body.aq-shell .section-head,
+ html body.aq-shell .heading p,html body.aq-shell .welcome p,html body.aq-shell .order-heading p,
+ html body.aq-shell .pos-page-heading,html body.aq-shell .orders-panel-head,
+ html body.aq-shell .delivery-page-heading p,html body.aq-shell .reports-page-head p,
+ html body.aq-shell .live-balances-label,html body.aq-shell .settings-section-intro,
+ html body.aq-shell .notice:empty{display:none!important}
+ html body.aq-shell .heading,html body.aq-shell .welcome,html body.aq-shell .order-heading,
+ html body.aq-shell .delivery-page-heading,html body.aq-shell .reports-page-head{
+  display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;
+  min-height:38px!important;max-height:44px!important;margin:0!important;padding:0!important;overflow:hidden!important}
+ html body.aq-shell h1{font-size:20px!important;line-height:1.15!important;margin:0!important;white-space:nowrap!important}
+ html body.aq-shell h2{font-size:15px!important;margin:0!important}
+ html body.aq-shell .notice{flex:0 0 auto!important;padding:5px 10px!important;font-size:12px!important;margin:0!important;max-height:30px!important;overflow:hidden!important;white-space:nowrap!important;text-overflow:ellipsis!important}
+ /* summary row: one fixed strip, visible, no excess space */
+ html body.aq-shell .kpis,html body.aq-shell .stats,html body.aq-shell .order-kpis,
+ html body.aq-shell .customer-kpis,html body.aq-shell .employee-kpis,html body.aq-shell .inventory-kpis,
+ html body.aq-shell .settlement-kpis,html body.aq-shell .wa-kpis,html body.aq-shell .top-stats,
+ html body.aq-shell .map-status,html body.aq-shell .admin-delivery-summary,html body.aq-shell .profile-kpis,
+ html body.aq-shell .profit-cards,html body.aq-shell #summaryCards{
+  display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;
+  gap:8px!important;margin:0!important;flex:0 0 auto!important;overflow:hidden!important}
+ html body.aq-shell .kpi,html body.aq-shell .stat,html body.aq-shell .order-kpi,
+ html body.aq-shell .customer-kpi,html body.aq-shell .employee-kpi,html body.aq-shell .inventory-kpi,
+ html body.aq-shell .settlement-kpi,html body.aq-shell .wa-kpi,html body.aq-shell .top-stat,
+ html body.aq-shell .status-chip{
+  padding:7px 11px!important;min-height:52px!important;height:auto!important;box-sizing:border-box!important;overflow:hidden!important}
+ html body.aq-shell .kpi small,html body.aq-shell .stat small,html body.aq-shell .order-kpi small,
+ html body.aq-shell .customer-kpi small,html body.aq-shell .employee-kpi small,html body.aq-shell .inventory-kpi small,
+ html body.aq-shell .settlement-kpi small,html body.aq-shell .wa-kpi small,html body.aq-shell .top-stat small{
+  display:block!important;font-size:10px!important;font-weight:800!important;letter-spacing:.5px!important;
+  text-transform:uppercase!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body.aq-shell .kpi strong,html body.aq-shell .stat strong,html body.aq-shell .order-kpi strong,
+ html body.aq-shell .customer-kpi strong,html body.aq-shell .employee-kpi strong,html body.aq-shell .inventory-kpi strong,
+ html body.aq-shell .settlement-kpi strong,html body.aq-shell .wa-kpi strong,html body.aq-shell .top-stat strong{
+  display:block!important;font-size:19px!important;line-height:1.2!important;white-space:nowrap!important}
+ html body.aq-shell .kpi-desc,html body.aq-shell .kpi span:last-child{display:none!important}
+ html body.aq-accounts #home .kpis{grid-auto-flow:row!important;grid-template-columns:repeat(4,minmax(0,1fr))!important}
+ html body.aq-accounts #home .grid{overflow-y:auto!important;align-content:start!important}
+ /* tabs + toolbar: one compact fixed control row */
+ html body.aq-shell .orders-panel{flex-direction:row!important;flex-wrap:wrap!important;align-content:flex-start!important}
+ html body.aq-shell .orders-tabs{flex:0 0 auto!important}
+ html body.aq-shell .orders-toolbar{flex:1 1 320px!important}
+ html body.aq-shell .orders-panel .table-scroll,html body.aq-shell .orders-panel .mobile-cards,
+ html body.aq-shell .orders-panel .aq-show-more{flex:1 1 100%!important;width:100%!important}
+ html body.aq-shell .orders-panel .table-scroll{flex:1 1 100%!important;min-height:0!important}
+ html body.aq-shell [class*="tabs"],html body.aq-shell .tab-group{
+  display:flex!important;gap:6px!important;align-items:center!important;flex-wrap:nowrap!important;
+  overflow-x:auto!important;overflow-y:hidden!important;padding:2px 0!important;margin:0!important;scrollbar-width:none!important}
+ html body.aq-shell [class*="tab"]{white-space:nowrap!important}
+ html body.aq-shell .toolbar,html body.aq-shell .tools,html body.aq-shell .orders-toolbar,
+ html body.aq-shell .history-filter-bar,html body.aq-shell .admin-delivery-filters,html body.aq-shell .wa-log-tools{
+  display:flex!important;gap:8px!important;align-items:center!important;flex-wrap:nowrap!important;
+  overflow-x:auto!important;overflow-y:hidden!important;padding:2px 0!important;margin:0!important}
+ html body.aq-shell .toolbar input,html body.aq-shell .tools input,html body.aq-shell .orders-toolbar input{flex:1 1 180px!important;min-width:140px!important}
+ html body.aq-shell input,html body.aq-shell select{min-height:34px!important;height:34px!important;font-size:13px!important;box-sizing:border-box!important}
+ html body.aq-shell .btn,html body.aq-shell .smallbtn{min-height:34px!important;padding:6px 12px!important;font-size:13px!important;white-space:nowrap!important}
+ html body.aq-shell .panel-head,html body.aq-shell .customer-module-head,html body.aq-shell .wa-section-head,
+ html body.aq-shell .settlement-card-head,html body.aq-shell .hub-head{
+  flex:0 0 auto!important;padding:8px 12px!important;margin:0!important;min-height:38px!important;box-sizing:border-box!important}
+ html body.aq-shell .panel-head p,html body.aq-shell .customer-module-head p{display:none!important}
+ /* --- dense reference table: clean rows, pills, actions --- */
+ html body.aq-shell table{width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;background:#fff!important;font-size:13px!important;font-variant-numeric:tabular-nums!important}
+ html body.aq-shell table thead th{
+  position:sticky!important;top:0!important;z-index:5!important;background:#fff!important;color:#33506e!important;
+  font-size:11px!important;font-weight:800!important;letter-spacing:.4px!important;text-transform:uppercase!important;
+  text-align:left!important;padding:8px 10px!important;border-bottom:2px solid #d7e1ef!important;white-space:normal!important}
+ html body.aq-shell table tbody td{
+  padding:7px 10px!important;height:auto!important;border-bottom:1px solid #e6edf6!important;
+  vertical-align:middle!important;overflow:hidden!important;text-overflow:ellipsis!important;line-height:1.35!important}
+ html body.aq-shell table tbody tr:hover{background:#f4f8fd!important}
+ html body.aq-shell .pill,html body.aq-shell .badge,html body.aq-shell .status{
+  display:inline-flex!important;align-items:center!important;padding:2px 9px!important;border-radius:999px!important;
+  font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+ html body.aq-shell tr.aq-filter-row th{top:33px!important;padding:3px 6px!important;background:#f7fafd!important}
+ html body.aq-shell tr.aq-filter-row select{height:26px!important;min-height:26px!important;font-size:11.5px!important;width:100%!important}
+ html body.aq-shell .aq-show-more{flex:0 0 auto!important;padding:6px 10px!important;display:flex!important;justify-content:space-between!important;align-items:center!important}
+ /* --- POS: Current Sale fully visible --- */
+ html body.aq-shell .pos-wrap{
+  display:grid!important;grid-template-columns:minmax(360px,440px) minmax(0,1fr)!important;gap:10px!important;
+  flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding:10px 14px!important;box-sizing:border-box!important}
+ html body.aq-shell .cart-panel,html body.aq-shell .catalog-panel{
+  display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+ html body.aq-shell .cart-head,html body.aq-shell .catalog-head,html body.aq-shell .categories{flex:0 0 auto!important}
+ html body.aq-shell .cart-head h1{font-size:18px!important}
+ html body.aq-shell .cart-items{
+  flex:1 1 auto!important;min-height:90px!important;overflow-y:auto!important;background:#fff!important;
+  border:1.5px solid #cbd5e1!important;border-radius:12px!important;padding:8px 12px!important;margin:6px 0!important}
+ html body.aq-shell .cart-row{
+  display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:10px!important;align-items:center!important;
+  padding:9px 2px!important;border-bottom:1px solid #e6edf6!important}
+ html body.aq-shell .cart-row strong{font-size:14.5px!important;color:#0b2a4a!important}
+ html body.aq-shell .cart-price-line{display:flex!important;align-items:center!important;gap:5px!important;margin-top:4px!important;font-size:13.5px!important;color:#33475f!important}
+ html body.aq-shell .cart-price-line b{font-size:15px!important;color:#0b2a4a!important}
+ html body.aq-shell .cart-price-line .price-edit{width:76px!important;height:30px!important;min-height:30px!important;font-size:13.5px!important;font-weight:700!important;text-align:right!important}
+ html body.aq-shell .line-controls{display:flex!important;align-items:center!important;gap:6px!important}
+ html body.aq-shell .qtybtn{width:34px!important;height:34px!important;font-size:17px!important;font-weight:800!important}
+ html body.aq-shell .qty{min-width:26px!important;text-align:center!important;font-size:16px!important;font-weight:800!important}
+ html body.aq-shell .cart-bottom{flex:0 0 auto!important;overflow:visible!important}
+ html body.aq-shell .customer-row{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+ html body.aq-shell .address-row{margin-top:6px!important}
+ html body.aq-shell .address-summary{max-height:34px!important;overflow:hidden!important;font-size:12.5px!important}
+ html body.aq-shell .inline-strip{display:flex!important;gap:8px!important;align-items:center!important;margin-top:6px!important}
+ html body.aq-shell .summary{background:#eef4fb!important;border:1.5px solid #bcd3ee!important;border-radius:12px!important;padding:9px 12px!important;margin-top:8px!important}
+ html body.aq-shell .sum-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:5px 16px!important}
+ html body.aq-shell .sum-item{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:8px!important;font-size:13.5px!important}
+ html body.aq-shell .sum-item strong{font-size:15px!important;color:#0b2a4a!important;white-space:nowrap!important}
+ html body.aq-shell .sum-item .num-mini{width:82px!important;height:30px!important;min-height:30px!important;text-align:right!important;font-weight:700!important}
+ html body.aq-shell .sum-total{
+  display:flex!important;justify-content:space-between!important;align-items:center!important;
+  border-top:2px solid #0b2a4a!important;margin-top:8px!important;padding-top:8px!important}
+ html body.aq-shell .sum-total span{font-size:15px!important;font-weight:800!important;text-transform:uppercase!important;letter-spacing:.6px!important}
+ html body.aq-shell .sum-total strong{font-size:27px!important;font-weight:900!important;color:#0b2a4a!important;white-space:nowrap!important}
+ html body.aq-shell .checkout-actions{margin-top:8px!important}
+ html body.aq-shell .submit-order{width:100%!important;min-height:48px!important;font-size:15px!important;font-weight:900!important}
+ html body.aq-shell .bill-actions{display:flex!important;gap:8px!important;margin-top:6px!important}
+ html body.aq-shell .bill-btn{flex:1!important;min-height:36px!important}
+ html body.aq-shell .product-grid{overflow-y:auto!important;align-content:start!important}
+ /* floating actions clear of list bottom */
+ html body.aq-shell .aq-float-actions{bottom:16px!important;right:16px!important}
+ /* modals scroll inside, page behind fixed */
+ html body.aq-shell .modal,html body.aq-shell .addr-modal{overflow:hidden!important}
+ html body.aq-shell .dialog,html body.aq-shell .addr-dialog{max-height:calc(100dvh - 32px)!important;overflow-y:auto!important}
+ /* --- mobile APK: fixed top/summary, only list scrolls --- */
+ @media(max-width:767px){
+  html body.aq-shell .main,html body.aq-shell .main-wrap,html body.aq-shell main.shell{
+   margin-left:0!important;width:100%!important;max-width:100%!important;padding-bottom:66px!important}
+  html body.aq-shell .content,html body.aq-shell .order-content,html body.aq-shell .wrap{padding:8px 10px!important;gap:7px!important}
+  html body.aq-shell h1{font-size:18px!important}
+  html body.aq-shell .kpis,html body.aq-shell .stats,html body.aq-shell .order-kpis,
+  html body.aq-shell .customer-kpis,html body.aq-shell .employee-kpis,html body.aq-shell .inventory-kpis,
+  html body.aq-shell .settlement-kpis,html body.aq-shell .wa-kpis,html body.aq-shell .top-stats,html body.aq-shell .map-status{
+   grid-auto-flow:row!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important}
+  html body.aq-accounts #home .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  html body.aq-shell .kpi,html body.aq-shell .stat,html body.aq-shell .order-kpi,html body.aq-shell .customer-kpi,
+  html body.aq-shell .employee-kpi,html body.aq-shell .inventory-kpi,html body.aq-shell .settlement-kpi,
+  html body.aq-shell .wa-kpi,html body.aq-shell .top-stat,html body.aq-shell .status-chip{
+   min-height:48px!important;padding:6px 7px!important}
+  html body.aq-shell .kpi strong,html body.aq-shell .order-kpi strong,html body.aq-shell .customer-kpi strong,
+  html body.aq-shell .employee-kpi strong,html body.aq-shell .inventory-kpi strong,html body.aq-shell .wa-kpi strong,
+  html body.aq-shell .top-stat strong,html body.aq-shell .stat strong{font-size:16px!important}
+  html body.aq-shell .panel:has(>.mobile-cards)>.table-scroll,html body.aq-shell .panel:has(>.mobile-cards)>.table-wrap,html body.aq-shell .panel:has(>.mobile-cards)>.tablewrap,html body.aq-shell .orders-panel:has(>.mobile-cards)>.table-scroll{display:none!important}
+  html body.aq-shell .mobile-cards,html body.aq-shell .mobile-orders{
+   display:block!important;flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;padding:4px 2px 10px!important}
+  html body.aq-shell .orders-panel .mobile-cards{flex:1 1 100%!important}
+  html body.aq-shell input,html body.aq-shell select{font-size:16px!important;min-height:42px!important;height:42px!important}
+  html body.aq-shell .btn,html body.aq-shell .smallbtn{min-height:42px!important}
+  /* POS mobile: products/cart tabs, total always visible */
+  html body.aq-shell .m-tabs{flex:0 0 auto!important;display:flex!important;gap:8px!important;padding:8px 10px 0!important}
+  html body.aq-shell .pos-wrap{grid-template-columns:1fr!important;padding:8px 10px!important}
+  html body.aq-shell[data-m-tab="products"] .cart-panel{display:none!important}
+  html body.aq-shell[data-m-tab="cart"] .catalog-panel{display:none!important}
+  html body.aq-shell .sum-total strong{font-size:24px!important}
+  html body.aq-shell .m-cart-bar{bottom:72px!important}
+  html body.aq-shell .dashboard-grid,html body.aq-shell .bottom-grid,html body.aq-shell .columns,html body.aq-shell .map-layout{
+   grid-template-columns:1fr!important}
+  html body.aq-shell .dashboard-grid .panel:nth-child(2),html body.aq-shell .bottom-grid .panel:nth-child(2){display:none!important}
+ }
+ @media(min-width:768px){
+  html body.aq-shell .mobile-cards,html body.aq-shell .mobile-orders{display:none!important}
+  html body.aq-shell .m-tabs,html body.aq-shell .m-cart-bar{display:none!important}
+ }
+}
+@media print{
+ html,body{height:auto!important;overflow:visible!important}
+ html body.aq-shell .main,html body.aq-shell .content,html body.aq-shell .order-content,html body.aq-shell .wrap{
+  height:auto!important;max-height:none!important;overflow:visible!important;display:block!important}
+ html body.aq-shell .table-scroll,html body.aq-shell .table-wrap,html body.aq-shell .tablewrap{
+  overflow:visible!important;max-height:none!important}
+}
+@media screen{
+ html body.aq-shell .wa-section{overflow-y:auto!important}
+ html body.aq-shell .wa-section .table-wrap{overflow-y:auto!important}
+ html body.aq-shell .settlement-reminders{flex:0 1 38%!important;min-height:0!important}
+ html body.aq-shell .map-panel iframe,html body.aq-shell .map-panel #map,html body.aq-shell .map-panel .leaflet-container{height:100%!important;min-height:0!important}
+ html body.aq-shell .cards{display:grid!important;align-content:start!important}
+}
