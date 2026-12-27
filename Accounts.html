@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <meta name="theme-color" content="#f2f5fb">
-<meta name="accounts-statement-version" content="20261227-15">
-<meta name="accounts-css-version" content="20261227-15">
-<meta name="accounts-js-version" content="20261227-15">
+<meta name="accounts-statement-version" content="20261227-16">
+<meta name="accounts-css-version" content="20261227-16">
+<meta name="accounts-js-version" content="20261227-16">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -367,19 +367,6 @@ button{cursor:pointer}
   #statementContent .statement-table-wrap .statement-table th:nth-child(3),#statementContent .statement-table-wrap .statement-table td:nth-child(3),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(3),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(3){width:15%!important}
   #statementContent .statement-table-wrap .statement-table th:nth-child(4),#statementContent .statement-table-wrap .statement-table td:nth-child(4),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(4),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(4){width:15%!important}
   #statementContent .statement-table-wrap .statement-table th:nth-child(5),#statementContent .statement-table-wrap .statement-table td:nth-child(5),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(5),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(5){width:16%!important;white-space:nowrap!important;font-size:9.5pt!important}
-  /* v14: one unified print table; preserve split screen tables. */
-  #statementContent .statement-table-wrap>:not(.statement-print-table),#staffStatementContent .statement-table-wrap>:not(.statement-print-table){display:none!important}
-  #statementContent .statement-table-wrap>.statement-print-table,#staffStatementContent .statement-table-wrap>.statement-print-table{display:table!important;box-sizing:border-box!important;width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;margin:0!important}
-  #statementContent .statement-print-table col:nth-child(1),#staffStatementContent .statement-print-table col:nth-child(1){width:12%!important}
-  #statementContent .statement-print-table col:nth-child(2),#staffStatementContent .statement-print-table col:nth-child(2){width:39%!important}
-  #statementContent .statement-print-table col:nth-child(3),#staffStatementContent .statement-print-table col:nth-child(3){width:15%!important}
-  #statementContent .statement-print-table col:nth-child(4),#staffStatementContent .statement-print-table col:nth-child(4){width:15%!important}
-  #statementContent .statement-print-table col:nth-child(5),#staffStatementContent .statement-print-table col:nth-child(5){width:19%!important}
-  #statementContent .statement-print-table thead,#staffStatementContent .statement-print-table thead{display:table-header-group!important}
-  #statementContent .statement-print-table tbody,#staffStatementContent .statement-print-table tbody{display:table-row-group!important}
-  #statementContent .statement-print-table tfoot,#staffStatementContent .statement-print-table tfoot{display:table-row-group!important}
-  #statementContent .statement-print-table th,#statementContent .statement-print-table td,#staffStatementContent .statement-print-table th,#staffStatementContent .statement-print-table td{box-sizing:border-box!important;font-size:10.5pt!important;padding:4px!important;border:1px solid #64748b!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important;overflow:visible!important}
-  #statementContent .statement-print-table th:nth-child(5),#statementContent .statement-print-table td:nth-child(5),#staffStatementContent .statement-print-table th:nth-child(5),#staffStatementContent .statement-print-table td:nth-child(5){width:19%!important;white-space:normal!important;overflow-wrap:anywhere!important;font-size:9.5pt!important}
   *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
 
@@ -1185,6 +1172,46 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
 html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-rows-scroll{display:block!important;height:auto!important;overflow:visible!important}
 html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-total-wrap{height:auto!important;min-height:0!important;overflow:visible!important}
 }
+</style><style id="accounts-statement-print-v16">
+@media print{
+ @page{size:A4 portrait;margin:10mm}
+ html,body{width:auto!important;max-width:none!important;min-height:0!important;overflow:visible!important;background:#fff!important}
+ #detailModal,#detailModal .dialog,#detailModal #detailBody{width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important;margin:0!important;padding:0!important}
+ #statementContent,#staffStatementContent{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;overflow:visible!important}
+ #statementContent .statement-table-wrap,#staffStatementContent .statement-table-wrap{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:0!important;margin:0!important;overflow:visible!important;border:1px solid #475569!important;background:#fff!important}
+ #statementContent .statement-table-wrap>.statement-rows-scroll,#staffStatementContent .statement-table-wrap>.statement-rows-scroll{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;box-sizing:border-box!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table{display:table!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;table-layout:fixed!important;border-collapse:collapse!important;border-spacing:0!important;margin:0!important;font-size:11.5pt!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(1),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(1){width:13%!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(2),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(2){width:37%!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(3),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(3){width:15%!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(4),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(4){width:15%!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(5),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table col:nth-child(5){width:20%!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table thead,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table thead{display:table-header-group!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table tbody,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table tbody{display:table-row-group!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table tfoot,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table tfoot{display:table-row-group!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table th,#statementContent .statement-table-wrap .statement-rows-scroll>.statement-table td,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table th,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table td{box-sizing:border-box!important;min-width:0!important;max-width:none!important;width:auto!important;padding:5px 4px!important;font-family:Arial,sans-serif!important;font-size:11.5pt!important;line-height:1.25!important;color:#111!important;background:#fff!important;border:1px solid #64748b!important;vertical-align:top!important;overflow:visible!important;text-overflow:clip!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(1),#statementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(1),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(1),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(1){width:13%!important;text-align:left!important;white-space:normal!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(2),#statementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(2),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(2),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(2){width:37%!important;text-align:left!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(3),#statementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(3),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(3),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(3){width:15%!important;text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(4),#statementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(4),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(4),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(4){width:15%!important;text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(5),#statementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(5),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(5),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table td:nth-child(5){width:20%!important;text-align:right!important;white-space:nowrap!important;font-variant-numeric:tabular-nums!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table th,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table th{font-weight:800!important;background:#eef2f7!important;color:#111!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table tfoot td,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table tfoot td{font-weight:800!important;background:#eef2f7!important;border-top:2px solid #334155!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table tbody tr,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table tbody tr{break-inside:avoid!important;page-break-inside:avoid!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table tbody tr:nth-child(even) td,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table tbody tr:nth-child(even) td{background:#fff!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table tbody tr:hover td,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table tbody tr:hover td{background:#fff!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(5),#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table th:nth-child(5){white-space:nowrap!important;font-size:11.5pt!important;letter-spacing:-.2px!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table tfoot,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table tfoot{break-inside:avoid!important;page-break-inside:avoid!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll>.statement-table tfoot tr,#staffStatementContent .statement-table-wrap .statement-rows-scroll>.statement-table tfoot tr{break-inside:avoid!important;page-break-inside:avoid!important}
+ #statementContent .statement-table-wrap .statement-total-wrap,#staffStatementContent .statement-table-wrap .statement-total-wrap{display:none!important}
+ #statementContent .statement-table-wrap>table.statement-table,#staffStatementContent .statement-table-wrap>table.statement-table{display:none!important}
+ #statementContent .statement-table-wrap .statement-rows-scroll:before,#statementContent .statement-table-wrap .statement-rows-scroll:after,#staffStatementContent .statement-table-wrap .statement-rows-scroll:before,#staffStatementContent .statement-table-wrap .statement-rows-scroll:after{display:none!important;content:none!important}
+ #statementContent .statement-note,#staffStatementContent .statement-note{font-size:10.5pt!important;line-height:1.3!important;color:#222!important;margin:0 0 9px!important}
+ #statementContent .statement-footer,#staffStatementContent .statement-footer{display:block!important;margin-top:10px!important;padding-top:6px!important;border-top:1px solid #64748b!important;font-size:9pt!important;line-height:1.3!important;color:#333!important}
+ #statementContent .statement-print-head,#staffStatementContent .statement-print-head{break-inside:avoid!important;page-break-inside:avoid!important}
+ #statementContent .statement-summary,#staffStatementContent .statement-summary{width:100%!important;box-sizing:border-box!important;break-inside:avoid!important;page-break-inside:avoid!important}
+ *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+}
 </style></head>
 <body class="aq-shell aq-accounts">
 <aside class="sidebar collapsed" id="sidebar">
@@ -1970,27 +1997,26 @@ document.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>toast('This 
  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
 })();
 </script>
-<script src="assets/aquanic-ui.js?v=20261227-15" defer></script>
+<script src="assets/aquanic-ui.js?v=20261227-16" defer></script>
 <script>
 (()=>{
- const buildPrintTables=()=>{
+ const printMoves=[];
+ const prepareOriginalStatementTable=()=>{
+  if(printMoves.length)return;
   document.querySelectorAll('#statementContent .statement-table-wrap,#staffStatementContent .statement-table-wrap').forEach(wrap=>{
-   if(wrap.querySelector(':scope > .statement-print-table'))return;
-   const head=wrap.querySelector(':scope > table.statement-table thead');
-   const body=wrap.querySelector(':scope > .statement-rows-scroll table.statement-table tbody');
-   const foot=wrap.querySelector(':scope > .statement-total-wrap table.statement-table tfoot');
+   const headerShell=wrap.querySelector(':scope > table.statement-table'),bodyShell=wrap.querySelector(':scope > .statement-rows-scroll > table.statement-table'),totalShell=wrap.querySelector(':scope > .statement-total-wrap > table.statement-table');
+   if(!headerShell||!bodyShell||!totalShell)return;
+   const head=headerShell.querySelector(':scope > thead'),body=bodyShell.querySelector(':scope > tbody'),foot=totalShell.querySelector(':scope > tfoot');
    if(!head||!body||!foot)return;
-   const table=document.createElement('table');
-   table.className='statement-table stmt-table statement-print-table';
-   table.style.cssText='width:100%;table-layout:fixed;border-collapse:collapse';
-   table.innerHTML='<colgroup><col style="width:11%"><col style="width:43%"><col style="width:15%"><col style="width:15%"><col style="width:16%"></colgroup>';
-   table.append(head.cloneNode(true),body.cloneNode(true),foot.cloneNode(true));
-   wrap.appendChild(table);
+   const headerPlaceholder=document.createComment('restore statement header'),totalPlaceholder=document.createComment('restore statement total');
+   headerShell.replaceWith(headerPlaceholder);totalShell.replaceWith(totalPlaceholder);
+   bodyShell.insertBefore(head,body);bodyShell.appendChild(foot);
+   printMoves.push({headerShell,totalShell,headerPlaceholder,totalPlaceholder,head,foot,bodyShell});
   });
  };
- const clearPrintTables=()=>document.querySelectorAll('.statement-print-table').forEach(t=>t.remove());
- window.addEventListener('beforeprint',buildPrintTables);
- window.addEventListener('afterprint',clearPrintTables);
+ const restoreOriginalStatementTable=()=>{while(printMoves.length){const m=printMoves.pop();m.headerShell.appendChild(m.head);m.totalShell.appendChild(m.foot);m.headerPlaceholder.replaceWith(m.headerShell);m.totalPlaceholder.replaceWith(m.totalShell);}};
+ window.addEventListener('beforeprint',prepareOriginalStatementTable);
+ window.addEventListener('afterprint',restoreOriginalStatementTable);
 })();
 </script>
 </body>
