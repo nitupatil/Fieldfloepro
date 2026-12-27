@@ -390,7 +390,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
     </div>
     <div class="top-actions">
       <a class="btn" href="POS">Open POS</a>
-      <button type="button" class="btn primary" id="topCreateBtn">＋ Create coupon</button>
+      <button type="button" class="btn primary" id="topCreateBtn">＋ Add coupon</button>
     </div>
   </header>
 
@@ -401,23 +401,27 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <h1>Coupons</h1>
         <p class="sub">Create order-wide or product-specific offers and manage their expiry dates.</p>
       </div>
+      <button type="button" class="btn primary coupon-heading-add" id="headingAddCoupon">＋ Add coupon</button>
     </div>
 
     <div class="stats">
       <div class="stat"><small>Total coupons</small><strong id="totalCount">—</strong></div>
       <div class="stat accent-green"><small>Currently active</small><strong id="activeCount">—</strong></div>
       <div class="stat accent-red"><small>Expired</small><strong id="expiredCount">—</strong></div>
-      <div class="stat accent-red"><small>Exhausted</small><strong id="exhaustedCount">—</strong></div>
       <div class="stat accent-blue"><small>Total redemptions</small><strong id="redeemedCount">—</strong></div>
     </div>
 
     <section class="panel">
       <div class="panel-head">
-        <div>
-          <h2>Coupon register</h2>
-          <span class="muted">All created coupons in a structured register</span>
-        </div>
+        <div class="panel-title-wrap"><span class="panel-icon" aria-hidden="true">％</span><div><h2>Coupon register</h2><span class="muted">All created coupons in a structured register</span></div></div>
         <button type="button" class="btn" id="refresh">↻ Refresh</button>
+      </div>
+      <div class="coupon-tabs" role="tablist" aria-label="Coupon status">
+        <button type="button" class="coupon-tab active" data-coupon-tab="all">All coupons</button>
+        <button type="button" class="coupon-tab" data-coupon-tab="active">Active</button>
+        <button type="button" class="coupon-tab" data-coupon-tab="scheduled">Scheduled</button>
+        <button type="button" class="coupon-tab" data-coupon-tab="expired">Expired</button>
+        <button type="button" class="coupon-tab" data-coupon-tab="paused">Paused</button>
       </div>
 
       <div class="toolbar">
@@ -464,7 +468,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
   </main>
 </div>
 
-<button type="button" class="floating-add" id="openCreate" aria-label="Create coupon" title="Create coupon">+</button>
+
 
 <!-- CREATE COUPON MODAL -->
 <div class="modal" id="createModal" role="dialog" aria-modal="true">
@@ -579,7 +583,6 @@ function render(){
   $('totalCount').textContent=coupons.length;
   $('activeCount').textContent=active;
   $('expiredCount').textContent=expired;
-  $('exhaustedCount').textContent=exhausted;
   $('redeemedCount').textContent=coupons.reduce((s,c)=>s+Number(c.used_count||0),0);
 
   const q=$('search').value.trim().toLowerCase();
@@ -620,6 +623,7 @@ function render(){
         '<div><small>Usage</small><strong>'+Number(c.used_count||0)+' / '+(c.usage_limit||'∞')+'</strong></div>'+
       '</div>'+
       '<div class="coupon-card-validity"><b>Valid:</b> '+dt(c.starts_at)+' → '+dt(c.expires_at)+'</div>'+
+      '<button type="button" class="btn soft copy-code" style="width:100%" data-code="'+esc(c.coupon_code||'')+'">Copy coupon code</button>'+
       '<button type="button" class="btn primary expiry" style="width:100%" data-id="'+c.coupon_id+'" '+(!c.is_active?'disabled':'')+'>Change expiry</button>'+
       '<button type="button" class="btn toggle-active" style="width:100%;margin-top:8px" data-id="'+c.coupon_id+'">'+(c.is_active?'Pause coupon':'Reactivate coupon')+'</button>'+
     '</article>';
@@ -627,6 +631,8 @@ function render(){
 }
 
 document.addEventListener('click',e=>{
+  const copy=e.target.closest('.copy-code');
+  if(copy){const code=copy.dataset.code||'';if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(code).then(()=>toast('Coupon code copied')).catch(()=>toast('Copy unavailable on this browser'))}else{const t=document.createElement('textarea');t.value=code;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Coupon code copied')}catch(_){toast('Copy unavailable on this browser')}t.remove()}}
   const btn=e.target.closest('.expiry');
   if(btn&&!btn.disabled)openExpiry(Number(btn.dataset.id));
   const tog=e.target.closest('.toggle-active');
@@ -656,7 +662,7 @@ function closeExpiryModal(){$('expiryModal').classList.remove('show');editingCou
 function openCreateModal(){$('createModal').classList.add('show')}
 function closeCreateModal(){$('createModal').classList.remove('show')}
 
-$('openCreate').onclick=openCreateModal;
+if($('openCreate'))$('openCreate').onclick=openCreateModal;
 $('topCreateBtn').onclick=openCreateModal;
 $('closeCreate').onclick=closeCreateModal;
 $('createModal').addEventListener('click',e=>{if(e.target===$('createModal'))closeCreateModal()});
@@ -738,6 +744,7 @@ $('couponForm').onsubmit=async e=>{
 $('search').oninput=render;
 $('statusFilter').onchange=render;
 $('scopeFilter').onchange=render;
+document.querySelectorAll('[data-coupon-tab]').forEach(tab=>tab.addEventListener('click',()=>{const key=tab.dataset.couponTab;$('statusFilter').value=key==='all'?'all':key;document.querySelectorAll('[data-coupon-tab]').forEach(x=>x.classList.toggle('active',x===tab));render()}));
 $('refresh').onclick=()=>loadCoupons().catch(e=>toast(e.message));
 $('helpBtn').onclick=()=>toast('Create order or product coupons and update expiry dates anytime.');
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('./')};
@@ -759,5 +766,47 @@ boot().catch(e=>toast(e.message));
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
 <script src="assets/aquanic-ui.js?v=20261226-23" defer></script>
+<style id="coupon-approved-ui">
+:root{--aq-blue:#2858e8;--aq-navy:#101b35;--aq-muted:#71809a;--aq-line:#e6ebf4}
+.heading{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;flex-direction:row!important;gap:16px!important;margin:0 0 18px!important}
+.heading>div{min-width:0}.heading h1{font:800 28px/1.15 Manrope,sans-serif!important;letter-spacing:-.5px!important;color:#111d36!important}.heading .eyebrow{color:#2858e8!important;letter-spacing:1.2px!important}.heading .sub{color:#71809a!important;font-size:13px!important}
+.coupon-heading-add{height:44px!important;min-width:132px!important;background:#2858e8!important;border-color:#2858e8!important;box-shadow:0 8px 18px rgba(40,88,232,.2)!important;flex:none}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;margin:0 0 18px!important}
+.stat{position:relative!important;min-height:126px!important;padding:20px 18px 16px!important;border:1px solid #e7ecf5!important;border-radius:18px!important;background:#fff!important;box-shadow:0 5px 18px rgba(20,35,70,.045)!important;overflow:hidden!important}
+.stat:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:#2858e8}.stat:nth-child(2):before{background:#16a36a}.stat:nth-child(3):before{background:#e34b58}.stat:nth-child(4):before{background:#8b5cf6}
+.stat small{font-size:11px!important;letter-spacing:.65px!important;text-transform:uppercase!important;color:#7b879c!important;font-weight:800!important}.stat strong{font:800 30px Manrope,sans-serif!important;color:#14213d!important;margin-top:12px!important}.stat.accent-green strong{color:#119768!important}.stat.accent-red strong{color:#dc4654!important}.stat.accent-blue strong{color:#2858e8!important}
+.panel{border:1px solid #e5eaf3!important;border-radius:20px!important;background:#fff!important;box-shadow:0 8px 26px rgba(20,35,70,.05)!important;overflow:hidden!important}
+.panel-head{padding:18px 20px!important;background:#fff!important;border-bottom:1px solid #edf0f6!important;min-height:82px!important}.panel-title-wrap{display:flex;align-items:center;gap:12px}.panel-title-wrap h2{font:800 18px Manrope,sans-serif!important;color:#15213b!important}.panel-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;background:#f0eaff;color:#7652d6;font:800 22px Manrope;flex:none}
+.panel-head .btn{background:#f5f7fc!important;border:1px solid #e5eaf3!important;color:#34425d!important;box-shadow:none!important}
+.coupon-tabs{display:flex;align-items:center;gap:7px;padding:13px 18px 0;background:#fff;overflow-x:auto;scrollbar-width:none}.coupon-tabs::-webkit-scrollbar{display:none}.coupon-tab{min-height:42px;padding:0 16px;border:1px solid transparent;border-radius:12px;background:transparent;color:#687791;font-weight:800;font-size:12.5px;white-space:nowrap}.coupon-tab.active{background:#edf3ff;color:#2858e8;border-color:#dce7ff}
+.toolbar{padding:14px 18px!important;background:#fff!important;border:0!important;border-bottom:1px solid #edf0f6!important;gap:10px!important}.toolbar input,.toolbar select{height:44px!important;border-radius:11px!important;border:1px solid #e0e6f0!important;box-shadow:none!important;font-size:13px!important}.toolbar .search{min-width:240px!important;flex:1 1 280px!important}.toolbar .filter{width:180px!important}
+.table-wrap{padding:0 12px 8px!important;overflow-x:auto!important}table{min-width:920px!important;border-collapse:separate!important;border-spacing:0!important}thead th{padding:14px 13px!important;background:#f6f8fc!important;color:#77839a!important;font-size:10px!important;letter-spacing:.7px!important;border-bottom:1px solid #e6ebf3!important}tbody td{padding:16px 13px!important;border-bottom:1px solid #edf0f5!important;color:#34415b!important;font-size:13px!important}.code{background:#edf3ff!important;border:1px solid #dce7ff!important;border-style:solid!important;border-radius:9px!important;color:#2858e8!important;font:800 12px Manrope,sans-serif!important;letter-spacing:.45px!important}.badge{padding:6px 10px!important;font-size:10.5px!important;letter-spacing:.1px}.badge.active{background:#e7f8f0!important;color:#07885b!important}.badge.expired,.badge.exhausted{background:#fff0f0!important;color:#d94350!important}.badge.scheduled{background:#edf3ff!important;color:#2858e8!important}.badge.paused{background:#f1f3f7!important;color:#65728a!important}
+.btn{border-radius:10px!important;font-weight:800!important}.btn.primary{background:#2858e8!important;border-color:#2858e8!important;box-shadow:0 7px 16px rgba(40,88,232,.18)!important}.btn.soft{background:#eff4ff!important;border-color:#dce7ff!important;color:#2858e8!important}.btn.small{height:34px!important;padding:0 10px!important;font-size:11px!important}
+.mobile-cards{padding:12px!important;gap:12px!important}.coupon-card{padding:16px!important;border-radius:17px!important;border:1px solid #e7ecf5!important;box-shadow:0 5px 18px rgba(20,35,70,.05)!important;gap:12px!important}.coupon-card .code{font-size:13px!important}.coupon-card-meta>div{background:#f8faff!important;border:1px solid #edf1f7!important;border-radius:12px!important}.coupon-card-validity{background:#f5f8fd!important;border:1px solid #e9eef6!important}.coupon-card .btn{min-height:44px!important}
+.modal{padding:16px!important}.dialog{border:1px solid #e6ebf3!important;border-radius:22px!important;box-shadow:0 24px 70px rgba(16,27,53,.22)!important}.create-dialog{width:min(680px,100%)!important}.dialog-head{align-items:center!important}.dialog h3{color:#14213d!important}.field label{color:#586781!important}.field input,.field select{border-radius:11px!important;box-shadow:none!important}.dialog .btn{min-height:46px!important}
+.aq-float-actions{z-index:190!important;right:18px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column-reverse!important;align-items:center!important;gap:12px!important}.aq-float-actions .aq-float-add{width:58px!important;height:58px!important;border-radius:50%!important;background:#2858e8!important;color:#fff!important;border:0!important;font-size:30px!important;box-shadow:0 12px 26px rgba(40,88,232,.32)!important;display:grid!important;place-items:center!important}.aq-float-actions .aq-float-refresh{width:42px!important;height:42px!important;border-radius:50%!important;background:#fff!important;border:1px solid #e0e7f2!important;color:#2858e8!important;box-shadow:0 5px 14px rgba(20,35,70,.1)!important;display:grid!important;place-items:center!important;font-size:20px!important}
+@media(max-width:900px){.heading{margin-bottom:14px!important}.heading h1{font-size:24px!important}.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}.stat{min-height:106px!important;padding:16px 14px 13px!important;border-radius:15px!important}.stat strong{font-size:25px!important;margin-top:9px!important}.coupon-heading-add{min-height:44px!important}}
+@media(max-width:760px){.heading{align-items:flex-start!important}.coupon-heading-add{display:none!important}.panel{background:transparent!important;border:0!important;box-shadow:none!important}.panel-head{border:1px solid #e6ebf3!important;border-radius:17px!important;padding:14px!important;min-height:72px!important}.panel-head #refresh{display:none!important}.coupon-tabs{padding:12px 2px 8px!important;background:transparent!important;gap:6px!important}.coupon-tab{min-height:44px!important;padding:0 14px!important;background:#fff!important;border:1px solid #e5eaf3!important}.coupon-tab.active{background:#edf3ff!important;border-color:#dce7ff!important}.toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;padding:12px!important;border:1px solid #e6ebf3!important;border-radius:15px!important;margin-bottom:12px!important;gap:9px!important}.toolbar .search,.toolbar .filter{width:100%!important;min-width:0!important;height:46px!important}.mobile-cards{padding:0!important}.coupon-card-top{align-items:center!important}.coupon-card-meta{gap:8px!important}.coupon-card-meta strong{font-size:14px!important}.dialog{width:100%!important;max-height:min(88dvh,850px)!important;margin:auto auto 0!important;border-radius:22px 22px 0 0!important;padding:18px 16px calc(22px + env(safe-area-inset-bottom))!important}.modal{align-items:flex-end!important;padding:0!important}.create-dialog{width:100%!important}.form{gap:11px!important}.dialog-actions{position:sticky;bottom:0;background:#fff;padding-top:10px}.shell{padding-bottom:calc(118px + env(safe-area-inset-bottom))!important}body{overflow-x:hidden!important}.main-wrap,.shell,.panel,.coupon-card{max-width:100%!important;min-width:0!important}.aq-float-actions{right:14px!important;bottom:calc(78px + env(safe-area-inset-bottom))!important}}
+@media(max-width:380px){.stat strong{font-size:22px!important}.stat{padding:14px 11px!important}.coupon-tab{padding:0 11px!important;font-size:11.5px!important}.coupon-card{padding:13px!important}}
+</style>
+
+<script id="coupon-approved-bootstrap">
+(()=>{
+ const apply=()=>{
+  const heading=document.querySelector('.heading');
+  if(heading){heading.style.setProperty('display','flex','important');heading.style.setProperty('visibility','visible','important');}
+  const titleAdd=document.getElementById('headingAddCoupon');
+  if(titleAdd&&!titleAdd.dataset.bound){titleAdd.dataset.bound='1';titleAdd.addEventListener('click',()=>{const b=document.getElementById('topCreateBtn');if(b)b.click();else if(typeof openCreateModal==='function')openCreateModal();});}
+  const host=document.querySelector('.aq-float-actions');
+  if(host){const adds=host.querySelectorAll('.aq-float-add'),refreshes=host.querySelectorAll('.aq-float-refresh');adds.forEach((x,i)=>{if(i)x.remove()});refreshes.forEach((x,i)=>{if(i)x.remove()});}
+ };
+ let observer=null,done=false;
+ const start=()=>{if(done)return;apply();const ready=document.querySelector('.aq-float-actions')&&document.querySelector('.sidebar [data-page="Coupons"]')&&document.querySelector('.heading');if(ready){done=true;if(observer)observer.disconnect();}};
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+ observer=new MutationObserver(()=>{if(!done)start()});observer.observe(document.body,{childList:true,subtree:true});
+ setTimeout(()=>{if(!done){start();if(observer)observer.disconnect();}},2500);
+})();
+</script>
+
 </body>
 </html>
