@@ -430,8 +430,24 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <h1>Employee accounts</h1>
         <p>View your team, add new accounts, edit details, or activate / deactivate access.</p>
       </div>
-      <span class="count-pill" id="employeeCount">Loading…</span>
+      <div class="employee-heading-actions">
+        <span class="count-pill" id="employeeCount">Loading…</span>
+        <button type="button" class="btn primary employee-heading-add" onclick="document.getElementById('addEmployeeBtn').click()">＋ Add employee</button>
+      </div>
     </section>
+
+    <section class="employee-kpis" aria-label="Employee account summary">
+      <article class="employee-kpi blue"><small>Total accounts</small><strong id="empKpiTotal">0</strong><span>All employee logins</span></article>
+      <article class="employee-kpi green"><small>Active accounts</small><strong id="empKpiActive">0</strong><span>Can access workspace</span></article>
+      <article class="employee-kpi cyan"><small>Delivery staff</small><strong id="empKpiRiders">0</strong><span>Delivery team accounts</span></article>
+      <article class="employee-kpi violet"><small>Administrators</small><strong id="empKpiAdmins">0</strong><span>Admin-level accounts</span></article>
+    </section>
+
+    <div class="employee-tabs" role="group" aria-label="Filter employee role">
+      <button type="button" class="employee-tab active" data-employee-role="all">All employees</button>
+      <button type="button" class="employee-tab" data-employee-role="delivery_boy">Delivery staff</button>
+      <button type="button" class="employee-tab" data-employee-role="admin">Administrators</button>
+    </div>
 
     <section class="panel">
       <div class="panel-head">
@@ -440,8 +456,10 @@ header.topbar + *, header.top + * {margin-top:64px!important}
           <div class="panel-sub">Click Edit to update name, email, role, or account status.</div>
         </div>
       </div>
-      <div class="toolbar">
-        <input class="search" id="searchInput" type="search" placeholder="Search employee name, email or role…">
+      <div class="toolbar employee-toolbar">
+        <input class="search" id="searchInput" type="search" placeholder="Search employee name, email or mobile…">
+        <select id="employeeRoleFilter" aria-label="Filter by role"><option value="all">All roles</option><option value="delivery_boy">Delivery staff</option><option value="admin">Administrators</option></select>
+        <select id="employeeStatusFilter" aria-label="Filter by account status"><option value="all">All statuses</option><option value="true">Active</option><option value="false">Inactive</option></select>
       </div>
       <div class="notice" id="listNotice" role="status" style="margin:14px 16px 0"></div>
       <div class="table-wrap">
@@ -621,11 +639,20 @@ async function invoke(body){
 
 function renderEmployees(){
   const q=($('searchInput').value||'').trim().toLowerCase();
+  const roleFilter=$('employeeRoleFilter')?.value||'all';
+  const statusFilter=$('employeeStatusFilter')?.value||'all';
   const data=employeesList.filter(p=>{
     const hay=[p.full_name,p.email,p.mobile_number,p.whatsapp_number,p.role,p.is_active?'active':'inactive'].join(' ').toLowerCase();
-    return !q||hay.includes(q);
+    const roleMatch=roleFilter==='all'||normalizeRole(p.role)===roleFilter;
+    const statusMatch=statusFilter==='all'||String(Boolean(p.is_active))===statusFilter;
+    return roleMatch&&statusMatch&&(!q||hay.includes(q));
   });
   $('employeeCount').textContent=employeesList.length+' account'+(employeesList.length===1?'':'s');
+  const setKpi=(id,value)=>{const n=$(id);if(n&&n.textContent!==String(value))n.textContent=String(value)};
+  setKpi('empKpiTotal',employeesList.length);
+  setKpi('empKpiActive',employeesList.filter(p=>p.is_active).length);
+  setKpi('empKpiRiders',employeesList.filter(p=>normalizeRole(p.role)==='delivery_boy').length);
+  setKpi('empKpiAdmins',employeesList.filter(p=>isAdminRole(p.role)).length);
 
   $('employeeRows').innerHTML=data.map(p=>{
     const isSelf=p.id===currentUserId;
@@ -645,7 +672,7 @@ function renderEmployees(){
     const isSelf=p.id===currentUserId;
     return '<article class="emp-card">'+
       '<div class="emp-card-top">'+
-        '<div><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+(p.mobile_number?' · '+esc(p.mobile_number):'')+(p.whatsapp_number?' · WP: '+esc(p.whatsapp_number):' · WP: Not set')+'</div></div>'+
+        '<div class="emp-card-identity"><div class="emp-avatar">'+esc((p.full_name||'E').trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())+'</div><div class="emp-card-copy"><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+'</div><div class="emp-mobile">'+(p.mobile_number?'Mobile · '+esc(p.mobile_number):'Mobile not set')+'</div><div class="emp-whatsapp">'+(p.whatsapp_number?'WhatsApp · '+esc(p.whatsapp_number):'WhatsApp not set')+'</div></div></div>'+
       '</div>'+
       '<div class="emp-card-badges">'+
         '<span class="pill '+(isAdminRole(p.role)?'admin':'')+'">'+roleLabel(p.role)+'</span>'+
@@ -823,6 +850,16 @@ document.addEventListener('click',async e=>{
 });
 
 $('searchInput').addEventListener('input',renderEmployees);
+$('employeeRoleFilter').addEventListener('change',function(){
+  document.querySelectorAll('[data-employee-role]').forEach(b=>b.classList.toggle('active',b.dataset.employeeRole===this.value));
+  renderEmployees();
+});
+$('employeeStatusFilter').addEventListener('change',renderEmployees);
+document.querySelectorAll('[data-employee-role]').forEach(b=>b.addEventListener('click',()=>{
+  $('employeeRoleFilter').value=b.dataset.employeeRole;
+  document.querySelectorAll('[data-employee-role]').forEach(x=>x.classList.toggle('active',x===b));
+  renderEmployees();
+}));
 $('addEmployeeBtn').addEventListener('click',openCreateModal);
 $('fabAddBtn').addEventListener('click',openCreateModal);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
@@ -851,5 +888,146 @@ $('helpBtn').addEventListener('click',()=>toast('Use Add employee to create acco
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
 <script src="assets/aquanic-ui.js?v=20261226-23" defer></script>
+<style id="employee-accounts-parity">
+/* Employees page: approved Aquanic ERP desktop + mobile app visual layer */
+body.aq-shell .content{padding:20px 18px calc(112px + env(safe-area-inset-bottom))!important;max-width:none!important}
+body.aq-shell .welcome{display:flex!important;align-items:flex-end!important;justify-content:space-between!important;gap:14px!important;margin:0 0 16px!important;padding:0 2px!important;flex-direction:row!important}
+body.aq-shell .welcome h1{font:800 29px/1.15 Manrope,sans-serif!important;color:#17243d!important;letter-spacing:-.4px!important}
+body.aq-shell .welcome p{font:600 12px/1.55 'DM Sans',sans-serif!important;color:#718096!important;margin-top:6px!important;max-width:680px!important}
+body.aq-shell .welcome .eyebrow{color:#2563eb!important;font:800 10px Manrope,sans-serif!important;letter-spacing:1.1px!important}
+body.aq-shell .employee-heading-actions{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important}
+body.aq-shell .employee-heading-add{display:inline-flex!important}
+body.aq-shell .count-pill{background:#f1f5ff!important;border:1px solid #dbe6ff!important;color:#3158bf!important;font:800 11px Manrope,sans-serif!important;padding:9px 13px!important}
+body.aq-shell .employee-kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;margin:0 0 15px!important}
+body.aq-shell .employee-kpi{position:relative!important;min-width:0!important;min-height:125px!important;padding:19px 18px 15px!important;border:1px solid #e0e8f3!important;border-radius:15px!important;background:#fff!important;box-shadow:0 5px 18px rgba(15,35,70,.045)!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;overflow:hidden!important}
+body.aq-shell .employee-kpi:before{content:""!important;position:absolute!important;left:0!important;right:0!important;top:0!important;height:4px!important;background:#3973ed!important}
+body.aq-shell .employee-kpi.green:before{background:#16a36a!important}
+body.aq-shell .employee-kpi.cyan:before{background:#0891b2!important}
+body.aq-shell .employee-kpi.violet:before{background:#8b5cf6!important}
+body.aq-shell .employee-kpi small{color:#8491a5!important;font:800 10px Manrope,sans-serif!important;text-transform:uppercase!important;letter-spacing:.55px!important}
+body.aq-shell .employee-kpi strong{display:block!important;margin-top:8px!important;color:#17243d!important;font:800 29px Manrope,sans-serif!important;font-variant-numeric:tabular-nums!important}
+body.aq-shell .employee-kpi span{display:block!important;margin-top:4px!important;color:#8491a5!important;font:600 10.5px 'DM Sans',sans-serif!important}
+body.aq-shell .employee-tabs{display:flex!important;gap:8px!important;flex-wrap:wrap!important;padding:8px!important;margin:0 0 14px!important;border:1px solid #e2e9f3!important;border-radius:13px!important;background:#fff!important}
+body.aq-shell .employee-tab{min-height:42px!important;padding:0 16px!important;border:1px solid #e4eaf3!important;border-radius:9px!important;background:#f8faff!important;color:#64748b!important;font:800 11px 'DM Sans',sans-serif!important}
+body.aq-shell .employee-tab.active{background:#eaf1ff!important;border-color:#bfd1ff!important;color:#2453d4!important}
+body.aq-shell .panel{border:1px solid #dce4f0!important;border-radius:16px!important;background:#fff!important;box-shadow:0 5px 20px rgba(15,35,70,.045)!important;overflow:hidden!important;margin-bottom:14px!important}
+body.aq-shell .panel-head{min-height:68px!important;padding:15px 19px!important;background:linear-gradient(105deg,#eff5ff,#f8faff 70%,#fff)!important;border-bottom:1px solid #e5ecf6!important}
+body.aq-shell .panel-title{font:800 15px Manrope,sans-serif!important;color:#17243d!important}
+body.aq-shell .panel-sub{font:600 11px/1.5 'DM Sans',sans-serif!important;color:#718096!important}
+body.aq-shell .toolbar{display:flex!important;align-items:center!important;gap:9px!important;padding:13px 16px!important;background:#fff!important;border-bottom:1px solid #edf1f7!important}
+body.aq-shell .employee-toolbar .search{height:44px!important;min-height:44px!important;flex:1 1 280px!important;min-width:180px!important;border:1px solid #dbe3ef!important;border-radius:10px!important;background:#fff!important;color:#24344f!important;font:600 12px 'DM Sans',sans-serif!important;padding:0 13px!important}
+body.aq-shell .employee-toolbar select{height:44px!important;min-height:44px!important;min-width:145px!important;padding:0 30px 0 12px!important;border:1px solid #dbe3ef!important;border-radius:10px!important;background:#fff!important;color:#42516a!important;font:700 11px 'DM Sans',sans-serif!important}
+body.aq-shell .table-wrap{display:block!important;width:100%!important;max-width:100%!important;overflow:auto!important;padding:0!important}
+body.aq-shell .table-wrap table{display:table!important;width:100%!important;min-width:800px!important;border-collapse:separate!important;border-spacing:0!important;white-space:normal!important}
+body.aq-shell .table-wrap thead th{background:#f5f8fd!important;color:#64748b!important;padding:13px 15px!important;border:0!important;border-bottom:1px solid #dce4f0!important;font:800 10px Manrope,sans-serif!important;white-space:nowrap!important}
+body.aq-shell .table-wrap tbody td{padding:14px 15px!important;border:0!important;border-bottom:1px solid #edf1f7!important;color:#42516a!important;font:600 11.5px/1.5 'DM Sans',sans-serif!important;vertical-align:middle!important}
+body.aq-shell .table-wrap tbody tr:last-child td{border-bottom:0!important}
+body.aq-shell .table-wrap tbody tr:hover td{background:#f8faff!important}
+body.aq-shell .table-wrap td strong{font:800 13px Manrope,sans-serif!important;color:#17243d!important}
+body.aq-shell .table-wrap td .sub{color:#8491a5!important;font:600 10px 'DM Sans',sans-serif!important}
+body.aq-shell .pill{display:inline-flex!important;align-items:center!important;min-height:25px!important;padding:4px 9px!important;border-radius:999px!important;background:#edf3ff!important;border:1px solid #dce7ff!important;color:#2855c7!important;font:800 10px 'DM Sans',sans-serif!important}
+body.aq-shell .pill.admin{background:#fff5e9!important;border-color:#f8dfba!important;color:#b66b16!important}
+body.aq-shell .status-active{background:#e9f8ef!important;border:1px solid #c9efd8!important;color:#16834d!important;padding:5px 10px!important;font:800 10px 'DM Sans',sans-serif!important}
+body.aq-shell .status-inactive{background:#fff0f0!important;border:1px solid #ffd6d6!important;color:#c24141!important;padding:5px 10px!important;font:800 10px 'DM Sans',sans-serif!important}
+body.aq-shell .row-actions{gap:6px!important;flex-wrap:wrap!important}
+body.aq-shell .btn{min-height:40px!important;height:40px!important;border-radius:10px!important;font:800 11px 'DM Sans',sans-serif!important;box-shadow:none!important}
+body.aq-shell .btn.primary{background:linear-gradient(135deg,#2563eb,#3f70f5)!important;border:1px solid #2458dc!important;color:#fff!important}
+body.aq-shell .btn.soft{background:#eaf1ff!important;border:1px solid #bfd1ff!important;color:#2453d4!important}
+body.aq-shell .btn.danger-soft{background:#fff0f0!important;border:1px solid #ffd6d6!important;color:#c24141!important}
+body.aq-shell .btn.green-soft{background:#e9f8ef!important;border:1px solid #c9efd8!important;color:#16834d!important}
+body.aq-shell .mobile-cards{display:none!important}
+body.aq-shell .emp-card-identity{display:flex!important;align-items:center!important;gap:12px!important;min-width:0!important}
+body.aq-shell .emp-avatar{width:46px!important;height:46px!important;min-width:46px!important;border-radius:14px!important;display:grid!important;place-items:center!important;background:linear-gradient(135deg,#dbeafe,#e0e7ff)!important;color:#3158bf!important;font:800 15px Manrope,sans-serif!important}
+body.aq-shell .emp-card-copy{min-width:0!important;flex:1!important}
+body.aq-shell .emp-name{font:800 15px Manrope,sans-serif!important;color:#17243d!important}
+body.aq-shell .emp-email,body.aq-shell .emp-mobile,body.aq-shell .emp-whatsapp{font:600 10.5px/1.5 'DM Sans',sans-serif!important;color:#718096!important;overflow-wrap:anywhere!important}
+body.aq-shell .emp-mobile{margin-top:3px!important;color:#42516a!important}
+body.aq-shell .emp-card{border:1px solid #dce4f0!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 14px rgba(15,35,70,.04)!important;padding:14px!important;gap:11px!important}
+body.aq-shell .emp-card-actions{gap:8px!important}
+body.aq-shell .fab{display:none!important}
+body.aq-shell .aq-float-actions{display:flex!important;visibility:visible!important;opacity:1!important;z-index:2147483000!important;right:20px!important;bottom:24px!important;flex-direction:column!important;align-items:center!important;gap:10px!important}
+body.aq-shell .aq-float-actions .aq-float-refresh,body.aq-shell .aq-float-actions .aq-float-add{display:grid!important;visibility:visible!important;opacity:1!important;position:static!important;width:54px!important;height:54px!important;min-width:54px!important;min-height:54px!important;padding:0!important;border:0!important;border-radius:50%!important;place-items:center!important;box-shadow:0 8px 22px rgba(20,40,80,.18)!important;cursor:pointer!important}
+body.aq-shell .aq-float-actions .aq-float-refresh{order:1!important;background:#fff!important;color:#315fe9!important;font-size:22px!important}
+body.aq-shell .aq-float-actions .aq-float-add{order:2!important;background:linear-gradient(135deg,#2563eb,#4b7bff)!important;color:#fff!important;font-size:28px!important;font-weight:900!important}
+body.aq-shell .aq-appbar{z-index:150!important}
+@media(max-width:900px){
+ body.aq-shell .content{padding:12px 12px calc(136px + env(safe-area-inset-bottom))!important}
+ body.aq-shell .welcome{align-items:flex-start!important;flex-direction:column!important;gap:9px!important;margin-bottom:12px!important}
+ body.aq-shell .welcome h1{font-size:24px!important}
+ body.aq-shell .welcome p{font-size:11px!important}
+ body.aq-shell .employee-heading-actions{width:100%!important;justify-content:space-between!important}
+ body.aq-shell .employee-heading-add{min-height:44px!important}
+ body.aq-shell .employee-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:12px!important}
+ body.aq-shell .employee-kpi{min-height:100px!important;padding:14px 13px 11px!important;border-radius:13px!important}
+ body.aq-shell .employee-kpi strong{font-size:23px!important;margin-top:6px!important}
+ body.aq-shell .employee-kpi small{font-size:9px!important}
+ body.aq-shell .employee-kpi span{font-size:9px!important}
+ body.aq-shell .employee-tabs{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important;padding:7px!important;margin-bottom:10px!important}
+ body.aq-shell .employee-tab{min-width:0!important;min-height:46px!important;height:auto!important;padding:7px 5px!important;font-size:9px!important;white-space:normal!important}
+ body.aq-shell .toolbar.employee-toolbar{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:11px!important}
+ body.aq-shell .employee-toolbar .search{grid-column:1/-1!important;width:100%!important;min-width:0!important}
+ body.aq-shell .employee-toolbar select{width:100%!important;min-width:0!important}
+ body.aq-shell .panel-head{min-height:58px!important;padding:12px 13px!important}
+ body.aq-shell .panel-title{font-size:14px!important}
+ body.aq-shell .panel-sub{font-size:10px!important}
+ body.aq-shell .table-wrap{display:none!important}
+ body.aq-shell .mobile-cards{display:flex!important;flex-direction:column!important;gap:10px!important;padding:11px!important}
+ body.aq-shell .emp-card{padding:13px!important;border-radius:13px!important}
+ body.aq-shell .emp-avatar{width:42px!important;height:42px!important;min-width:42px!important}
+ body.aq-shell .emp-card-actions .btn{min-height:46px!important;height:46px!important}
+ body.aq-shell .modal{align-items:flex-end!important;padding:0!important}
+ body.aq-shell .dialog{width:100%!important;max-width:100%!important;max-height:92dvh!important;margin:0!important;border-radius:20px 20px 0 0!important;border-bottom:0!important}
+ body.aq-shell .dialog-head{padding:14px 16px!important}
+ body.aq-shell .modal-body{padding:14px 16px calc(18px + env(safe-area-inset-bottom))!important}
+ body.aq-shell .modal-foot{position:sticky!important;bottom:0!important;background:linear-gradient(180deg,rgba(255,255,255,.9),#fff 25%)!important;padding:12px 0 calc(8px + env(safe-area-inset-bottom))!important}
+ body.aq-shell .modal-foot .btn{flex:1 1 0!important;min-height:48px!important;height:48px!important}
+ body.aq-shell .grid{grid-template-columns:1fr!important;gap:11px!important}
+ body.aq-shell .field input,body.aq-shell .field select{min-height:46px!important;height:46px!important;font-size:14px!important}
+ body.aq-shell .aq-float-actions{right:12px!important;bottom:calc(88px + env(safe-area-inset-bottom))!important;gap:9px!important}
+ body.aq-shell .aq-float-actions .aq-float-refresh,body.aq-shell .aq-float-actions .aq-float-add{width:48px!important;height:48px!important;min-width:48px!important;min-height:48px!important}
+}
+@media(max-width:430px){
+ body.aq-shell .content{padding-left:10px!important;padding-right:10px!important}
+ body.aq-shell .welcome h1{font-size:22px!important}
+ body.aq-shell .employee-kpi{padding:12px 10px 10px!important;min-height:96px!important}
+ body.aq-shell .employee-kpi strong{font-size:21px!important}
+ body.aq-shell .employee-tab{font-size:8.5px!important}
+ body.aq-shell .emp-card-top{align-items:flex-start!important}
+ body.aq-shell .emp-name{font-size:14px!important}
+ body.aq-shell .emp-card-actions{grid-template-columns:1fr 1fr!important}
+}
+</style>
+<script id="employee-page-bootstrap">
+(function(){
+ var observer=null,timer=null,guard=false;
+ function enhance(){
+  if(guard)return;
+  guard=true;
+  try{
+   var sidebarLink=document.querySelector('.sidebar [data-page="EmployeeSetup"]');
+   if(sidebarLink)sidebarLink.classList.add('active');
+   var float=document.querySelector('.aq-float-actions');
+   if(float){
+    // Shared shell already moves the page's original Add and Refresh controls here.
+    // Keep exactly one of each and remove any page-created duplicates.
+    var adds=float.querySelectorAll('.aq-float-add,.aq-float-add-proxy,.employee-float-add');
+    adds.forEach(function(el,index){if(index>0)el.remove()});
+    var refreshes=float.querySelectorAll('.aq-float-refresh');
+    refreshes.forEach(function(el,index){if(index>0)el.remove()});
+    float.style.setProperty('display','flex','important');
+    float.style.setProperty('visibility','visible','important');
+    float.style.setProperty('opacity','1','important');
+   }
+   var nav=document.querySelector('.sidebar [data-page="EmployeeSetup"]');
+   if(nav)nav.classList.add('active');
+   if(observer&&float&&sidebarLink){observer.disconnect();observer=null;clearTimeout(timer);timer=null}
+  }finally{guard=false}
+ }
+ function queue(){if(timer!==null)clearTimeout(timer);timer=setTimeout(function(){timer=null;enhance()},50)}
+ observer=new MutationObserver(function(){if(!guard)queue()});
+ observer.observe(document.documentElement,{childList:true,subtree:true});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queue,{once:true});else queue();
+})();
+</script>
 </body>
 </html>
