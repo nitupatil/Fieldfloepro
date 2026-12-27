@@ -3,489 +3,1422 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-<meta name="theme-color" content="#eef3fb">
+<meta name="theme-color" content="#0f223d">
 <meta name="description" content="Order register and delivery management for Aquanic.">
 <link rel="icon" type="image/svg+xml" href="assets/aquanic-icon.svg">
-<title>Orders | Aquanic</title>
+<title>Orders | Aquanic ERP</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
-<style>
-:root{
-  --blue:#2554e8;
-  --blue-dark:#173db8;
-  --orange:#ff6b22;
-  --orange-dark:#d94a07;
-  --navy:#0b1220;
-  --ink:#0b1220;
-  --ink-soft:#1e293b;
-  --muted:#334155;
-  --line:#cbd5e1;
-  --line-soft:#dce4f0;
-  --bg:#eef3fb;
-  --card:#ffffff;
-  --green:#047857;
-  --amber:#b45309;
-  --red:#b91c1c;
-  --sidebar:264px;
-  --radius:20px;
-  --shadow-3d:0 16px 36px -10px rgba(11,18,32,0.14), 0 4px 12px -2px rgba(11,18,32,0.06), inset 0 1px 0 rgba(255,255,255,0.95);
-  --shadow-btn-orange:0 10px 22px -6px rgba(255,107,34,0.48), inset 0 2px 0 rgba(255,255,255,0.35);
-  --shadow-btn-blue:0 10px 22px -6px rgba(37,84,232,0.42), inset 0 2px 0 rgba(255,255,255,0.3);
-}
-*{box-sizing:border-box}
-html,body{max-width:100vw;overflow-x:hidden;margin:0;min-height:100%;font-size:15px}
-body{
-  font-family:'DM Sans',sans-serif;
-  color:var(--ink);
-  background:radial-gradient(circle at 0% 0%, #e1ebfc 0%, var(--bg) 45%, #e8effa 100%);
-  -webkit-font-smoothing:antialiased;
-}
-button,input,select{font:inherit;max-width:100%}
-button{cursor:pointer}
-a{text-decoration:none;color:var(--blue-dark);font-weight:700}
-.app{min-height:100vh}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>/*aq-early-shell*/try{var _s=localStorage.getItem('aqSidebarCollapsed');document.documentElement.classList.toggle('aq-side-collapsed',_s!==null?_s==='1':innerWidth<1200)}catch(e){document.documentElement.classList.toggle('aq-side-collapsed',innerWidth<1200)}</script>
+<link rel="stylesheet" href="assets/aquanic-ui.css?v=20261227-28">
+<style id="aquanic-erp-design-system">
+/* ==========================================================================
+   AQUANIC ERP DESIGN SYSTEM
+   Desktop (>=1200px): Modern Tally Prime-Inspired Accounting & Operations ERP
+   Tablet (768-1199px): Adaptive Collapsible Workspace
+   Mobile (<768px): Modern E-Commerce / Shopify-Style Business App
+   ========================================================================== */
+:root {
+  /* Core Palette */
+  --erp-navy-950: #091526;
+  --erp-navy-900: #0f223d;
+  --erp-navy-800: #173054;
+  --erp-navy-700: #1e3f6e;
+  --erp-blue: #1d4ed8;
+  --erp-blue-hover: #1e40af;
+  --erp-blue-soft: #eff6ff;
+  --erp-blue-border: #bfdbfe;
 
-/* ===== FROSTED SIDEBAR ===== */
-.sidebar{
-  position:fixed;inset:0 auto 0 0;width:var(--sidebar);min-width:var(--sidebar);
-  background:rgba(255,255,255,0.97);backdrop-filter:blur(18px);
-  border-right:1px solid var(--line);color:var(--ink);padding:20px 15px;
-  display:flex;flex-direction:column;z-index:150;
-  overflow-y:auto;overscroll-behavior:contain;
-  box-shadow:12px 0 40px rgba(11,18,32,0.07);
-  transition:width .24s ease,transform .34s cubic-bezier(.22,1,.36,1);
-}
-.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 18px}
-.brand-mark{
-  width:40px;height:40px;min-width:40px;border-radius:13px;
-  background:linear-gradient(135deg,var(--orange),#ff9452);
-  display:grid;place-items:center;color:#fff;
-  box-shadow:0 8px 18px -4px rgba(255,107,34,0.45);flex:none;
-}
-.brand-mark svg{width:22px;height:22px}
-.brand-name{font:800 19px Manrope,sans-serif;color:var(--ink);letter-spacing:.4px;white-space:nowrap}
-.brand-name span{color:var(--blue);font-weight:800}
-.workspace{
-  margin:0 0 18px;padding:11px 14px;
-  border:1px solid #d5dff5;background:linear-gradient(135deg,#fff3eb,#e8f0ff);
-  border-radius:14px;display:flex;align-items:center;gap:10px;
-}
-.workspace-icon{
-  width:32px;height:32px;border-radius:10px;
-  background:linear-gradient(135deg,var(--blue),#4b7bff);
-  color:#fff;display:grid;place-items:center;font:800 14px Manrope;flex:none;
-}
-.workspace-copy{min-width:0}
-.workspace-copy strong{display:block;font-size:13px;font-weight:800;color:var(--ink)}
-.workspace-copy small{display:block;color:var(--muted);font-size:11px;font-weight:600;margin-top:1px}
-.nav-label{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;color:#475569;font-weight:800;padding:0 12px 10px}
-.nav{display:grid;gap:5px}
-.nav-link{
-  width:100%;height:48px;min-height:48px;padding:0 14px;border:0;border-radius:14px;
-  background:transparent;color:#1e293b;display:flex;align-items:center;gap:12px;
-  text-align:left;font:700 14.5px 'DM Sans',sans-serif;line-height:1.25;text-decoration:none;
-  white-space:nowrap;transition:all .2s cubic-bezier(.22,1,.36,1);
-}
-.nav-link svg{width:19px;height:19px;flex:none}
-.nav-link:hover{background:#eaf0fc;color:var(--ink);transform:translateX(4px)}
-.nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff);color:#fff;box-shadow:var(--shadow-btn-blue)}
-.sidebar-bottom{margin-top:auto}
-.help-card{margin:12px 2px 14px;padding:14px;border-radius:16px;background:#f1f5fb;border:1px solid var(--line)}
-.help-card strong{font-size:13px;color:var(--ink)}
-.help-card p{font-size:12px;line-height:1.45;color:var(--muted);margin:5px 0 10px;font-weight:600}
-.help-card button{border:0;background:linear-gradient(135deg,var(--orange),#ff8542);color:#fff;border-radius:10px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow-btn-orange)}
-.profile-mini{border-top:1px solid var(--line);padding:14px 6px 2px;display:flex;align-items:center;gap:10px}
-.avatar{
-  width:40px;height:40px;border-radius:13px;
-  background:linear-gradient(135deg,var(--orange),#ff9452);
-  color:#fff;display:grid;place-items:center;font:800 15px Manrope;
-  box-shadow:0 8px 16px -4px rgba(255,107,34,0.4);flex:none;
-}
-.profile-text{min-width:0;flex:1}
-.profile-text strong{display:block;font-size:13.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.profile-text small{display:block;color:var(--muted);font-size:11.5px;font-weight:600;margin-top:1px}
-.logout{border:1px solid var(--line);background:#f8fafc;color:#1e293b;padding:8px;border-radius:10px;width:36px;height:36px;display:grid;place-items:center;transition:.2s}
-.logout:hover{background:#fee2e2;color:var(--red);border-color:#fca5a5}
-.logout svg{width:17px;height:17px}
+  /* Neutrals */
+  --erp-bg: #f1f5f9;
+  --erp-bg-mobile: #f8fafc;
+  --erp-surface: #ffffff;
+  --erp-surface-alt: #f8fafc;
+  --erp-ink: #0f172a;
+  --erp-ink-secondary: #334155;
+  --erp-muted: #64748b;
+  --erp-border: #cbd5e1;
+  --erp-border-soft: #e2e8f0;
 
-/* Desktop collapsed sidebar */
-.sidebar.collapsed{width:78px;min-width:78px;padding:20px 10px}
-.sidebar.collapsed .brand{padding-left:8px;justify-content:center}
-.sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:none}
-.sidebar.collapsed .nav-link{justify-content:center;padding:0}
-.sidebar.collapsed .profile-mini{justify-content:center;padding-left:0;padding-right:0}
+  /* Semantic Status */
+  --erp-success: #047857;
+  --erp-success-bg: #dcfce7;
+  --erp-warning: #b45309;
+  --erp-warning-bg: #fef3c7;
+  --erp-danger: #b91c1c;
+  --erp-danger-bg: #fee2e2;
+  --erp-info: #0369a1;
+  --erp-info-bg: #e0f2fe;
 
-/* ===== MAIN SHELL & TOPBAR (FULL WIDTH) ===== */
-.main{margin-left:var(--sidebar);min-height:100vh;transition:margin .24s ease}
-.main.expanded{margin-left:78px}
-.topbar{
-  height:68px;background:rgba(255,255,255,0.92);backdrop-filter:blur(16px);
-  border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;
-  padding:0 18px;position:sticky;top:0;z-index:40;gap:12px;
-}
-.top-left,.top-actions{display:flex;align-items:center;gap:10px}
-.menu-btn,.icon-btn{
-  width:44px;height:44px;border:1.5px solid #cbd5e1;border-radius:12px;
-  background:#fff;color:var(--ink);display:grid;place-items:center;
-  box-shadow:0 4px 10px rgba(11,18,32,0.06);transition:.2s;
-}
-.menu-btn:hover,.icon-btn:hover{border-color:var(--blue);color:var(--blue);transform:translateY(-1px)}
-.menu-btn svg,.icon-btn svg{width:19px;height:19px}
-.crumb{font-size:14px;color:var(--muted);font-weight:700}
-.crumb strong{color:var(--ink);font-weight:800}
-
-.order-content{
-  width:100%;max-width:none;margin:0;
-  padding:16px 14px 40px;
-  animation:fadeSlide .35s cubic-bezier(.22,1,.36,1) both;
+  /* Layout Tokens */
+  --erp-sidebar-w: 236px;
+  --erp-sidebar-collapsed-w: 64px;
+  --erp-topbar-h: 52px;
+  --erp-shortcutbar-h: 30px;
+  --erp-radius-sm: 6px;
+  --erp-radius-md: 8px;
+  --erp-radius-lg: 14px;
+  --erp-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --erp-shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --erp-shadow-lg: 0 16px 36px rgba(15, 23, 42, 0.16);
+  --erp-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }
 
-/* ===== HEADING & 3D KPI CARDS ===== */
-.order-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
-.eyebrow{font-size:11.5px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--orange-dark);margin-bottom:4px}
-.order-heading h1{font:800 32px/1.12 Manrope,sans-serif;margin:0;color:var(--ink);letter-spacing:-.5px}
-.order-heading p{font-size:14.5px;color:var(--muted);font-weight:600;margin:6px 0 0}
-.welcome-actions{display:flex;gap:10px;flex-wrap:wrap}
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  font-family: var(--erp-font) !important;
+  font-size: 13.5px;
+  color: var(--erp-ink);
+  background: var(--erp-bg) !important;
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select, textarea { font-family: inherit; max-width: 100%; }
+button { cursor: pointer; }
+a { color: var(--erp-blue); text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
 
-.order-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.order-kpi{
-  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
-  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:16px 20px;
-  box-shadow:var(--shadow-3d);
-  transition:transform .24s cubic-bezier(.22,1,.36,1),box-shadow .24s ease;
-  animation:cardPop .42s cubic-bezier(.22,1,.36,1) both;
-}
-.order-kpi:hover{transform:translateY(-4px);box-shadow:0 22px 42px -12px rgba(11,18,32,0.16)}
-.order-kpi small{display:block;font-size:13px;font-weight:800;color:#334155;text-transform:uppercase;letter-spacing:.4px}
-.order-kpi strong{display:block;font:800 32px Manrope,sans-serif;color:var(--ink);margin-top:6px;font-variant-numeric:tabular-nums}
-.order-kpi.kpi-amber strong{color:var(--amber)}
-.order-kpi.kpi-blue strong{color:var(--blue-dark)}
-.order-kpi.kpi-green strong{color:var(--green)}
+/* Hide any legacy floating buttons or duplicate bottom nav injected by aquanic-ui.js */
+#aqBottomNav, .aq-dashboard-floats { display: none !important; }
 
-/* ===== 3D BUTTONS ===== */
-.btn{
-  height:44px;border:1.5px solid var(--line);border-radius:13px;padding:0 16px;
-  background:#fff;color:var(--ink);font:800 14px 'DM Sans',sans-serif;
-  display:inline-flex;align-items:center;justify-content:center;gap:7px;
-  box-shadow:0 4px 12px rgba(11,18,32,0.06);transition:all .2s cubic-bezier(.22,1,.36,1);
-}
-.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(11,18,32,0.12)}
-.btn:active{transform:translateY(1px) scale(.97)}
-.btn.primary{
-  background:linear-gradient(135deg,var(--orange),#ff8542);border-color:transparent;
-  color:#fff;box-shadow:var(--shadow-btn-orange);
-}
-.btn.soft{background:#e8f0ff;border-color:#bfd2ff;color:var(--blue-dark)}
-.btn.danger{background:#fee2e2;border-color:#fecaca;color:var(--red)}
-.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.app { min-height: 100vh; display: flex; }
 
-/* ===== NOTICE ===== */
-.notice{
-  display:none;margin-bottom:14px;padding:12px 16px;
-  border:1.5px solid #f59e0b;background:#fffbeb;color:#78350f;
-  border-radius:14px;font-size:14px;font-weight:700;line-height:1.5;
+/* ==========================================================================
+   DESKTOP NAVIGATION: DEEP NAVY ERP SIDEBAR
+   ========================================================================== */
+body.aq-shell .sidebar {
+  position: fixed !important;
+  inset: 0 auto 0 0 !important;
+  width: var(--erp-sidebar-w) !important;
+  min-width: var(--erp-sidebar-w) !important;
+  background: var(--erp-navy-900) !important;
+  color: #e2e8f0 !important;
+  border-right: 1px solid var(--erp-navy-950) !important;
+  padding: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  z-index: 200 !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  box-shadow: none !important;
+  transition: width 0.2s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-.notice.show{display:block}
+body.aq-shell .sidebar::-webkit-scrollbar { width: 5px; }
+body.aq-shell .sidebar::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.16); border-radius: 4px; }
 
-/* ===== ORDERS PANEL & TOOLBAR ===== */
-.orders-panel{
-  background:#fff;border:1.5px solid #cbd5e1;border-radius:var(--radius);
-  box-shadow:var(--shadow-3d);overflow:hidden;width:100%;
+.sidebar-brand {
+  height: var(--erp-topbar-h);
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--erp-navy-950);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  flex: 0 0 auto;
 }
-.orders-toolbar{
-  padding:14px 16px;border-bottom:1px solid #cbd5e1;background:#f8faff;
-  display:flex;gap:10px;align-items:center;flex-wrap:wrap;
+.sidebar-brand .aq-logo {
+  height: 26px;
+  width: auto;
+  max-width: 120px;
+  object-fit: contain;
+  filter: brightness(0) invert(1);
 }
-.orders-toolbar input,.orders-toolbar select{
-  height:46px;border:1.5px solid #cbd5e1;border-radius:13px;padding:0 14px;
-  background:#fff;color:#0b1220;font:700 15.5px 'DM Sans',sans-serif;outline:none;transition:.2s;
+.sidebar-brand-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
-.orders-toolbar input{min-width:240px;flex:1;font-size:16px}
-.orders-toolbar input::placeholder{color:#475569;font-weight:600}
-.orders-toolbar select{min-width:165px}
-.orders-toolbar input:focus,.orders-toolbar select:focus{
-  border-color:var(--blue);box-shadow:0 0 0 4px rgba(37,84,232,0.14);
+.sidebar-brand-meta strong {
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.3px;
+  line-height: 1.1;
 }
-
-/* ===== HIGH-CONTRAST EXCEL-STYLE TABLE ===== */
-.table-scroll{overflow:auto;max-height:calc(100vh - 280px);width:100%;scrollbar-gutter:stable}
-.orders-table{border-collapse:collapse;width:100%;min-width:1380px}
-.orders-table th{
-  position:sticky;top:0;z-index:3;background:#e8eef8;color:#0b1220;
-  text-align:left;font:800 12.5px Manrope,sans-serif;text-transform:uppercase;
-  letter-spacing:.45px;padding:14px 13px;border:1px solid #94a3b8;border-bottom:2px solid #64748b;
-  white-space:nowrap;
-}
-.orders-table td{
-  padding:13px;border:1px solid #cbd5e1;font-size:14.5px;font-weight:600;
-  color:#0b1220;vertical-align:top;background:#fff;line-height:1.45;
-}
-.orders-table tbody tr:nth-child(even) td{background:#f8fafc}
-.orders-table tbody tr:hover td{background:#edf4ff}
-.orders-table td strong{display:block;color:#0b1220;font:800 15.5px Manrope,sans-serif}
-.orders-table .muted{display:block;color:#334155;font-size:13px;font-weight:600;margin-top:4px;line-height:1.4}
-.orders-table .cell-select{
-  height:42px;min-width:150px;width:100%;border:1.5px solid #94a3b8;border-radius:10px;
-  background:#fff;padding:0 10px;color:#0b1220;font:700 14.5px 'DM Sans',sans-serif;outline:none;
-}
-.orders-table .cell-select:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(37,84,232,0.15)}
-.orders-table .cell-select:disabled{background:#e2e8f0;color:#475569;cursor:not-allowed}
-.orders-table .assign-btn{width:100%;height:38px;margin-top:7px;font-size:13.5px;border-radius:10px}
-
-.status-pill{
-  display:inline-flex;align-items:center;border-radius:999px;padding:5px 11px;
-  background:#e2e8f0;color:#0b1220;font-size:12px;font-weight:800;text-transform:capitalize;
-  margin-top:5px;
-}
-.payment-paid{background:#d1fae5;color:var(--green)}
-.payment-partial{background:#ffedd5;color:var(--orange-dark)}
-.payment-unpaid{background:#fee2e2;color:var(--red)}
-.payment-pending{background:#ffedd5;color:var(--amber)}
-.order-desc{max-width:240px;white-space:normal;line-height:1.45;color:#1e293b;margin-top:6px;font-weight:700}
-.address-cell{max-width:250px;white-space:normal;line-height:1.45;color:#0b1220;font-weight:700}
-.table-empty{text-align:center!important;padding:42px!important;color:#334155!important;font-size:16px!important;font-weight:700!important}
-
-/* ===== MOBILE 3D ORDER CARDS ===== */
-.mobile-cards{display:none;flex-direction:column;gap:14px;padding:0}
-.m-order-card{min-width:0;width:100%;max-width:100%;overflow:hidden;overflow-wrap:anywhere;
-  background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
-  border:1.5px solid #cbd5e1;border-radius:var(--radius);padding:16px;
-  box-shadow:var(--shadow-3d);display:flex;flex-direction:column;gap:11px;
-  animation:cardPop .35s ease both;
-}
-.m-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;min-width:0;flex-wrap:wrap}.m-card-top>div{min-width:0;flex:1}.m-card-title,.m-card-sub,.m-card-box{overflow-wrap:anywhere;word-break:break-word;min-width:0}.m-card-grid>div{min-width:0;overflow-wrap:anywhere}
-.m-card-title{font:800 17.5px Manrope,sans-serif;color:#0b1220}
-.m-card-sub{font-size:13.5px;color:#334155;font-weight:600;margin-top:2px}
-.m-card-box{background:#f1f5fb;border:1px solid #cbd5e1;border-radius:13px;padding:11px 13px;font-size:14px;color:#0b1220;font-weight:600;line-height:1.45}
-.m-card-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.m-card-grid>div{background:#fff;border:1px solid #cbd5e1;border-radius:12px;padding:10px 12px}
-.m-card-grid small{display:block;font-size:12px;font-weight:800;color:#334155;margin-bottom:3px}
-.m-card-grid strong{font:800 16px Manrope,sans-serif;color:#0b1220}
-.m-card-controls{display:grid;gap:9px;padding-top:6px;border-top:1px solid #dce4f0}
-.m-card-controls label{display:block;font-size:12.5px;font-weight:800;color:#1e293b;margin-bottom:4px}
-.m-card-controls select{width:100%;height:46px;border:1.5px solid #94a3b8;border-radius:12px;padding:0 12px;font:700 16px 'DM Sans',sans-serif;color:#0b1220;background:#fff}
-
-/* ===== TOAST & OVERLAY ===== */
-.toast{
-  position:fixed;right:20px;bottom:20px;z-index:260;
-  background:var(--navy);color:#fff;padding:14px 18px;border-radius:14px;
-  box-shadow:0 18px 36px rgba(11,18,32,0.38);font-size:14px;font-weight:700;
-  opacity:0;transform:translateY(8px);pointer-events:none;transition:.2s;
-}
-.toast.show{opacity:1;transform:translateY(0)}
-.mobile-overlay{display:none}
-
-@keyframes cardPop{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
-@keyframes fadeSlide{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-
-@media(max-width:1100px){
-  .order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:860px){
-  .sidebar{transform:translateX(-105%);width:280px;min-width:280px;z-index:175}
-  .sidebar.mobile-open{transform:translateX(0);box-shadow:24px 0 70px rgba(11,18,32,0.38)}
-  .sidebar.collapsed{width:280px;min-width:280px;padding:20px 15px}
-  .sidebar.collapsed .brand-name,.sidebar.collapsed .workspace,.sidebar.collapsed .nav-label,.sidebar.collapsed .nav-link .nav-text,.sidebar.collapsed .help-card,.sidebar.collapsed .profile-text,.sidebar.collapsed .logout{display:initial}
-  .sidebar.collapsed .workspace,.sidebar.collapsed .profile-mini{display:flex}
-  .sidebar.collapsed .nav-link{justify-content:flex-start;padding:0 14px}
-  .main,.main.expanded{margin-left:0}
-  .mobile-overlay.show{display:block;position:fixed;inset:0;background:rgba(11,18,32,0.5);backdrop-filter:blur(4px);z-index:170}
-  .topbar{height:64px;padding:0 12px}
-  .crumb{display:none}
-  .order-content{padding:14px 10px 36px}
-  .order-heading h1{font-size:26px}
-}
-@media(max-width:780px){
-  .table-scroll{display:none}
-  .mobile-cards{display:flex}
-  .orders-panel{background:transparent;border:0;box-shadow:none;overflow:visible}
-  .orders-toolbar{border-radius:18px;border:1.5px solid #cbd5e1;margin-bottom:12px;background:#fff}
-  .orders-toolbar input{min-width:0;width:100%;flex:1 1 100%}
-  .orders-toolbar select{flex:1 1 140px;min-width:0}
-  .orders-toolbar .btn{flex:1 1 calc(50% - 6px);min-width:0}.m-card-controls,.m-card-controls>div{min-width:0}.m-card-controls select{max-width:100%;min-width:0}
-}
-@media(max-width:560px){
-  .order-kpis{gap:10px}
-  .order-kpi{padding:14px;border-radius:16px}
-  .order-kpi strong{font-size:24px}
-  .toast{left:12px;right:12px;bottom:16px}
-}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
-
-/* ===== CONSISTENT ADMIN SIDEBAR — MATCH OVERVIEW ON EVERY PAGE ===== */
-.sidebar{
-  width:264px!important;min-width:264px!important;padding:20px 15px!important;
-  background:rgba(255,255,255,.97)!important;color:#0b1220!important;
-}
-.sidebar .brand{display:flex!important;align-items:center!important;gap:11px!important;padding:2px 8px 18px!important;}
-.sidebar .brand-name{font:800 19px Manrope,sans-serif!important;color:#0b1220!important;letter-spacing:.4px!important;}
-.sidebar .workspace{margin:0 0 18px!important;padding:11px 14px!important;min-height:54px!important;border:1px solid #d5dff5!important;border-radius:14px!important;display:flex!important;align-items:center!important;gap:10px!important;}
-.sidebar .workspace-copy strong{font-size:13px!important;font-weight:800!important;color:#0b1220!important;}
-.sidebar .workspace-copy small{font-size:11px!important;color:#334155!important;font-weight:600!important;}
-.sidebar .nav-label{font-size:11px!important;letter-spacing:1.3px!important;color:#475569!important;font-weight:800!important;padding:0 12px 10px!important;}
-.sidebar .nav{display:grid!important;gap:5px!important;}
-.sidebar .nav-link{
-  box-sizing:border-box!important;width:100%!important;height:48px!important;min-height:48px!important;max-height:48px!important;
-  flex:0 0 48px!important;padding:0 14px!important;margin:0!important;border:0!important;border-radius:14px!important;
-  background:transparent!important;color:#1e293b!important;display:flex!important;align-items:center!important;gap:12px!important;
-  text-align:left!important;font:700 14.5px 'DM Sans',sans-serif!important;line-height:1.25!important;text-decoration:none!important;
-  white-space:nowrap!important;position:relative!important;left:0!important;transform:none!important;
-  transition:background-color .2s ease,color .2s ease,box-shadow .2s ease!important;
-}
-.sidebar .nav-link .nav-text{font:700 14.5px 'DM Sans',sans-serif!important;line-height:1.25!important;color:inherit!important;white-space:nowrap!important;}
-.sidebar .nav-link svg{width:19px!important;height:19px!important;min-width:19px!important;max-width:19px!important;flex:0 0 19px!important;opacity:1!important;}
-.sidebar .nav-link:hover{background:#eaf0fc!important;color:#0b1220!important;transform:none!important;left:0!important;}
-.sidebar .nav-link.active{background:linear-gradient(135deg,#2554e8,#4b7bff)!important;color:#fff!important;box-shadow:0 10px 22px -6px rgba(37,84,232,.42),inset 0 2px 0 rgba(255,255,255,.3)!important;}
-.sidebar .nav-link.active .nav-text{color:#fff!important;}
-.sidebar .profile-mini{padding:14px 6px 2px!important;gap:10px!important;}
-.sidebar .avatar{width:40px!important;height:40px!important;min-width:40px!important;border-radius:13px!important;font:800 15px Manrope,sans-serif!important;}
-.sidebar .profile-text strong{font-size:13.5px!important;color:#0b1220!important;}
-.sidebar .profile-text small{font-size:11.5px!important;color:#334155!important;}
-.sidebar .logout{width:36px!important;height:36px!important;color:#1e293b!important;}
-.sidebar.collapsed{width:78px!important;min-width:78px!important;padding:20px 10px!important;}
-.sidebar.collapsed .nav-link{width:100%!important;height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:center!important;padding:0!important;}
-@media(max-width:860px){
-  .sidebar{width:280px!important;min-width:280px!important;padding:20px 15px!important;}
-  .sidebar.collapsed{width:280px!important;min-width:280px!important;padding:20px 15px!important;}
-  .sidebar .nav-link{height:48px!important;min-height:48px!important;flex:0 0 48px!important;justify-content:flex-start!important;padding:0 14px!important;}
+.sidebar-brand-meta span {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-</style>
-
-<style>
-/* AQUANIC_FIXED_WORKSPACE_HEADER */
-/* Keep the hamburger/menu header visible while the page content scrolls. */
-header.topbar,
-header.top {
-  position: -webkit-sticky !important;
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 1000 !important;
-  flex-shrink: 0 !important;
-  align-self: stretch;
-  isolation: isolate;
+.sidebar-nav-wrap {
+  flex: 1 1 auto;
+  padding: 10px 8px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-</style>
+.nav-group-label {
+  font-size: 10px !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.9px !important;
+  color: #64748b !important;
+  padding: 6px 10px 4px !important;
+  margin: 0 !important;
+}
+body.aq-shell .sidebar .nav {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 2px !important;
+}
+body.aq-shell .sidebar .nav-link {
+  width: 100% !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 10px !important;
+  border-radius: var(--erp-radius-sm) !important;
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  text-decoration: none !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  transition: background 0.15s ease, color 0.15s ease !important;
+}
+body.aq-shell .sidebar .nav-link .aq-nav-ico {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  border-radius: 4px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  display: grid !important;
+  place-items: center !important;
+  color: #94a3b8 !important;
+}
+body.aq-shell .sidebar .nav-link .aq-nav-ico svg {
+  width: 16px !important;
+  height: 16px !important;
+  fill: currentColor !important;
+}
+body.aq-shell .sidebar .nav-link:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: #ffffff !important;
+}
+body.aq-shell .sidebar .nav-link:hover .aq-nav-ico {
+  color: #e2e8f0 !important;
+}
+body.aq-shell .sidebar .nav-link.active {
+  background: var(--erp-blue) !important;
+  color: #ffffff !important;
+  font-weight: 600 !important;
+  box-shadow: inset 3px 0 0 #93c5fd !important;
+}
+body.aq-shell .sidebar .nav-link.active .aq-nav-ico {
+  color: #ffffff !important;
+}
 
-<style>
-/* AQUANIC_FIXED_WORKSPACE_HEADER_V2 */
-/* True viewport-fixed menu/action bar: unaffected by document or inner-panel scrolling. */
-header.topbar, header.top {
+.sidebar-bottom {
+  margin-top: auto;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 10px;
+  background: var(--erp-navy-950);
+}
+.help-card {
+  display: none !important; /* Hidden on compact ERP sidebar; help accessible via topbar/shortcuts */
+}
+body.aq-shell .sidebar .profile-mini {
+  display: flex !important;
+  align-items: center !important;
+  gap: 9px !important;
+  padding: 2px !important;
+  border: 0 !important;
+}
+body.aq-shell .sidebar .avatar {
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  border-radius: var(--erp-radius-sm) !important;
+  background: var(--erp-blue) !important;
+  color: #ffffff !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  display: grid !important;
+  place-items: center !important;
+  box-shadow: none !important;
+}
+body.aq-shell .sidebar .profile-text {
+  min-width: 0;
+  flex: 1;
+}
+body.aq-shell .sidebar .profile-text strong {
+  display: block;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  color: #ffffff !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+body.aq-shell .sidebar .profile-text small {
+  display: block;
+  font-size: 11px !important;
+  color: #94a3b8 !important;
+}
+body.aq-shell .sidebar .logout {
+  width: 30px !important;
+  height: 30px !important;
+  border-radius: var(--erp-radius-sm) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: transparent !important;
+  color: #cbd5e1 !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+}
+body.aq-shell .sidebar .logout:hover {
+  background: rgba(239, 68, 68, 0.2) !important;
+  border-color: rgba(239, 68, 68, 0.4) !important;
+  color: #fca5a5 !important;
+}
+body.aq-shell .sidebar .logout svg { width: 15px; height: 15px; }
+
+/* Collapsed Desktop Sidebar */
+body.aq-shell .sidebar.collapsed {
+  width: var(--erp-sidebar-collapsed-w) !important;
+  min-width: var(--erp-sidebar-collapsed-w) !important;
+}
+body.aq-shell .sidebar.collapsed .sidebar-brand { justify-content: center; padding: 0; }
+body.aq-shell .sidebar.collapsed .sidebar-brand-meta,
+body.aq-shell .sidebar.collapsed .nav-group-label,
+body.aq-shell .sidebar.collapsed .nav-text,
+body.aq-shell .sidebar.collapsed .profile-text,
+body.aq-shell .sidebar.collapsed .logout { display: none !important; }
+body.aq-shell .sidebar.collapsed .nav-link { justify-content: center !important; padding: 0 !important; }
+body.aq-shell .sidebar.collapsed .profile-mini { justify-content: center !important; }
+
+/* ==========================================================================
+   MAIN SHELL & FIXED ERP TOPBAR
+   ========================================================================== */
+body.aq-shell .main {
+  flex: 1;
+  min-width: 0;
+  margin-left: var(--erp-sidebar-w) !important;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: margin-left 0.2s ease !important;
+}
+body.aq-shell .main.expanded {
+  margin-left: var(--erp-sidebar-collapsed-w) !important;
+}
+
+body.aq-shell header.topbar {
   position: fixed !important;
   top: 0 !important;
-  left: var(--sidebar, var(--side, 0px)) !important;
+  left: var(--erp-sidebar-w) !important;
   right: 0 !important;
-  width: auto !important;
+  height: var(--erp-topbar-h) !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid var(--erp-border) !important;
+  padding: 0 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
   z-index: 160 !important;
-  flex: 0 0 auto !important;
-  isolation: isolate;
+  transition: left 0.2s ease !important;
 }
-/* Preserve the original space occupied by the header after taking it out of flow. */
-header.topbar + *, header.top + * { margin-top: 64px !important; }
-@media (max-width: 900px) {
-  header.topbar, header.top { left: 0 !important; }
+body.aq-shell .main.expanded header.topbar {
+  left: var(--erp-sidebar-collapsed-w) !important;
+}
+body.aq-shell header.topbar + * {
+  margin-top: var(--erp-topbar-h) !important;
+}
+
+.top-left, .top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.top-left { flex: 1; }
+
+.menu-btn, .icon-btn {
+  width: 34px !important;
+  height: 34px !important;
+  border: 1px solid var(--erp-border) !important;
+  border-radius: var(--erp-radius-sm) !important;
+  background: #ffffff !important;
+  color: var(--erp-ink-secondary) !important;
+  display: grid !important;
+  place-items: center !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+  font-size: 15px;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.menu-btn:hover, .icon-btn:hover {
+  background: var(--erp-surface-alt) !important;
+  border-color: var(--erp-blue) !important;
+  color: var(--erp-blue) !important;
+}
+.menu-btn svg, .icon-btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.9; }
+
+.crumb {
+  font-size: 12.5px !important;
+  color: var(--erp-muted) !important;
+  font-weight: 500 !important;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.crumb strong { color: var(--erp-ink) !important; font-weight: 700 !important; }
+
+/* Tally-style Go To Global Search */
+.global-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: min(300px, 32vw);
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--erp-border);
+  border-radius: var(--erp-radius-sm);
+  background: var(--erp-surface-alt);
+  color: var(--erp-muted);
+  margin-left: 8px;
+}
+.global-search:focus-within {
+  background: #ffffff;
+  border-color: var(--erp-blue);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.14);
+}
+.global-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--erp-ink);
+}
+.search-shortcut {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--erp-muted);
+  background: #e2e8f0;
+  padding: 2px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.search-results {
+  display: none;
+  position: absolute;
+  top: 38px;
+  left: 0;
+  right: 0;
+  max-height: 300px;
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid var(--erp-border);
+  border-radius: var(--erp-radius-md);
+  box-shadow: var(--erp-shadow-lg);
+  z-index: 300;
+  padding: 4px;
+}
+.search-results.open { display: block; }
+.search-results a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--erp-ink);
+  text-decoration: none;
+}
+.search-results a:hover { background: var(--erp-blue-soft); color: var(--erp-blue); }
+
+/* Live status pill */
+.live-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #f1f5f9;
+  border: 1px solid var(--erp-border-soft);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--erp-ink-secondary);
+  white-space: nowrap;
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+}
+
+.profile-menu-wrap { position: relative; }
+.profile-menu-btn {
+  height: 34px;
+  border: 1px solid var(--erp-border);
+  background: #ffffff;
+  border-radius: var(--erp-radius-sm);
+  padding: 0 10px 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--erp-ink);
+}
+.profile-menu-btn:hover { background: var(--erp-surface-alt); border-color: var(--erp-blue); }
+.profile-dot {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--erp-navy-900);
+  color: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+.profile-dropdown {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 40px;
+  min-width: 170px;
+  background: #ffffff;
+  border: 1px solid var(--erp-border);
+  border-radius: var(--erp-radius-md);
+  padding: 6px;
+  box-shadow: var(--erp-shadow-lg);
+  z-index: 300;
+}
+.profile-dropdown.open { display: block; }
+.profile-caption {
+  padding: 6px 8px;
+  font-size: 11px;
+  color: var(--erp-muted);
+  border-bottom: 1px solid var(--erp-border-soft);
+  margin-bottom: 4px;
+}
+.profile-dropdown button {
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  text-align: left;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--erp-danger);
+}
+.profile-dropdown button:hover { background: var(--erp-danger-bg); }
+
+/* ==========================================================================
+   BUTTONS
+   ========================================================================== */
+.btn {
+  height: 34px !important;
+  padding: 0 12px !important;
+  border: 1px solid var(--erp-border) !important;
+  border-radius: var(--erp-radius-sm) !important;
+  background: #ffffff !important;
+  color: var(--erp-ink) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+  box-shadow: var(--erp-shadow-sm) !important;
+  white-space: nowrap;
+  text-decoration: none !important;
+  transition: background 0.15s, border-color 0.15s, color 0.15s !important;
+}
+.btn:hover { background: var(--erp-surface-alt) !important; border-color: #94a3b8 !important; }
+.btn.primary {
+  background: var(--erp-blue) !important;
+  border-color: var(--erp-blue) !important;
+  color: #ffffff !important;
+}
+.btn.primary:hover { background: var(--erp-blue-hover) !important; border-color: var(--erp-blue-hover) !important; }
+.btn.soft {
+  background: var(--erp-blue-soft) !important;
+  border-color: var(--erp-blue-border) !important;
+  color: var(--erp-blue) !important;
+}
+.btn.danger {
+  background: #ffffff !important;
+  border-color: #fecaca !important;
+  color: var(--erp-danger) !important;
+}
+.btn.danger:hover { background: var(--erp-danger-bg) !important; border-color: #fca5a5 !important; }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.aq-icon-btn {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  padding: 0 !important;
+  font-size: 12px !important;
+}
+
+/* ==========================================================================
+   WORKSPACE CONTENT (TALLY PRIME COMPACT DENSITY)
+   ========================================================================== */
+.order-content {
+  width: 100%;
+  padding: 14px 16px 46px;
+  flex: 1;
+}
+
+.notice {
+  display: none;
+  margin-bottom: 12px;
+  padding: 9px 12px;
+  border: 1px solid #f59e0b;
+  background: #fffbeb;
+  color: #78350f;
+  border-radius: var(--erp-radius-sm);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.notice.show { display: block; }
+
+.order-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.eyebrow {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--erp-muted);
+  margin-bottom: 2px;
+}
+.order-heading h1 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--erp-navy-900);
+  letter-spacing: -0.3px;
+}
+.order-heading p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--erp-muted);
+}
+.welcome-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+/* Compact KPI Strip */
+.order-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.order-kpi {
+  background: var(--erp-surface);
+  border: 1px solid var(--erp-border);
+  border-top: 3px solid var(--erp-navy-900);
+  border-radius: var(--erp-radius-md);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-shadow: var(--erp-shadow-sm);
+}
+.order-kpi.kpi-amber { border-top-color: #d97706; }
+.order-kpi.kpi-blue { border-top-color: var(--erp-blue); }
+.order-kpi.kpi-green { border-top-color: var(--erp-success); }
+.order-kpi small {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  color: var(--erp-muted);
+}
+.order-kpi strong {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--erp-navy-900);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.order-kpi.kpi-amber strong { color: var(--erp-warning); }
+.order-kpi.kpi-blue strong { color: var(--erp-blue); }
+.order-kpi.kpi-green strong { color: var(--erp-success); }
+
+/* ==========================================================================
+   ORDERS REGISTER PANEL (DESKTOP)
+   ========================================================================== */
+.orders-panel {
+  background: var(--erp-surface);
+  border: 1px solid var(--erp-border);
+  border-radius: var(--erp-radius-md);
+  box-shadow: var(--erp-shadow-sm);
+  overflow: hidden;
+}
+.orders-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  background: var(--erp-navy-900);
+  color: #ffffff;
+}
+.orders-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.orders-panel-title h2 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #ffffff;
+  letter-spacing: 0.2px;
+}
+.orders-panel-count {
+  font-size: 11px;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  padding: 2px 8px;
+  border-radius: 999px;
+}
+
+.orders-tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 12px;
+  background: #f8fafc;
+  border-bottom: 1px solid var(--erp-border-soft);
+  overflow-x: auto;
+}
+.order-tab {
+  height: 28px;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: var(--erp-radius-sm);
+  background: transparent;
+  color: var(--erp-ink-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: all 0.15s;
+}
+.order-tab:hover { background: #e2e8f0; color: var(--erp-ink); }
+.order-tab.active {
+  background: var(--erp-blue-soft);
+  border-color: var(--erp-blue-border);
+  color: var(--erp-blue);
+  font-weight: 700;
+}
+
+.orders-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  background: #ffffff;
+  border-bottom: 1px solid var(--erp-border);
+}
+.orders-toolbar input,
+.orders-toolbar select {
+  height: 32px;
+  border: 1px solid var(--erp-border);
+  border-radius: var(--erp-radius-sm);
+  padding: 0 10px;
+  background: #ffffff;
+  color: var(--erp-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+}
+.orders-toolbar input { flex: 1; min-width: 220px; }
+.orders-toolbar select { min-width: 140px; }
+.orders-toolbar input:focus,
+.orders-toolbar select:focus {
+  border-color: var(--erp-blue);
+  box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.12);
+}
+.orders-toolbar .btn { height: 32px !important; font-size: 12px !important; }
+
+/* Tally-Inspired High-Density Accounting Table */
+.table-scroll {
+  width: 100%;
+  overflow: auto;
+  max-height: calc(100vh - 300px);
+  scrollbar-gutter: stable;
+}
+.orders-table {
+  width: 100%;
+  min-width: 1180px;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+.orders-table th {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #e2e8f0;
+  color: var(--erp-navy-900);
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  padding: 8px 10px;
+  border-right: 1px solid #cbd5e1;
+  border-bottom: 2px solid #94a3b8;
+  white-space: nowrap;
+}
+.orders-table th.col-num,
+.orders-table td.col-num { text-align: right; }
+.orders-table td {
+  padding: 7px 10px;
+  border-right: 1px solid var(--erp-border-soft);
+  border-bottom: 1px solid var(--erp-border-soft);
+  font-size: 12.5px;
+  color: var(--erp-ink);
+  vertical-align: top;
+  background: #ffffff;
+  line-height: 1.35;
+}
+.orders-table tbody tr:nth-child(even) td { background: #f8fafc; }
+.orders-table tbody tr:hover td { background: #eff6ff; }
+.orders-table td strong { font-weight: 700; color: var(--erp-ink); }
+.orders-table .muted {
+  display: block;
+  color: var(--erp-muted);
+  font-size: 11.5px;
+  margin-top: 2px;
+}
+.aq-l1 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.col-num .aq-l1 { justify-content: flex-end; }
+.aq-l2 { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.col-num .aq-l2 { justify-content: flex-end; }
+.aq-cell-row { display: flex; align-items: center; gap: 5px; }
+
+.orders-table .cell-select {
+  height: 28px;
+  min-width: 118px;
+  width: 100%;
+  border: 1px solid var(--erp-border);
+  border-radius: 5px;
+  background: #ffffff;
+  padding: 0 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--erp-ink);
+  outline: none;
+}
+.orders-table .cell-select:focus { border-color: var(--erp-blue); }
+.orders-table .cell-select:disabled { background: #f1f5f9; color: #64748b; cursor: not-allowed; }
+.address-cell { max-width: 230px; font-size: 12px; color: var(--erp-ink-secondary); }
+.table-empty {
+  text-align: center !important;
+  padding: 36px 16px !important;
+  color: var(--erp-muted) !important;
+  font-size: 13.5px !important;
+  font-weight: 600 !important;
+}
+
+/* Status Pills */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  background: #e2e8f0;
+  color: var(--erp-ink-secondary);
+}
+.payment-paid { background: var(--erp-success-bg); color: var(--erp-success); }
+.payment-partial { background: var(--erp-warning-bg); color: var(--erp-warning); }
+.payment-pending { background: var(--erp-warning-bg); color: var(--erp-warning); }
+.payment-unpaid { background: var(--erp-danger-bg); color: var(--erp-danger); }
+
+.aq-show-more {
+  padding: 9px 14px;
+  border-top: 1px solid var(--erp-border-soft);
+  background: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--erp-muted);
+}
+
+/* Tally-Inspired Desktop Function Shortcut Bar */
+.erp-shortcut-bar {
+  position: fixed;
+  bottom: 0;
+  left: var(--erp-sidebar-w);
+  right: 0;
+  height: var(--erp-shortcutbar-h);
+  background: var(--erp-navy-950);
+  color: #cbd5e1;
+  border-top: 1px solid var(--erp-navy-800);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11px;
+  z-index: 150;
+  transition: left 0.2s ease;
+}
+body.aq-shell .main.expanded .erp-shortcut-bar { left: var(--erp-sidebar-collapsed-w); }
+.shortcut-list { display: flex; align-items: center; gap: 14px; overflow: hidden; }
+.shortcut-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.shortcut-item kbd {
+  background: var(--erp-navy-800);
+  color: #93c5fd;
+  border: 1px solid rgba(147, 197, 253, 0.25);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   MOBILE E-COMMERCE CARDS & BOTTOM NAVIGATION (< 768px)
+   ========================================================================== */
+.mobile-cards { display: none; flex-direction: column; gap: 12px; }
+.m-order-card {
+  background: #ffffff;
+  border: 1px solid var(--erp-border-soft);
+  border-radius: var(--erp-radius-lg);
+  padding: 14px;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.m-card-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.m-card-title { font-size: 15px; font-weight: 700; color: var(--erp-ink); }
+.m-card-sub { font-size: 12px; color: var(--erp-muted); margin-top: 2px; line-height: 1.4; }
+.m-card-items {
+  background: #f8fafc;
+  border: 1px solid var(--erp-border-soft);
+  border-radius: 10px;
+  padding: 9px 11px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--erp-ink);
+  line-height: 1.4;
+}
+.m-card-money {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.m-money-box {
+  background: #f8fafc;
+  border: 1px solid var(--erp-border-soft);
+  border-radius: 10px;
+  padding: 8px 10px;
+}
+.m-money-box small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--erp-muted);
+  text-transform: uppercase;
+}
+.m-money-box strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--erp-ink);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.m-card-details {
+  border-top: 1px solid var(--erp-border-soft);
+  padding-top: 8px;
+}
+.m-card-details summary {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--erp-blue);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.m-card-details summary::-webkit-details-marker { display: none; }
+.m-details-body {
+  margin-top: 8px;
+  padding: 10px;
+  background: #f8fafc;
+  border-radius: 10px;
+  font-size: 12.5px;
+  color: var(--erp-ink-secondary);
+  line-height: 1.5;
+  display: grid;
+  gap: 6px;
+}
+.m-card-controls {
+  display: grid;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--erp-border-soft);
+}
+.m-card-controls label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--erp-ink-secondary);
+  margin-bottom: 4px;
+}
+.m-card-controls select {
+  width: 100%;
+  height: 44px;
+  border: 1px solid var(--erp-border);
+  border-radius: 10px;
+  padding: 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--erp-ink);
+  background: #ffffff;
+}
+.m-card-actions { display: grid; gap: 8px; }
+.m-card-actions .btn { height: 44px !important; border-radius: 10px !important; font-size: 13.5px !important; width: 100%; }
+
+/* Native Mobile Bottom Navigation */
+.erp-bottom-nav {
+  display: none;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(60px + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #ffffff;
+  border-top: 1px solid var(--erp-border-soft);
+  box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+  z-index: 250;
+  grid-template-columns: repeat(5, 1fr);
+}
+.erp-bnav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  background: transparent;
+  color: var(--erp-muted);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-decoration: none !important;
+  padding: 4px 2px;
+}
+.erp-bnav-item svg { width: 20px; height: 20px; fill: currentColor; }
+.erp-bnav-item.active { color: var(--erp-blue); font-weight: 700; }
+
+/* Slide-Up More Bottom Sheet */
+.more-sheet-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  z-index: 500;
+  align-items: flex-end;
+}
+.more-sheet-backdrop.open { display: flex; }
+.more-sheet {
+  width: 100%;
+  background: #ffffff;
+  border-radius: 20px 20px 0 0;
+  padding: 10px 16px calc(22px + env(safe-area-inset-bottom));
+  max-height: 82vh;
+  overflow-y: auto;
+}
+.sheet-handle { width: 38px; height: 4px; border-radius: 4px; background: #cbd5e1; margin: 0 auto 12px; }
+.sheet-head { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; margin-bottom: 14px; color: var(--erp-ink); }
+.sheet-head button { width: 34px; height: 34px; border: 0; border-radius: 10px; background: #f1f5f9; font-size: 20px; color: var(--erp-ink); }
+.more-sheet-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.more-sheet-grid a {
+  min-height: 70px;
+  border: 1px solid var(--erp-border-soft);
+  border-radius: 12px;
+  padding: 10px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  background: #f8fafc;
+  color: var(--erp-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.more-tile-ico { font-size: 19px; line-height: 1; }
+
+/* Modals, Toast, Skeleton, Overlay */
+.erp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  padding: 16px;
+}
+.erp-modal-card {
+  background: #ffffff;
+  border: 1px solid var(--erp-border);
+  border-radius: 12px;
+  max-width: 440px;
+  width: 100%;
+  padding: 20px;
+  box-shadow: var(--erp-shadow-lg);
+}
+.erp-modal-card h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; color: var(--erp-navy-900); }
+.erp-modal-field { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; color: var(--erp-ink-secondary); margin-bottom: 10px; }
+.erp-modal-field input,
+.erp-modal-field select,
+.erp-modal-field textarea {
+  border: 1px solid var(--erp-border);
+  border-radius: var(--erp-radius-sm);
+  padding: 8px 10px;
+  font-size: 14px;
+  color: var(--erp-ink);
+  background: #ffffff;
+}
+.erp-modal-field input:focus,
+.erp-modal-field select:focus,
+.erp-modal-field textarea:focus { outline: none; border-color: var(--erp-blue); box-shadow: 0 0 0 2px rgba(29,78,216,0.14); }
+.erp-modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 42px;
+  z-index: 400;
+  background: var(--erp-navy-950);
+  color: #ffffff;
+  padding: 10px 14px;
+  border-radius: var(--erp-radius-md);
+  box-shadow: var(--erp-shadow-lg);
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.mobile-overlay { display: none; }
+.aq-skeleton { height: 34px; border-radius: 6px; background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%); background-size: 200% 100%; animation: sk 1.2s infinite; margin: 6px 0; }
+@keyframes sk { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.ff-editor-badge { display: inline-grid; place-items: center; vertical-align: middle; width: 19px; height: 19px; min-width: 19px; margin-left: 5px; border-radius: 50%; background: var(--erp-blue-soft); color: var(--erp-blue); border: 1px solid var(--erp-blue-border); font: 700 9px/1 var(--erp-font); cursor: help; }
+
+/* ==========================================================================
+   TABLET BREAKPOINT (768px – 1199px)
+   ========================================================================== */
+@media (max-width: 1199px) {
+  body.aq-shell .sidebar {
+    transform: translateX(-105%) !important;
+    width: 260px !important;
+    min-width: 260px !important;
+    z-index: 350 !important;
+  }
+  body.aq-shell .sidebar.mobile-open {
+    transform: translateX(0) !important;
+    box-shadow: 16px 0 48px rgba(15, 23, 42, 0.35) !important;
+  }
+  body.aq-shell .sidebar.collapsed { width: 260px !important; min-width: 260px !important; }
+  body.aq-shell .sidebar.collapsed .sidebar-brand-meta,
+  body.aq-shell .sidebar.collapsed .nav-group-label,
+  body.aq-shell .sidebar.collapsed .nav-text,
+  body.aq-shell .sidebar.collapsed .profile-text,
+  body.aq-shell .sidebar.collapsed .logout { display: initial !important; }
+  body.aq-shell .sidebar.collapsed .sidebar-brand-meta { display: flex !important; }
+  body.aq-shell .sidebar.collapsed .nav-link { justify-content: flex-start !important; padding: 0 10px !important; }
+  body.aq-shell .main,
+  body.aq-shell .main.expanded { margin-left: 0 !important; }
+  body.aq-shell header.topbar,
+  body.aq-shell .main.expanded header.topbar { left: 0 !important; }
+  .erp-shortcut-bar { left: 0 !important; }
+  .mobile-overlay.show {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.5);
+    z-index: 320;
+  }
+  .order-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* ==========================================================================
+   MOBILE BREAKPOINT (< 768px) — MODERN E-COMMERCE EXPERIENCE
+   ========================================================================== */
+@media (max-width: 767px) {
+  html, body { background: var(--erp-bg-mobile) !important; font-size: 14px; }
+  body.aq-shell header.topbar {
+    height: 56px !important;
+    padding: 0 12px !important;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+  }
+  body.aq-shell header.topbar + * { margin-top: 56px !important; }
+  .crumb, .global-search, .live-pill, .erp-shortcut-bar, #exportCsvTop { display: none !important; }
+  .profile-menu-btn span.profile-label { display: none; }
+  .order-content { padding: 12px 12px calc(82px + env(safe-area-inset-bottom)); }
+  .order-heading { margin-bottom: 12px; }
+  .order-heading h1 { font-size: 22px; }
+  .order-heading .welcome-actions { width: 100%; }
+  .order-heading .welcome-actions .btn { flex: 1; height: 42px !important; border-radius: 10px !important; font-size: 13.5px !important; }
+
+  .order-kpis { gap: 8px; margin-bottom: 12px; }
+  .order-kpi {
+    border-radius: 12px;
+    padding: 12px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    border-color: var(--erp-border-soft);
+  }
+  .order-kpi strong { font-size: 22px; }
+
+  .orders-panel { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+  .orders-panel-header { display: none; }
+  .orders-tabs {
+    padding: 0 0 10px;
+    background: transparent;
+    border: 0;
+    gap: 6px;
+  }
+  .order-tab {
+    height: 34px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: #ffffff;
+    border: 1px solid var(--erp-border-soft);
+  }
+  .order-tab.active {
+    background: var(--erp-blue);
+    border-color: var(--erp-blue);
+    color: #ffffff;
+  }
+  .orders-toolbar {
+    background: #ffffff;
+    border: 1px solid var(--erp-border-soft);
+    border-radius: 14px;
+    padding: 10px;
+    margin-bottom: 12px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .orders-toolbar input {
+    grid-column: 1 / -1;
+    min-width: 0;
+    height: 42px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .orders-toolbar select { min-width: 0; height: 40px; border-radius: 10px; font-size: 13px; }
+  .orders-toolbar .btn { height: 40px !important; border-radius: 10px !important; font-size: 13px !important; }
+
+  .table-scroll { display: none !important; }
+  .mobile-cards { display: flex !important; }
+  .aq-show-more { background: transparent; border: 0; padding: 12px 2px; }
+  .erp-bottom-nav { display: grid; }
+  .toast { left: 12px; right: 12px; bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 400px) {
+  .m-card-money { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 </style>
-<script>/*aq-early-shell*/try{var _s=localStorage.getItem('aqSidebarCollapsed');document.documentElement.classList.toggle('aq-side-collapsed',_s!==null?_s==='1':innerWidth<1200)}catch(e){document.documentElement.classList.toggle('aq-side-collapsed',innerWidth<1200)}</script><link rel="stylesheet" href="assets/aquanic-ui.css?v=20261227-29">
-<style id="orders-accounts-parity">
-:root{--blue:#2554e8;--blue-dark:#173db8;--ink:#0b1220;--muted:#64748b;--line:#dce4f0;--sidebar:264px}
-body.aq-shell{background:#eef3fb;color:#0b1220;font-family:'DM Sans',sans-serif}
-body.aq-shell .sidebar{width:264px!important;min-width:264px!important;background:#fff!important;padding:20px 15px!important;box-shadow:12px 0 40px rgba(11,18,32,.07)}
-body.aq-shell .main{margin-left:264px!important}
-body.aq-shell .sidebar .nav-link{height:48px!important;min-height:48px!important;border-radius:14px!important;font-weight:700!important}
-body.aq-shell .sidebar .nav-link.active{background:linear-gradient(135deg,#2554e8,#4b7bff)!important;color:#fff!important;box-shadow:0 10px 22px -6px rgba(37,84,232,.42)!important}
-body.aq-shell .sidebar .aq-nav-ico{width:30px;height:30px;min-width:30px;border-radius:10px;display:grid;place-items:center;box-shadow:0 4px 10px rgba(15,23,42,.12)}
-body.aq-shell .sidebar .aq-nav-ico svg{width:17px;height:17px}
-body.aq-shell .topbar{height:70px!important;left:264px!important;right:0!important;padding:0 22px!important;background:rgba(255,255,255,.94)!important;z-index:160!important}
-body.aq-shell .top-left{gap:12px;min-width:0;flex:1}body.aq-shell .menu-btn{display:grid!important;width:42px;height:42px;border-radius:12px}
-body.aq-shell .crumb{white-space:nowrap;font-size:13px;color:#64748b}
-body.aq-shell .global-search{position:relative;display:flex;align-items:center;gap:8px;width:min(340px,34vw);height:42px;padding:0 12px;border:1px solid #dce4f0;border-radius:12px;background:#f8faff;color:#64748b}
-body.aq-shell .global-search input{min-width:0;width:100%;border:0;outline:0;background:transparent;font:600 13px 'DM Sans',sans-serif;color:#0b1220}
-body.aq-shell .search-results{display:none;position:absolute;top:48px;left:0;right:0;max-height:320px;overflow:auto;background:#fff;border:1px solid #dce4f0;border-radius:12px;box-shadow:0 16px 36px rgba(15,23,42,.14);z-index:250;padding:6px}
-body.aq-shell .search-results.open{display:block}body.aq-shell .search-results a{display:block;padding:10px;color:#1e293b;font-size:13px}
-body.aq-shell .top-actions{gap:9px}body.aq-shell .top-actions .btn.primary,.order-heading .btn.primary{background:#2554e8!important;color:#fff!important;border:0}
-body.aq-shell .icon-btn{width:42px;height:42px;border:1px solid #dce4f0;border-radius:12px;background:#fff}
-.profile-menu-wrap{position:relative}.profile-menu-btn{height:42px;border:1px solid #dce4f0;background:#fff;border-radius:12px;padding:0 10px;display:flex;align-items:center;gap:8px;font-weight:700;color:#1e293b}
-.profile-dot{width:27px;height:27px;border-radius:9px;background:#e8efff;color:#2554e8;display:grid;place-items:center;font-size:12px;font-weight:800}
-.profile-dropdown{display:none;position:absolute;right:0;top:48px;min-width:160px;background:#fff;border:1px solid #dce4f0;border-radius:12px;padding:8px;box-shadow:0 14px 30px rgba(15,23,42,.14);z-index:260}.profile-dropdown.open{display:block}.profile-dropdown button{width:100%;padding:9px;border:0;border-radius:8px;background:#f8fafc;text-align:left;font-weight:700}
-.order-content{max-width:none!important;width:100%!important;margin:0!important;padding:22px 24px 44px!important}
-.order-heading{align-items:flex-end;margin:0 0 20px!important}.order-heading .eyebrow{color:#64748b!important;letter-spacing:1.25px}.order-heading h1{font:800 30px/1.15 Manrope,sans-serif!important}.order-heading p{color:#64748b!important;font-size:13.5px!important}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px}.section-head h2{font:800 16px Manrope,sans-serif;margin:0;color:#0b1220}.section-head span{font-size:12px;color:#64748b;font-weight:600}
-.order-kpis{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important;margin-bottom:22px!important}
-.order-kpi{position:relative!important;overflow:hidden!important;border:1px solid #dce4f0!important;border-radius:17px!important;padding:17px 18px!important;background:#fff!important;box-shadow:0 5px 18px rgba(15,23,42,.045)!important}
-.order-kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;z-index:5;pointer-events:none;border-radius:17px 17px 0 0}
-.order-kpi:nth-child(1)::before{background:#2563eb!important}.order-kpi:nth-child(2)::before{background:#f59e0b!important}.order-kpi:nth-child(3)::before{background:#0891b2!important}.order-kpi:nth-child(4)::before{background:#16a34a!important}
-.order-kpi small{font-size:11px!important;letter-spacing:.55px;color:#64748b!important}.order-kpi strong{font:800 27px Manrope,sans-serif!important;margin-top:8px!important;color:#0b1220!important}
-.orders-panel{background:#fff!important;border:1px solid #dce4f0!important;border-radius:18px!important;box-shadow:0 5px 18px rgba(15,23,42,.045)!important;overflow:hidden!important}
-.orders-panel-head{display:flex;align-items:center;gap:12px;padding:17px 18px 13px}.orders-panel-icon{width:42px;height:42px;border-radius:13px;background:#e8efff;color:#2554e8;display:grid;place-items:center;font-size:21px;font-weight:800}
-.orders-panel-head h2{font:800 16px Manrope,sans-serif;margin:0;color:#0b1220}.orders-panel-head p{font-size:12px;color:#64748b;margin:4px 0 0}.orders-panel-count{margin-left:auto;background:#f1f5fb;border:1px solid #e2e8f0;border-radius:999px;padding:7px 11px;color:#64748b;font-size:11px;font-weight:800}
-.orders-tabs{display:flex;gap:7px;flex-wrap:wrap;padding:0 18px 14px;border-bottom:1px solid #e8edf5}.order-tab{height:34px;padding:0 13px;border:1px solid #dce4f0;border-radius:999px;background:#fff;color:#64748b;font-size:12px;font-weight:800}.order-tab.active{background:#e8efff;border-color:#b9ccff;color:#2149bd}
-.orders-toolbar{padding:14px 18px!important;background:#f8faff!important;border-bottom:1px solid #e2e8f0!important;gap:9px!important}.orders-toolbar input,.orders-toolbar select{height:42px!important;border:1px solid #dce4f0!important;border-radius:11px!important;font-size:13px!important;font-weight:600!important}.orders-toolbar input{min-width:240px!important}.orders-toolbar .btn{height:42px;border-radius:11px;padding:0 14px;font-size:12px}.orders-toolbar .btn.primary{background:#2554e8!important;color:#fff!important}
-.table-scroll{max-height:calc(100vh - 370px)!important;overflow:auto!important}.orders-table{min-width:1240px!important;border-collapse:collapse!important}.orders-table th{background:#f1f5fb!important;color:#475569!important;font:800 11px Manrope,sans-serif!important;border:1px solid #e2e8f0!important;padding:12px!important}.orders-table td{border:1px solid #e8edf5!important;font-size:12.5px!important;padding:12px!important;color:#1e293b!important}.orders-table tbody tr:nth-child(even) td{background:#fbfcff!important}.orders-table .cell-select{height:36px!important;border:1px solid #dce4f0!important;border-radius:9px!important;font-size:12px!important}
-.status-pill{border-radius:999px!important;padding:5px 9px!important;font-size:10px!important;font-weight:800!important}.orders-panel .aq-show-more{padding:13px 18px;border-top:1px solid #e8edf5;display:flex;align-items:center;justify-content:space-between;color:#64748b;font-size:12px;font-weight:700}
-.btn{border-radius:11px!important;font-weight:800!important}.btn.primary{background:#2554e8!important;border-color:#2554e8!important;color:#fff!important}.btn:not(.primary):not(.danger){background:#fff!important;border-color:#dce4f0!important;color:#334155!important}
-.aq-dashboard-floats{position:fixed;right:22px;bottom:22px;z-index:180;display:flex;flex-direction:column;align-items:center;gap:11px}.aq-dashboard-floats button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:1px solid #dce4f0;box-shadow:0 12px 28px rgba(15,23,42,.18);font-size:25px;font-weight:700}.aq-float-refresh{order:1;background:#fff;color:#2554e8}.aq-float-new{order:2;background:#2554e8;color:#fff;border-color:#2554e8!important}
-.more-sheet-backdrop{display:none;position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:500;align-items:flex-end}.more-sheet-backdrop.open{display:flex}.more-sheet{width:100%;background:#fff;border-radius:22px 22px 0 0;padding:12px 16px calc(22px + env(safe-area-inset-bottom))}.sheet-handle{width:38px;height:4px;border-radius:4px;background:#cbd5e1;margin:0 auto 13px}.sheet-head{display:flex;justify-content:space-between;align-items:center;font:800 17px Manrope;margin-bottom:14px}.sheet-head button{width:38px;height:38px;border:0;border-radius:12px;background:#f1f5f9;font-size:23px}.more-sheet-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.more-sheet-grid a{min-height:68px;border:1px solid #e2e8f0;border-radius:14px;padding:9px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;background:#f8faff;color:#1e293b;font-size:12px;font-weight:800}.more-tile-ico{font-size:20px;line-height:1}.more-sheet-grid a:nth-child(1){background:#e0f2fe}.more-sheet-grid a:nth-child(2){background:#dcfce7}.more-sheet-grid a:nth-child(3){background:#fce7f3}.more-sheet-grid a:nth-child(4){background:#ede9fe}.more-sheet-grid a:nth-child(5){background:#ffedd5}.more-sheet-grid a:nth-child(6){background:#fae8ff}.more-sheet-grid a:nth-child(7){background:#e0e7ff}.more-sheet-grid a:nth-child(8){background:#f1f5f9}.more-sheet-grid a:nth-child(9){background:#dcfce7}.more-sheet-grid a:nth-child(10){background:#ffe4e6}
-@media(max-width:1100px){.order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
-@media(max-width:900px){body.aq-shell .sidebar{transform:translateX(-105%);width:280px!important;min-width:280px!important;z-index:490!important}body.aq-shell .sidebar.mobile-open{transform:translateX(0)}body.aq-shell .main{margin-left:0!important}body.aq-shell .topbar{left:0!important;padding:0 12px!important;height:58px!important}body.aq-shell .crumb,body.aq-shell .global-search{display:none!important}.order-content{padding:14px 12px calc(100px + env(safe-area-inset-bottom))!important}.order-heading{align-items:flex-start;margin-bottom:14px!important}.order-heading h1{font-size:24px!important}.order-heading p{font-size:12px!important;max-width:270px}.order-heading .welcome-actions{width:100%}.order-heading .welcome-actions .btn{flex:1}.order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:14px!important}.order-kpi{padding:13px!important;border-radius:14px!important}.order-kpi strong{font-size:22px!important}.orders-panel{border:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important}.orders-panel-head{padding:10px 2px 12px}.orders-panel-count{display:none}.orders-tabs{padding:0 0 12px;overflow:auto;flex-wrap:nowrap;white-space:nowrap;border:0}.orders-toolbar{padding:12px!important;border:1px solid #e2e8f0!important;border-radius:16px!important;background:#fff!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px!important}.orders-toolbar input{grid-column:1/-1;width:100%;min-width:0!important}.orders-toolbar select{width:100%;min-width:0!important}.orders-toolbar .btn{width:100%;min-width:0;flex:initial!important}.table-scroll{display:none!important}.mobile-cards{display:flex!important}.orders-panel .aq-show-more{padding:12px 2px;border:0}.aq-dashboard-floats{right:14px;bottom:calc(82px + env(safe-area-inset-bottom));gap:8px}.aq-dashboard-floats button{width:46px;height:46px}.toast{left:12px;right:12px;bottom:calc(78px + env(safe-area-inset-bottom))}.more-sheet-grid a{min-height:60px}}
-@media(max-width:430px){.order-content{padding-left:10px!important;padding-right:10px!important}.order-kpi small{font-size:9px!important}.order-kpi strong{font-size:20px!important}.orders-toolbar{grid-template-columns:1fr 1fr!important}.m-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.m-card-controls .btn{min-height:46px}}
-</style></head>
+</head>
 <body id="aq-shell" class="aq-shell">
 <div class="app">
+
+<!-- ==================== SIDEBAR (TALLY-STYLE STRUCTURED NAV) ==================== -->
 <aside class="sidebar" id="sidebar">
-  <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
-  <div class="nav-label">Workspace</div>
-  <nav class="nav" aria-label="Main navigation">
-    <a class="nav-link" data-page="Dashboard" href="Dashboard"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#f59e0b,#f97316)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/></svg></i><span class="nav-text">Overview</span></a>
-    <a class="nav-link active" data-page="Orders" href="Orders"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#2563eb,#06b6d4)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 1.5V8h4.5ZM8 12h8v2H8Zm0 4h8v2H8Z"/></svg></i><span class="nav-text">Orders</span></a>
-    <a class="nav-link" data-page="POS" href="POS"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#16a34a,#84cc16)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6Z"/><circle cx="12" cy="12" r="10" fill="none" stroke="#fff" stroke-width="2"/></svg></i><span class="nav-text">Point of sale</span></a>
-    <a class="nav-link" data-page="Customers" href="Customers"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#db2777,#f472b6)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4 3.4-6 7-6s6.4 2 7 6ZM17 4.6a4 4 0 0 1 0 7.2c2.7.7 4.4 2.8 5 6.2h-3.2c-.5-2.6-1.7-4.3-3.8-5.1Z"/></svg></i><span class="nav-text">Customers</span></a>
-    <a class="nav-link" data-page="Map" href="Map"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#0891b2,#22d3ee)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9.5A2.5 2.5 0 1 0 12 6a2.5 2.5 0 0 0 0 5.5Z"/></svg></i><span class="nav-text">Live map</span></a>
-    <a class="nav-link" data-page="Inventory" href="Inventory"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#0284c7,#38bdf8)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11Zm0 15.5A3.5 3.5 0 0 0 15.5 14c0-1-.5-2.2-1.2-3.4-.6 1-1.4 1.6-2.3 1.9Z"/></svg></i><span class="nav-text">Inventory &amp; jars</span></a>
-    <a class="nav-link" data-page="Accounts" href="Accounts"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#059669,#34d399)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 4v2h8V7Zm1.2 4.2h5.6l-2 2.3h2v1.7h-2.3l2.3 2.8h-2.2l-2.3-2.9V18H9v-2.9l-2.3 2.9H4.5l2.3-2.8H4.5v-1.7h2l-2-2.3Z" transform="translate(1.5 0) scale(.92)"/></svg></i><span class="nav-text">Accounts</span></a>
-    <a class="nav-link" data-page="Reorder" href="Reorder"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#7c3aed,#a78bfa)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg></i><span class="nav-text">Repeated Orders</span></a>
-    <a class="nav-link" data-page="EmployeeSetup" href="EmployeeSetup"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#ea580c,#fbbf24)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 21c.6-4 3.4-6 7-6 1.5 0 2.8.3 3.9 1L12 18l2 2 7-7-2-2-2.5 2.5A9.6 9.6 0 0 0 10 13c-3.6 0-6.4 2-7 6Z"/></svg></i><span class="nav-text">Employees</span></a>
-    <a class="nav-link" data-page="Coupons" href="Coupons"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#c026d3,#e879f9)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a3 3 0 0 0 0-6Zm10-1v2h2V7Zm0 4v2h2v-2Zm0 4v2h2v-2Z"/></svg></i><span class="nav-text">Coupons</span></a>
-    <a class="nav-link" data-page="Reports" href="Reports"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#4f46e5,#818cf8)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4 20V10h3v10Zm6.5 0V4h3v16ZM17 20v-7h3v7Z"/></svg></i><span class="nav-text">Reports</span></a>
-    <a class="nav-link" data-page="Settings" href="Settings"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#475569,#94a3b8)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3H9.1l-.4 3a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 3h5.8l.4-3a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg></i><span class="nav-text">Settings</span></a>
-      <a class="nav-link" data-page="WhatsApp" href="WhatsApp"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#128c4a,#25d366)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .6l-.4.6-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.1 1c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg></i><span class="nav-text">WhatsApp Centre</span></a>
-    <a class="nav-link" data-page="Calendar" href="Calendar"><i class="aq-nav-ico" style="background:linear-gradient(135deg,#dc2626,#fb7185)" aria-hidden="true"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M5 3h2V1h2v2h6V1h2v2h2a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 6v11h14V9Z"/></svg></i><span class="nav-text">Settlement Calendar</span></a>
-    </nav>
+  <div class="sidebar-brand">
+    <img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic">
+    <div class="sidebar-brand-meta">
+      <strong>AQUANIC ERP</strong>
+      <span>Freshness in Every Drop</span>
+    </div>
+  </div>
+
+  <div class="sidebar-nav-wrap">
+    <div>
+      <div class="nav-group-label">Core Operations</div>
+      <nav class="nav" aria-label="Core operations">
+        <a class="nav-link" data-page="Dashboard" href="Dashboard"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/></svg></i><span class="nav-text">Overview</span></a>
+        <a class="nav-link active" data-page="Orders" href="Orders"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 1.5V8h4.5ZM8 12h8v2H8Zm0 4h8v2H8Z"/></svg></i><span class="nav-text">Orders</span></a>
+        <a class="nav-link" data-page="POS" href="POS"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6Z"/><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/></svg></i><span class="nav-text">Point of Sale</span></a>
+        <a class="nav-link" data-page="Reorder" href="Reorder"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5V1L6 6l6 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7Z"/></svg></i><span class="nav-text">Repeated Orders</span></a>
+      </nav>
+    </div>
+
+    <div>
+      <div class="nav-group-label">Inventory & Logistics</div>
+      <nav class="nav" aria-label="Logistics">
+        <a class="nav-link" data-page="Inventory" href="Inventory"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2s6 6.6 6 11a6 6 0 1 1-12 0c0-4.4 6-11 6-11Zm0 15.5A3.5 3.5 0 0 0 15.5 14c0-1-.5-2.2-1.2-3.4-.6 1-1.4 1.6-2.3 1.9Z"/></svg></i><span class="nav-text">Inventory & Jars</span></a>
+        <a class="nav-link" data-page="Map" href="Map"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5.2-7 13-7 13S5 14.2 5 9a7 7 0 0 1 7-7Zm0 9.5A2.5 2.5 0 1 0 12 6a2.5 2.5 0 0 0 0 5.5Z"/></svg></i><span class="nav-text">Live Map</span></a>
+        <a class="nav-link" data-page="EmployeeSetup" href="EmployeeSetup"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="8" r="4"/><path d="M3 21c.6-4 3.4-6 7-6 1.5 0 2.8.3 3.9 1L12 18l2 2 7-7-2-2-2.5 2.5A9.6 9.6 0 0 0 10 13c-3.6 0-6.4 2-7 6Z"/></svg></i><span class="nav-text">Employees</span></a>
+      </nav>
+    </div>
+
+    <div>
+      <div class="nav-group-label">Finance & CRM</div>
+      <nav class="nav" aria-label="Finance and CRM">
+        <a class="nav-link" data-page="Customers" href="Customers"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4 3.4-6 7-6s6.4 2 7 6ZM17 4.6a4 4 0 0 1 0 7.2c2.7.7 4.4 2.8 5 6.2h-3.2c-.5-2.6-1.7-4.3-3.8-5.1Z"/></svg></i><span class="nav-text">Customers</span></a>
+        <a class="nav-link" data-page="Accounts" href="Accounts"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm3 4v2h8V7Zm0 4h8v2H8Zm0 4h5v2H8Z"/></svg></i><span class="nav-text">Accounts & Ledger</span></a>
+        <a class="nav-link" data-page="Reports" href="Reports"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20V10h3v10Zm6.5 0V4h3v16ZM17 20v-7h3v7Z"/></svg></i><span class="nav-text">Reports</span></a>
+        <a class="nav-link" data-page="Calendar" href="Calendar"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h2V1h2v2h6V1h2v2h2a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm0 6v11h14V9Z"/></svg></i><span class="nav-text">Settlement Calendar</span></a>
+      </nav>
+    </div>
+
+    <div>
+      <div class="nav-group-label">System</div>
+      <nav class="nav" aria-label="System">
+        <a class="nav-link" data-page="Coupons" href="Coupons"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a3 3 0 0 0 0-6Zm10-1v2h2V7Zm0 4v2h2v-2Zm0 4v2h2v-2Z"/></svg></i><span class="nav-text">Coupons</span></a>
+        <a class="nav-link" data-page="WhatsApp" href="WhatsApp"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Z"/></svg></i><span class="nav-text">WhatsApp Centre</span></a>
+        <a class="nav-link" data-page="Settings" href="Settings"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L14.9 3H9.1l-.4 3a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 3h5.8l.4-3a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4ZM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7Z"/></svg></i><span class="nav-text">Settings</span></a>
+      </nav>
+    </div>
+  </div>
+
   <div class="sidebar-bottom">
-    <div class="help-card"><strong>Need a hand?</strong><p>Your operations workspace, one step at a time.</p><button type="button" id="helpBtn">How Aquanic works ↗</button></div>
-    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg></button></div>
+    <div class="help-card"><button type="button" id="helpBtn">Help</button></div>
+    <div class="profile-mini">
+      <div class="avatar" id="avatar">A</div>
+      <div class="profile-text">
+        <strong id="userName">Administrator</strong>
+        <small id="userRole">Workspace admin</small>
+      </div>
+      <button type="button" class="logout" id="logoutBtn" title="Sign out" aria-label="Sign out">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+      </button>
+    </div>
   </div>
 </aside>
 <div class="mobile-overlay" id="mobileOverlay"></div>
 
+<!-- ==================== MAIN WORKSPACE ==================== -->
 <main class="main" id="main">
   <header class="topbar">
     <div class="top-left">
-      <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-      <div class="crumb">Aquanic <span style="padding:0 6px;color:#9aa6b6">/</span><strong>Orders</strong></div><div class="global-search"><span class="search-glyph">⌕</span><input id="moduleSearch" type="search" placeholder="Search modules..." autocomplete="off" aria-label="Search Aquanic modules" aria-expanded="false" aria-controls="moduleSearchResults"><span class="search-shortcut">Modules</span><div class="search-results" id="moduleSearchResults" role="listbox"></div></div>
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <div class="crumb">Aquanic <span>/</span> Operations <span>/</span> <strong>Order Register</strong></div>
+      <div class="global-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="moduleSearch" type="search" placeholder="Go To module..." autocomplete="off" aria-label="Search Aquanic modules" aria-expanded="false" aria-controls="moduleSearchResults">
+        <span class="search-shortcut">Alt+G</span>
+        <div class="search-results" id="moduleSearchResults" role="listbox"></div>
+      </div>
     </div>
-    <div class="top-actions"><a class="btn primary" href="POS">＋ New order</a><span class="icon-btn aq-notification-btn" role="img" aria-label="Notifications" title="Notifications"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><button type="button" class="icon-btn" id="refreshBtn" title="Refresh orders" aria-label="Refresh orders">↻</button><div class="profile-menu-wrap"><button type="button" class="profile-menu-btn" id="profileMenuBtn"><span class="profile-dot" id="topProfileDot">A</span>Account ⌄</button><div class="profile-dropdown" id="profileDropdown"><div class="profile-caption">Signed in to Aquanic</div><button type="button" id="topSignOut">Sign out</button></div></div></div>
+
+    <div class="top-actions">
+      <span class="live-pill" id="liveIndicator" title="Real-time sync status"><span class="live-dot"></span>Live</span>
+      <a class="btn primary" href="POS">＋ New Order</a>
+      <button type="button" class="icon-btn" id="refreshBtn" title="Refresh orders (Alt+R)" aria-label="Refresh orders">↻</button>
+      <div class="profile-menu-wrap">
+        <button type="button" class="profile-menu-btn" id="profileMenuBtn">
+          <span class="profile-dot" id="topProfileDot">A</span>
+          <span class="profile-label">Account ▾</span>
+        </button>
+        <div class="profile-dropdown" id="profileDropdown">
+          <div class="profile-caption">Signed in to Aquanic ERP</div>
+          <button type="button" id="topSignOut">Sign out</button>
+        </div>
+      </div>
+    </div>
   </header>
 
   <div class="order-content">
     <div class="notice" id="connectionNotice">Connecting securely to Aquanic…</div>
-    <section class="order-heading"><div><div class="eyebrow">AQUANIC · OPERATIONS</div><h1>Orders</h1><p>Review incoming orders, manage fulfilment and track customer payments.</p></div><div class="welcome-actions"><a class="btn primary" href="POS">＋ Create order</a><button type="button" class="btn" id="exportCsvTop">↓ Export CSV</button></div></section>
-    <div class="section-head"><h2>Order performance</h2><span>Live order register</span></div>
-    <section class="order-kpis">
-      <article class="order-kpi"><small>Total orders</small><strong id="totalOrders">—</strong></article>
-      <article class="order-kpi kpi-amber"><small>Awaiting confirmation</small><strong id="pendingOrders">—</strong></article>
-      <article class="order-kpi kpi-blue"><small>Out for delivery</small><strong id="outOrders">—</strong></article>
+
+    <section class="order-heading">
+      <div>
+        <div class="eyebrow">Operations · Sales & Dispatch Register</div>
+        <h1>Orders</h1>
+        <p>Manage incoming orders, assign delivery staff, track jar exchange and record payments.</p>
+      </div>
+      <div class="welcome-actions">
+        <a class="btn primary" href="POS">＋ Create Order</a>
+        <button type="button" class="btn" id="exportCsvTop">↓ Export CSV</button>
+      </div>
+    </section>
+
+    <section class="order-kpis" aria-label="Order summary">
+      <article class="order-kpi"><small>Total Orders</small><strong id="totalOrders">—</strong></article>
+      <article class="order-kpi kpi-amber"><small>Pending Confirmation</small><strong id="pendingOrders">—</strong></article>
+      <article class="order-kpi kpi-blue"><small>Out for Delivery</small><strong id="outOrders">—</strong></article>
       <article class="order-kpi kpi-green"><small>Delivered</small><strong id="deliveredOrders">—</strong></article>
     </section>
 
     <section class="orders-panel">
-      <div class="orders-panel-head"><div class="orders-panel-icon">▤</div><div><h2>All orders</h2><p>Search, filter and manage every customer order.</p></div><span class="orders-panel-count" id="ordersPanelCount">Live register</span></div>
-      <div class="orders-tabs"><button type="button" class="order-tab active" data-order-tab="">All orders</button><button type="button" class="order-tab" data-order-tab="pending">Pending</button><button type="button" class="order-tab" data-order-tab="confirmed">Confirmed</button><button type="button" class="order-tab" data-order-tab="out_for_delivery">Out for delivery</button><button type="button" class="order-tab" data-order-tab="delivered">Delivered</button><button type="button" class="order-tab" data-order-tab="cancelled">Cancelled</button></div>
+      <div class="orders-panel-header">
+        <div class="orders-panel-title">
+          <h2>Order Voucher Register</h2>
+        </div>
+        <span class="orders-panel-count" id="ordersPanelCount">Live register</span>
+      </div>
+
+      <div class="orders-tabs" role="tablist" aria-label="Filter by status">
+        <button type="button" class="order-tab active" data-order-tab="">All Orders</button>
+        <button type="button" class="order-tab" data-order-tab="pending">Pending</button>
+        <button type="button" class="order-tab" data-order-tab="confirmed">Confirmed</button>
+        <button type="button" class="order-tab" data-order-tab="out_for_delivery">Out for Delivery</button>
+        <button type="button" class="order-tab" data-order-tab="delivered">Delivered</button>
+        <button type="button" class="order-tab" data-order-tab="cancelled">Cancelled</button>
+      </div>
+
       <div class="orders-toolbar">
-        <input id="search" type="search" placeholder="Search orders…">
-        <select id="statusFilter">
-          <option value="">All statuses</option>
+        <input id="search" type="search" placeholder="Search order #, customer, mobile or address… (Alt+F)">
+        <select id="statusFilter" aria-label="Filter by order status">
+          <option value="">All Statuses</option>
           <option value="pending">Pending</option>
           <option value="confirmed">Confirmed</option>
           <option value="assigned">Assigned</option>
@@ -493,35 +1426,36 @@ body.aq-shell .icon-btn{width:42px;height:42px;border:1px solid #dce4f0;border-r
           <option value="delivered">Delivered</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <select id="paymentFilter">
-          <option value="">All payments</option>
+        <select id="paymentFilter" aria-label="Filter by payment status">
+          <option value="">All Payments</option>
           <option value="pending">Pending</option>
           <option value="paid">Paid</option>
           <option value="partial">Partially paid</option>
           <option value="unpaid">Unpaid</option>
         </select>
-        <select id="dateFilter">
-          <option value="">All dates</option>
+        <select id="dateFilter" aria-label="Filter by date range">
+          <option value="">All Dates</option>
           <option value="today">Today</option>
           <option value="week">This week</option>
           <option value="month">This month</option>
         </select>
-        <button type="button" class="btn" id="clearFilters">Clear</button>
-        <button type="button" class="btn primary" id="exportCsv">↓ Export</button>
+        <button type="button" class="btn" id="clearFilters">Reset</button>
+        <button type="button" class="btn primary" id="exportCsv">↓ Export CSV</button>
       </div>
 
+      <!-- Desktop ERP Register Table -->
       <div class="table-scroll">
         <table class="orders-table">
           <thead>
             <tr>
-              <th>Order</th>
-              <th>Customer</th>
+              <th>Voucher / Date</th>
+              <th>Party (Customer)</th>
               <th>Items</th>
-              <th>Amount</th>
-              <th>Status</th>
-              <th>Staff</th>
-              <th>Address</th>
-              <th>Jars</th>
+              <th class="col-num">Amount & Balance</th>
+              <th>Fulfilment Status</th>
+              <th>Delivery Staff</th>
+              <th>Delivery Address</th>
+              <th>Jar Movement</th>
             </tr>
           </thead>
           <tbody id="ordersBody">
@@ -530,16 +1464,51 @@ body.aq-shell .icon-btn{width:42px;height:42px;border:1px solid #dce4f0;border-r
         </table>
       </div>
 
+      <!-- Mobile E-Commerce Order Cards -->
       <div class="mobile-cards" id="ordersCards">
         <div class="table-empty">Loading orders…</div>
       </div>
-      <div class="aq-show-more"><span id="ordersShowing"></span><button type="button" class="btn soft" id="ordersShowMore" hidden>Show more orders</button></div>
+
+      <div class="aq-show-more">
+        <span id="ordersShowing"></span>
+        <button type="button" class="btn soft" id="ordersShowMore" hidden>Show more orders</button>
+      </div>
     </section>
   </div>
+
+  <!-- Tally-Inspired Desktop Keyboard Shortcut Bar -->
+  <footer class="erp-shortcut-bar" aria-label="Keyboard shortcuts">
+    <div class="shortcut-list">
+      <span class="shortcut-item"><kbd>Alt+G</kbd> Go To Module</span>
+      <span class="shortcut-item"><kbd>Alt+N</kbd> New Order</span>
+      <span class="shortcut-item"><kbd>Alt+F</kbd> Filter Register</span>
+      <span class="shortcut-item"><kbd>Alt+R</kbd> Refresh</span>
+      <span class="shortcut-item"><kbd>Alt+E</kbd> Export CSV</span>
+    </div>
+    <span>Aquanic ERP · Operations</span>
+  </footer>
 </main>
 </div>
 
-<div class="toast" id="toast" role="status"></div><div class="more-sheet-backdrop" id="moreSheet" aria-hidden="true"><section class="more-sheet" role="dialog" aria-modal="true" aria-label="More Aquanic modules"><div class="sheet-handle"></div><div class="sheet-head"><strong>More modules</strong><button type="button" id="closeMoreSheet" aria-label="Close">×</button></div><div class="more-sheet-grid" id="moreSheetLinks"></div></section></div>
+<!-- Mobile Bottom Navigation -->
+<nav class="erp-bottom-nav" id="erpBottomNav" aria-label="Mobile navigation">
+  <a class="erp-bnav-item" href="Dashboard"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1Z"/></svg><span>Overview</span></a>
+  <a class="erp-bnav-item active" href="Orders"><svg viewBox="0 0 24 24"><path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Zm8 1.5V8h4.5ZM8 12h8v2H8Zm0 4h8v2H8Z"/></svg><span>Orders</span></a>
+  <a class="erp-bnav-item" href="POS"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6Z"/><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/></svg><span>POS</span></a>
+  <a class="erp-bnav-item" href="Customers"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c.6-4 3.4-6 7-6s6.4 2 7 6Z"/></svg><span>Customers</span></a>
+  <button type="button" class="erp-bnav-item" id="mobileMoreBtn" aria-label="More modules"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg><span>More</span></button>
+</nav>
+
+<div class="toast" id="toast" role="status"></div>
+
+<!-- Mobile More Modules Sheet -->
+<div class="more-sheet-backdrop" id="moreSheet" aria-hidden="true">
+  <section class="more-sheet" role="dialog" aria-modal="true" aria-label="More Aquanic modules">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head"><strong>All Modules</strong><button type="button" id="closeMoreSheet" aria-label="Close">×</button></div>
+    <div class="more-sheet-grid" id="moreSheetLinks"></div>
+  </section>
+</div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/aquanic-maps.js?v=20261224-14"></script>
@@ -551,7 +1520,7 @@ const $=id=>document.getElementById(id);
 let orders=[],staff=[],ordersRenderLimit=50,ordersLoading=false;
 
 function toast(message){$('toast').textContent=message;$('toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('show'),3600)}
-function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function esc(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]))}
 function money(value){return '₹'+Number(value||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function dateText(value){return value?new Date(value).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—'}
 const shortDate=v=>v?new Date(v).toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'numeric',minute:'2-digit'}):'—';
@@ -592,7 +1561,9 @@ async function boot(){
   if(profile.role!=='admin'){location.replace('Delivery');return}
   const name=profile.full_name||session.user.email||'Administrator';
   $('userName').textContent=name;
-  $('avatar').textContent=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  const initials=name.split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  $('avatar').textContent=initials;
+  if($('topProfileDot'))$('topProfileDot').textContent=initials;
   try{
     const [staffResult]=await Promise.all([api('list-delivery-staff'),loadOrders()]);
     staff=staffResult.staff||[];renderOrders();
@@ -625,26 +1596,34 @@ function depositDueByOrder(list,entries){
   });
   return result;
 }
+
 async function loadOrders(){
   if(ordersLoading)return;ordersLoading=true;
-  if(!orders.length){$('ordersBody').innerHTML='<tr><td colspan="8"><div class="aq-skeleton"></div><div class="aq-skeleton"></div><div class="aq-skeleton"></div></td></tr>';$('ordersCards').innerHTML='<div class="aq-skeleton"></div><div class="aq-skeleton"></div>'}
+  if(!orders.length){
+    $('ordersBody').innerHTML='<tr><td colspan="8"><div class="aq-skeleton"></div><div class="aq-skeleton"></div><div class="aq-skeleton"></div></td></tr>';
+    $('ordersCards').innerHTML='<div class="aq-skeleton"></div><div class="aq-skeleton"></div>';
+  }
   try{
-  const [data,depResult]=await Promise.all([api('list-orders'),sb.from('customer_account_entries').select('customer_id,entry_type,credit,reference').eq('entry_type','deposit').limit(10000).then(r=>r,()=>({data:[],error:null}))]);
-  orders=data.orders||[];
-  // Jar-deposit receipts live in customer_account_entries; without them the
-  // deposit would look unpaid forever. Allocate receipts per order so
-  // Total collectable = order balance due + deposit still due.
-  try{
-    const {data:depEntries,error:depError}=depResult;
-    if(depError)throw depError;
-    const depMap=depositDueByOrder(orders,depEntries||[]);
-    orders.forEach(o=>{o.depositDue=depMap.get(o.order_id)??Number(o.jar_deposit_amount||0)});
-  }catch(e){console.warn('Deposit receipts unavailable; showing full deposit as due:',e.message);orders.forEach(o=>{o.depositDue=Number(o.jar_deposit_amount||0)})}
-  $('totalOrders').textContent=orders.length;
-  $('pendingOrders').textContent=orders.filter(o=>o.order_status==='pending').length;
-  $('outOrders').textContent=orders.filter(o=>o.order_status==='out_for_delivery').length;
-  $('deliveredOrders').textContent=orders.filter(o=>o.order_status==='delivered').length;
-  renderOrders();
+    const [data,depResult]=await Promise.all([
+      api('list-orders'),
+      sb.from('customer_account_entries').select('customer_id,entry_type,credit,reference').eq('entry_type','deposit').limit(10000).then(r=>r,()=>({data:[],error:null}))
+    ]);
+    orders=data.orders||[];
+    try{
+      const {data:depEntries,error:depError}=depResult;
+      if(depError)throw depError;
+      const depMap=depositDueByOrder(orders,depEntries||[]);
+      orders.forEach(o=>{o.depositDue=depMap.get(o.order_id)??Number(o.jar_deposit_amount||0)});
+    }catch(e){
+      console.warn('Deposit receipts unavailable; showing full deposit as due:',e.message);
+      orders.forEach(o=>{o.depositDue=Number(o.jar_deposit_amount||0)});
+    }
+    $('totalOrders').textContent=orders.length;
+    $('pendingOrders').textContent=orders.filter(o=>o.order_status==='pending').length;
+    $('outOrders').textContent=orders.filter(o=>o.order_status==='out_for_delivery').length;
+    $('deliveredOrders').textContent=orders.filter(o=>o.order_status==='delivered').length;
+    if($('ordersPanelCount'))$('ordersPanelCount').textContent=orders.length+' vouchers';
+    renderOrders();
   }finally{ordersLoading=false}
 }
 
@@ -675,80 +1654,102 @@ function renderOrders(){
     return;
   }
 
+  /* ===== DESKTOP TALLY-STYLE REGISTER TABLE ===== */
   $('ordersBody').innerHTML=filtered.map(o=>{
     const c=o.customers||{},a=o.addresses||{},items=o.items||[];
-    const itemsHtml='<div class="aq-l1"><strong>'+items.map(i=>esc(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)).join(' · ')+'</strong></div><div class="aq-l2 muted">'+items.map(i=>money(i.unit_price)+' each').join(' · ')+'</div>';
+    const itemsHtml='<div class="aq-l1"><strong>'+items.map(i=>esc(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)).join(' · ')+'</strong></div><div class="aq-l2 muted">'+items.map(i=>money(i.unit_price)+' ea').join(' · ')+'</div>';
     const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),balance=total-paid,due=Math.max(balance,0),credit=Math.max(-balance,0);
-    const depositDue=Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0)),collectable=due+depositDue;
+    const depositDue=Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0));
     const payBtn=(o.order_status==='delivered'&&due>0.009)?'<button type="button" class="btn primary aq-icon-btn" title="Record payment '+money(due)+'" aria-label="Record payment '+money(due)+'" data-record-payment="'+o.order_id+'" data-due="'+due+'" data-customer="'+esc(c.customer_name||'')+'">₹</button>':'';
     const paymentHtml='<span class="status-pill '+paymentClass(paymentStatusOf(o))+'">'+esc(paymentLabel(paymentStatusOf(o)))+'</span>';
     const balanceText=(credit>0?'Cr '+money(credit):'Bal '+money(due))+' · Recd '+money(paid)+(depositDue>0?' · Dep '+money(depositDue):'')+(o.payment_mode?' · '+esc(o.payment_mode):'');
     const breakdownText='Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+' · Jar deposit '+money(o.jar_deposit_amount||0)+(returnCreditOf(o)>0?' · Jar return credit '+money(returnCreditOf(o)):'');
     const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
     const assignHtml=canAssign
-      ?'<div class="aq-cell-row"><select class="cell-select assign-select" data-staff="'+o.order_id+'"><option value="">Staff…</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn aq-icon-btn" title="Assign" aria-label="Assign delivery staff" data-id="'+o.order_id+'">✓</button></div>'
+      ?'<div class="aq-cell-row"><select class="cell-select assign-select" data-staff="'+o.order_id+'"><option value="">Assign staff…</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn aq-icon-btn" title="Assign delivery staff" aria-label="Assign delivery staff" data-id="'+o.order_id+'">✓</button></div>'
       :'<strong>'+esc(o.delivery_staff_name||'—')+'</strong>';
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
     const cancelBtn=isCancellableOrder(o)?'<button type="button" class="btn danger aq-icon-btn" title="Cancel order" aria-label="Cancel order" data-cancel-order="'+o.order_id+'">✕</button>':'';
+    const filledSum=items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0);
+    const emptySum=items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0);
+
     return '<tr data-audit-table="orders" data-audit-id="'+o.order_id+'">'+
-      '<td title="'+esc(dateText(o.order_date||o.created_at))+'"><strong style="color:var(--blue-dark)">#'+o.order_id+'</strong><span class="muted">'+shortDate(o.order_date||o.created_at)+'</span></td>'+
+      '<td title="'+esc(dateText(o.order_date||o.created_at))+'"><strong style="color:var(--erp-blue)">#'+o.order_id+'</strong><span class="muted">'+shortDate(o.order_date||o.created_at)+'</span></td>'+
       '<td><strong>'+esc(c.customer_name||'—')+'</strong><span class="muted">'+esc(c.contact_number||c.whatsapp_number||'No contact')+'</span></td>'+
       '<td>'+itemsHtml+'</td>'+
-      '<td title="'+esc(breakdownText)+'"><div class="aq-l1"><strong>'+money(total)+'</strong>'+paymentHtml+'</div><div class="aq-l2 muted"><span>'+balanceText+'</span>'+payBtn+'</div></td>'+
+      '<td class="col-num" title="'+esc(breakdownText)+'"><div class="aq-l1"><strong>'+money(total)+'</strong>'+paymentHtml+'</div><div class="aq-l2 muted"><span>'+balanceText+'</span>'+payBtn+'</div></td>'+
       '<td><div class="aq-cell-row"><select class="cell-select status-select" data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select>'+cancelBtn+'</div></td>'+
       '<td>'+assignHtml+'</td>'+
-      '<td title="'+esc((a.full_address||'')+' | '+(o.order_description||'')+' '+(o.basic_requirements||''))+'"><div class="aq-l1 address-cell">'+esc(a.full_address||'—')+'</div><div class="aq-l2 muted"><span>Fl '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Y':'N')+'</span>'+((a.latitude!=null||a.google_location_link||a.full_address)?'<a href="'+esc(window.AquanicMaps.directionsUrl(a))+'" target="_blank" rel="noopener">Directions ↗</a>':'')+'</div></td>'+
-      '<td><div class="aq-l1">'+'F '+items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)+' · E '+items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)+(o.order_status==='delivered'?' · Net '+(items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)-items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)):'')+'</div><div class="aq-l2 muted">'+(o.reservations||[]).map(r=>esc(r.jar_type)+': '+esc(r.status)+' ('+r.quantity+')').join(' · ')+'</div></td>'+
+      '<td title="'+esc((a.full_address||'')+' | '+(o.order_description||'')+' '+(o.basic_requirements||''))+'"><div class="address-cell">'+esc(a.full_address||'—')+'</div><div class="aq-l2 muted"><span>Fl '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Y':'N')+'</span>'+((a.latitude!=null||a.google_location_link||a.full_address)?'<a href="'+esc(window.AquanicMaps.directionsUrl(a))+'" target="_blank" rel="noopener">Map ↗</a>':'')+'</div></td>'+
+      '<td><div class="aq-l1"><strong>F '+filledSum+' · E '+emptySum+'</strong>'+(o.order_status==='delivered'?'<span class="muted" style="display:inline;margin:0"> (Net '+(filledSum-emptySum)+')</span>':'')+'</div><div class="aq-l2 muted">'+(o.reservations||[]).map(r=>esc(r.jar_type)+': '+esc(r.status)+' ('+r.quantity+')').join(' · ')+'</div></td>'+
     '</tr>';
   }).join('');
 
+  /* ===== MOBILE E-COMMERCE ORDER CARDS ===== */
   $('ordersCards').innerHTML=filtered.map(o=>{
     const c=o.customers||{},a=o.addresses||{},items=o.items||[];
     const itemsText=items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)).join(' · ')||'—';
     const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),balance=total-paid,due=Math.max(balance,0),credit=Math.max(-balance,0);
+    const depositDue=Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0));
     const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
+    const filledSum=items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0);
+    const emptySum=items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0);
+
     return '<article class="m-order-card" data-audit-table="orders" data-audit-id="'+o.order_id+'">'+
-      '<div class="m-card-top"><div><div class="m-card-title">#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</div><div class="m-card-sub">'+dateText(o.order_date||o.created_at)+' · '+esc(c.contact_number||c.whatsapp_number||'No contact')+'</div></div><span class="status-pill '+paymentClass(paymentStatusOf(o))+'">'+esc(paymentLabel(paymentStatusOf(o)))+'</span></div>'+
-      '<div class="m-card-box">'+esc(itemsText)+'</div>'+
-      '<div class="m-card-grid"><div><small>Received</small><strong>'+money(paid)+'</strong></div><div><small>Jar deposit</small><strong>'+money(o.jar_deposit_amount||0)+'</strong></div></div>'+
-      '<div class="m-card-box"><b>Delivery:</b> '+esc(o.delivery_staff_name||'Not assigned')+'<br><b>Jar exchange:</b> '+(o.order_status==='delivered'?'Filled delivered ':'Filled to deliver ')+items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)+' · E '+items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0)+' · Net customer jar change '+(items.reduce((s,i)=>s+Number(i.filled_jars_delivered||0),0)-items.reduce((s,i)=>s+Number(i.empty_jars_received||0),0))+(o.order_description?'<br><b>Instructions:</b> '+esc(o.order_description):'')+(o.basic_requirements?'<br>'+esc(o.basic_requirements):'')+'</div>'+
-      '<div class="m-card-grid"><div><small>Total</small><strong>'+money(total)+'</strong></div><div><small>'+(credit>0?'Customer credit (overpaid)':'Balance due')+'</small><strong style="color:'+(due>0?'var(--red)':'var(--green)')+'">'+money(credit>0?credit:due)+'</strong></div>'+(Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0))>0?'<div><small>Jar deposit due</small><strong>'+money(o.depositDue??o.jar_deposit_amount)+'</strong></div><div><small>Total collectable</small><strong>'+money(due+Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0)))+'</strong></div>':'')+'</div>'+
-      '<div class="m-card-sub">Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+(returnCreditOf(o)>0?' · Jar return credit '+money(returnCreditOf(o)):'')+'</div>'+
-      '<div class="m-card-box">'+esc(a.full_address||'—')+'<div class="m-card-sub">Floor '+esc(a.floor_number??'—')+' · Lift '+(a.lift_available?'Yes':'No')+((a.latitude!=null||a.google_location_link||a.full_address)?' · <a href="'+esc(window.AquanicMaps.directionsUrl(a))+'" target="_blank" rel="noopener">Directions ↗</a>':'')+'</div></div>'+
-      (o.order_status==='delivered'&&due>0.009?'<button type="button" class="btn primary" data-record-payment="'+o.order_id+'" data-due="'+due+'" data-customer="'+esc(c.customer_name||'')+'" style="width:100%;margin:8px 0">Record payment '+money(due)+'</button>':'')+
-      (isCancellableOrder(o)?'<button type="button" class="btn danger" data-cancel-order="'+o.order_id+'" style="width:100%;margin:8px 0">Cancel order</button>':'')+
-      '<div class="m-card-controls">'+
-        '<div><label>Order status</label><select data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></div>'+
-        (canAssign
-          ?'<div><label>Assign delivery staff</label><select data-staff-mobile="'+o.order_id+'"><option value="">Choose delivery staff</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-mobile="1" data-id="'+o.order_id+'" style="width:100%;margin-top:8px">Assign delivery</button></div>'
-          :'<div class="m-card-sub"><b>Delivery staff:</b> '+esc(o.delivery_staff_name||'Not assigned')+'</div>')+
+      '<div class="m-card-top">'+
+        '<div><div class="m-card-title">#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</div><div class="m-card-sub">'+shortDate(o.order_date||o.created_at)+' · '+esc(c.contact_number||c.whatsapp_number||'No contact')+'</div></div>'+
+        '<span class="status-pill '+paymentClass(paymentStatusOf(o))+'">'+esc(paymentLabel(paymentStatusOf(o)))+'</span>'+
       '</div>'+
+      '<div class="m-card-items">'+esc(itemsText)+'</div>'+
+      '<div class="m-card-money">'+
+        '<div class="m-money-box"><small>Total</small><strong>'+money(total)+'</strong></div>'+
+        '<div class="m-money-box"><small>Received</small><strong>'+money(paid)+'</strong></div>'+
+        '<div class="m-money-box"><small>'+(credit>0?'Credit':'Bal Due')+'</small><strong style="color:'+(due>0?'var(--erp-danger)':'var(--erp-success)')+'">'+money(credit>0?credit:due)+'</strong></div>'+
+      '</div>'+
+      '<details class="m-card-details">'+
+        '<summary><span>Address, Jars & Bill Details</span><span>▾</span></summary>'+
+        '<div class="m-details-body">'+
+          '<div><strong>Address:</strong> '+esc(a.full_address||'—')+' (Floor '+esc(a.floor_number??'—')+', Lift '+(a.lift_available?'Yes':'No')+')'+((a.latitude!=null||a.google_location_link||a.full_address)?' · <a href="'+esc(window.AquanicMaps.directionsUrl(a))+'" target="_blank" rel="noopener">Directions ↗</a>':'')+'</div>'+
+          '<div><strong>Delivery Staff:</strong> '+esc(o.delivery_staff_name||'Not assigned')+'</div>'+
+          '<div><strong>Jar Exchange:</strong> Filled '+filledSum+' · Empty '+emptySum+' · Net '+(filledSum-emptySum)+'</div>'+
+          '<div><strong>Breakdown:</strong> Subtotal '+money(o.subtotal)+' · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+' · Deposit '+money(o.jar_deposit_amount||0)+(depositDue>0?' (Due '+money(depositDue)+', Collectable '+money(due+depositDue)+')':'')+(returnCreditOf(o)>0?' · Return credit '+money(returnCreditOf(o)):'')+'</div>'+
+          (o.order_description?'<div><strong>Notes:</strong> '+esc(o.order_description)+'</div>':'')+
+          (o.basic_requirements?'<div><strong>Requirements:</strong> '+esc(o.basic_requirements)+'</div>':'')+
+        '</div>'+
+      '</details>'+
+      '<div class="m-card-controls">'+
+        '<div><label>Order Status</label><select data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></div>'+
+        (canAssign
+          ?'<div><label>Assign Delivery Staff</label><select data-staff-mobile="'+o.order_id+'"><option value="">Choose delivery staff…</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><div class="m-card-actions" style="margin-top:8px"><button type="button" class="btn primary assign-btn" data-mobile="1" data-id="'+o.order_id+'">Assign Delivery</button></div></div>'
+          :'')+
+      '</div>'+
+      ((o.order_status==='delivered'&&due>0.009)||isCancellableOrder(o)
+        ?'<div class="m-card-actions">'+
+          (o.order_status==='delivered'&&due>0.009?'<button type="button" class="btn primary" data-record-payment="'+o.order_id+'" data-due="'+due+'" data-customer="'+esc(c.customer_name||'')+'">Record Payment '+money(due)+'</button>':'')+
+          (isCancellableOrder(o)?'<button type="button" class="btn danger" data-cancel-order="'+o.order_id+'">Cancel Order</button>':'')+
+        '</div>'
+        :'')+
     '</article>';
   }).join('');
-  const sm=$('ordersShowMore'),sh=$('ordersShowing');if(sm&&sh){sh.textContent='Showing '+filtered.length+' of '+allFiltered.length+' orders';sm.hidden=filtered.length>=allFiltered.length}
+
+  const sm=$('ordersShowMore'),sh=$('ordersShowing');
+  if(sm&&sh){sh.textContent='Showing '+filtered.length+' of '+allFiltered.length+' orders';sm.hidden=filtered.length>=allFiltered.length}
 }
 
-
-// ---- Cancel order (in-page modal; native dialogs are suppressed
-// in embedded/WebView browsers, which made cancellation silently do
-// nothing — QA 2026-12-24, orders #38/#39) ----
+/* ---- Cancel Order Modal (preserves admin_cancel_order RPC) ---- */
 const isCancellableOrder=o=>['pending','confirmed','assigned'].includes(o?.order_status);
 let cancelOrderState=null;
 function ensureCancelModal(){
   let m=document.getElementById('cancelOrderModal');
   if(m)return m;
-  m=document.createElement('div');m.id='cancelOrderModal';
-  m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px';
-  m.innerHTML='<div role="dialog" aria-modal="true" aria-labelledby="cancelOrderTitle" style="background:#fff;border-radius:16px;max-width:460px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)">'
-  +'<h3 id="cancelOrderTitle" style="margin:0 0 6px;font-size:19px">Cancel order</h3>'
-  +'<div id="cancelOrderSummary" style="color:#334155;font-size:14px;line-height:1.55;margin-bottom:14px"></div>'
-  +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:6px">Cancellation note (required)'
-  +'<textarea id="cancelOrderNote" rows="3" style="border:1px solid #cbd5e1;border-radius:9px;padding:10px 12px;font-size:16px;resize:vertical"></textarea></label>'
-  +'<div id="cancelOrderError" role="alert" style="color:#b91c1c;font-size:13px;font-weight:700;min-height:18px;margin:6px 0"></div>'
-  +'<div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">'
-  +'<button type="button" id="cancelOrderKeep" class="btn">Keep order</button>'
-  +'<button type="button" id="cancelOrderSubmit" class="btn danger">Cancel order</button></div></div>';
+  m=document.createElement('div');m.id='cancelOrderModal';m.className='erp-modal-backdrop';
+  m.innerHTML='<div class="erp-modal-card" role="dialog" aria-modal="true" aria-labelledby="cancelOrderTitle">'
+    +'<h3 id="cancelOrderTitle">Cancel Order</h3>'
+    +'<div id="cancelOrderSummary" style="color:var(--erp-ink-secondary);font-size:13px;line-height:1.5;margin:8px 0 12px"></div>'
+    +'<label class="erp-modal-field">Cancellation note (required)<textarea id="cancelOrderNote" rows="3"></textarea></label>'
+    +'<div id="cancelOrderError" role="alert" style="color:var(--erp-danger);font-size:12.5px;font-weight:600;min-height:16px"></div>'
+    +'<div class="erp-modal-actions"><button type="button" id="cancelOrderKeep" class="btn">Keep Order</button><button type="button" id="cancelOrderSubmit" class="btn danger">Cancel Order</button></div></div>';
   document.body.appendChild(m);
   m.addEventListener('click',e=>{if(e.target===m)closeCancelOrder()});
   m.addEventListener('keydown',e=>{if(e.key==='Escape')closeCancelOrder()});
@@ -762,22 +1763,19 @@ function openCancelOrder(order,sel){
   cancelOrderState={order,sel:sel||null,oldStatus:order.order_status,done:false};
   const m=ensureCancelModal();
   const paid=Number(order.amount_received||0),deposit=Number(order.jar_deposit_amount||0),depositDue=Math.max(0,Number(order.depositDue??deposit));
-  document.getElementById('cancelOrderTitle').textContent='Cancel order #'+order.order_id+'?';
+  document.getElementById('cancelOrderTitle').textContent='Cancel Order #'+order.order_id+'?';
   document.getElementById('cancelOrderSummary').innerHTML=
     '<strong>'+esc(order.customers?.customer_name||'Customer')+'</strong> · Total '+money(order.total_amount)
-    +'<br>Amount received (paid): <strong>'+money(paid)+'</strong>'
-    +'<br>Jar deposit charged: <strong>'+money(deposit)+'</strong> · deposit still due: <strong>'+money(depositDue)+'</strong>'
-    +'<br><span style="color:#64748b">Cancelling does not refund paid/deposit amounts automatically — settle them with the customer separately.</span>';
+    +'<br>Amount received: <strong>'+money(paid)+'</strong> · Jar deposit: <strong>'+money(deposit)+'</strong> (due: '+money(depositDue)+')'
+    +'<br><span style="color:var(--erp-muted)">Cancelling does not refund paid/deposit amounts automatically — settle separately.</span>';
   const note=document.getElementById('cancelOrderNote');
   note.value='Cancelled by admin from Orders';
   document.getElementById('cancelOrderError').textContent='';
-  const btn=document.getElementById('cancelOrderSubmit');btn.disabled=false;btn.textContent='Cancel order';
+  const btn=document.getElementById('cancelOrderSubmit');btn.disabled=false;btn.textContent='Cancel Order';
   m.style.display='flex';note.focus();note.select();
 }
 function closeCancelOrder(){
   const m=document.getElementById('cancelOrderModal');if(m)m.style.display='none';
-  // Only revert the dropdown when the user kept the order; after a
-  // successful cancel the list reloads with the cancelled status.
   if(cancelOrderState?.sel&&!cancelOrderState.done)cancelOrderState.sel.value=cancelOrderState.oldStatus;
   cancelOrderState=null;
 }
@@ -789,47 +1787,35 @@ async function submitCancelOrder(){
   if(!note){err.textContent='Cancellation note is required.';document.getElementById('cancelOrderNote').focus();return}
   btn.disabled=true;btn.textContent='Cancelling…';err.textContent='';
   try{
-    // Do NOT use fieldflow-orders change-status for cancellation: the live
-    // Edge Function maps/ignores 'cancelled' and confirmed the order
-    // instead (QA 2026-12-24, orders #38/#39). admin_cancel_order
-    // (migration 202612240007) delegates to cancel_delivery_order.
     const {error}=await sb.rpc('admin_cancel_order',{p_order_id:Number(order.order_id),p_note:note});
     if(error)throw new Error(error.message+(/admin_cancel_order/.test(error.message||'')?' Apply Supabase migration 202612240007 first.':''));
     await loadOrders();
     const after=orders.find(o=>String(o.order_id)===String(order.order_id));
-    if(!after||after.order_status!=='cancelled')throw new Error('Order #'+order.order_id+' did not change to cancelled (still '+(after?.order_status||'unknown')+'). Refresh and try again.');
+    if(!after||after.order_status!=='cancelled')throw new Error('Order #'+order.order_id+' did not change to cancelled. Refresh and try again.');
     cancelOrderState.done=true;
     closeCancelOrder();
     toast('Order #'+order.order_id+' cancelled');
   }catch(e){
     err.textContent=e.message||'Could not cancel order.';
     toast(e.message||'Could not cancel order.');
-    btn.disabled=false;btn.textContent='Cancel order';
+    btn.disabled=false;btn.textContent='Cancel Order';
   }
 }
 
-// Event delegation for status changes & staff assignment across both desktop table and mobile cards
+/* ---- Status & Staff Assignment Delegation ---- */
 document.addEventListener('change',async e=>{
   const sel=e.target.closest('[data-status]');
   if(!sel)return;
   const order=orders.find(o=>String(o.order_id)===sel.dataset.status);
-  const old=order?.order_status;
-  const newStatus=sel.value;
+  const old=order?.order_status,newStatus=sel.value;
   if(newStatus===old)return;
-  if(newStatus==='cancelled'){
-    // In-page modal, NOT native dialogs: those are silently
-    // suppressed in the embedded/WebView browser, so cancelling did
-    // nothing and the dropdown reverted (QA 2026-12-24, orders #38/#39).
-    // Keep the dropdown showing 'cancelled' until the modal is decided.
-    openCancelOrder(order,sel);
-    return;
-  }
+  if(newStatus==='cancelled'){openCancelOrder(order,sel);return}
   sel.disabled=true;
   try{
     await api('change-status',{order_id:Number(sel.dataset.status),status:newStatus});
     await loadOrders();
     const after=orders.find(o=>String(o.order_id)===sel.dataset.status);
-    if(!after||after.order_status!==newStatus)throw new Error('Order #'+sel.dataset.status+' did not change to '+newStatus.replaceAll('_',' ')+' (still '+(after?.order_status||'unknown')+'). Refresh and try again.');
+    if(!after||after.order_status!==newStatus)throw new Error('Order #'+sel.dataset.status+' did not change to '+newStatus.replaceAll('_',' ')+'. Refresh and try again.');
     toast('Order #'+sel.dataset.status+' updated to '+newStatus.replaceAll('_',' '));
   }catch(err){
     toast(err.message);
@@ -858,23 +1844,23 @@ document.addEventListener('click',async e=>{
   }
 });
 
-
-// ---- Admin record payment (delivered orders) ----
+/* ---- Record Payment Modal (preserves record_admin_order_payment RPC) ---- */
 let payOrder=null,payIdem=null;
 function openRecordPayment(orderId,due,customerName){
-  payOrder={id:Number(orderId),due:Number(due)};payIdem=(crypto.randomUUID?crypto.randomUUID():'pay-'+Date.now()+'-'+Math.random().toString(16).slice(2));
+  payOrder={id:Number(orderId),due:Number(due)};
+  payIdem=(crypto.randomUUID?crypto.randomUUID():'pay-'+Date.now()+'-'+Math.random().toString(16).slice(2));
   let m=document.getElementById('recordPaymentModal');
-  if(!m){m=document.createElement('div');m.id='recordPaymentModal';
-    m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px';
-    m.innerHTML='<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)">'
-    +'<h3 style="margin:0 0 4px;font-size:19px">Record payment</h3><div id="paySub" style="color:#64748b;font-size:13px;margin-bottom:14px"></div>'
-    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Amount (₹)<input id="payAmount" type="number" min="0.01" step="0.01" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:16px"></label>'
-    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Payment mode<select id="payMode" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></label>'
-    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Date<input id="payDate" type="date" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"></label>'
-    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Reference (optional)<input id="payRef" type="text" placeholder="UPI / bank reference" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"></label>'
-    +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:6px">Notes (optional)<input id="payNotes" type="text" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"></label>'
-    +'<div id="payError" style="color:#b91c1c;font-size:13px;font-weight:700;min-height:18px;margin:6px 0"></div>'
-    +'<div style="display:flex;gap:10px;justify-content:flex-end"><button type="button" id="payCancel" class="btn">Cancel</button><button type="button" id="paySave" class="btn primary">Record payment</button></div></div>';
+  if(!m){
+    m=document.createElement('div');m.id='recordPaymentModal';m.className='erp-modal-backdrop';
+    m.innerHTML='<div class="erp-modal-card" role="dialog" aria-modal="true">'
+      +'<h3>Record Payment</h3><div id="paySub" style="color:var(--erp-muted);font-size:12.5px;margin-bottom:12px"></div>'
+      +'<label class="erp-modal-field">Amount (₹)<input id="payAmount" type="number" min="0.01" step="0.01"></label>'
+      +'<label class="erp-modal-field">Payment mode<select id="payMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></label>'
+      +'<label class="erp-modal-field">Date<input id="payDate" type="date"></label>'
+      +'<label class="erp-modal-field">Reference (optional)<input id="payRef" type="text" placeholder="UPI / bank reference"></label>'
+      +'<label class="erp-modal-field">Notes (optional)<input id="payNotes" type="text"></label>'
+      +'<div id="payError" style="color:var(--erp-danger);font-size:12.5px;font-weight:600;min-height:16px"></div>'
+      +'<div class="erp-modal-actions"><button type="button" id="payCancel" class="btn">Cancel</button><button type="button" id="paySave" class="btn primary">Record Payment</button></div></div>';
     document.body.appendChild(m);
     m.addEventListener('click',e=>{if(e.target===m)m.style.display='none'});
     document.getElementById('payCancel').onclick=()=>{m.style.display='none'};
@@ -895,29 +1881,47 @@ async function saveRecordPayment(){
   if(!date){err.textContent='Choose the payment date.';return}
   btn.disabled=true;btn.textContent='Recording…';
   try{
-    const {data,error}=await sb.rpc('record_admin_order_payment',{p_order_id:payOrder.id,p_amount:amount,p_payment_mode:document.getElementById('payMode').value,p_reference:document.getElementById('payRef').value.trim()||null,p_notes:document.getElementById('payNotes').value.trim()||null,p_received_at:new Date(date+'T12:00:00+05:30').toISOString(),p_idempotency_key:payIdem});
+    const {data,error}=await sb.rpc('record_admin_order_payment',{
+      p_order_id:payOrder.id,p_amount:amount,p_payment_mode:document.getElementById('payMode').value,
+      p_reference:document.getElementById('payRef').value.trim()||null,p_notes:document.getElementById('payNotes').value.trim()||null,
+      p_received_at:new Date(date+'T12:00:00+05:30').toISOString(),p_idempotency_key:payIdem
+    });
     if(error)throw error;
     document.getElementById('recordPaymentModal').style.display='none';
     toast('Payment '+money(amount)+' recorded for Order #'+payOrder.id+'. Balance now '+money(data?.balance??Math.max(0,payOrder.due-amount))+'.');
     await loadOrders();
   }catch(e){err.textContent=(e.message||'Could not record payment.')+(/record_admin_order_payment/.test(e.message||'')?' Apply Supabase migration 202612240003 first.':'')}
-  finally{btn.disabled=false;btn.textContent='Record payment'}
+  finally{btn.disabled=false;btn.textContent='Record Payment'}
 }
 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-record-payment]');if(b)openRecordPayment(b.dataset.recordPayment,b.dataset.due,b.dataset.customer)});
+
+/* ---- Navigation, Filters, CSV Export & Tally Keyboard Shortcuts ---- */
 $('menuBtn').addEventListener('click',()=>{
   const side=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
-  if(window.innerWidth<=860){side.classList.toggle('mobile-open');overlay.classList.toggle('show')}
-  else{side.classList.toggle('collapsed');main.classList.toggle('expanded')}
+  if(window.innerWidth<1200){side.classList.toggle('mobile-open');overlay.classList.toggle('show')}
+  else{
+    side.classList.toggle('collapsed');
+    main.classList.toggle('expanded');
+    try{localStorage.setItem('aqSidebarCollapsed',side.classList.contains('collapsed')?'1':'0')}catch{}
+  }
 });
 $('mobileOverlay').addEventListener('click',()=>{$('sidebar').classList.remove('mobile-open');$('mobileOverlay').classList.remove('show')});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('./')});
 $('refreshBtn').addEventListener('click',()=>loadOrders().catch(e=>toast(e.message)));
-$('helpBtn').addEventListener('click',()=>toast('Filter orders, update fulfilment status, assign delivery staff, or export CSV here.'));
-let searchTimer=null;['search','statusFilter','paymentFilter','dateFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{ordersRenderLimit=50;clearTimeout(searchTimer);searchTimer=setTimeout(renderOrders,id==='search'?180:0)}));
+
+let searchTimer=null;
+['search','statusFilter','paymentFilter','dateFilter'].forEach(id=>$(id).addEventListener(id==='search'?'input':'change',()=>{
+  ordersRenderLimit=50;clearTimeout(searchTimer);searchTimer=setTimeout(renderOrders,id==='search'?180:0);
+}));
 $('ordersShowMore')?.addEventListener('click',()=>{ordersRenderLimit+=50;renderOrders()});
-$('clearFilters').addEventListener('click',()=>{['search','statusFilter','paymentFilter','dateFilter'].forEach(id=>$(id).value='');renderOrders()});
-$('exportCsv').addEventListener('click',()=>{
+$('clearFilters').addEventListener('click',()=>{
+  ['search','statusFilter','paymentFilter','dateFilter'].forEach(id=>$(id).value='');
+  document.querySelectorAll('[data-order-tab]').forEach(t=>t.classList.toggle('active',t.dataset.orderTab===''));
+  renderOrders();
+});
+
+function exportOrdersCsv(){
   const rows=[['Order','Date','Customer','Mobile','Items','Subtotal','Handling charge','Discount','Jar deposit','Jar deposit qty','Jar deposit due','Jar return credit','Total','Payment status','Received','Balance due','Total collectable','Customer credit','Order status','Delivery staff','Address','Description']];
   for(const o of filteredOrders()){
     const c=o.customers||{},a=o.addresses||{},paid=Number(o.amount_received||0),total=Number(o.total_amount||0);
@@ -927,193 +1931,137 @@ $('exportCsv').addEventListener('click',()=>{
   const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');
   const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=url;a.download='Aquanic-Orders.csv';a.click();URL.revokeObjectURL(url);
+}
+$('exportCsv').addEventListener('click',exportOrdersCsv);
+$('exportCsvTop').addEventListener('click',exportOrdersCsv);
+
+window.addEventListener('resize',()=>{if(window.innerWidth>=1200){$('sidebar').classList.remove('mobile-open');$('mobileOverlay').classList.remove('show')}});
+
+/* Tally Prime-style Desktop Keyboard Shortcuts */
+document.addEventListener('keydown',e=>{
+  if(!e.altKey)return;
+  const k=e.key.toLowerCase();
+  if(k==='g'){e.preventDefault();$('moduleSearch')?.focus();}
+  else if(k==='f'){e.preventDefault();$('search')?.focus();}
+  else if(k==='n'){e.preventDefault();location.href='POS';}
+  else if(k==='r'){e.preventDefault();loadOrders().catch(err=>toast(err.message));}
+  else if(k==='e'){e.preventDefault();exportOrdersCsv();}
 });
-window.addEventListener('resize',()=>{if(window.innerWidth>860){$('sidebar').classList.remove('mobile-open');$('mobileOverlay').classList.remove('show')}});
+
+/* Module Search, Profile Dropdown, Tabs & Mobile More Sheet */
+(function(){
+  const search=$('moduleSearch'),results=$('moduleSearchResults'),links=[...document.querySelectorAll('#sidebar .nav-link')];
+  function renderSearch(q){
+    const term=String(q||'').trim().toLowerCase();
+    const found=links.filter(a=>!term||a.textContent.toLowerCase().includes(term));
+    results.innerHTML=found.length?found.map(a=>'<a role="option" href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a>').join(''):'<div style="padding:8px;font-size:12px;color:var(--erp-muted)">No matching module</div>';
+    results.classList.add('open');search.setAttribute('aria-expanded','true');
+  }
+  search.addEventListener('focus',()=>renderSearch(search.value));
+  search.addEventListener('input',()=>renderSearch(search.value));
+  search.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){results.classList.remove('open');search.setAttribute('aria-expanded','false');search.blur();}
+    if(e.key==='Enter'){const first=results.querySelector('a');if(first)location.href=first.getAttribute('href');}
+  });
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.global-search'))results.classList.remove('open');
+    if(!e.target.closest('.profile-menu-wrap'))$('profileDropdown').classList.remove('open');
+  });
+  $('profileMenuBtn').addEventListener('click',()=>$('profileDropdown').classList.toggle('open'));
+  $('topSignOut').addEventListener('click',()=>$('logoutBtn').click());
+
+  const modules=[['Inventory','Inventory & Jars'],['Accounts','Accounts'],['Map','Live Map'],['Reorder','Repeated Orders'],['EmployeeSetup','Employees'],['Coupons','Coupons'],['Reports','Reports'],['Settings','Settings'],['WhatsApp','WhatsApp'],['Calendar','Calendar']];
+  const icons=['💧','₹','📍','↻','👥','🎟️','📊','⚙️','💬','🗓️'];
+  const sheet=$('moreSheet');
+  $('moreSheetLinks').innerHTML=modules.map((x,i)=>'<a href="'+x[0]+'"><span class="more-tile-ico">'+icons[i]+'</span><span>'+x[1]+'</span></a>').join('');
+  const closeSheet=()=>{sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')};
+  const openSheet=()=>{sheet.classList.add('open');sheet.setAttribute('aria-hidden','false')};
+  $('closeMoreSheet').addEventListener('click',closeSheet);
+  $('mobileMoreBtn')?.addEventListener('click',openSheet);
+  sheet.addEventListener('click',e=>{if(e.target===sheet)closeSheet()});
+
+  document.querySelectorAll('[data-order-tab]').forEach(tab=>tab.addEventListener('click',()=>{
+    $('statusFilter').value=tab.dataset.orderTab;
+    document.querySelectorAll('[data-order-tab]').forEach(x=>x.classList.toggle('active',x===tab));
+    $('statusFilter').dispatchEvent(new Event('change'));
+  }));
+})();
+
+/* Active Nav Highlight */
+(()=>{const page=((location.pathname.split('/').pop()||'Orders').replace(/\.html$/i,'')).toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
+
+/* Supabase Realtime + Fallback Polling */
+(()=>{
+  const client=typeof sb!=='undefined'?sb:null;
+  if(!client||typeof client.channel!=='function')return;
+  let timer=null;
+  const channel=client.channel('aquanic-live-orders')
+    .on('postgres_changes',{event:'*',schema:'public'},payload=>{
+      if(payload&&payload.table&&!['orders','order_items','order_payments','customers','customer_addresses','customer_account_entries'].includes(payload.table))return;
+      if(document.querySelector('.erp-modal-backdrop[style*="flex"]'))return;
+      if(document.visibilityState!=='visible')return;
+      clearTimeout(timer);
+      timer=setTimeout(()=>loadOrders().catch(err=>console.warn('Realtime refresh failed:',err)),450);
+    })
+    .subscribe(status=>{
+      window.__aqLiveStatus=status;
+      window.dispatchEvent(new CustomEvent('aq-live-status',{detail:status}));
+      if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!window.__aqPollTimer){
+        window.__aqPollTimer=setInterval(()=>{if(document.visibilityState==='visible')loadOrders().catch(()=>{})},30000);
+      }
+      if(status==='SUBSCRIBED'&&window.__aqPollTimer){clearInterval(window.__aqPollTimer);window.__aqPollTimer=null;}
+    });
+  window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
+})();
+
+/* Entry Audit Badges */
+(()=>{
+  const client=typeof sb!=='undefined'?sb:null;if(!client)return;
+  const cache=new Map();let enabled=false,busy=false;
+  const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';
+  async function decorate(){
+    if(!enabled||busy)return;
+    const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];
+    if(!nodes.length)return;
+    busy=true;
+    try{
+      const groups={};
+      nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});
+      for(const [table,ids] of Object.entries(groups)){
+        const missing=[...ids].filter(id=>!cache.has(table+'|'+id));
+        if(!missing.length)continue;
+        const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);
+        if(error){missing.forEach(id=>cache.set(table+'|'+id,null));continue}
+        (data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));
+        missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)});
+      }
+      nodes.forEach(n=>{
+        const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));
+        n.dataset.auditDone='1';
+        if(!row||(!row.creator_name&&!row.editor_name))return;
+        const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';
+        const badge=document.createElement('span');
+        badge.className='ff-editor-badge';badge.textContent=initials(editor);
+        badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);
+        const anchor=n.querySelector('strong,b')||n.firstElementChild;
+        if(anchor)anchor.appendChild(badge);else n.prepend(badge);
+      });
+    }finally{
+      busy=false;
+      if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate);
+    }
+  }
+  async function init(){
+    const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();
+    if(error||data?.setting_value!==true)return;
+    enabled=true;await decorate();
+    new MutationObserver(()=>decorate()).observe(document.body,{childList:true,subtree:true});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
+})();
+
 boot();
 </script>
-<script>
-(()=>{const page=((location.pathname.split('/').pop()||'Orders').replace(/\.html$/i,'')).toLowerCase();document.querySelectorAll('[data-page]').forEach(a=>a.classList.toggle('active',(a.getAttribute('data-page')||'').toLowerCase()===page));})();
-</script>
-
-
-<script>
-(()=>{
- const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);
- if(!client||typeof client.channel!=='function')return;
- let timer=null;
- const refreshData=async()=>{await loadOrders();};
- const channel=client.channel('aquanic-live-orders')
-  .on('postgres_changes',{event:'*',schema:'public'},payload=>{if(payload&&payload.table&&!['orders','order_items','order_payments','customers','customer_addresses','customer_account_entries'].includes(payload.table))return;if(document.querySelector('.modal.show,.modal.open'))return;
-   if(document.visibilityState!=='visible')return;
-   clearTimeout(timer);
-   timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450);
-  })
-  .subscribe(status=>{window.__aqLiveStatus=status;window.dispatchEvent(new CustomEvent('aq-live-status',{detail:status}));if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!window.__aqPollTimer){window.__aqPollTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshData().catch(()=>{})},30000)}if(status==='SUBSCRIBED'&&window.__aqPollTimer){clearInterval(window.__aqPollTimer);window.__aqPollTimer=null}});
- window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});
-})();
-</script>
-<style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261227-29" defer></script>
-<script>
-(function(){
- const search=document.getElementById('moduleSearch'),results=document.getElementById('moduleSearchResults'),links=[...document.querySelectorAll('#sidebar .nav-link')];
- function render(q){const term=String(q||'').trim().toLowerCase(),found=links.filter(a=>!term||a.textContent.toLowerCase().includes(term));results.innerHTML=found.length?found.map(a=>'<a role="option" href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a>').join(''):'<div>No matching Aquanic module</div>';results.classList.add('open');search.setAttribute('aria-expanded','true')}
- search.addEventListener('focus',()=>render(search.value));search.addEventListener('input',()=>render(search.value));search.addEventListener('keydown',e=>{if(e.key==='Escape'){results.classList.remove('open');search.setAttribute('aria-expanded','false')}if(e.key==='Enter'){const first=results.querySelector('a');if(first)location.href=first.getAttribute('href')}});
- document.addEventListener('click',e=>{if(!e.target.closest('.global-search'))results.classList.remove('open')});
- const profileBtn=document.getElementById('profileMenuBtn'),profile=document.getElementById('profileDropdown');profileBtn.addEventListener('click',()=>profile.classList.toggle('open'));document.getElementById('topSignOut').addEventListener('click',()=>document.getElementById('logoutBtn').click());
- const modules=[['Inventory','Inventory & jars'],['Accounts','Accounts'],['Map','Live map'],['Reorder','Repeated Orders'],['EmployeeSetup','Employees'],['Coupons','Coupons'],['Reports','Reports'],['Settings','Settings'],['WhatsApp','WhatsApp Centre'],['Calendar','Settlement Calendar']],sheet=document.getElementById('moreSheet');document.getElementById('moreSheetLinks').innerHTML=modules.map((x,i)=>'<a href="'+x[0]+'"><span class="more-tile-ico">'+['💧','₹','📍','↻','👥','🎟️','📊','⚙️','💬','🗓️'][i]+'</span><span>'+x[1]+'</span></a>').join('');
- const close=()=>{sheet.classList.remove('open');sheet.setAttribute('aria-hidden','true')},open=()=>{sheet.classList.add('open');sheet.setAttribute('aria-hidden','false')};document.getElementById('closeMoreSheet').addEventListener('click',close);sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
- document.addEventListener('DOMContentLoaded',()=>{const more=document.querySelector('#aqBottomNav [data-aq-more]');if(more)more.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();open()},true)});
- const dot=document.getElementById('topProfileDot'),sideAvatar=document.getElementById('avatar');if(dot&&sideAvatar){dot.textContent=sideAvatar.textContent;new MutationObserver(()=>{dot.textContent=sideAvatar.textContent}).observe(sideAvatar,{childList:true,characterData:true,subtree:true})}
- const floats=document.createElement('div');floats.className='aq-dashboard-floats';floats.innerHTML='<button type="button" class="aq-float-refresh" aria-label="Refresh orders">↻</button><button type="button" class="aq-float-new" aria-label="Create new order">＋</button>';document.body.appendChild(floats);floats.querySelector('.aq-float-refresh').addEventListener('click',()=>document.getElementById('refreshBtn').click());floats.querySelector('.aq-float-new').addEventListener('click',()=>location.href='POS');
- document.querySelectorAll('[data-order-tab]').forEach(tab=>tab.addEventListener('click',()=>{document.getElementById('statusFilter').value=tab.dataset.orderTab;document.querySelectorAll('[data-order-tab]').forEach(x=>x.classList.toggle('active',x===tab));document.getElementById('statusFilter').dispatchEvent(new Event('change'))}));
- document.getElementById('exportCsvTop').addEventListener('click',()=>document.getElementById('exportCsv').click());
-})();
-</script><style id="orders-final-accounts-parity">
-/* FINAL OVERRIDES — deliberately last in document, after shared Aquanic UI injection.
-   KPI selector verified against live page source: .order-content > section.order-kpis > article.order-kpi */
-body.aq-shell .app .main .order-content > section.order-kpis{
- display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
- align-items:stretch!important;gap:14px!important;width:100%!important;margin:0 0 22px!important;
-}
-body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi{
- display:block!important;position:relative!important;float:none!important;flex:none!important;
- box-sizing:border-box!important;min-width:0!important;min-height:105px!important;height:auto!important;
- padding:17px 19px 16px!important;margin:0!important;
- background:#fff!important;border:1px solid #dce4f0!important;border-radius:16px!important;
- box-shadow:0 3px 12px rgba(20,30,51,.06)!important;overflow:hidden!important;
- text-align:left!important;white-space:normal!important;
-}
-body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi::before{
- content:""!important;display:block!important;position:absolute!important;
- top:0!important;left:0!important;right:0!important;height:3px!important;
- border:0!important;border-radius:16px 16px 0 0!important;z-index:5!important;
- pointer-events:none!important;background:#2563eb!important;
-}
-body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi:nth-child(1)::before{background:#2563eb!important}
-body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi:nth-child(2)::before{background:#16a34a!important}
-body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi:nth-child(3)::before{background:#e65100!important}
-body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi:nth-child(4)::before{background:#7c3aed!important}
-body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi > small{
- display:block!important;width:100%!important;margin:0!important;padding:0!important;
- font:800 10.5px/1.35 'DM Sans',sans-serif!important;letter-spacing:.6px!important;
- text-transform:uppercase!important;color:#5b6b82!important;white-space:normal!important;
-}
-body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi > strong{
- display:block!important;width:100%!important;margin:7px 0 0!important;padding:0!important;
- font:800 28px/1.2 Manrope,sans-serif!important;color:#0b2a4a!important;
- font-variant-numeric:tabular-nums!important;white-space:normal!important;
-}
-body.aq-shell .app .main .order-content > section.order-heading{
- display:flex!important;align-items:flex-end!important;justify-content:space-between!important;
- gap:14px!important;width:100%!important;margin:0 0 19px!important;padding:0!important;
- flex-wrap:wrap!important;
-}
-body.aq-shell .app .main .order-content > section.order-heading h1{
- display:block!important;margin:0!important;font:800 30px/1.15 Manrope,sans-serif!important;
- color:#0b1220!important;letter-spacing:-.5px!important;
-}
-body.aq-shell .app .main .order-content > section.order-heading p{
- display:block!important;margin:6px 0 0!important;color:#64748b!important;
- font:500 13.5px/1.5 'DM Sans',sans-serif!important;
-}
-body.aq-shell .app .main .order-content > section.order-heading .welcome-actions{
- display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important;
-}
-body.aq-shell .app .main .order-content > section.order-heading .welcome-actions .btn:not(.primary){
- background:#fff!important;background-image:none!important;color:#334155!important;
- border:1px solid #dce4f0!important;box-shadow:0 3px 10px rgba(20,30,51,.05)!important;
-}
-body.aq-shell .app .main .order-content > section.order-heading .welcome-actions .btn.primary,
-body.aq-shell .app .main .order-content .orders-toolbar .btn.primary{
- background:#2554e8!important;background-image:linear-gradient(135deg,#2554e8,#4b7bff)!important;
- border:1px solid #2554e8!important;color:#fff!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel{
- display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
- background:#fff!important;border:1px solid #dce4f0!important;border-radius:16px!important;
- box-shadow:0 3px 12px rgba(20,30,51,.06)!important;overflow:hidden!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel > .orders-panel-head{
- display:flex!important;align-items:center!important;gap:12px!important;
- padding:17px 19px!important;background:#fff!important;border-bottom:1px solid #edf1f7!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel > .orders-panel-head .orders-panel-icon{
- display:grid!important;place-items:center!important;flex:0 0 42px!important;
- width:42px!important;height:42px!important;border-radius:12px!important;
- background:#e8efff!important;color:#2554e8!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel > .orders-panel-head h2{
- display:block!important;margin:0!important;font:800 16px/1.3 Manrope,sans-serif!important;color:#0b1220!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel > .orders-panel-head p{
- display:block!important;margin:4px 0 0!important;font:500 11.5px/1.4 'DM Sans',sans-serif!important;color:#64748b!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel .orders-toolbar{
- display:flex!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important;
- padding:14px 18px!important;background:#f8faff!important;border-bottom:1px solid #e2e8f0!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel .orders-toolbar input,
-body.aq-shell .app .main .order-content > section.orders-panel .orders-toolbar select{
- min-height:42px!important;height:42px!important;border:1px solid #dce4f0!important;
- border-radius:10px!important;background:#fff!important;color:#1e293b!important;
- font:600 13px 'DM Sans',sans-serif!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel .table-scroll{
- width:100%!important;max-width:100%!important;overflow:auto!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table{
- width:100%!important;min-width:1510px!important;table-layout:auto!important;
- border-collapse:collapse!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table th{
- padding:13px 14px!important;font:800 11px Manrope,sans-serif!important;
- white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table td{
- padding:14px!important;font:500 13.5px/1.45 'DM Sans',sans-serif!important;
- white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
- overflow-wrap:anywhere!important;vertical-align:middle!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table th:nth-child(1),
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table td:nth-child(1){min-width:120px!important}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table th:nth-child(2),
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table td:nth-child(2){min-width:190px!important}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table th:nth-child(3),
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table td:nth-child(3){min-width:170px!important}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table th:nth-child(4),
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table td:nth-child(4){min-width:110px!important}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table th:nth-child(5),
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table td:nth-child(5){min-width:190px!important}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table th:nth-child(7),
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table td:nth-child(7){min-width:260px!important}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table td .cell-select{
- display:block!important;width:100%!important;min-width:170px!important;height:42px!important;
- padding:0 11px!important;white-space:nowrap!important;font:600 13px 'DM Sans',sans-serif!important;
-}
-body.aq-shell .app .main .order-content > section.orders-panel table.orders-table td .muted{
- white-space:normal!important;overflow:visible!important;text-overflow:clip!important;
-}
-@media(max-width:1100px){
- body.aq-shell .app .main .order-content > section.order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-@media(max-width:900px){
- body.aq-shell .app .main .order-content > section.order-heading{align-items:flex-start!important}
- body.aq-shell .app .main .order-content > section.order-heading h1{font-size:24px!important}
- body.aq-shell .app .main .order-content > section.order-heading p{font-size:12px!important}
- body.aq-shell .app .main .order-content > section.order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
- body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi{min-height:91px!important;padding:13px!important;border-radius:14px!important}
- body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi > strong{font-size:21px!important}
- body.aq-shell .app .main .order-content > section.orders-panel{background:transparent!important;border:0!important;box-shadow:none!important;overflow:visible!important}
- body.aq-shell .app .main .order-content > section.orders-panel > .orders-panel-head{padding:10px 2px 12px!important}
- body.aq-shell .app .main .order-content > section.orders-panel .table-scroll{display:none!important}
- body.aq-shell .app .main .order-content > section.orders-panel .mobile-cards{display:flex!important}
-}
-@media(max-width:430px){
- body.aq-shell .app .main .order-content > section.order-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
- body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi{padding:12px 11px!important;min-height:88px!important}
- body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi > small{font-size:9px!important}
- body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi > strong{font-size:19px!important}
-}
-</style></body>
+<script src="assets/aquanic-ui.js?v=20261227-28" defer></script>
+</body>
 </html>
