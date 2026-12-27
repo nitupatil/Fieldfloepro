@@ -58,6 +58,164 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 </style>
 <link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-23">
 <link rel="stylesheet" href="assets/dashboard.css?v=20261226-28">
+
+<style id="accounts-design-parity">
+/* Dashboard page: shared Accounts ERP visual language. Presentation-only overrides. */
+body.aq-dashboard{
+ --navy:#10192d;--blue:#2e62f7;--blue-dark:#1d4ed8;--orange:#ff6b22;
+ --ink:#141e33;--muted:#72819b;--line:#e6ecf5;--bg:#f2f5fb;--card:#fff;
+ --green:#10b981;--red:#ef4444;--side:264px;--radius:16px;
+ --shadow-3d:0 2px 10px rgba(20,30,51,.06);
+ background:radial-gradient(circle at 0% 0%,#e7eefc 0%,var(--bg) 42%,#eef2f9 100%)!important;
+ color:var(--ink)!important;font-family:'DM Sans',sans-serif!important;
+}
+body.aq-dashboard .sidebar{
+ width:264px!important;min-width:264px!important;padding:22px 15px!important;
+ background:rgba(255,255,255,.97)!important;color:var(--ink)!important;
+ border-right:1px solid var(--line)!important;box-shadow:12px 0 40px rgba(16,25,45,.06)!important;
+}
+body.aq-dashboard .brand{
+ min-height:0!important;height:auto!important;display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:center!important;gap:7px!important;
+ padding:8px 9px 17px!important;margin:0 0 18px!important;border:0!important;
+}
+body.aq-dashboard .brand .aq-logo{
+ width:150px!important;height:48px!important;max-width:100%!important;max-height:48px!important;
+ padding:5px 10px!important;object-fit:contain!important;object-position:left center!important;
+ background:#fff!important;border:1px solid #e6ecf5!important;border-radius:13px!important;
+ box-shadow:0 4px 14px rgba(16,25,45,.07)!important;filter:none!important;
+}
+body.aq-dashboard .aq-brand-sub{display:block!important;width:auto!important;margin:0!important;padding:0 2px!important;color:#72819b!important;font-size:10px!important;letter-spacing:.4px!important}
+body.aq-dashboard .nav-label{padding:0 12px 10px!important;color:#93a1b8!important;font-size:10px!important;font-weight:800!important;letter-spacing:1.4px!important;text-transform:uppercase!important}
+body.aq-dashboard .nav{gap:5px!important}
+body.aq-dashboard .nav-link{
+ height:46px!important;min-height:46px!important;padding:0 14px!important;border-radius:14px!important;
+ color:#52627c!important;background:transparent!important;font:700 13px 'DM Sans',sans-serif!important;
+ gap:12px!important;transition:all .2s cubic-bezier(.22,1,.36,1)!important;
+}
+body.aq-dashboard .nav-link .aq-nav-ico{
+ display:grid!important;place-items:center!important;width:30px!important;height:30px!important;
+ min-width:30px!important;border-radius:10px!important;color:#fff!important;font-style:normal!important;
+ box-shadow:0 5px 12px rgba(20,30,51,.12)!important;background:#64748b!important;
+}
+body.aq-dashboard .nav-link .aq-nav-ico svg{width:17px!important;height:17px!important;stroke:#fff!important;fill:none!important;stroke-width:1.8!important;opacity:1!important}
+body.aq-dashboard .nav-link:nth-child(1) .aq-nav-ico{background:linear-gradient(135deg,#f59e0b,#f97316)!important}
+body.aq-dashboard .nav-link:nth-child(2) .aq-nav-ico{background:linear-gradient(135deg,#2563eb,#06b6d4)!important}
+body.aq-dashboard .nav-link:nth-child(3) .aq-nav-ico{background:linear-gradient(135deg,#16a34a,#84cc16)!important}
+body.aq-dashboard .nav-link:nth-child(4) .aq-nav-ico{background:linear-gradient(135deg,#db2777,#f472b6)!important}
+body.aq-dashboard .nav-link:nth-child(5) .aq-nav-ico{background:linear-gradient(135deg,#0891b2,#22d3ee)!important}
+body.aq-dashboard .nav-link:nth-child(6) .aq-nav-ico{background:linear-gradient(135deg,#0284c7,#38bdf8)!important}
+body.aq-dashboard .nav-link:nth-child(7) .aq-nav-ico{background:linear-gradient(135deg,#059669,#34d399)!important}
+body.aq-dashboard .nav-link:nth-child(8) .aq-nav-ico{background:linear-gradient(135deg,#7c3aed,#a78bfa)!important}
+body.aq-dashboard .nav-link:nth-child(9) .aq-nav-ico{background:linear-gradient(135deg,#ea580c,#fbbf24)!important}
+body.aq-dashboard .nav-link:nth-child(10) .aq-nav-ico{background:linear-gradient(135deg,#c026d3,#e879f9)!important}
+body.aq-dashboard .nav-link:nth-child(11) .aq-nav-ico{background:linear-gradient(135deg,#4f46e5,#818cf8)!important}
+body.aq-dashboard .nav-link:nth-child(12) .aq-nav-ico{background:linear-gradient(135deg,#475569,#94a3b8)!important}
+body.aq-dashboard .nav-link:nth-child(13) .aq-nav-ico{background:linear-gradient(135deg,#128c4a,#25d366)!important}
+body.aq-dashboard .nav-link:nth-child(14) .aq-nav-ico{background:linear-gradient(135deg,#dc2626,#fb7185)!important}
+body.aq-dashboard .nav-link:hover{background:#f0f4fc!important;color:var(--ink)!important;transform:translateX(4px)!important}
+body.aq-dashboard .nav-link.active{background:linear-gradient(135deg,var(--blue),#4b7bff)!important;color:#fff!important;box-shadow:0 10px 22px -6px rgba(46,98,247,.42),inset 0 2px 0 rgba(255,255,255,.3)!important}
+body.aq-dashboard .nav-link.active .aq-nav-ico{box-shadow:0 4px 12px rgba(0,0,0,.14)!important}
+body.aq-dashboard .sidebar-bottom{margin-top:auto!important;padding-top:12px!important}
+body.aq-dashboard .help-card{margin:12px 4px 14px!important;padding:14px!important;border-radius:16px!important;background:#f5f8fd!important;border:1px solid var(--line)!important;color:var(--ink)!important}
+body.aq-dashboard .help-card strong{color:var(--ink)!important;font-size:12px!important}
+body.aq-dashboard .help-card p{color:var(--muted)!important}
+body.aq-dashboard .help-card button{border:0!important;border-radius:10px!important;background:linear-gradient(135deg,var(--orange),#ff8542)!important;color:#fff!important;box-shadow:0 10px 22px -6px rgba(255,107,34,.35)!important}
+body.aq-dashboard .profile-mini{border-top:1px solid var(--line)!important;padding:14px 6px 2px!important;gap:10px!important}
+body.aq-dashboard .avatar{width:40px!important;height:40px!important;min-width:40px!important;border-radius:13px!important;background:linear-gradient(135deg,var(--orange),#ff9452)!important;color:#fff!important}
+body.aq-dashboard .profile-text strong{color:var(--ink)!important;font-size:13px!important}
+body.aq-dashboard .profile-text small{color:var(--muted)!important;font-size:11px!important}
+body.aq-dashboard .profile-mini #logoutBtn{width:36px!important;height:36px!important;padding:0 9px!important;border:1px solid var(--line)!important;border-radius:10px!important;background:#f7f9fd!important;color:#52627c!important;font-size:11px!important;font-weight:800!important;white-space:nowrap!important}
+body.aq-dashboard .main{margin-left:264px!important;background:transparent!important}
+body.aq-dashboard .topbar{
+ height:70px!important;padding:0 28px!important;background:rgba(255,255,255,.92)!important;
+ border-bottom:1px solid var(--line)!important;box-shadow:0 4px 14px rgba(16,25,45,.035)!important;
+}
+body.aq-dashboard .menu-btn,body.aq-dashboard .icon-btn,body.aq-dashboard .profile-menu-btn,body.aq-dashboard .date-select{
+ border:1px solid var(--line)!important;border-radius:12px!important;background:#fff!important;
+ color:#52627c!important;box-shadow:0 4px 10px rgba(16,25,45,.04)!important;
+}
+body.aq-dashboard .content{max-width:1700px!important;padding:24px 28px 40px!important}
+body.aq-dashboard .welcome h1{font:800 30px/1.15 Manrope,sans-serif!important;color:var(--ink)!important}
+body.aq-dashboard .welcome p{color:var(--muted)!important}
+body.aq-dashboard .eyebrow{color:var(--orange)!important;font-weight:800!important;letter-spacing:1.3px!important}
+body.aq-dashboard .section-head h2{font:800 17px Manrope,sans-serif!important;color:var(--ink)!important}
+body.aq-dashboard .section-head>span{color:var(--muted)!important}
+body.aq-dashboard .kpis{gap:14px!important;margin:0 0 20px!important}
+body.aq-dashboard .kpis>.kpi{
+ min-height:0!important;padding:15px 17px!important;background:#fff!important;
+ border:1px solid var(--line)!important;border-top:4px solid #2563eb!important;
+ border-radius:16px!important;box-shadow:var(--shadow-3d)!important;
+}
+body.aq-dashboard .kpis>.kpi:nth-child(2){border-top-color:#16a34a!important}
+body.aq-dashboard .kpis>.kpi:nth-child(3){border-top-color:#e65100!important}
+body.aq-dashboard .kpis>.kpi:nth-child(4){border-top-color:#7c3aed!important}
+body.aq-dashboard .kpis>.kpi:nth-child(5){border-top-color:#c62828!important}
+body.aq-dashboard .kpis>.kpi:nth-child(6){border-top-color:#00838f!important}
+body.aq-dashboard .kpis>.kpi:nth-child(7){border-top-color:#c026d3!important}
+body.aq-dashboard .kpis>.kpi:nth-child(8){border-top-color:#475569!important}
+body.aq-dashboard .kpi-label{font-size:10.5px!important;font-weight:800!important;letter-spacing:.6px!important;text-transform:uppercase!important;color:#5b6b82!important}
+body.aq-dashboard .kpi-value{font:800 24px Manrope,sans-serif!important;color:#0b2a4a!important;margin:7px 0 4px!important}
+body.aq-dashboard .kpi-foot{font-size:11px!important;color:#8c98ad!important}
+body.aq-dashboard .kpi-icon{border-radius:11px!important}
+body.aq-dashboard .dashboard-grid,body.aq-dashboard .bottom-grid{gap:14px!important}
+body.aq-dashboard .panel{
+ min-width:0!important;background:#fff!important;border:1px solid var(--line)!important;
+ border-radius:16px!important;overflow:hidden!important;box-shadow:var(--shadow-3d)!important;
+}
+body.aq-dashboard .panel-head{padding:17px 19px!important;border-bottom:1px solid #edf1f7!important}
+body.aq-dashboard .panel-title{font:800 16px Manrope,sans-serif!important;color:var(--ink)!important}
+body.aq-dashboard .panel-sub{font-size:11.5px!important;color:var(--muted)!important}
+body.aq-dashboard .panel-action{color:var(--blue)!important;font-size:11.5px!important;font-weight:800!important}
+body.aq-dashboard .chart-empty{background:#fff!important;color:var(--muted)!important}
+body.aq-dashboard .status-list{padding:12px 18px 16px!important}
+body.aq-dashboard .status-row{padding:9px 0!important;border-bottom:1px solid #edf1f7!important}
+body.aq-dashboard .status-name{color:#52627c!important;font-weight:600!important}
+body.aq-dashboard .status-value{color:var(--ink)!important;font-weight:800!important}
+body.aq-dashboard .status-track{background:#edf2f8!important;border-radius:99px!important;overflow:hidden!important}
+body.aq-dashboard .table-wrap{width:100%!important;max-width:100%!important;overflow-x:hidden!important;overflow-y:visible!important}
+body.aq-dashboard .bottom-grid>.panel:first-child{min-width:0!important}
+body.aq-dashboard .table-wrap table{width:100%!important;min-width:0!important;max-width:100%!important;table-layout:fixed!important;border-collapse:separate!important;border-spacing:0!important}
+body.aq-dashboard .table-wrap th{background:#f5f8fd!important;color:#64748b!important;text-transform:uppercase!important;letter-spacing:.65px!important;font-size:10px!important;font-weight:800!important;padding:12px 10px!important;border-bottom:1px solid #e5eaf2!important;white-space:normal!important}
+body.aq-dashboard .table-wrap td{padding:12px 10px!important;border-bottom:1px solid #edf0f5!important;color:#334155!important;font-size:12px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+body.aq-dashboard .table-wrap tbody tr:hover td{background:#f8faff!important}
+body.aq-dashboard .table-wrap th:nth-child(1),body.aq-dashboard .table-wrap td:nth-child(1){width:14%!important}
+body.aq-dashboard .table-wrap th:nth-child(2),body.aq-dashboard .table-wrap td:nth-child(2){width:28%!important}
+body.aq-dashboard .table-wrap th:nth-child(3),body.aq-dashboard .table-wrap td:nth-child(3){width:20%!important}
+body.aq-dashboard .table-wrap th:nth-child(4),body.aq-dashboard .table-wrap td:nth-child(4){width:18%!important;text-align:right!important}
+body.aq-dashboard .table-wrap th:nth-child(5),body.aq-dashboard .table-wrap td:nth-child(5){width:20%!important}
+body.aq-dashboard .quick-grid{padding:14px!important;gap:10px!important}
+body.aq-dashboard .quick{
+ min-width:0!important;min-height:76px!important;padding:12px!important;gap:11px!important;
+ border:1px solid var(--line)!important;border-radius:14px!important;background:#fff!important;
+ box-shadow:0 2px 10px rgba(20,30,51,.05)!important;text-align:left!important;
+}
+body.aq-dashboard .quick:hover{border-color:#c7d6fe!important;background:#f9fbff!important;transform:translateY(-2px)!important}
+body.aq-dashboard .quick-icon{width:38px!important;height:38px!important;border-radius:12px!important;background:linear-gradient(135deg,#edf2ff,#dce6ff)!important;color:var(--blue)!important;box-shadow:none!important}
+body.aq-dashboard .quick strong{font:800 12.5px Manrope,sans-serif!important;color:var(--ink)!important}
+body.aq-dashboard .quick small{color:var(--muted)!important;font-size:10.5px!important}
+body.aq-dashboard .btn{border:1px solid var(--line)!important;border-radius:12px!important;background:#fff!important;color:#334155!important;box-shadow:0 4px 12px rgba(16,25,45,.05)!important;font-weight:800!important}
+body.aq-dashboard .btn.primary{background:linear-gradient(135deg,var(--orange),#ff8542)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 10px 22px -6px rgba(255,107,34,.48)!important}
+body.aq-dashboard .date-modal,body.aq-dashboard .profile-dropdown,body.aq-dashboard .search-results{border:1px solid var(--line)!important;border-radius:16px!important;box-shadow:0 20px 55px rgba(16,25,45,.18)!important}
+@media(min-width:1200px){body.aq-dashboard .dashboard-grid{grid-template-columns:minmax(0,1.35fr) minmax(340px,.85fr)!important}body.aq-dashboard .bottom-grid{grid-template-columns:minmax(0,1.55fr) minmax(300px,.75fr)!important}}
+@media(min-width:768px) and (max-width:1199px){body.aq-dashboard .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}body.aq-dashboard .dashboard-grid,body.aq-dashboard .bottom-grid{grid-template-columns:minmax(0,1fr)!important}}
+@media(max-width:767px){
+ body.aq-dashboard .sidebar{width:min(300px,86vw)!important;min-width:0!important;background:#fff!important;transform:translateX(-105%)!important}
+ body.aq-dashboard .sidebar.mobile-open{transform:translateX(0)!important}
+ body.aq-dashboard .main{margin-left:0!important}
+ body.aq-dashboard .content{padding:14px 12px 96px!important}
+ body.aq-dashboard .topbar{height:62px!important;padding:0 12px!important}
+ body.aq-dashboard .welcome{gap:12px!important}
+ body.aq-dashboard .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body.aq-dashboard .kpis>.kpi{padding:12px!important}
+ body.aq-dashboard .kpi-value{font-size:20px!important}
+ body.aq-dashboard .dashboard-grid,body.aq-dashboard .bottom-grid{grid-template-columns:minmax(0,1fr)!important}
+ body.aq-dashboard .table-wrap{overflow-x:hidden!important}
+ body.aq-dashboard .table-wrap th,body.aq-dashboard .table-wrap td{padding:9px 6px!important;font-size:10.5px!important}
+ body.aq-dashboard .quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:380px){body.aq-dashboard .table-wrap th,body.aq-dashboard .table-wrap td{font-size:9.5px!important;padding:8px 4px!important}}
+</style>
 </head>
 <body class="aq-shell aq-dashboard">
 <div class="app">
@@ -66,7 +224,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   <div class="nav-label">Workspace</div><nav class="nav" aria-label="Main navigation"><a class="nav-link active" data-page="Dashboard" href="Dashboard"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4z M13 4h7v5h-7z M13 11h7v9h-7z M4 13h7v7H4z"/></svg></i><span class="nav-text">Overview</span></a><a class="nav-link" data-page="Orders" href="Orders"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l2 4v14H4V7z M4 7h16 M9 12h6 M9 16h6"/></svg></i><span class="nav-text">Orders</span></a><a class="nav-link" data-page="POS" href="POS"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z M8 8h8v8H8z"/></svg></i><span class="nav-text">Point of sale</span></a><a class="nav-link" data-page="Customers" href="Customers"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21c0-4 2.5-6 7-6s7 2 7 6 M17 4a4 4 0 0 1 0 7 M18 15c2.5.7 4 2.4 4 6"/></svg></i><span class="nav-text">Customers</span></a><a class="nav-link" data-page="Map" href="Map"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z M12 9a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"/></svg></i><span class="nav-text">Live map</span></a><a class="nav-link" data-page="Inventory" href="Inventory"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7l8-4 8 4-8 4z M4 7v10l8 4 8-4V7 M12 11v10"/></svg></i><span class="nav-text">Inventory & jars</span></a><a class="nav-link" data-page="Accounts" href="Accounts"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4z M4 10h16 M8 15h3"/></svg></i><span class="nav-text">Accounts</span></a><a class="nav-link" data-page="Reorder" href="Reorder"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3 M20 16H7l3 3"/></svg></i><span class="nav-text">Repeated Orders</span></a><a class="nav-link" data-page="EmployeeSetup" href="EmployeeSetup"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c0-4 3-6 8-6s8 2 8 6"/></svg></i><span class="nav-text">Employees</span></a><a class="nav-link" data-page="Coupons" href="Coupons"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4z M8 9h.01 M16 15h.01 M9 15l6-6"/></svg></i><span class="nav-text">Coupons</span></a><a class="nav-link" data-page="Reports" href="Reports"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5 M4 19h17 M8 15l3-4 3 2 5-7"/></svg></i><span class="nav-text">Reports</span></a><a class="nav-link" data-page="Settings" href="Settings"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z M12 2v3 M12 19v3 M2 12h3 M19 12h3"/></svg></i><span class="nav-text">Settings</span></a><a class="nav-link" data-page="WhatsApp" href="WhatsApp"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 19z M9 8c1 3 3 5 6 6"/></svg></i><span class="nav-text">WhatsApp Centre</span></a><a class="nav-link" data-page="Calendar" href="Calendar"><i class="aq-nav-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4z M8 3v4 M16 3v4 M4 10h16"/></svg></i><span class="nav-text">Settlement Calendar</span></a></nav>
   <div class="sidebar-bottom">
     <div class="help-card"><strong>Need a hand?</strong><p>Your Aquanic operations workspace.</p><button type="button" id="helpBtn">Dashboard help ↗</button></div>
-    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div></div>
+    <div class="profile-mini"><div class="avatar" id="avatar">A</div><div class="profile-text"><strong id="userName">Administrator</strong><small id="userRole">Workspace admin</small></div><button type="button" id="logoutBtn">Sign out</button></div>
   </div>
 </aside>
 <div class="mobile-overlay" id="mobileOverlay"></div>
@@ -85,7 +243,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     <button type="button" class="icon-btn" id="refreshBtn" title="Refresh dashboard" aria-label="Refresh dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14 5l2-2 M20 20v-4h-4"/></svg></button>
     <div class="profile-menu-wrap">
       <button type="button" class="profile-menu-btn" id="profileMenuBtn" aria-haspopup="true" aria-expanded="false"><span class="profile-dot">A</span><span class="profile-label">Account</span>⌄</button>
-      <div class="profile-dropdown" id="profileDropdown"><div class="profile-caption">Signed in to Aquanic</div><button type="button" id="logoutBtn">Sign out</button></div>
+      <div class="profile-dropdown" id="profileDropdown"><div class="profile-caption">Signed in to Aquanic</div></div>
     </div>
   </div>
 </header>
