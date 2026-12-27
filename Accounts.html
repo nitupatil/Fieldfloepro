@@ -1141,6 +1141,56 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent)) .statement-table tfoot td:nth-child(4){width:16%!important;min-width:16%!important;max-width:16%!important}
 }
 </style>
+
+<style id="accounts-statement-total-row-final">
+/* Five-column sizing belongs to the header and transaction rows only. */
+html body.aq-shell.aq-accounts #detailModal .statement-table thead th:nth-child(1),
+html body.aq-shell.aq-accounts #detailModal .statement-table tbody td:nth-child(1){width:14%}
+html body.aq-shell.aq-accounts #detailModal .statement-table thead th:nth-child(2),
+html body.aq-shell.aq-accounts #detailModal .statement-table tbody td:nth-child(2){width:40%}
+html body.aq-shell.aq-accounts #detailModal .statement-table thead th:nth-child(3),
+html body.aq-shell.aq-accounts #detailModal .statement-table tbody td:nth-child(3),
+html body.aq-shell.aq-accounts #detailModal .statement-table thead th:nth-child(4),
+html body.aq-shell.aq-accounts #detailModal .statement-table tbody td:nth-child(4){width:15%;text-align:right}
+html body.aq-shell.aq-accounts #detailModal .statement-table thead th:nth-child(5),
+html body.aq-shell.aq-accounts #detailModal .statement-table tbody td:nth-child(5){width:16%;text-align:right}
+/* Footer is four physical cells: colspan=2 label, then Debit, Credit, Balance. */
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot tr{
+  display:table-row!important;position:sticky!important;bottom:0!important;z-index:8!important;
+}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td{
+  box-sizing:border-box!important;position:relative!important;
+  background:#10264a!important;background-color:#10264a!important;
+  color:#fff!important;opacity:1!important;font-weight:800!important;
+  border:1px solid #29446b!important;border-top:2px solid #0b1b34!important;
+  box-shadow:none!important;white-space:nowrap!important;overflow:visible!important;
+  -webkit-text-fill-color:#fff!important;
+}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td[colspan="2"]{
+  width:54%!important;min-width:54%!important;max-width:54%!important;text-align:left!important;padding-left:10px!important;
+}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td:nth-child(2){
+  width:15%!important;min-width:15%!important;max-width:15%!important;text-align:right!important;
+}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td:nth-child(3){
+  width:15%!important;min-width:15%!important;max-width:15%!important;text-align:right!important;
+}
+html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td:nth-child(4){
+  width:16%!important;min-width:16%!important;max-width:16%!important;text-align:right!important;
+}
+@media print{
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot tr{position:static!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td{
+    background:#10264a!important;background-color:#10264a!important;color:#fff!important;
+    -webkit-print-color-adjust:exact!important;print-color-adjust:exact!important;opacity:1!important;
+  }
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td[colspan="2"]{width:54%!important;min-width:54%!important;max-width:54%!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td:nth-child(2){width:15%!important;min-width:15%!important;max-width:15%!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td:nth-child(3){width:15%!important;min-width:15%!important;max-width:15%!important}
+  html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staffStatementContent,#detailBody)) .statement-table tfoot td:nth-child(4){width:16%!important;min-width:16%!important;max-width:16%!important}
+}
+</style>
+
 </head>
 <body class="aq-shell aq-accounts">
 <aside class="sidebar collapsed" id="sidebar">
