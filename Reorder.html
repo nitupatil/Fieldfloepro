@@ -1313,14 +1313,14 @@ body.aq-shell .reorder-mobile-bottom-spacer{height:16px!important}
    if(!hint){hint=document.createElement('span');hint.className='kpi-hint';card.appendChild(hint)}
    hint.textContent=hints[i];
   });
-  var active=Array.isArray(window.schedules)?window.schedules:[];
+  var active=typeof schedules!=='undefined'&&Array.isArray(schedules)?schedules:[];
   var today=typeof window.istDayKey==='function'?window.istDayKey(new Date()):new Date().toISOString().slice(0,10);
   var due=0;
   if(typeof window.occurrencesForMonth==='function'&&typeof window.scheduleJarQty==='function'){
    var start=new Date(today+'T00:00:00+05:30'),end=new Date(today+'T23:59:59.999+05:30');
    due=active.filter(function(s){return s.is_active&&window.occurrencesForMonth(s,start,end).some(function(o){return o.key===today})}).length;
   }
-  var completed=Array.isArray(window.monthOrders)?window.monthOrders.filter(function(o){return o.order_status==='delivered'&&o._day===today}).length:0;
+  var completed=typeof monthOrders!=='undefined'&&Array.isArray(monthOrders)?monthOrders.filter(function(o){return o.order_status==='delivered'&&o._day===today}).length:0;
   var ids=['activeCount','monthExpectedJars','pausedCount','monthDeliveredJars'];
   var values=[active.filter(function(s){return s.is_active}).length,due,active.filter(function(s){return !s.is_active}).length,completed];
   ids.forEach(function(id,i){var node=document.getElementById(id);if(node)node.textContent=values[i].toLocaleString('en-IN')});
