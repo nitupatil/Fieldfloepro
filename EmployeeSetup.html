@@ -672,7 +672,7 @@ function renderEmployees(){
     const isSelf=p.id===currentUserId;
     return '<article class="emp-card">'+
       '<div class="emp-card-top">'+
-        '<div class="emp-card-identity"><div class="emp-avatar">'+esc((p.full_name||'E').trim().split(/\\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())+'</div><div class="emp-card-copy"><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+'</div><div class="emp-mobile">'+(p.mobile_number?'Mobile · '+esc(p.mobile_number):'Mobile not set')+'</div><div class="emp-whatsapp">'+(p.whatsapp_number?'WhatsApp · '+esc(p.whatsapp_number):'WhatsApp not set')+'</div></div></div>'+
+        '<div class="emp-card-identity"><div class="emp-avatar">'+esc((p.full_name||'E').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase())+'</div><div class="emp-card-copy"><div class="emp-name">'+esc(p.full_name||'Unnamed employee')+'</div><div class="emp-email">'+esc(p.email||p.id)+'</div><div class="emp-mobile">'+(p.mobile_number?'Mobile · '+esc(p.mobile_number):'Mobile not set')+'</div><div class="emp-whatsapp">'+(p.whatsapp_number?'WhatsApp · '+esc(p.whatsapp_number):'WhatsApp not set')+'</div></div></div>'+
       '</div>'+
       '<div class="emp-card-badges">'+
         '<span class="pill '+(isAdminRole(p.role)?'admin':'')+'">'+roleLabel(p.role)+'</span>'+
