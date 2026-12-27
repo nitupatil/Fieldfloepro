@@ -507,6 +507,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <button type="button" class="btn" id="refreshPnl">↻ Refresh</button>
         <button type="button" class="btn soft" id="printPnl">⎙ Print</button>
         <button type="button" class="btn primary" id="exportPnl">↓ Export CSV</button>
+        <button type="button" class="btn blue" id="newReportAction">＋ New report</button>
       </div>
     </div>
     <div class="notice" id="notice" role="status"></div>
@@ -1095,6 +1096,7 @@ $('month').addEventListener('change',loadStatement);
 $('refreshPnl').addEventListener('click',loadStatement);
 $('printPnl').addEventListener('click',()=>window.print());
 $('exportPnl').addEventListener('click',exportCsv);
+$('newReportAction').addEventListener('click',()=>showView('viewHub'));
 
 const sidebar=$('sidebar'),main=$('main'),overlay=$('overlay');
 $('menu').addEventListener('click',()=>{
