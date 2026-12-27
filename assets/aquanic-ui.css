@@ -2724,3 +2724,120 @@ html body.aq-accounts .stmt-table .aq-col-filter,html body.aq-accounts .stmt-tab
  html body#aq-shell.aq-shell .cart-head h1,html body#aq-shell.aq-shell .catalog-head h2{
   font-size:16px!important;line-height:1.15!important;margin:0!important}
 }
+
+/* ===== v29 DENSE ROWS + NO OVERLAP (Orders live defects) =====
+   Rows were 58-62px (wrapped address/jars, tall strong/muted, select)
+   so only ~10 visible. Cap every cell to two slim lines, ellipsis
+   overflow, widen JARS, opaque sticky headers (no bleed), footer and
+   floating refresh can no longer cover the bottom row / JARS. */
+@media screen and (min-width:768px){
+ /* generic dense tables, all pages */
+ html body#aq-shell.aq-shell table:not(.statement-table){
+  border-collapse:separate!important;border-spacing:0!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) tbody td{
+  padding:3px 6px!important;font-size:12px!important;line-height:1.18!important;
+  height:42px!important;max-height:44px!important;vertical-align:middle!important;
+  overflow:hidden!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) tbody td strong{
+  font-size:12.5px!important;line-height:1.18!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) tbody td .muted,
+ html body#aq-shell.aq-shell table:not(.statement-table) tbody td small{
+  font-size:11px!important;line-height:1.18!important;margin-top:1px!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) td .aq-l1,
+ html body#aq-shell.aq-shell table:not(.statement-table) td .aq-l2{
+  display:block!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;line-height:1.2!important;max-width:100%!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) td .aq-l2{margin-top:1px!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) td select{
+  height:26px!important;min-height:26px!important;font-size:11.5px!important;padding:1px 6px!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) td .btn{
+  min-height:26px!important;height:26px!important;padding:2px 8px!important;font-size:11.5px!important}
+ /* sticky header: opaque, no bleed-through, filter row under it */
+ html body#aq-shell.aq-shell table:not(.statement-table) thead th{
+  position:sticky!important;top:0!important;z-index:8!important;
+  background:#eef3fb!important;opacity:1!important;
+  padding:4px 6px!important;height:25px!important;
+  box-shadow:inset 0 -1px 0 #c9d9ec!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) thead tr.aq-filter-row th{
+  top:25px!important;z-index:7!important;background:#f7faff!important;height:27px!important}
+ /* footer / show-more: own opaque row, never over the list */
+ html body#aq-shell.aq-shell .aq-show-more{
+  position:relative!important;z-index:9!important;flex:0 0 auto!important;
+  background:#fff!important;border-top:1px solid #e2e8f0!important;
+  padding:3px 8px!important;min-height:28px!important;box-sizing:border-box!important}
+ html body#aq-shell.aq-shell .orders-panel>.table-scroll{
+  height:auto!important;min-height:0!important;align-self:stretch!important}
+ /* floating refresh/add covered JARS bottom-right; topbar already has
+    refresh + New order, so floats are gone on desktop */
+ html body#aq-shell.aq-shell .aq-float-actions,
+ html body#aq-shell.aq-shell .aq-dashboard-floats{display:none!important}
+ /* Orders columns: JARS widened, ADDRESS widest, all fit */
+ html body#aq-shell.aq-shell table.orders-table th:nth-child(1){width:8%!important}
+ html body#aq-shell.aq-shell table.orders-table th:nth-child(2){width:15%!important}
+ html body#aq-shell.aq-shell table.orders-table th:nth-child(3){width:12%!important}
+ html body#aq-shell.aq-shell table.orders-table th:nth-child(4){width:12%!important}
+ html body#aq-shell.aq-shell table.orders-table th:nth-child(5){width:14%!important}
+ html body#aq-shell.aq-shell table.orders-table th:nth-child(6){width:10%!important}
+ html body#aq-shell.aq-shell table.orders-table th:nth-child(7){width:19%!important}
+ html body#aq-shell.aq-shell table.orders-table th:nth-child(8){width:10%!important}
+ html body#aq-shell.aq-shell table.orders-table td{overflow-wrap:normal!important}
+ html body#aq-shell.aq-shell table.orders-table td .address-cell{
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  max-width:100%!important;line-height:1.2!important}
+ html body#aq-shell.aq-shell table.orders-table td:nth-child(8) .aq-l1{
+  font-size:11.5px!important;font-weight:700!important;letter-spacing:-.2px!important}
+ html body#aq-shell.aq-shell table.orders-table td:nth-child(8) .aq-l2{font-size:10.5px!important}
+ html body#aq-shell.aq-shell table.orders-table td:nth-child(4) .aq-l2 span{
+  white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body#aq-shell.aq-shell table.orders-table .status-pill{
+  padding:2px 7px!important;font-size:10px!important;white-space:nowrap!important}
+ /* filter controls: room to read, no truncated text */
+ html body#aq-shell.aq-shell .orders-toolbar input{flex:1 1 150px!important;min-width:130px!important}
+ html body#aq-shell.aq-shell .orders-toolbar select{
+  flex:0 1 128px!important;max-width:128px!important;min-width:104px!important;
+  text-overflow:ellipsis!important}
+ html body#aq-shell.aq-shell .orders-toolbar .btn{padding:3px 9px!important}
+ /* one Export only (toolbar); top duplicate hidden */
+ html body#aq-shell.aq-shell #exportCsvTop{display:none!important}
+}
+@media screen and (min-width:768px){
+ html body#aq-shell.aq-shell table:not(.statement-table) tbody td{padding:2px 6px!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) tbody td>strong,
+ html body#aq-shell.aq-shell table:not(.statement-table) tbody td>.muted,
+ html body#aq-shell.aq-shell table:not(.statement-table) tbody td>span{
+  display:block!important;white-space:nowrap!important;overflow:hidden!important;
+  text-overflow:ellipsis!important;line-height:1.15!important;max-width:100%!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) td .aq-l1,
+ html body#aq-shell.aq-shell table:not(.statement-table) td .aq-l2{line-height:1.15!important}
+}
+@media screen and (min-width:768px){
+ /* reclaim top space so 14+ dense rows fit even at 832px height */
+ html body#aq-shell.aq-shell .notice:not(.show){display:none!important}
+ html body#aq-shell.aq-shell .heading,html body#aq-shell.aq-shell .order-heading,
+ html body#aq-shell.aq-shell .page-heading,html body#aq-shell.aq-shell .customer-heading,
+ html body#aq-shell.aq-shell .welcome{
+  height:26px!important;min-height:26px!important;max-height:26px!important}
+ html body#aq-shell.aq-shell .kpi,html body#aq-shell.aq-shell .order-kpi,
+ html body#aq-shell.aq-shell .stat,html body#aq-shell.aq-shell .customer-kpi,
+ html body#aq-shell.aq-shell .employee-kpi,html body#aq-shell.aq-shell .inventory-kpi,
+ html body#aq-shell.aq-shell .settlement-kpi,html body#aq-shell.aq-shell .wa-kpi,
+ html body#aq-shell.aq-shell .top-stat{
+  height:34px!important;min-height:34px!important;max-height:34px!important;padding:3px 11px!important}
+ html body#aq-shell.aq-shell .content,html body#aq-shell.aq-shell .order-content,
+ html body#aq-shell.aq-shell .wrap,html body#aq-shell.aq-shell .main-wrap{
+  padding:4px 10px!important;gap:4px!important}
+}
+@media screen and (min-width:768px){
+ html body#aq-shell.aq-shell .orders-panel>.orders-tabs,
+ html body#aq-shell.aq-shell .orders-panel>.orders-toolbar{padding:2px 6px!important}
+ html body#aq-shell.aq-shell .orders-tabs [class*="tab"]{height:25px!important;min-height:25px!important}
+ html body#aq-shell.aq-shell .orders-toolbar input,
+ html body#aq-shell.aq-shell .orders-toolbar select{height:28px!important;min-height:28px!important}
+ html body#aq-shell.aq-shell .aq-show-more{min-height:24px!important;padding:1px 8px!important}
+ html body#aq-shell.aq-shell .aq-show-more .btn{min-height:24px!important;height:24px!important}
+}
+@media screen and (min-width:768px){
+ html body#aq-shell.aq-shell table:not(.statement-table) tbody td{height:41px!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) thead th{height:24px!important;padding:3px 6px!important}
+ html body#aq-shell.aq-shell table:not(.statement-table) thead tr.aq-filter-row th{top:24px!important;height:26px!important}
+}

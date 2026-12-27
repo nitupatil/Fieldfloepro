@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert';import {readFileSync} from 'node:fs';
 const pages=["Accounts.html","Calendar.html","Coupons.html","Customers.html","Dashboard.html","Delivery.html","EmployeeSetup.html","Inventory.html","Map.html","Orders.html","POS.html","Reorder.html","Reports.html","Settings.html","WhatsApp.html"];
-test('v28 body id + cache on shell pages',()=>{for(const f of pages){const s=readFileSync(f,'utf8');assert.ok(s.includes('<body id="aq-shell"'),f);assert.ok(s.includes('20261227-28'),f);}});
+test('v28 body id + cache on shell pages',()=>{for(const f of pages){const s=readFileSync(f,'utf8');assert.ok(s.includes('<body id="aq-shell"'),f);assert.ok(s.includes('20261227-29'),f);}});
 test('v28 winning selectors present',()=>{const css=readFileSync('assets/aquanic-ui.css','utf8');
  assert.ok(css.includes('body#aq-shell.aq-shell .order-kpi'));
  assert.ok(css.includes('.orders-panel>.orders-toolbar'));
