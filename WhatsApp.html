@@ -70,12 +70,19 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
   <div class="sidebar-bottom"><div class="avatar" id="avatar">A</div><div class="profile"><strong id="userName">Administrator</strong><small>Workspace admin</small></div><button class="logout" id="logoutBtn">Logout</button></div>
 </aside>
 <main class="main">
-<header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn">☰</button><div class="crumb">Workspace / <b>WhatsApp Centre</b></div></div><div class="top-actions"><button class="btn" id="refreshBtn">↻ Refresh</button></div></header>
+<header class="topbar"><div class="top-left"><button class="menu-btn" id="menuBtn">☰</button><div class="crumb">Workspace / <b>WhatsApp Centre</b></div></div><div class="top-actions"><button class="btn" id="refreshBtn">↻ Refresh</button><button class="btn primary" id="newMessageBtn">＋ New message</button></div></header>
 <div class="content">
-  <div class="heading"><div><div class="eyebrow">CUSTOMER COMMUNICATION</div><h1>WhatsApp Centre</h1><p>Send approved templates, receipts, settlement statements and review requests.</p></div><span class="pill green" id="optinCount">Loading opted-in customers</span></div>
+  <div class="heading wa-page-head"><div><div class="eyebrow">CUSTOMER COMMUNICATION</div><h1>WhatsApp Centre</h1><p>Approved templates, customer messages and delivery activity.</p></div><div class="wa-heading-actions"><button type="button" class="btn" id="viewActivityBtn">View activity</button><span class="pill green" id="optinCount">Loading opted-in customers</span></div></div>
+<div class="wa-kpis">
+<div class="wa-kpi kpi-blue"><span>Customers with WhatsApp</span><strong id="waContactsKpi">—</strong><small>Saved customer phone records</small></div>
+<div class="wa-kpi kpi-orange"><span>Unread conversations</span><strong>Not tracked</strong><small>No inbox or unread feed in this page</small></div>
+<div class="wa-kpi kpi-violet"><span>Available templates</span><strong>7</strong><small>Existing template choices</small></div>
+<div class="wa-kpi kpi-green"><span>Sent messages</span><strong id="waSentKpi">—</strong><small>Sent in latest activity records</small></div>
+</div>
+<div class="wa-tabs" role="tablist"><button type="button" class="wa-tab active" role="tab" aria-selected="true" data-wa-tab="compose">Compose message</button><button type="button" class="wa-tab" role="tab" aria-selected="false" data-wa-tab="logs">Activity logs</button></div>
   <div id="notice" class="notice"></div>
-  <section class="card">
-    <h2>Send a WhatsApp message</h2><p class="sub">Choose a customer and template. Delivery, settlement and payment receipt templates attach their PDF inside the approved Document-header template.</p>
+  <section class="card wa-section" id="waComposeSection" data-wa-panel="compose">
+    <div class="wa-section-head"><span class="wa-section-icon">✉</span><div><h2>Send a WhatsApp message</h2><p class="sub">Choose an existing approved template and review details before sending.</p></div><span class="wa-section-tag">OUTBOUND</span></div><p class="sub">Choose a customer and template. Delivery, settlement and payment receipt templates attach their PDF inside the approved Document-header template.</p>
     <div class="form-grid" style="margin-top:15px">
       <div class="field"><label>Recipients</label><select id="recipientMode"><option value="single">One customer</option><option value="all_opted_in">All marketing-opted-in customers (Google review only)</option></select></div>
       <div class="field" id="customerField"><label>Customer</label><select id="customerSelect"><option value="">Loading customers…</option></select></div>
@@ -109,8 +116,9 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
     </div>
     <div class="row" style="justify-content:space-between;margin-top:15px"><span class="hint" id="templateHint">PDF templates must be submitted with a Document header and approved in Meta before sending.</span><button class="btn primary" type="button" id="sendBtn">Send WhatsApp message</button></div>
   </section>
-  <section class="card">
-    <div class="row" style="justify-content:space-between"><div><h2>Recent WhatsApp activity</h2><p class="sub">Status and send history for templates and PDF documents.</p></div><button class="btn" id="logsRefresh">Refresh activity</button></div>
+  <section class="card wa-section" id="waLogsSection" data-wa-panel="logs">
+    <div class="wa-section-head"><span class="wa-section-icon wa-icon-green">◷</span><div><h2>Recent WhatsApp activity</h2><p class="sub">Status and send history for templates and PDF documents.</p></div><button class="btn" id="logsRefresh">Refresh activity</button></div>
+    <div class="wa-log-tools"><input id="waLogSearch" type="search" placeholder="Search customer, template or number" aria-label="Search activity"><select id="waLogStatus" aria-label="Filter by status"><option value="">All statuses</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="pending">Pending</option></select></div>
     <div class="table-wrap" style="margin-top:12px"><table><thead><tr><th>Date</th><th>Customer</th><th>Message</th><th>Type</th><th>Status</th><th>Details</th></tr></thead><tbody id="logsBody"><tr><td colspan="6">Loading activity…</td></tr></tbody></table></div>
   </section>
 </div>
@@ -157,7 +165,7 @@ async function loadCustomers(){
  if(error)throw error;customers=data||[];
  fillSelect('customerSelect',customers.map(c=>({value:c.customer_id,label:c.customer_name+' · '+(c.whatsapp_number||c.contact_number||'No phone')})),'Select a customer');
  if(prevCustomer&&customers.some(c=>String(c.customer_id)===String(prevCustomer)))$('customerSelect').value=prevCustomer;
- const n=customers.filter(c=>c.whatsapp_marketing_opt_in).length;$('optinCount').textContent=n+' opted-in customers';
+ const n=customers.filter(c=>c.whatsapp_marketing_opt_in).length;$('optinCount').textContent=n+' opted-in customers';$('waContactsKpi').textContent=customers.filter(c=>!!(c.whatsapp_number||c.contact_number)).length;
 }
 function renderVariables(values=[]){
  const name=$('templateSelect').value;lastTemplate=name;
@@ -248,15 +256,27 @@ function refreshTemplateMode(){
  renderVariables([selectedCustomer?.customer_name||'Customer']);
  if(sameTemplate)restoreTypedVariables(prevTyped);
 }
+let waActivityRows=[];
+function renderWaActivity(){
+ const q=($('waLogSearch')?.value||'').trim().toLowerCase(),status=$('waLogStatus')?.value||'';
+ const rows=waActivityRows.filter(x=>{
+  const c=customers.find(c=>Number(c.customer_id)===Number(x.customer_id));
+  const text=[c?.customer_name,x.recipient_number,x.template_name,x.trigger_type,x.category,x.status,x.error_message,x.provider_message_id].join(' ').toLowerCase();
+  return (!q||text.includes(q))&&(!status||String(x.status||'').toLowerCase()===status);
+ });
+ $('logsBody').innerHTML=rows.map(x=>{
+  const c=customers.find(c=>Number(c.customer_id)===Number(x.customer_id));
+  return '<tr><td>'+new Date(x.created_at).toLocaleString('en-IN')+'</td><td><strong>'+esc(c?.customer_name||('Customer #'+x.customer_id))+'</strong><br>'+esc(x.recipient_number)+'</td><td>'+esc(x.template_name)+'</td><td>'+esc(x.trigger_type)+'<br><small>'+esc(x.category)+'</small></td><td><span class="pill '+(x.status==='sent'?'green':x.status==='failed'?'red':'orange')+'">'+esc(x.status)+'</span></td><td>'+esc(x.error_message||x.provider_message_id||'—')+'</td></tr>';
+ }).join('')||'<tr><td colspan="6"><div class="empty">'+(waActivityRows.length?'No activity matches these filters.':'No WhatsApp messages recorded yet.')+'</div></td></tr>';
+ $('waSentKpi').textContent=waActivityRows.filter(x=>String(x.status).toLowerCase()==='sent').length;
+}
 async function loadLogs(){
  $('logsBody').innerHTML='<tr><td colspan="6">Loading activity…</td></tr>';
  const {data,error}=await db.from('whatsapp_message_log').select('message_log_id,customer_id,recipient_number,template_name,category,trigger_type,status,provider_message_id,error_message,created_at').order('created_at',{ascending:false}).limit(30);
  if(error){$('logsBody').innerHTML='<tr><td colspan="6">Could not load activity: '+esc(error.message)+'</td></tr>';return}
- $('logsBody').innerHTML=(data||[]).map(x=>{
-  const c=customers.find(c=>Number(c.customer_id)===Number(x.customer_id));
-  return '<tr><td>'+new Date(x.created_at).toLocaleString('en-IN')+'</td><td><strong>'+esc(c?.customer_name||('Customer #'+x.customer_id))+'</strong><br>'+esc(x.recipient_number)+'</td><td>'+esc(x.template_name)+'</td><td>'+esc(x.trigger_type)+'<br><small>'+esc(x.category)+'</small></td><td><span class="pill '+(x.status==='sent'?'green':x.status==='failed'?'red':'orange')+'">'+esc(x.status)+'</span></td><td>'+esc(x.error_message||x.provider_message_id||'—')+'</td></tr>';
- }).join('')||'<tr><td colspan="6"><div class="empty">No WhatsApp messages recorded yet.</div></td></tr>';
+ waActivityRows=data||[];renderWaActivity();
 }
+
 async function send(){
  hideNotice();
  const mode=$('recipientMode').value,template=$('templateSelect').value;
@@ -334,6 +354,12 @@ $('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'))
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();location.replace('./')});
 $('refreshBtn').addEventListener('click',async()=>{try{await loadCustomers();await loadCustomerContext();await loadLogs();toast('WhatsApp centre refreshed.')}catch(e){notice(e.message,true)}});
 $('logsRefresh').addEventListener('click',loadLogs);
+$('waLogSearch').addEventListener('input',renderWaActivity);
+$('waLogStatus').addEventListener('change',renderWaActivity);
+$('newMessageBtn').addEventListener('click',()=>$('waComposeSection').scrollIntoView({behavior:'smooth',block:'start'}));
+$('viewActivityBtn').addEventListener('click',()=>{document.querySelector('[data-wa-tab="logs"]').click();$('waLogsSection').scrollIntoView({behavior:'smooth',block:'start'})});
+document.querySelectorAll('[data-wa-tab]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-wa-tab]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active))});document.querySelectorAll('[data-wa-panel]').forEach(panel=>panel.classList.toggle('wa-panel-active',panel.dataset.waPanel===tab.dataset.waTab))}));
+$('newMessageBtn').addEventListener('click',()=>document.querySelector('[data-wa-tab="compose"]').click());
 $('customerSelect').addEventListener('change',async()=>{try{await loadCustomerContext();refreshTemplateMode()}catch(e){notice(e.message,true)}});
 $('orderSelect').addEventListener('change',fillFromOrder);
 $('templateSelect').addEventListener('change',()=>{refreshTemplateMode();if(selectedCustomer&&orders.length)fillFromOrder()});
@@ -342,4 +368,23 @@ $('saveConsent').addEventListener('click',saveConsent);
 $('sendBtn').addEventListener('click',send);
 init();
 </script>
-<script src="assets/aquanic-ui.js?v=20261226-23" defer></script></body></html>
+<script src="assets/aquanic-ui.js?v=20261226-23" defer></script>
+<style id="whatsapp-approved-ui">
+
+.wa-page-head{align-items:flex-end!important;gap:16px!important;margin:0 0 18px!important}.wa-page-head .eyebrow{color:#2858e8!important;font-size:10.5px!important;letter-spacing:1.1px!important;font-weight:800!important}.wa-page-head h1{font:800 28px/1.15 Manrope,sans-serif!important;color:#17233d!important;margin:0 0 5px!important}.wa-page-head p{font-size:13px!important;color:#7b879c!important;margin:0!important}.wa-heading-actions{display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important}.wa-heading-actions .btn,.top-actions .btn{min-height:42px!important;border-radius:10px!important;font-size:12px!important}.top-actions .btn.primary{background:#2858e8!important;color:#fff!important;border:0!important}
+.wa-kpis{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px!important;margin:0 0 17px!important}.wa-kpi{position:relative!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-width:0!important;min-height:112px!important;padding:18px!important;overflow:hidden!important;background:#fff!important;border:1px solid #e6ebf3!important;border-radius:16px!important;box-shadow:0 5px 18px rgba(20,35,70,.05)!important}.wa-kpi:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:#2858e8}.wa-kpi.kpi-orange:before{background:#e58a35}.wa-kpi.kpi-violet:before{background:#8b5cf6}.wa-kpi.kpi-green:before{background:#16a36a}.wa-kpi span{font-size:10px!important;line-height:1.4!important;font-weight:800!important;letter-spacing:.55px!important;text-transform:uppercase!important;color:#7b879c!important}.wa-kpi strong{font:800 25px/1.2 Manrope,sans-serif!important;color:#17233d!important;margin-top:9px!important;overflow-wrap:anywhere}.wa-kpi small{font-size:10.5px!important;color:#8792a6!important;margin-top:5px!important;line-height:1.4!important}
+.wa-tabs{display:flex!important;gap:7px!important;margin:0 0 13px!important}.wa-tab{min-height:44px!important;padding:0 16px!important;border:1px solid #e4eaf3!important;border-radius:11px!important;background:#fff!important;color:#64748b!important;font-size:12px!important;font-weight:800!important}.wa-tab.active{background:#edf3ff!important;border-color:#dce7ff!important;color:#2858e8!important}
+.wa-section{border:1px solid #e6ebf3!important;border-radius:18px!important;padding:19px!important;box-shadow:0 6px 20px rgba(20,35,70,.045)!important}.wa-section-head{display:flex!important;align-items:center!important;gap:12px!important;margin-bottom:14px!important}.wa-section-head>div{flex:1;min-width:0}.wa-section-head h2{font:800 17px Manrope,sans-serif!important;color:#17233d!important;margin:0 0 4px!important}.wa-section-head .sub{margin:0!important;font-size:11.5px!important;color:#7b879c!important}.wa-section-icon{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:13px;background:#edf3ff;color:#2858e8;font-size:21px}.wa-icon-green{background:#e9f8ef;color:#128c4a}.wa-section-tag{padding:6px 9px;border-radius:8px;background:#edf3ff;color:#2858e8;font-size:9px;font-weight:800;letter-spacing:.5px}
+.wa-section .form-grid{gap:13px!important;margin-top:14px!important}.wa-section .field label{font-size:10px!important;letter-spacing:.55px!important;color:#6d7a91!important}.wa-section .field input,.wa-section .field select,.wa-section .field textarea{min-height:45px!important;border:1px solid #e1e7f0!important;border-radius:10px!important;background:#f9fbfe!important;font-size:12.5px!important;color:#17233d!important}.wa-section .field input:focus,.wa-section .field select:focus,.wa-section .field textarea:focus{border-color:#9bb5ff!important;box-shadow:0 0 0 3px rgba(40,88,232,.1)!important;background:#fff!important}.wa-section .checkline{border:1px solid #e6ebf3!important;border-radius:12px!important;background:#f8faff!important}.wa-section .checkline span{font-size:11.5px!important;color:#53627a!important;line-height:1.5!important}.wa-section .hint{font-size:10.5px!important;color:#7b879c!important;line-height:1.5!important}.wa-section .btn{min-height:42px!important;border-radius:10px!important;font-size:11.5px!important;background:#fff!important;border:1px solid #e3e9f2!important;color:#53627a!important;box-shadow:none!important}.wa-section .btn.primary{background:#2858e8!important;border:0!important;color:#fff!important}.wa-section #sendBtn{background:#128c4a!important;color:#fff!important;box-shadow:0 7px 16px rgba(18,140,74,.16)!important}
+.wa-section .table-wrap{border:1px solid #e6ebf3!important;border-radius:13px!important;overflow:auto!important}.wa-section table{min-width:720px!important;border-collapse:separate!important;border-spacing:0!important}.wa-section th{background:#f5f7fc!important;color:#758198!important;font-size:9.5px!important;letter-spacing:.55px!important;padding:13px 12px!important}.wa-section td{font-size:11.5px!important;color:#34415b!important;padding:13px 12px!important;border-bottom:1px solid #edf0f5!important}.wa-section tbody tr:last-child td{border-bottom:0!important}.wa-section td strong{font-size:11.5px!important;color:#17233d!important}.wa-section td small{font-size:10px!important;color:#8792a6!important}.wa-section .pill.green{background:#eaf8f1!important;color:#07885b!important;border:1px solid #d3f0e1!important}.wa-section .pill.red{background:#fff0f0!important;color:#c43d48!important;border:1px solid #f8dada!important}.wa-section .pill.orange{background:#fff5e9!important;color:#bd6a19!important;border:1px solid #f8e4c8!important}
+.wa-log-tools{display:flex!important;gap:9px!important;margin:13px 0 0!important}.wa-log-tools input,.wa-log-tools select{height:42px!important;border:1px solid #e1e7f0!important;border-radius:10px!important;background:#f9fbfe!important;padding:0 12px!important;font-size:11.5px!important;color:#34415b!important}.wa-log-tools input{flex:1;min-width:0}.wa-panel-active{scroll-margin-top:90px}#notice{border-radius:12px!important;font-size:11.5px!important}
+.aq-float-actions{z-index:190!important;right:18px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important}.aq-float-actions .aq-float-add{width:58px!important;height:58px!important;border-radius:50%!important;background:#2858e8!important;color:#fff!important;border:0!important;font-size:30px!important;box-shadow:0 12px 26px rgba(40,88,232,.32)!important;display:grid!important;place-items:center!important}.aq-float-actions .aq-float-refresh{width:42px!important;height:42px!important;border-radius:50%!important;background:#fff!important;border:1px solid #e0e7f2!important;color:#2858e8!important;box-shadow:0 5px 14px rgba(20,35,70,.1)!important;display:grid!important;place-items:center!important;font-size:20px!important}
+@media(max-width:900px){.wa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important}.wa-page-head h1{font-size:24px!important}}
+@media(max-width:760px){.content{padding:14px 12px calc(140px + env(safe-area-inset-bottom))!important}.wa-page-head{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:10px!important;margin-bottom:14px!important}.wa-heading-actions{justify-content:space-between!important}.wa-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;margin-bottom:13px!important}.wa-kpi{min-height:105px!important;padding:14px!important;border-radius:14px!important}.wa-kpi strong{font-size:21px!important}.wa-kpi span{font-size:9px!important}.wa-kpi small{font-size:9.5px!important}.wa-tabs{gap:7px!important;overflow-x:auto!important}.wa-tab{min-height:46px!important;padding:0 13px!important;white-space:nowrap!important}.wa-section{padding:14px!important;border-radius:15px!important}.wa-section-head{gap:9px!important;align-items:flex-start!important}.wa-section-icon{width:40px;height:40px;border-radius:12px;font-size:19px}.wa-section-head h2{font-size:15px!important}.wa-section-head .sub{font-size:10.5px!important}.wa-section-tag{font-size:8px!important}.wa-section .form-grid{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}.wa-section .field.full{grid-column:auto!important}.wa-section .row{align-items:stretch!important}#sendBtn{width:100%!important;min-height:48px!important}.wa-log-tools{flex-direction:column!important}.wa-log-tools input,.wa-log-tools select{width:100%!important;min-width:0!important;min-height:44px!important}.wa-section .table-wrap{overflow-x:auto!important;max-width:100%!important}.wa-section table{min-width:690px!important}.aq-float-actions{right:13px!important;bottom:calc(82px + env(safe-area-inset-bottom))!important}.wa-panel-active{scroll-margin-top:70px}}
+@media(max-width:380px){.wa-kpi{padding:12px!important}.wa-kpi strong{font-size:19px!important}.wa-section{padding:12px!important}.wa-heading-actions .btn{padding:9px 10px!important;font-size:10.5px!important}}
+
+</style>
+<script id="whatsapp-approved-bootstrap">
+(()=>{let observer=null,done=false,queued=false;const bind=()=>{const head=document.querySelector('.wa-page-head');if(head){head.style.setProperty('display','flex','important');head.style.setProperty('visibility','visible','important')}const host=document.querySelector('.aq-float-actions');if(host){const adds=host.querySelectorAll('.aq-float-add'),refreshes=host.querySelectorAll('.aq-float-refresh');adds.forEach((x,i)=>{if(i)x.remove()});refreshes.forEach((x,i)=>{if(i)x.remove()})}const side=document.querySelector('.sidebar .nav-link[href="WhatsApp"]');if(side)side.classList.add('active');if(host&&head&&side){done=true;if(observer)observer.disconnect()}};const start=()=>{if(done||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;bind()})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();observer=new MutationObserver(start);observer.observe(document.body,{childList:true,subtree:true});setTimeout(()=>{if(!done){bind();if(observer)observer.disconnect()}},2500)})();
+</script>
+</body></html>
