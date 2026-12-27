@@ -385,6 +385,97 @@
     @media(prefers-reduced-motion:reduce){
       *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
     }
+  
+/* Aquanic approved ERP visual language — login page only */
+:root{
+ --blue:#2454e8;--blue-dark:#173db8;--orange:#2454e8;--orange-dark:#173db8;
+ --navy:#14213a;--ink:#172746;--ink-soft:#33445f;--muted:#718096;
+ --line:#e5ebf4;--line-soft:#e9eef6;--bg:#f3f6fc;--card:#fff;
+ --shadow-3d:0 24px 65px -25px rgba(20,42,83,.24),0 8px 24px -12px rgba(37,84,232,.12);
+ --shadow-btn-orange:0 8px 18px -7px rgba(37,84,232,.45);
+}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:radial-gradient(circle at 12% 14%,#e5edff 0%,transparent 42%),radial-gradient(circle at 88% 84%,#eaf3ff 0%,transparent 44%),#f3f6fc}
+.shell{border:1px solid #e6edf7;border-radius:26px;box-shadow:var(--shadow-3d)}
+.brand-panel{background:linear-gradient(150deg,#10234f 0%,#1c438f 58%,#2d5fe9 100%)}
+.brand-panel::after{background:radial-gradient(circle,rgba(147,197,253,.28) 0%,transparent 68%)}
+.logo-badge{border:1px solid #edf1f8;box-shadow:0 8px 20px #07152c2b}
+.erp-chip{background:#ffffff1c;border-color:#ffffff30}
+.brand-copy h1{letter-spacing:-1px}
+.brand-copy h1 em{color:#bfdbfe}
+.brand-copy p{color:#e4edff}
+.form-panel{background:linear-gradient(180deg,#fff 0%,#f8faff 100%)}
+.form-kicker{color:#2454e8}
+.form-wrap h2{color:#172746}
+.intro{color:#718096;font-weight:500}
+label{color:#425574}
+.field input{height:52px;border:1px solid #dce4ef;border-radius:13px;background:#fbfcff;color:#172746}
+.field input::placeholder{color:#94a3b8}
+.field input:focus{border-color:#6f8df0;background:#fff;box-shadow:0 0 0 4px #2454e817}
+.show-password{min-width:44px;min-height:44px}
+.submit{min-height:52px;border-radius:14px;background:linear-gradient(135deg,#2454e8,#3569f1);box-shadow:0 8px 18px -7px #2454e875}
+.submit:hover{box-shadow:0 12px 24px -7px #2454e880}
+.secure-note{background:#f1f6ff;border:1px solid #e1eaf9;color:#52627b;border-radius:12px}
+.bottom-note{border-color:#e8edf5;color:#7b879b}
+.message.error{background:#fff3f3;border:1px solid #f3caca}
+.message.success{background:#ecfdf5;border:1px solid #b8ead5}
+@media(max-width:960px) and (min-width:761px){
+ .shell{height:min(700px,calc(100dvh - 32px));min-height:580px}
+ .brand-panel{padding:28px 24px}
+ .form-panel{padding:30px 26px}
+ .jar-scene{transform:scale(.92)}
+}
+@media(max-width:760px){
+ html,body{height:100%;min-height:100%;overflow-x:hidden;overflow-y:auto;background:#f3f6fc}
+ body{min-height:100dvh;height:auto;padding:0;display:block}
+ .shell{width:100%;height:auto;min-height:100dvh;border:0;border-radius:0;box-shadow:none;overflow:visible;display:flex;flex-direction:column;background:#f3f6fc}
+ .brand-panel{min-height:210px;padding:14px 17px 30px;border-radius:0 0 25px 25px;flex:none}
+ .brand-top{gap:9px}
+ .logo-badge{padding:7px 12px;border-radius:12px}
+ .logo-badge img{height:28px;max-width:130px}
+ .erp-chip{padding:6px 10px;font-size:10px}
+ .jar-stage{margin:8px 0 0;gap:8px}
+ .jar-scene{width:112px;height:116px}
+ .jar-svg{width:104px;height:112px}
+ .brand-copy h1{font-size:22px;line-height:1.12}
+ .brand-copy p{font-size:12px;line-height:1.4}
+ .form-panel{flex:1;min-height:0;margin:-18px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));border-radius:25px 25px 0 0;overflow:visible;box-shadow:0 -8px 24px #19345c12;justify-content:flex-start}
+ .form-panel::before{margin:0 auto 14px}
+ .form-wrap{max-width:460px}
+ .form-kicker{font-size:10.5px}
+ .form-wrap h2{font-size:24px}
+ .intro{font-size:13px;margin-bottom:17px}
+ .field{margin-bottom:14px}
+ .field-head{margin-bottom:6px}
+ label{font-size:11.5px}
+ .field input{height:52px;font-size:16px}
+ .show-password{width:44px;height:44px;right:7px}
+ .submit{height:54px;min-height:54px;margin-top:6px;font-size:16px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom))}
+ .helper-row{font-size:12px;line-height:1.5;margin-top:13px}
+ .secure-note{font-size:11.5px;margin-top:12px}
+ .bottom-note{display:block;margin-top:18px;padding-top:14px;font-size:11.5px}
+}
+@media(max-width:430px){
+ .brand-panel{min-height:198px;padding-left:15px;padding-right:15px}
+ .jar-scene{width:100px;height:108px}
+ .jar-svg{width:96px;height:104px}
+ .brand-copy h1{font-size:21px}
+ .brand-copy p{font-size:11.5px}
+ .form-panel{padding-left:16px;padding-right:16px}
+}
+@media(max-width:360px){
+ .brand-panel{min-height:190px;padding-left:12px;padding-right:12px}
+ .jar-scene{width:88px;height:100px}
+ .jar-svg{width:86px;height:96px}
+ .brand-copy h1{font-size:19px}
+ .brand-copy p{font-size:11px}
+ .form-panel{padding-left:13px;padding-right:13px}
+ .form-wrap h2{font-size:22px}
+}
+@media(prefers-reduced-motion:reduce){
+ .jar-svg,.live-dot,.jar-wave,.bubble-1,.bubble-2,.bubble-3,.float-pill{animation:none!important}
+}
+
   </style>
 <link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-23">
 </head>
