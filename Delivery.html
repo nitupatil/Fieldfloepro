@@ -1040,17 +1040,20 @@ header.top #topSearch[style*="none"]{display:none !important}
     <div class="top-search" id="topSearch">
       <input class="search" id="search" type="search" placeholder="Search customer, mobile, order # or address…" aria-label="Search deliveries">
     </div>
-    <div class="actions">
-      <button type="button" class="btn primary" id="refreshBtn">↻ Refresh</button>
+    <div class="actions delivery-top-actions">
+      <button type="button" class="btn" id="refreshBtn">↻ Refresh</button>
+      <button type="button" class="btn primary" id="deliveryNewBtn">＋ New order</button>
     </div>
   </header>
 
   <section class="content">
+    <div class="delivery-page-heading"><div><div class="eyebrow">AQUANIC OPERATIONS</div><h1>Delivery management</h1><p>Manage assigned orders, delivery history, collections and staff operations.</p></div><span class="delivery-module-pill">LIVE OPERATIONS</span></div>
     <div class="notice" id="notice"></div>
 
     <!-- ORDERS VIEW -->
     <section class="delivery-view active" id="ordersView">
-      <div class="admin-delivery-summary" id="adminDeliverySummary" style="display:none"></div>
+      <div class="admin-delivery-summary" id="adminDeliverySummary"></div>
+      <div class="delivery-tabs" role="tablist" aria-label="Delivery sections"><button type="button" class="delivery-tab active" data-delivery-view="ordersView">Orders</button><button type="button" class="delivery-tab" data-delivery-view="historyView">History</button><button type="button" class="delivery-tab" data-delivery-view="posView">Create order</button><button type="button" class="delivery-tab" data-delivery-view="refillView">Refill jars</button><button type="button" class="delivery-tab" data-delivery-view="profileView">Earnings</button><button type="button" class="delivery-tab" data-delivery-view="balanceView">Balances</button></div>
       <div class="admin-delivery-filters" id="adminDeliveryFilters" style="display:none">
         <button type="button" class="active" data-order-filter="all">All</button>
         <button type="button" data-order-filter="pending">Pending</button>
@@ -1336,6 +1339,7 @@ function showDeliveryView(id){
   $('topSearch').style.display=id==='ordersView'?'flex':'none';
   document.querySelectorAll('.delivery-view').forEach(x=>x.classList.toggle('active',x.id===id));
   document.querySelectorAll('[data-menu-view]').forEach(x=>x.classList.toggle('active',x.dataset.menuView===id));
+  document.querySelectorAll('[data-delivery-view]').forEach(x=>{const on=x.dataset.deliveryView===id;x.classList.toggle('active',on);x.setAttribute('aria-selected',String(on))});
   closeMenu();
   if(id==='historyView')render();
   if(id==='profileView')loadDeliveryProfile();
@@ -1371,6 +1375,8 @@ document.addEventListener('click',e=>{
   }
 });
 
+document.querySelectorAll('[data-delivery-view]').forEach(tab=>tab.addEventListener('click',()=>{const view=tab.dataset.deliveryView;showDeliveryView(view);window.scrollTo({top:0,behavior:'smooth'})}));
+$('deliveryNewBtn').addEventListener('click',()=>showDeliveryView('posView'));
 function stepperHTML(status){
   const s=String(status||'').toLowerCase();
   const stage=s==='delivered'?4:(s==='out_for_delivery'||s==='in_progress')?3:(s==='assigned'||s==='confirmed')?2:1;
@@ -1531,10 +1537,8 @@ function render(){
     if(showingHistory)return isDelivered&&dateOk&&(!q||hay.includes(q));
     return !done&&(!q||hay.includes(q))&&(window.__fieldflowRole!=='admin'||orderMatchesFilter(o));
   });
-  if(window.__fieldflowRole==='admin'){
-    const stats=[['Active orders',orders.filter(o=>!['delivered','cancelled','refunded'].includes(o.order_status)).length],['Pending',orders.filter(o=>['pending','confirmed','assigned'].includes(o.order_status)).length],['In process',orders.filter(o=>['out_for_delivery','in_progress'].includes(o.order_status)).length],['Completed',orders.filter(o=>o.order_status==='delivered'||o.delivered_at).length]];
-    $('adminDeliverySummary').innerHTML=stats.map(x=>'<div class="admin-delivery-stat"><small>'+x[0]+'</small><strong>'+x[1]+'</strong></div>').join('');
-  }
+  const stats=[['Active orders',orders.filter(o=>!['delivered','cancelled','refunded'].includes(o.order_status)).length,'Currently open'],['Pending',orders.filter(o=>['pending','confirmed','assigned'].includes(o.order_status)).length,'Awaiting next step'],['In progress',orders.filter(o=>['out_for_delivery','in_progress'].includes(o.order_status)).length,'On the route'],['Completed',orders.filter(o=>o.order_status==='delivered'||!!o.delivered_at).length,'Delivered orders']];
+  $('adminDeliverySummary').innerHTML=stats.map((x,i)=>'<div class="admin-delivery-stat kpi-'+i+'"><small>'+x[0]+'</small><strong>'+x[1]+'</strong><span>'+x[2]+'</span></div>').join('');
   if(currentLocation&&!showingHistory)filtered.sort((a,b)=>(distanceKm(a.address)??Infinity)-(distanceKm(b.address)??Infinity));
   const target=showingHistory?'historyOrders':'mobileOrders';
   if(showingHistory)filtered.sort((a,b)=>new Date(b.delivered_at||b.order_date)-new Date(a.delivered_at||a.order_date));
@@ -2287,9 +2291,118 @@ $('confirmBalanceCollection').onclick=async()=>{
   }
 
   buildBottomNav();
+  nav.querySelectorAll('[data-aq-more]').forEach(function(el){el.setAttribute('aria-label','More · Delivery module')});
 })();
 
 </script>
 <script src="assets/aquanic-ui.js?v=20261226-23" defer></script>
+<style id="delivery-approved-ui">
+
+/* Delivery module — approved Aquanic ERP system */
+.delivery-page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:0 0 16px}
+.delivery-page-heading .eyebrow{font-size:10px;letter-spacing:1.15px;color:#2858e8;font-weight:800}
+.delivery-page-heading h1{font:800 27px/1.15 Manrope,sans-serif;color:#17233d;margin:5px 0}
+.delivery-page-heading p{font-size:12.5px;color:#7b879c;margin:0}
+.delivery-module-pill{padding:7px 10px;border-radius:9px;background:#edf3ff;color:#2858e8;font-size:9px;font-weight:800;letter-spacing:.7px}
+.delivery-top-actions{align-items:center;gap:8px}
+.delivery-top-actions .btn{min-height:40px;border-radius:10px;font-size:11.5px}
+.delivery-top-actions #deliveryNewBtn{background:#2858e8;border-color:#2858e8;color:#fff}
+.admin-delivery-summary{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:15px!important;margin:0 0 16px!important}
+.admin-delivery-stat{position:relative!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;min-height:108px!important;padding:18px!important;border:1px solid #e6ebf3!important;border-radius:16px!important;background:#fff!important;box-shadow:0 5px 18px rgba(20,35,70,.045)!important;overflow:hidden!important}
+.admin-delivery-stat:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:#2858e8}
+.admin-delivery-stat.kpi-1:before{background:#e58a35}.admin-delivery-stat.kpi-2:before{background:#7650c8}.admin-delivery-stat.kpi-3:before{background:#16a36a}
+.admin-delivery-stat small{font-size:10px!important;letter-spacing:.5px!important;text-transform:uppercase!important;color:#7b879c!important;font-weight:800!important}
+.admin-delivery-stat strong{font:800 27px/1.2 Manrope,sans-serif!important;color:#17233d!important;margin-top:8px!important}
+.admin-delivery-stat span{font-size:10px!important;color:#8792a6!important;margin-top:5px!important}
+.delivery-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 15px}
+.delivery-tab{min-height:43px;padding:0 15px;border:1px solid #e4eaf3;border-radius:11px;background:#fff;color:#64748b;font-size:11.5px;font-weight:800}
+.delivery-tab.active{background:#edf3ff;border-color:#dce7ff;color:#2858e8}
+.delivery-view{min-width:0}
+.mobile-order{border:1px solid #e6ebf3!important;border-radius:16px!important;background:#fff!important;box-shadow:0 5px 18px rgba(20,35,70,.045)!important;padding:17px!important}
+.mobile-order-name{font:800 17px Manrope!important;color:#17233d!important}
+.mobile-order-address{background:#f4f7fc!important;border:1px solid #e8edf5!important;border-radius:12px!important;font-size:12px!important}
+.mobile-order-meta>div{border:1px solid #e8edf5!important;border-radius:11px!important;background:#fbfcfe!important}
+.status{border-radius:999px!important;font-size:10px!important;font-weight:800!important;padding:6px 10px!important}
+.admin-delivery-filters button{min-height:40px;border-radius:10px!important;font-size:11px!important}
+.admin-delivery-filters button.active{background:#2858e8!important;box-shadow:none!important}
+.history-filter-bar,.simple-panel,.panel,.pos-catalog,.pos-cart{border:1px solid #e6ebf3!important;border-radius:16px!important;background:#fff!important;box-shadow:0 5px 18px rgba(20,35,70,.04)!important}
+.history-filter-bar{padding:16px!important}
+.history-filter-bar input,.search,.filter{border:1px solid #e1e7f0!important;border-radius:10px!important;background:#f9fbfe!important;box-shadow:none!important;font-size:13px!important}
+.btn{border-radius:10px!important;box-shadow:none!important}
+.btn.primary{background:#2858e8!important;border-color:#2858e8!important;color:#fff!important}
+.btn.soft{background:#edf3ff!important;border-color:#dce7ff!important;color:#2858e8!important}
+.pos-submit{background:#2858e8!important;border-radius:11px!important;box-shadow:0 7px 16px rgba(40,88,232,.16)!important}
+.pos-heading h2,.pos-cart-head h2,.simple-panel h2,.simple-panel h3{font-family:Manrope,sans-serif!important;color:#17233d!important}
+.profile-kpi{position:relative!important;border:1px solid #e6ebf3!important;border-radius:14px!important;background:#fff!important;box-shadow:0 4px 14px rgba(20,35,70,.04)!important;overflow:hidden!important}
+.profile-kpi:before{content:"";position:absolute;inset:0 0 auto;height:4px;background:#2858e8}
+.profile-kpi:nth-child(4n+2):before{background:#16a36a}.profile-kpi:nth-child(4n+3):before{background:#e58a35}.profile-kpi:nth-child(4n+4):before{background:#7650c8}
+.history-table{width:100%;border-collapse:separate;border-spacing:0;font-size:11.5px}
+.history-table th{background:#f4f7fc;color:#75829a;font-size:9.5px;text-transform:uppercase;letter-spacing:.45px;padding:12px;text-align:left}
+.history-table td{padding:12px;border-bottom:1px solid #edf0f5;color:#34415b}
+.history-scroll{overflow-x:auto;max-width:100%;border:1px solid #e7ecf4;border-radius:12px}
+.delivery-float-actions{position:fixed;z-index:190;right:20px;bottom:calc(94px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:11px}
+.delivery-float-actions #refreshBtn{width:42px;height:42px;padding:0;border-radius:50%!important;background:#fff!important;border:1px solid #e0e7f2!important;color:#2858e8!important;font-size:0;box-shadow:0 5px 14px rgba(20,35,70,.1)!important}
+.delivery-float-actions #refreshBtn:after{content:"↻";font-size:21px}
+.delivery-float-actions #deliveryNewBtn{width:58px;height:58px;padding:0;border:0;border-radius:50%!important;background:#2858e8!important;color:#fff!important;font-size:0;box-shadow:0 12px 26px rgba(40,88,232,.3)!important}
+.delivery-float-actions #deliveryNewBtn:after{content:"+";font:400 31px/1 Manrope,sans-serif}
+.aq-tab{min-width:48px;min-height:48px}
+@media(max-width:900px){
+ .content{padding:14px 12px calc(145px + env(safe-area-inset-bottom))!important}
+ .delivery-page-heading{align-items:flex-start;gap:8px;flex-direction:column;margin-bottom:13px}
+ .delivery-page-heading h1{font-size:23px}
+ .delivery-module-pill{display:none}
+ .admin-delivery-summary{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .admin-delivery-stat{min-height:98px!important;padding:13px!important;border-radius:14px!important}
+ .admin-delivery-stat strong{font-size:23px!important}
+ .admin-delivery-stat small{font-size:9px!important}
+ .admin-delivery-stat span{font-size:9px!important}
+ .delivery-tabs{display:flex;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding:0 0 4px}
+ .delivery-tabs::-webkit-scrollbar{display:none}
+ .delivery-tab{flex:0 0 auto;min-height:46px;padding:0 13px;font-size:10.5px}
+ .mobile-orders{grid-template-columns:minmax(0,1fr)!important;gap:11px!important}
+ .mobile-order{padding:13px!important;border-radius:14px!important}
+ .mobile-order-name{font-size:16px!important}
+ .history-filter-bar{grid-template-columns:1fr 1fr!important;padding:12px!important}
+ .history-filter-actions{grid-column:1/-1}
+ .history-filter-actions .btn{flex:1;min-height:44px}
+ .pos-layout{gap:12px!important}
+ .pos-cart{position:sticky!important;bottom:calc(76px + env(safe-area-inset-bottom))!important;z-index:15;padding:13px!important}
+ .pos-products{gap:9px!important}
+ .pos-product{min-width:0!important}
+ .simple-panel{padding:14px!important}
+ .profile-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .delivery-float-actions{right:13px;bottom:calc(82px + env(safe-area-inset-bottom))}
+ .sidebar{top:auto!important;bottom:0!important;left:0!important;right:0!important;width:100%!important;height:auto!important;max-height:76dvh!important;padding:15px 14px calc(18px + env(safe-area-inset-bottom))!important;border-radius:22px 22px 0 0!important;border-right:0!important;border-top:1px solid #e6ebf3!important;transform:translateY(110%)!important;box-shadow:0 -15px 48px rgba(16,25,45,.18)!important;z-index:170!important}
+ .sidebar.open{transform:translateY(0)!important}
+ .sidebar .brand{padding:0 7px 10px!important}
+ .sidebar .brand img{max-width:150px;height:38px}
+ .sidebar .workspace{margin-bottom:11px;padding:9px 12px}
+ .sidebar .nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .sidebar .nav-link{min-height:50px;height:auto;padding:10px 12px;border:1px solid #e7ecf4;background:#f8faff;border-radius:12px;font-size:12px}
+ .sidebar .nav-link.active{background:#edf3ff!important;border-color:#dce7ff!important;color:#2858e8!important;box-shadow:none!important}
+ .sidebar .bottom{margin-top:12px;padding-top:10px}
+ .aq-tab{min-height:52px!important}
+}
+@media(max-width:430px){
+ .content{padding-left:10px!important;padding-right:10px!important}
+ .delivery-tabs{gap:5px}
+ .delivery-tab{padding:0 11px;font-size:10px}
+ .mobile-order-meta{gap:7px!important}
+ .mobile-order-meta>div{padding:9px!important}
+ .mobile-order-meta strong{font-size:13px!important}
+ .profile-kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .delivery-float-actions{right:11px}
+}
+@media(max-width:360px){
+ .delivery-page-heading h1{font-size:21px}
+ .admin-delivery-stat{padding:11px!important}
+ .admin-delivery-stat strong{font-size:21px!important}
+ .delivery-tab{padding:0 9px;font-size:9.5px}
+}
+
+</style>
+<script id="delivery-approved-bootstrap">
+(()=>{let observer=null,done=false,queued=false;const bind=()=>{const head=document.querySelector('.delivery-page-heading');if(head)head.style.setProperty('display','flex','important');const nav=document.getElementById('aqBottomNav');if(nav){const more=nav.querySelector('[data-aq-more]');if(more)more.classList.toggle('active',document.getElementById('sidebar')?.classList.contains('open'))}const float=document.querySelector('.delivery-float-actions');if(float){const refresh=float.querySelectorAll('#refreshBtn'),adds=float.querySelectorAll('#deliveryNewBtn');refresh.forEach((x,i)=>{if(i)x.remove()});adds.forEach((x,i)=>{if(i)x.remove()})}const active=document.querySelector('#workspaceNav .nav-link.active');if(active)active.classList.add('delivery-current-module');if(float&&head&&nav){done=true;if(observer)observer.disconnect()}};const start=()=>{if(done||queued)return;queued=true;requestAnimationFrame(()=>{queued=false;bind()})};if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();observer=new MutationObserver(start);observer.observe(document.body,{childList:true,subtree:true});const side=document.getElementById('sidebar');if(side)new MutationObserver(()=>{const more=document.querySelector('#aqBottomNav [data-aq-more]');if(more)more.classList.toggle('active',side.classList.contains('open'))}).observe(side,{attributes:true,attributeFilter:['class']});setTimeout(()=>{if(!done){bind();if(observer)observer.disconnect()}},2500)})();
+</script>
 </body>
 </html>
