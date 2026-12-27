@@ -23,6 +23,87 @@ label{display:block;font-weight:700;font-size:13px;margin:13px 0 7px}input,selec
 .hidden{display:none!important}.address{padding:12px;border:1px solid var(--line);border-radius:13px;margin:8px 0;display:flex;gap:9px;align-items:flex-start}.address input{width:18px;height:18px;margin:2px 0}.address small{display:block;color:var(--muted);margin-top:3px}
 footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 @media(max-width:520px){.wrap{margin:14px auto}.card{padding:16px;border-radius:17px}.title{font-size:20px}.grid{grid-template-columns:1fr}.product img{width:76px;height:86px}}
+
+/* Aquanic customer storefront refresh — visual layer only */
+:root{--blue:#2454e8;--navy:#14213a;--ink:#18263f;--muted:#718096;--line:#e5ebf4;--bg:#f4f7fc;--green:#0b8a67;--orange:#f59a38}
+html,body{max-width:100%;overflow-x:hidden}
+body{background:#f4f7fc;color:var(--ink);padding-bottom:0}
+header{min-height:68px;padding:11px max(16px,calc((100vw - 920px)/2));box-shadow:0 3px 18px #20365a0a}
+.brand img{height:38px!important}
+.tag{font-size:12px;letter-spacing:.1px}
+.wrap{max-width:820px;margin:24px auto;padding:0 16px 36px}
+.steps{gap:8px;margin:0 0 18px}
+.step{height:5px;background:#dfe7f3}.step.active{background:var(--blue)}
+.card{border:1px solid #e7edf5;border-radius:20px;padding:21px;margin-bottom:15px;box-shadow:0 5px 22px #19345c08}
+.title{color:#172746;letter-spacing:-.45px}
+.sub{line-height:1.55}
+#order>.card:first-child{background:linear-gradient(135deg,#fff 0%,#f9fbff 100%)}
+.product{align-items:center;gap:17px}
+.product img{width:112px;height:112px;object-fit:contain;border:1px solid #edf1f7;background:#f2f6ff;border-radius:17px;padding:7px}
+.product .name{font-size:18px;color:#182b4a}
+.price{font-size:17px;color:var(--blue)}
+.note{line-height:1.55}
+.qty{gap:10px}
+.qty button,.smallbtn{width:44px;height:44px;min-width:44px;min-height:44px;border-radius:14px;background:#f1f5ff;border-color:#dce6f7;color:var(--blue)}
+.qty strong{min-width:24px}
+label{color:#33445f;font-size:13px;margin:15px 0 7px}
+input,select{height:49px;border-radius:13px;border-color:#dce4ef;background:#fff;box-shadow:0 1px 2px #14213a05}
+input:focus,select:focus{border-color:#6d8cf2;box-shadow:0 0 0 3px #2454e817}
+.choice{gap:8px}
+.choice button{min-height:48px;border-radius:13px;border-color:#dfe6f0;background:#fff;color:#40516c}
+.choice button.selected{border-color:#9bb2ff;background:#eef3ff;color:#214ed5}
+.btn{min-height:50px;border-radius:14px;background:var(--blue);box-shadow:0 7px 16px #2454e82b}
+.btn.secondary{background:#f0f4fb;color:#2449b7;border:1px solid #e1e8f4}
+.location{border:1px solid #dfe8f5;background:#f7faff;border-radius:15px;min-height:76px}
+.summary{padding:10px 0;color:#58677e}
+.summary.total{font-size:19px;color:#172746;padding-top:14px}
+.address{border-radius:14px;background:#f9fbff;border-color:#e3eaf4;min-height:58px}
+.address input{width:20px;height:20px;min-width:20px;accent-color:var(--blue)}
+.alert{border-radius:14px}
+#message{scroll-margin-top:90px}
+.mobile-checkout{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 14px;background:#fff;border:1px solid #e5ebf4;border-radius:17px;box-shadow:0 8px 24px #1c355515;margin:0 0 14px}
+.mobile-checkout .checkout-total{display:flex;flex-direction:column;gap:2px;min-width:0}
+.mobile-checkout .checkout-total small{font-size:11px;color:#77859a;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.mobile-checkout .checkout-total strong{font:800 21px Manrope,sans-serif;color:#172746}
+.mobile-checkout #submit{width:auto;min-width:190px;flex:1;max-width:300px;margin:0}
+footer{padding:22px 12px;color:#8794a8}
+@media(max-width:600px){
+ body{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ header{min-height:62px;padding:10px 15px}
+ .brand img{height:35px!important}
+ .wrap{margin:13px auto 0;padding:0 12px calc(24px + env(safe-area-inset-bottom))}
+ .steps{margin:0 2px 13px}
+ .card{padding:16px;border-radius:18px;margin-bottom:12px}
+ .title{font-size:20px}
+ .sub{font-size:13px;margin-bottom:13px}
+ #order>.card:first-child{padding:15px}
+ .product{display:grid;grid-template-columns: minmax(0,1fr) auto;gap:10px 12px;align-items:center}
+ .product img{grid-column:1/-1;width:100%;height:auto;aspect-ratio:1/1;max-height:230px;object-fit:contain;border-radius:16px}
+ .product>div:not(.qty){min-width:0}
+ .product .name{font-size:17px}
+ .qty{margin:0;gap:8px}
+ .qty button{width:48px;height:48px;min-width:48px;min-height:48px}
+ .qty strong{font-size:19px}
+ .grid{grid-template-columns:1fr 1fr;gap:10px}
+ label{margin-top:13px}
+ input,select{height:49px;min-width:0}
+ .choice button{padding:10px 7px;min-height:49px}
+ .location{padding:11px;gap:9px;flex-wrap:wrap}
+ .location>div:nth-child(2){min-width:0;flex:1}
+ .mobile-checkout{position:fixed;z-index:20;left:0;right:0;bottom:0;margin:0;padding:10px 13px calc(10px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0;border:1px solid #e3eaf4;border-bottom:0;box-shadow:0 -8px 28px #19345c18;gap:10px}
+ .mobile-checkout .checkout-total strong{font-size:20px}
+ .mobile-checkout #submit{min-height:52px;min-width:0;max-width:none;width:auto;flex:1;font-size:14px;padding:12px 10px}
+ footer{padding-bottom:20px}
+}
+@media(max-width:370px){
+ .wrap{padding-left:10px;padding-right:10px}
+ .card{padding:14px}
+ .mobile-checkout{padding-left:10px;padding-right:10px}
+ .mobile-checkout .checkout-total strong{font-size:18px}
+ .mobile-checkout #submit{font-size:13px}
+ .product img{max-height:205px}
+}
+
 </style><link rel="stylesheet" href="assets/aquanic-ui.css?v=20261226-23">
 </head><body class="aq-shop">
 <header><div><div class="brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic" style="height:34px;width:auto;display:block"></div><div class="tag">Freshness in Every Drop.</div></div><div class="tag">Secure order link 💧</div></header>
@@ -47,7 +128,7 @@ footer{text-align:center;color:#8190a8;font-size:11px;padding:15px}
 <div id="locationFields"><label>Search exact location (free map)</label><div id="mapHost"></div><label>Delivery location</label><div class="location"><div style="font-size:25px">📍</div><div style="flex:1"><strong id="locTitle">Location not shared</strong><small id="locDesc">Share your current location to check delivery availability.</small></div><button id="getLocation" class="smallbtn" type="button" style="width:auto;padding:0 12px;font-size:13px">Share</button></div>
 <p class="note">We deliver within 5 km of our Shivajinagar service point. Your location is used only to check delivery availability and guide our delivery team.</p></div>
 </section>
-<section class="card"><h2 class="title" style="font-size:17px">Order summary</h2><div class="summary"><span>20L jars × <b id="sumQty">1</b></span><b id="subtotal">₹50</b></div><div class="summary"><span>Delivery</span><b id="delivery">FREE</b></div><div class="summary"><span>Handling charges</span><b id="handling">₹0</b></div><div class="summary hidden" id="depositRow"><span id="depositLabel">Refundable jar deposit (extra)</span><b id="depositAmt">₹0</b></div><div class="summary total"><span>Total</span><span id="total">₹50</span></div><p class="note" id="quoteNote">Delivery is FREE. Floor-based handling charges are calculated using the selected floor and lift details. A refundable jar deposit, if applicable, is charged extra and is not included in this total.</p><button id="submit" class="btn" type="button">Place order request →</button><p class="note" style="text-align:center;margin:10px 0 0">Your order will be sent to Aquanic for confirmation. No payment is taken on this page.</p></section>
+<section class="card"><h2 class="title" style="font-size:17px">Order summary</h2><div class="summary"><span>20L jars × <b id="sumQty">1</b></span><b id="subtotal">₹50</b></div><div class="summary"><span>Delivery</span><b id="delivery">FREE</b></div><div class="summary"><span>Handling charges</span><b id="handling">₹0</b></div><div class="summary hidden" id="depositRow"><span id="depositLabel">Refundable jar deposit (extra)</span><b id="depositAmt">₹0</b></div><div class="summary total"><span>Total</span><span id="total">₹50</span></div><p class="note" id="quoteNote">Delivery is FREE. Floor-based handling charges are calculated using the selected floor and lift details. A refundable jar deposit, if applicable, is charged extra and is not included in this total.</p><p class="note" style="text-align:center;margin:10px 0 0">Your order will be sent to Aquanic for confirmation. No payment is taken on this page.</p></section><div class="mobile-checkout"><div class="checkout-total"><small>Order total</small><strong id="mobileTotal">₹50</strong></div><button id="submit" class="btn" type="button">Place order request →</button></div>
 </div>
 <section id="done" class="card hidden"><div style="font-size:42px">✓</div><h1 class="title">Order request received!</h1><p class="sub">Thank you for choosing Aquanic.</p><div id="doneDetails"></div><p class="note">Our team will review and confirm your order shortly. This is not yet a delivery confirmation.</p></section>
 <footer>© Aquanic · Freshness in Every Drop. · Need help? Call 9922512641</footer>
@@ -78,7 +159,7 @@ function renderTotal(){
  $("depositRow").classList.toggle("hidden",depRate<=0);
  if(depRate>0){$("depositLabel").textContent="Refundable jar deposit (extra) · "+money(depRate)+" × "+qty;$("depositAmt").textContent=money(dep);}
  $("quoteNote").textContent="Delivery is FREE. Floor-based handling charges are calculated using the selected floor and lift details. "+(depRate>0?"A refundable jar deposit of "+money(depRate)+" per jar ("+money(dep)+" for "+qty+") is charged extra and is not included in this total.":"A refundable jar deposit, if applicable, is charged extra and is not included in this total.");
- $("total").textContent=money(sub+handling);
+ $("total").textContent=money(sub+handling);if($("mobileTotal"))$("mobileTotal").textContent=money(sub+handling);
 }
 function savedAddress(){const list=data?.addresses||[];return list.find(a=>a.is_default)||list[0]||null;}
 function applySavedAddress(){
