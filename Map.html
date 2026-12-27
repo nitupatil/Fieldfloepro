@@ -410,36 +410,43 @@ header.topbar + *, header.top + * {margin-top:64px!important}
   </header>
 
   <div class="content">
-    <section class="heading">
+    <section class="heading map-page-heading">
       <div>
         <div class="eyebrow">DISPATCH &amp; ROUTING</div>
-        <h1>Live order map</h1>
-        <p>See customer delivery pins, your current location, and distance to every mapped order.</p>
+        <h1>Live map</h1>
+        <p>Track customer delivery locations, monitor order status, and navigate to the nearest stop.</p>
       </div>
+      <div class="map-heading-actions" id="mapHeadingActions"></div>
     </section>
 
     <div class="notice" id="notice" role="status"></div>
 
-    <div class="map-status">
-      <div class="status-chip"><span>Orders</span><strong id="totalCount">—</strong></div>
-      <div class="status-chip"><span>Mapped</span><strong id="mappedCount">—</strong></div>
-      <div class="status-chip"><span>My location</span><strong id="locationState">Locating…</strong></div>
-      <div class="status-chip"><span>Nearest order</span><strong id="nearestOrder">—</strong></div>
-    </div>
+    <section class="map-status" aria-label="Delivery summary">
+      <article class="status-chip map-kpi-total"><span>Total orders</span><strong id="totalCount">—</strong><small>Orders in current queue</small></article>
+      <article class="status-chip map-kpi-mapped"><span>Mapped orders</span><strong id="mappedCount">—</strong><small>Orders with coordinates</small></article>
+      <article class="status-chip map-kpi-pending"><span>Pending deliveries</span><strong id="pendingCount">—</strong><small>Awaiting completion</small></article>
+      <article class="status-chip map-kpi-completed"><span>Completed deliveries</span><strong id="completedCount">—</strong><small>Successfully delivered</small></article>
+    </section>
 
     <div class="map-layout">
       <section class="map-panel">
         <div class="map-panel-head">
-          <strong>Customer locations</strong>
-          <small>Hover a pin for order details · click for directions</small>
+          <div class="map-section-title"><span class="map-section-icon">⌖</span><div><strong>Customer locations</strong><small>Tap a pin to view order details and directions.</small></div></div>
+          <div class="map-live-meta"><span>My location <b id="locationState">Locating…</b></span><span>Nearest order <b id="nearestOrder">—</b></span></div>
         </div>
         <div id="map" aria-label="Map of orders and your current location"></div>
       </section>
 
       <section class="orders-panel">
         <div class="orders-panel-head">
-          <strong>Orders on map</strong>
+          <div class="map-section-title"><span class="map-section-icon orders-icon">☷</span><div><strong>Mapped deliveries</strong><small>Choose an order to focus its location on the map.</small></div></div>
           <small id="listCount">Loading…</small>
+        </div>
+        <div class="map-list-controls">
+          <input id="mapSearch" type="search" placeholder="Search order, customer or address…" aria-label="Search mapped orders">
+          <select id="mapStatusFilter" aria-label="Filter by delivery status">
+            <option value="">All statuses</option><option value="pending">Pending</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option>
+          </select>
         </div>
         <div class="orders-list" id="ordersList">
           <div class="empty">Loading orders…</div>
@@ -538,8 +545,16 @@ function renderOrderList(){
     if(myLocation)return distanceKm(myLocation,a.coords)-distanceKm(myLocation,b.coords);
     return new Date(b.order_date||b.created_at)-new Date(a.order_date||a.created_at);
   });
-  $('listCount').textContent=sorted.length+' mapped';
-  $('ordersList').innerHTML=sorted.length?sorted.map(o=>{
+  const query=($('mapSearch')?.value||'').trim().toLowerCase();
+  const statusFilter=$('mapStatusFilter')?.value||'';
+  const visible=sorted.filter(o=>{
+    const status=String(o.order_status||'pending').toLowerCase();
+    const c=o.customers||{},a=o.addresses||{};
+    const hay=[o.order_id,c.customer_name,a.full_address,o.delivery_staff_name].join(' ').toLowerCase();
+    return (!query||hay.includes(query))&&(!statusFilter||status===statusFilter);
+  });
+  $('listCount').textContent=visible.length+' of '+sorted.length+' mapped';
+  $('ordersList').innerHTML=visible.length?visible.map(o=>{
     const c=o.customers||{},a=o.addresses||{},status=o.order_status||'pending';
     return '<article class="order-card '+(String(o.order_id)===String(selectedOrderId)?'selected':'')+'" data-order-card="'+o.order_id+'" data-audit-table="orders" data-audit-id="'+o.order_id+'">'+
       '<div class="order-card-top"><strong>#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</strong><span class="status-tag '+statusClass(status)+'">'+esc(status.replaceAll('_',' '))+'</span></div>'+
@@ -561,6 +576,8 @@ function renderMap(){
   unmapped=orders.filter(o=>!coordinates(o));
   $('totalCount').textContent=orders.length;
   $('mappedCount').textContent=mapped.length;
+  $('pendingCount').textContent=orders.filter(o=>!['delivered','cancelled'].includes(String(o.order_status||'pending').toLowerCase())).length;
+  $('completedCount').textContent=orders.filter(o=>String(o.order_status||'').toLowerCase()==='delivered').length;
   $('nearestOrder').textContent=myLocation&&mapped.length?distanceText([...mapped].sort((a,b)=>distanceKm(myLocation,a.coords)-distanceKm(myLocation,b.coords))[0]):'—';
 
   if(gmap)mapped.forEach(o=>{
@@ -639,6 +656,8 @@ overlay.onclick=()=>{sidebar.classList.remove('mobile-open');overlay.classList.r
 window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classList.remove('mobile-open');overlay.classList.remove('show')}});
 $('locateBtn').onclick=locate;
 $('refreshBtn').onclick=loadOrders;
+$('mapSearch').addEventListener('input',renderOrderList);
+$('mapStatusFilter').addEventListener('change',renderOrderList);
 $('helpBtn').onclick=()=>toast('Click any order card or map pin to focus and open Google Maps directions.');
 $('logoutBtn').onclick=async()=>{await sb.auth.signOut();location.replace('./')};
 boot();
@@ -666,5 +685,154 @@ boot();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
 <script src="assets/aquanic-ui.js?v=20261226-23" defer></script>
+
+<style id="live-map-accounts-parity">
+/* Live map — final visual layer, intentionally loaded after page and shared UI styles. */
+body.aq-shell{background:#f3f6fb!important;color:#14213d!important}
+body.aq-shell .content{padding:22px 22px 44px!important;max-width:1600px!important;margin:0 auto!important}
+body.aq-shell .content>.map-page-heading{
+ display:flex!important;visibility:visible!important;opacity:1!important;position:relative!important;
+ align-items:center!important;justify-content:space-between!important;gap:18px!important;
+ min-height:76px!important;margin:0 0 17px!important;padding:2px 1px!important;overflow:visible!important;
+}
+body.aq-shell .map-page-heading>div:first-child{display:block!important;visibility:visible!important;opacity:1!important;min-width:0!important}
+body.aq-shell .map-page-heading .eyebrow{display:block!important;color:#64748b!important;font:800 10px/1.3 Manrope,sans-serif!important;letter-spacing:1.2px!important}
+body.aq-shell .map-page-heading h1{display:block!important;visibility:visible!important;color:#14213d!important;font:800 30px/1.15 Manrope,sans-serif!important;letter-spacing:-.5px!important;margin:4px 0!important}
+body.aq-shell .map-page-heading p{display:block!important;visibility:visible!important;color:#64748b!important;font:600 13px/1.45 'DM Sans',sans-serif!important;margin:0!important}
+body.aq-shell .map-heading-actions{display:flex!important;visibility:visible!important;align-items:center!important;justify-content:flex-end!important;gap:10px!important;flex:none!important}
+body.aq-shell #locateBtn{height:44px!important;min-height:44px!important;border-radius:11px!important;padding:0 16px!important;background:#fff!important;border:1px solid #dbe3ef!important;color:#24344f!important;box-shadow:0 3px 10px rgba(15,35,70,.05)!important;font-weight:800!important}
+body.aq-shell .map-status{display:grid!important;visibility:visible!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:13px!important;margin:0 0 17px!important}
+body.aq-shell .map-status .status-chip{
+ position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
+ min-width:0!important;min-height:112px!important;padding:19px 18px 14px!important;overflow:hidden!important;
+ background:#fff!important;border:1px solid #dce4f0!important;border-radius:15px!important;
+ box-shadow:0 5px 18px rgba(15,35,70,.045)!important;animation:none!important;
+}
+body.aq-shell .map-status .status-chip:before{content:""!important;position:absolute!important;top:0!important;left:0!important;right:0!important;height:5px!important;background:#2563eb!important}
+body.aq-shell .map-status .status-chip span{font:800 10.5px/1.3 Manrope,sans-serif!important;letter-spacing:.55px!important;color:#64748b!important;text-transform:uppercase!important}
+body.aq-shell .map-status .status-chip strong{font:800 27px/1.15 Manrope,sans-serif!important;color:#14213d!important;margin-top:5px!important;font-variant-numeric:tabular-nums!important}
+body.aq-shell .map-status .status-chip small{display:block!important;color:#94a3b8!important;font:600 11px/1.35 'DM Sans',sans-serif!important;margin-top:4px!important}
+body.aq-shell .map-kpi-total:before{background:#2563eb!important}
+body.aq-shell .map-kpi-mapped:before{background:#0891b2!important}
+body.aq-shell .map-kpi-pending:before{background:#e87936!important}
+body.aq-shell .map-kpi-completed:before{background:#16a36a!important}
+body.aq-shell .map-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:16px!important;align-items:start!important}
+body.aq-shell .map-panel,body.aq-shell .orders-panel,body.aq-shell .unmapped{
+ min-width:0!important;background:#fff!important;border:1px solid #dce4f0!important;border-radius:17px!important;
+ box-shadow:0 5px 20px rgba(15,35,70,.05)!important;overflow:hidden!important;
+}
+body.aq-shell .map-panel-head,body.aq-shell .orders-panel-head{
+ min-height:70px!important;padding:13px 17px!important;display:flex!important;align-items:center!important;
+ justify-content:space-between!important;gap:12px!important;background:linear-gradient(105deg,#eff5ff 0%,#f8faff 68%,#fff 100%)!important;
+ border-bottom:1px solid #e5ecf6!important;flex-wrap:wrap!important;
+}
+body.aq-shell .map-section-title{display:flex!important;align-items:center!important;gap:11px!important;min-width:0!important}
+body.aq-shell .map-section-icon{width:40px!important;height:40px!important;min-width:40px!important;border-radius:12px!important;display:grid!important;place-items:center!important;background:#dfeaff!important;color:#315fe9!important;font-size:22px!important;font-weight:800!important}
+body.aq-shell .map-section-icon.orders-icon{background:#e8e4ff!important;color:#7054d8!important}
+body.aq-shell .map-section-title strong{display:block!important;color:#14213d!important;font:800 15px/1.35 Manrope,sans-serif!important}
+body.aq-shell .map-section-title small{display:block!important;color:#718096!important;font:600 11.5px/1.4 'DM Sans',sans-serif!important;margin-top:2px!important}
+body.aq-shell .map-live-meta{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:wrap!important}
+body.aq-shell .map-live-meta span{display:inline-flex!important;align-items:center!important;gap:6px!important;padding:7px 10px!important;background:#fff!important;border:1px solid #e1e8f2!important;border-radius:9px!important;color:#64748b!important;font:700 10px/1.2 'DM Sans',sans-serif!important}
+body.aq-shell .map-live-meta b{color:#1e3a8a!important;font-weight:800!important}
+body.aq-shell #map{height:590px!important;min-height:420px!important;width:100%!important;background:#e8eef7!important;z-index:1!important}
+body.aq-shell .orders-panel-head>small{color:#64748b!important;font:700 11px 'DM Sans',sans-serif!important}
+body.aq-shell .map-list-controls{display:flex!important;gap:10px!important;padding:13px 16px!important;background:#f8faff!important;border-bottom:1px solid #e8edf5!important}
+body.aq-shell .map-list-controls input,body.aq-shell .map-list-controls select{
+ min-width:0!important;height:42px!important;border:1px solid #dbe3ef!important;border-radius:10px!important;
+ background:#fff!important;color:#24344f!important;padding:0 12px!important;font:600 12px 'DM Sans',sans-serif!important;outline:none!important;
+}
+body.aq-shell .map-list-controls input{flex:1 1 320px!important}
+body.aq-shell .map-list-controls select{flex:0 0 190px!important}
+body.aq-shell .orders-list{max-height:none!important;overflow:visible!important;padding:14px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;align-content:start!important}
+body.aq-shell .order-card{min-width:0!important;border:1px solid #e0e7f1!important;border-radius:13px!important;padding:14px!important;background:#fff!important;box-shadow:0 3px 10px rgba(15,35,70,.035)!important}
+body.aq-shell .order-card:hover,body.aq-shell .order-card.selected{border-color:#8eafff!important;background:#f7faff!important;transform:translateY(-1px)!important;box-shadow:0 7px 18px rgba(37,84,232,.09)!important}
+body.aq-shell .order-card strong{font:800 13px/1.35 Manrope,sans-serif!important;color:#17243d!important}
+body.aq-shell .order-card p{font:500 11.5px/1.5 'DM Sans',sans-serif!important;color:#64748b!important;margin:8px 0!important}
+body.aq-shell .order-card .meta{font-size:12px!important;background:#f7f9fd!important;border:1px solid #e7edf5!important}
+body.aq-shell .status-tag{padding:5px 9px!important;font-size:10px!important;border-radius:999px!important}
+body.aq-shell .direction-link{background:#edf3ff!important;border:1px solid #d8e5ff!important;color:#2855c7!important;font-size:11px!important}
+body.aq-shell .unmapped{margin-top:16px!important;padding:17px!important}
+body.aq-shell .unmapped h2{font:800 15px Manrope,sans-serif!important;color:#17243d!important}
+body.aq-shell .unmapped p{font:500 12px/1.5 'DM Sans',sans-serif!important;color:#718096!important}
+body.aq-shell .unmapped-item{background:#f8faff!important;border:1px solid #e2eaf5!important;border-radius:12px!important}
+body.aq-shell .notice{border-radius:12px!important;font-size:12px!important}
+body.aq-shell .aq-float-actions{z-index:2147483000!important;display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:column!important;align-items:center!important;gap:11px!important}
+body.aq-shell .aq-float-actions .aq-float-refresh,body.aq-shell .aq-float-actions .map-float-new{
+ display:grid!important;visibility:visible!important;opacity:1!important;position:static!important;
+ width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;
+ padding:0!important;border:0!important;border-radius:50%!important;place-items:center!important;
+ box-shadow:0 8px 22px rgba(20,40,80,.18)!important;cursor:pointer!important;
+}
+body.aq-shell .aq-float-actions .aq-float-refresh{order:1!important;background:#fff!important;color:#315fe9!important;font-size:22px!important}
+body.aq-shell .aq-float-actions .map-float-new{order:2!important;background:linear-gradient(135deg,#2563eb,#4b7bff)!important;color:#fff!important;font-size:28px!important;font-weight:900!important}
+@media(max-width:900px){
+ body.aq-shell .content{padding:14px 12px calc(112px + env(safe-area-inset-bottom))!important}
+ body.aq-shell .content>.map-page-heading{min-height:0!important;margin-bottom:12px!important;align-items:center!important}
+ body.aq-shell .map-page-heading h1{font-size:25px!important}
+ body.aq-shell .map-page-heading p{font-size:11.5px!important}
+ body.aq-shell #locateBtn{height:42px!important;min-height:42px!important;padding:0 11px!important;font-size:11px!important}
+ body.aq-shell .map-status{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;margin-bottom:12px!important}
+ body.aq-shell .map-status .status-chip{min-height:105px!important;padding:15px 13px 11px!important;border-radius:13px!important}
+ body.aq-shell .map-status .status-chip strong{font-size:22px!important}
+ body.aq-shell .map-status .status-chip span{font-size:9.5px!important}
+ body.aq-shell .map-status .status-chip small{font-size:10px!important}
+ body.aq-shell .map-layout{gap:12px!important}
+ body.aq-shell .map-panel{border-radius:15px!important}
+ body.aq-shell .map-panel-head{padding:10px 12px!important;min-height:62px!important}
+ body.aq-shell .map-section-icon{width:36px!important;height:36px!important;min-width:36px!important}
+ body.aq-shell .map-live-meta{gap:5px!important}
+ body.aq-shell .map-live-meta span{font-size:9px!important;padding:6px 7px!important}
+ body.aq-shell #map{height:48vh!important;min-height:330px!important;max-height:510px!important}
+ body.aq-shell .orders-panel{position:relative!important;margin-top:-22px!important;border-radius:20px 20px 15px 15px!important;z-index:2!important}
+ body.aq-shell .orders-panel-head{padding:12px!important;min-height:65px!important}
+ body.aq-shell .map-list-controls{padding:10px 12px!important;gap:7px!important}
+ body.aq-shell .map-list-controls input,body.aq-shell .map-list-controls select{height:44px!important;font-size:11px!important}
+ body.aq-shell .map-list-controls select{flex:0 0 132px!important}
+ body.aq-shell .orders-list{grid-template-columns:1fr!important;padding:10px!important;gap:9px!important;max-height:48vh!important;overflow-y:auto!important}
+ body.aq-shell .order-card{padding:13px!important;border-radius:13px!important}
+ body.aq-shell .order-card strong{font-size:13px!important}
+ body.aq-shell .card-actions{align-items:center!important}
+ body.aq-shell .direction-link{min-height:38px!important;padding:8px 12px!important}
+ body.aq-shell .unmapped{padding:13px!important}
+ body.aq-shell .aq-float-actions{right:13px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;gap:9px!important}
+ body.aq-shell .aq-float-actions .aq-float-refresh,body.aq-shell .aq-float-actions .map-float-new{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}
+}
+@media(max-width:430px){
+ body.aq-shell .content{padding-left:10px!important;padding-right:10px!important}
+ body.aq-shell .map-page-heading h1{font-size:23px!important}
+ body.aq-shell .map-page-heading p{font-size:10.5px!important}
+ body.aq-shell .map-heading-actions{gap:5px!important}
+ body.aq-shell #locateBtn{padding:0 9px!important;font-size:10px!important}
+ body.aq-shell .map-live-meta span{padding:5px 6px!important;font-size:8.5px!important}
+ body.aq-shell .map-list-controls{flex-wrap:wrap!important}
+ body.aq-shell .map-list-controls input{flex:1 1 100%!important;width:100%!important}
+ body.aq-shell .map-list-controls select{flex:1 1 100%!important;width:100%!important}
+ body.aq-shell .orders-list{max-height:50vh!important}
+}
+</style>
+<script>
+/* The shared shell intentionally hides .heading and relocates only selected header actions.
+   Restore this page's heading and put the existing location action back in its visible title row. */
+(function(){
+ function restoreLiveMapChrome(){
+   var heading=document.querySelector('.content>.map-page-heading');
+   if(heading){heading.style.setProperty('display','flex','important');heading.style.setProperty('visibility','visible','important');heading.style.setProperty('opacity','1','important');}
+   if(heading)heading.querySelectorAll('.eyebrow,h1,p').forEach(function(el){el.style.setProperty('display','block','important');el.style.setProperty('visibility','visible','important');el.style.setProperty('opacity','1','important');});
+   var actions=document.getElementById('mapHeadingActions'),locate=document.getElementById('locateBtn');
+   if(actions&&locate&&locate.parentNode!==actions)actions.appendChild(locate);
+   var wrap=document.querySelector('.aq-float-actions');
+   if(wrap&&!wrap.querySelector('.map-float-new')){
+     var add=document.createElement('button');add.type='button';add.className='map-float-new';add.textContent='+';
+     add.setAttribute('aria-label','New order');add.title='New order · open POS';
+     add.addEventListener('click',function(){window.location.href='POS';});
+     wrap.appendChild(add);
+   }
+   if(wrap){wrap.style.setProperty('display','flex','important');wrap.style.setProperty('visibility','visible','important');wrap.style.setProperty('opacity','1','important');}
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restoreLiveMapChrome,{once:true});
+ else restoreLiveMapChrome();
+ new MutationObserver(restoreLiveMapChrome).observe(document.documentElement,{childList:true,subtree:true});
+})();
+</script>
 </body>
 </html>
