@@ -56,8 +56,8 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
 <div class="settlement-tabs" role="tablist"><button type="button" class="settlement-tab active" data-settlement-tab="calendar" aria-selected="true">Calendar</button><button type="button" class="settlement-tab" data-settlement-tab="reminders" aria-selected="false">Reminder list</button><button type="button" class="settlement-tab" data-settlement-tab="schedule" aria-selected="false">Schedule reminder</button></div>
 <div id="notice" class="notice"></div>
 <div class="columns">
-<section class="card">
-<h2>Schedule a settlement reminder</h2><p class="sub">Choose the customer's reminder date and time. Aquanic sends the consolidated settlement template and PDF automatically when it is due.</p>
+<section class="card settlement-card settlement-schedule" data-settlement-panel="schedule">
+<div class="settlement-card-head"><span class="settlement-icon violet">＋</span><div><h2>Schedule a settlement reminder</h2><p class="sub">Create an automatic customer statement reminder.</p></div></div>
 <form id="scheduleForm">
 <div class="field"><label>Customer</label><select id="customerSelect" required><option value="">Loading customers…</option></select></div>
 <div class="field"><label>Reminder date</label><input type="date" id="reminderDate" required></div>
@@ -68,14 +68,16 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
 <div class="row" style="margin-top:15px"><button class="btn primary" type="submit" id="saveBtn">Save reminder</button><button class="btn" type="reset" id="resetBtn">Clear form</button></div>
 </form>
 </section>
-<section class="card">
+<section class="card settlement-card settlement-calendar settlement-panel-active" data-settlement-panel="calendar">
+<div class="settlement-card-head"><span class="settlement-icon blue">▦</span><div><h2>Monthly calendar</h2><p class="sub">Select a date to see reminders scheduled for that day.</p></div><span class="settlement-month-pill">INDIA TIME</span></div>
 <div class="calendar-head"><button class="btn" id="prevMonth">‹</button><strong id="monthTitle">Calendar</strong><button class="btn" id="nextMonth">›</button></div>
 <div class="calendar-grid" id="calendarGrid"></div>
 <div class="settlement-legend"><span><i class="legend-dot blue-dot"></i>Scheduled</span><span><i class="legend-dot green-dot"></i>Sent</span><span><i class="legend-dot red-dot"></i>Failed</span><span><i class="legend-dot orange-dot"></i>Processing</span></div><div class="hint" style="margin-top:10px">Select a date to filter the reminder list. Today is outlined in blue.</div>
 </section>
 </div>
-<section class="card">
-<div class="row"><div><h2 id="listTitle">Upcoming reminders</h2><p class="sub">Review, reschedule or cancel scheduled settlement messages.</p></div><div class="settlement-list-tools"><input id="reminderSearch" type="search" placeholder="Search customer or reminder date" aria-label="Search reminders"><select id="statusFilter" style="max-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px"><option value="upcoming">Upcoming &amp; active</option><option value="all">All reminders</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="skipped">Skipped · no dues</option><option value="cancelled">Cancelled</option></select></div>
+<section class="card settlement-card settlement-reminders" data-settlement-panel="reminders">
+<div class="settlement-card-head"><span class="settlement-icon green">◷</span><div><h2 id="listTitle">Upcoming reminders</h2><p class="sub">Review, reschedule or cancel scheduled settlement messages.</p></div></div>
+<div class="row"><div class="settlement-list-tools"><input id="reminderSearch" type="search" placeholder="Search customer or reminder date" aria-label="Search reminders"><select id="statusFilter" style="max-width:180px;border:1px solid var(--line);border-radius:10px;padding:9px"><option value="upcoming">Upcoming &amp; active</option><option value="all">All reminders</option><option value="sent">Sent</option><option value="failed">Failed</option><option value="skipped">Skipped · no dues</option><option value="cancelled">Cancelled</option></select></div>
 <div class="list" id="reminderList" style="margin-top:14px"><div class="empty">Loading reminders…</div></div>
 </section>
 </div>
@@ -115,7 +117,9 @@ function customerName(id){return customers.find(c=>Number(c.customer_id)===Numbe
 function periodLabel(v){return ({all_unsettled:'All unsettled bills',previous_month:'Previous month',last_30_days:'Last 30 days'})[v]||v}
 function renderList(){
  const filter=$('statusFilter').value;
+ const q=($('reminderSearch')?.value||'').trim().toLowerCase();
  let rows=reminders.filter(r=>{
+  const searchable=(customerName(r.customer_id)+' '+r.status+' '+r.next_run_at+' '+periodLabel(r.period_type)).toLowerCase();if(q&&!searchable.includes(q))return false;
   if(selectedDate&&localDate(new Date(r.next_run_at))!==selectedDate)return false;
   if(filter==='upcoming')return isUpcoming(r);
   if(filter==='all')return true;return r.status===filter;
@@ -137,7 +141,8 @@ $('menuBtn').addEventListener('click',()=>$('sidebar').classList.toggle('open'))
 $('logoutBtn').addEventListener('click',async()=>{await db.auth.signOut();location.replace('./')});
 $('refreshBtn').addEventListener('click',async()=>{try{await Promise.all([loadCustomers(),loadReminders()]);toast('Calendar refreshed.')}catch(e){notice(e.message,true)}});
 $('scheduleForm').addEventListener('submit',saveSchedule);
-$('statusFilter').addEventListener('change',renderList);\n$('reminderSearch').addEventListener('input',renderList);\n$('addReminderBtn').addEventListener('click',()=>{document.querySelector('[data-settlement-tab="schedule"]').click();$('scheduleForm').scrollIntoView({behavior:'smooth',block:'start'})});\ndocument.querySelectorAll('[data-settlement-tab]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-settlement-tab]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active))});document.querySelectorAll('[data-settlement-panel]').forEach(panel=>panel.classList.toggle('settlement-panel-active',panel.dataset.settlementPanel===tab.dataset.settlementTab))}));
+$('statusFilter').addEventListener('change',renderList);
+$('reminderSearch').addEventListener('input',renderList);\n$('reminderSearch').addEventListener('input',renderList);\n$('addReminderBtn').addEventListener('click',()=>{document.querySelector('[data-settlement-tab="schedule"]').click();$('scheduleForm').scrollIntoView({behavior:'smooth',block:'start'})});\ndocument.querySelectorAll('[data-settlement-tab]').forEach(tab=>tab.addEventListener('click',()=>{document.querySelectorAll('[data-settlement-tab]').forEach(t=>{const active=t===tab;t.classList.toggle('active',active);t.setAttribute('aria-selected',String(active))});document.querySelectorAll('[data-settlement-panel]').forEach(panel=>panel.classList.toggle('settlement-panel-active',panel.dataset.settlementPanel===tab.dataset.settlementTab))}));
 $('prevMonth').addEventListener('click',()=>{monthAnchor=new Date(monthAnchor.getFullYear(),monthAnchor.getMonth()-1,1);renderCalendar()});
 $('nextMonth').addEventListener('click',()=>{monthAnchor=new Date(monthAnchor.getFullYear(),monthAnchor.getMonth()+1,1);renderCalendar()});
 init();
@@ -212,7 +217,7 @@ init();
 .settlement-reminders .pill.red{background:#fff0f0!important;color:#c43d48!important}
 .settlement-reminders .actions .btn{min-height:36px!important;border-radius:9px!important;font-size:10.5px!important;background:#fff!important;border:1px solid #e3e9f2!important;color:#53627a!important}
 .settlement-reminders .actions .btn.danger{color:#c43d48!important;border-color:#f4d7da!important;background:#fff8f8!important}
-.settlement-panel-active{scroll-margin-top:85px}
+.settlement-panel-active{scroll-margin-top:85px}.settlement-card[data-settlement-panel]:not(.settlement-panel-active){display:none!important}
 .aq-float-actions{z-index:190!important;right:18px!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:12px!important}
 .aq-float-actions .aq-float-add{width:58px!important;height:58px!important;border-radius:50%!important;background:#2858e8!important;color:#fff!important;border:0!important;font-size:30px!important;box-shadow:0 12px 26px rgba(40,88,232,.32)!important;display:grid!important;place-items:center!important}
 .aq-float-actions .aq-float-refresh{width:42px!important;height:42px!important;border-radius:50%!important;background:#fff!important;border:1px solid #e0e7f2!important;color:#2858e8!important;box-shadow:0 5px 14px rgba(20,35,70,.1)!important;display:grid!important;place-items:center!important;font-size:20px!important}
