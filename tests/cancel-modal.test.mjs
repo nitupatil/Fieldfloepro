@@ -22,7 +22,7 @@ assert.match(orders, /sb\.rpc\('admin_cancel_order',\{p_order_id:Number\(order\.
 assert.match(orders, /after\.order_status!=='cancelled'/);
 assert.match(orders, /err\.textContent=e\.message/);
 // Explicit Cancel order buttons desktop + mobile (two render sites).
-assert.equal((orders.match(/data-cancel-order="/g)||[]).length, 2);
+assert.equal((orders.match(/data-cancel-order="/g)||[]).length, 3); // desktop + mobile + reference statSel
 assert.match(orders, /isCancellableOrder=o=>\['pending','confirmed','assigned'\]/);
 // Modal created once, listeners bound once inside ensureCancelModal.
 assert.match(orders, /if\(m\)return m;/);
