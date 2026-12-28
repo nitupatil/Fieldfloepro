@@ -2961,7 +2961,7 @@ main.main>header.top+section.content{margin-top:0!important}
 .rzp-open-btn{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:10px;background:#0f2a52;color:#fff;font:800 14px Inter,sans-serif;cursor:pointer}
 
 /* POS full-screen QR: after Generate, only QR + amount + status */
-#razorpayQrModal{z-index:5000}
+#razorpayQrModal{z-index:9000!important}
 .rzp-pos-brand,.rzp-pos-context,.rzp-cancel,.rzp-success{display:none}
 #razorpayQrModal.pos-mode{background:#eef4fb;padding:0;align-items:stretch}
 #razorpayQrModal.pos-mode .rzp-dialog{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;padding:0;background:linear-gradient(180deg,#0f2a52 0,#0f2a52 74px,#eef4fb 74px)}
@@ -3356,7 +3356,7 @@ main.main>header.top+section.content{margin-top:0!important}
           customerName:activeActionOrder.customer?.customer_name||'',
           orderDue:Math.max(0,orderDue-(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded?deliveryCollectionRecorded.orderPart:0)),
           depositDue:Math.max(0,depositDue-(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded?deliveryCollectionRecorded.depositPart:0)),
-          totalPayable:Math.max(0,orderDue+depositDue-recorded)});
+          totalPayable:Math.max(0,orderDue+depositDue-recorded)});setTimeout(function(){var g=$('rzpGetQr');if(g&&!g.disabled)g.click()},80);
       };
       var cmw=$('collectModeWrap');cmw.parentNode.insertBefore(b,cmw.nextSibling);
       $('collectMode').addEventListener('change',function(){b.style.display=this.value==='razorpay_qr'?'block':'none'});
@@ -3375,13 +3375,13 @@ main.main>header.top+section.content{margin-top:0!important}
           openRazorpayQr({context:'order',hideTabs:true,amount:amt,orderId:so.order_id,
             customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:so.customer_id,
             customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
-            orderDue:Number(so.due||0),depositDue:Number(so.depositDue||0),totalPayable:Number(so.totalDue||0)});
+            orderDue:Number(so.due||0),depositDue:Number(so.depositDue||0),totalPayable:Number(so.totalDue||0)});setTimeout(function(){var g=$('rzpGetQr');if(g&&!g.disabled)g.click()},80);
           return;
         }
         var allocs=(typeof settlementAllocations==='function')?settlementAllocations():[];openRazorpayQr({context:'settlement',allocations:allocs,orderId:allocs[0]?.order_id||o.order_id,
           customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:o.customer_id,
           customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
-          orderDue:allocs.reduce(function(n,a){return n+a.order_part},0),depositDue:allocs.reduce(function(n,a){return n+a.deposit_part},0),totalPayable:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part},0)});
+          orderDue:allocs.reduce(function(n,a){return n+a.order_part},0),depositDue:allocs.reduce(function(n,a){return n+a.deposit_part},0),totalPayable:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part},0)});setTimeout(function(){var g=$('rzpGetQr');if(g&&!g.disabled)g.click()},80);
       };
       var footActions=document.querySelector('#balanceCollectModal .pay-actions');footActions.insertBefore(b2,footActions.firstChild);
       $('balanceCollectMode').addEventListener('change',function(){b2.style.display='none'});
