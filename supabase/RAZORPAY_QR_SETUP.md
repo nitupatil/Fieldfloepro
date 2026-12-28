@@ -48,3 +48,19 @@ Notes:
   webhook is delayed; recording is idempotent either way.
 - No delivery staff cash-ledger row is created: Razorpay money goes to
   the bank, so the delivery person does not owe it as cash to admin.
+
+## Admin payment methods (Settings > Payment methods)
+
+Admin can turn each method ON/OFF: UPI QR, Credit Card, Debit Card,
+Net Banking, Wallet, Cash/COD (manual). Saved in `app_settings` key
+`payment_methods_enabled` (run migration
+`202612280003_payment_methods.sql` after the QR migration).
+Delivery Receive Payment shows only ON methods; the Edge Function
+re-checks server-side. Card/netbanking/wallet create a Razorpay
+**Payment Link** for the exact amount whose checkout shows only the
+admin-enabled methods (credit/debit card type restricted as toggled).
+Add webhook event `payment_link.paid` next to `qr_code.credited`.
+Recording is the same idempotent path as QR (webhook + 3s polling),
+with the real payment mode stored. If all online methods are OFF,
+delivery staff see a clear "OFF by admin" message. Cash/COD OFF hides
+the manual Cash option in delivery collection.

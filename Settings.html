@@ -413,6 +413,18 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <button class="switch" id="auditBadges" type="button" aria-pressed="false" aria-label="Show entry editor badges"></button>
     </div>
 
+
+    <div id="paymentMethodsSection" style="margin:0 0 16px;background:#fff;border:1px solid #e6ebf3;border-radius:16px;box-shadow:0 5px 18px rgba(20,35,70,.045);padding:17px 19px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+        <span class="settings-section-icon">▦</span>
+        <div><strong style="font:800 14px Manrope,sans-serif;color:#17233d">Payment methods</strong>
+        <small style="display:block;color:#7b879c;font-size:11.5px;line-height:1.5">Admin only. Choose how customers can pay during delivery &amp; settlement. OFF methods will not appear for delivery staff.</small></div>
+        <span class="settings-live-pill">ADMIN ONLY</span>
+      </div>
+      <div id="paymentMethodToggles"></div>
+      <div id="paymentMethodsStatus" style="font-size:12px;font-weight:700;color:#52627c;margin-top:8px">Loading payment methods…</div>
+    </div>
+
     <div class="cards">
       <button type="button" class="setting-card" data-open="pricing">
         <span class="card-icon">₹</span>
@@ -1147,6 +1159,77 @@ body#aq-shell.aq-shell .content{flex:1 1 auto!important;min-height:0!important;d
  document.addEventListener('touchstart',function(e){if(e.touches.length!==1||internal(e.target)){active=false;return}var l=listEl();active=!(l&&l.contains(e.target));lastY=e.touches[0].clientY},{passive:true,capture:true});
  document.addEventListener('touchmove',function(e){if(!active||e.touches.length!==1)return;var y=e.touches[0].clientY;e.preventDefault();var l=listEl();if(l)l.scrollTop+=(lastY-y);lastY=y},{passive:false,capture:true});
  document.addEventListener('touchend',function(){active=false},{passive:true,capture:true});
+})();
+</script>
+
+<script id="payment-methods-js">
+(function(){
+  var METHODS=[
+    ['upi_qr','UPI QR','Customer scans the Razorpay QR and pays by UPI'],
+    ['credit_card','Credit Card','Razorpay payment link — credit cards only'],
+    ['debit_card','Debit Card','Razorpay payment link — debit cards only'],
+    ['netbanking','Net Banking','Razorpay payment link — net banking'],
+    ['wallet','Wallet','Razorpay payment link — wallets (Paytm, PhonePe etc.)'],
+    ['cod','Cash / COD (manual)','Delivery person collects cash manually']
+  ];
+  var DEFAULTS={upi_qr:true,credit_card:true,debit_card:true,netbanking:true,wallet:true,cod:true};
+  var current=Object.assign({},DEFAULTS), loaded=false;
+  function $(id){return document.getElementById(id)}
+  function isAdmin(){try{return !!profile&&String(profile.role||'').toLowerCase().replace('administrator','admin')==='admin'}catch(e){return false}}
+  function render(){
+    var wrap=$('paymentMethodToggles');wrap.innerHTML='';
+    METHODS.forEach(function(m){
+      var row=document.createElement('div');
+      row.style.cssText='display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid #eef2f8';
+      row.innerHTML='<div style="flex:1;min-width:0"><strong style="font:800 13.5px Manrope,sans-serif;color:#17233d">'+m[1]+'</strong>'+
+        '<small style="display:block;color:#7b879c;font-size:11.5px;line-height:1.45">'+m[2]+'</small></div>'+
+        '<span style="font:800 11px Manrope,sans-serif;color:'+(current[m[0]]?'#07885b':'#b91c1c')+'">'+(current[m[0]]?'ON':'OFF')+'</span>';
+      var btn=document.createElement('button');
+      btn.type='button';btn.className='switch'+(current[m[0]]?' on':'');
+      btn.setAttribute('aria-pressed',String(!!current[m[0]]));
+      btn.setAttribute('aria-label',m[1]);
+      btn.disabled=!loaded||!isAdmin();
+      btn.onclick=function(){save(m[0],!current[m[0]],btn)};
+      row.appendChild(btn);wrap.appendChild(row);
+    });
+    var on=METHODS.filter(function(m){return current[m[0]]}).map(function(m){return m[1]});
+    $('paymentMethodsStatus').textContent=!loaded?'Loading payment methods…':
+      (on.length?('Customers can pay by: '+on.join(', ')+'.'):'All payment methods are OFF — delivery staff cannot collect payment.');
+    $('paymentMethodsStatus').style.color=on.length?'#52627c':'#b91c1c';
+  }
+  async function loadMethods(){
+    try{
+      var res=await sb.from('app_settings').select('setting_value').eq('setting_key','payment_methods_enabled').maybeSingle();
+      if(res.error)throw res.error;
+      var v=res.data&&res.data.setting_value;
+      if(v&&typeof v==='object')METHODS.forEach(function(m){if(typeof v[m[0]]==='boolean')current[m[0]]=v[m[0]]});
+    }catch(e){/* defaults until migration/settings row exists */}
+    loaded=true;render();
+  }
+  async function save(key,next,btn){
+    if(!isAdmin()){notice('Only admin can change payment methods.',false);return}
+    btn.disabled=true;
+    var updated=Object.assign({},current);updated[key]=next;
+    try{
+      var ex=await sb.from('app_settings').select('setting_key,is_editable').eq('setting_key','payment_methods_enabled').maybeSingle();
+      if(ex.error)throw ex.error;
+      if(ex.data&&ex.data.is_editable!==true)throw new Error('This setting is locked in the database.');
+      var payload={setting_key:'payment_methods_enabled',setting_value:updated,is_editable:true,updated_by:profile.id,updated_at:new Date().toISOString()};
+      var q=ex.data?sb.from('app_settings').update(payload).eq('setting_key','payment_methods_enabled').eq('is_editable',true).select('setting_key')
+                   :sb.from('app_settings').upsert(payload,{onConflict:'setting_key'}).select('setting_key');
+      var res=await q;
+      if(res.error)throw res.error;
+      if(!res.data||res.data.length!==1)throw new Error('Setting was not saved.');
+      current=updated;render();
+      toast(METHODS.find(function(m){return m[0]===key})[1]+(next?' ON — customers can pay by this method.':' OFF — hidden from delivery staff.'));
+    }catch(e){notice('Could not save payment method: '+e.message,false);render()}
+  }
+  render();
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    if(isAdmin()||tries>40){clearInterval(iv);loadMethods()}
+  },250);
 })();
 </script>
 </body>

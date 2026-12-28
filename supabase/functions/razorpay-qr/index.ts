@@ -8,7 +8,10 @@
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are injected by Supabase.
 // Razorpay dashboard webhook URL:
 //   https://pldwrbjolcytodqedrqc.supabase.co/functions/v1/razorpay-qr?webhook=1
-//   event: qr_code.credited (also enable qr_code.closed if desired)
+//   events: qr_code.credited, payment_link.paid
+// Admin payment-method toggles (Settings > Payment methods, app_settings
+// key payment_methods_enabled) are enforced here server-side too: a method
+// admin turned OFF cannot create a QR/payment link even if the UI is bypassed.
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -58,6 +61,27 @@ async function requireStaff(req: Request) {
   return { id: user.id, role, name: profile.full_name || "Staff" };
 }
 
+
+const PM_DEFAULTS: Record<string, boolean> = {
+  upi_qr: true, credit_card: true, debit_card: true,
+  netbanking: true, wallet: true, cod: true,
+};
+async function paymentMethods(): Promise<Record<string, boolean>> {
+  const enabled = { ...PM_DEFAULTS };
+  try {
+    const { data } = await sb("app_settings?setting_key=eq.payment_methods_enabled&select=setting_value");
+    const v = Array.isArray(data) ? data[0]?.setting_value : null;
+    if (v && typeof v === "object") {
+      for (const k of Object.keys(PM_DEFAULTS)) if (typeof v[k] === "boolean") enabled[k] = v[k];
+    }
+  } catch { /* defaults until admin saves toggles */ }
+  return enabled;
+}
+const PM_LABELS: Record<string, string> = {
+  upi_qr: "UPI QR", credit_card: "Credit Card", debit_card: "Debit Card",
+  netbanking: "Net Banking", wallet: "Wallet", cod: "Cash / COD",
+};
+
 async function razorpay(path: string, init: RequestInit = {}) {
   const res = await fetch(`https://api.razorpay.com/v1/${path}`, {
     ...init,
@@ -71,10 +95,10 @@ async function razorpay(path: string, init: RequestInit = {}) {
   return { ok: res.ok, status: res.status, data };
 }
 
-async function recordPayment(qrId: string, paymentId: string, amountPaise: number, raw: unknown) {
+async function recordPayment(qrId: string, paymentId: string, amountPaise: number, raw: unknown, method = "upi") {
   const { ok, data } = await sb("rpc/record_razorpay_qr_payment", {
     method: "POST",
-    body: JSON.stringify({ p_qr_id: qrId, p_payment_id: paymentId, p_amount_paise: amountPaise, p_raw: raw }),
+    body: JSON.stringify({ p_qr_id: qrId, p_payment_id: paymentId, p_amount_paise: amountPaise, p_raw: raw, p_method: method }),
   });
   if (!ok) throw new Error(data?.message || "Recording failed");
   return data;
@@ -85,6 +109,12 @@ async function handleCreate(req: Request, body: any) {
   if (!staff) return json({ error: "Authentication required" }, 401);
   if (!RZP_KEY_ID || !RZP_KEY_SECRET) {
     return json({ error: "Razorpay setup pending: add RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in Supabase Edge Function secrets.", setup_pending: true }, 503);
+  }
+  const method = ["upi_qr", "credit_card", "debit_card", "netbanking", "wallet"].includes(body.method)
+    ? body.method : "upi_qr";
+  const enabled = await paymentMethods();
+  if (!enabled[method]) {
+    return json({ error: `${PM_LABELS[method]} is OFF by admin. Ask admin to enable it in Settings > Payment methods.`, method_disabled: true }, 403);
   }
   const context = body.context === "settlement" ? "settlement" : "order";
   const orderId = body.order_id ? Number(body.order_id) : null;
@@ -123,47 +153,112 @@ async function handleCreate(req: Request, body: any) {
   if (!orderId && !resolvedCustomerId) return json({ error: "Order or customer is required" }, 400);
 
   const closeBy = Math.floor(Date.now() / 1000) + 30 * 60;
-  const { ok, data: rows } = await sb("razorpay_qr_collections", {
+  const baseRow = {
+    context, order_id: orderId, customer_id: resolvedCustomerId,
+    amount_paise: Math.round(amount * 100), order_part: orderPart,
+    deposit_part: depositPart, status: "created", created_by: staff.id,
+    expires_at: new Date(closeBy * 1000).toISOString(),
+  };
+  let { ok, data: rows } = await sb("razorpay_qr_collections", {
     method: "POST",
-    body: JSON.stringify({
-      context, order_id: orderId, customer_id: resolvedCustomerId,
-      amount_paise: Math.round(amount * 100), order_part: orderPart,
-      deposit_part: depositPart, status: "created", created_by: staff.id,
-      expires_at: new Date(closeBy * 1000).toISOString(),
-    }),
+    body: JSON.stringify({ ...baseRow, channel: method === "upi_qr" ? "qr" : "link", payment_method: method }),
   });
+  if (!ok) {
+    // Migration 202612280003 not applied yet: QR still works without the new columns.
+    if (method !== "upi_qr") {
+      return json({ error: "Card/netbanking/wallet needs the payment-methods SQL migration. Run supabase/migrations/202612280003_payment_methods.sql in Supabase SQL editor." }, 503);
+    }
+    ({ ok, data: rows } = await sb("razorpay_qr_collections", {
+      method: "POST", body: JSON.stringify(baseRow),
+    }));
+  }
   if (!ok || !rows?.[0]) return json({ error: "Could not start QR collection. Run the Razorpay SQL migration first." }, 500);
   const collection = rows[0];
 
-  const rzp = await razorpay("payments/qr_codes", {
-    method: "POST",
-    body: JSON.stringify({
-      type: "upi_qr", name: "Aquanic", usage: "single_use",
-      fixed_amount: true, payment_amount: Math.round(amount * 100),
-      description: orderId ? `Aquanic order #${orderId} payment` : "Aquanic settlement payment",
-      close_by: closeBy,
-      notes: { collection_id: collection.id, order_id: orderId ? String(orderId) : "", customer_id: resolvedCustomerId ? String(resolvedCustomerId) : "", context },
-    }),
-  });
+  const notes = { collection_id: collection.id, order_id: orderId ? String(orderId) : "", customer_id: resolvedCustomerId ? String(resolvedCustomerId) : "", context, method };
+  const description = orderId ? `Aquanic order #${orderId} payment` : "Aquanic settlement payment";
+  // Payment Link checkout shows ONLY the admin-enabled methods; card type is
+  // restricted to credit/debit exactly as admin toggled.
+  const cardTypes = [
+    ...(enabled.credit_card ? ["credit"] : []),
+    ...(enabled.debit_card ? ["debit"] : []),
+  ];
+  const blocks: Record<string, unknown> = {};
+  const sequence: string[] = [];
+  if (cardTypes.length) {
+    blocks.cards = { name: "Pay by card", instruments: [{ method: "card", types: cardTypes }] };
+    sequence.push("block.cards");
+  }
+  if (enabled.netbanking) {
+    blocks.netbanking = { name: "Pay by net banking", instruments: [{ method: "netbanking" }] };
+    sequence.push("block.netbanking");
+  }
+  if (enabled.wallet) {
+    blocks.wallet = { name: "Pay by wallet", instruments: [{ method: "wallet" }] };
+    sequence.push("block.wallet");
+  }
+  const rzp = method === "upi_qr"
+    ? await razorpay("payments/qr_codes", {
+        method: "POST",
+        body: JSON.stringify({
+          type: "upi_qr", name: "Aquanic", usage: "single_use",
+          fixed_amount: true, payment_amount: Math.round(amount * 100),
+          description, close_by: closeBy, notes,
+        }),
+      })
+    : await razorpay("payment_links", {
+        method: "POST",
+        body: JSON.stringify({
+          amount: Math.round(amount * 100), currency: "INR",
+          accept_partial: false, description,
+          reference_id: collection.id,
+          expire_by: closeBy,
+          notify: { sms: false, email: false },
+          reminder_enable: false,
+          notes,
+          options: {
+            checkout: {
+              name: "Aquanic",
+              method: {
+                card: cardTypes.length > 0,
+                netbanking: !!enabled.netbanking,
+                wallet: !!enabled.wallet,
+                upi: false, // UPI is collected via the QR flow only
+              },
+              config: {
+                display: {
+                  blocks, sequence,
+                  preferences: { show_default_blocks: false },
+                },
+              },
+            },
+          },
+        }),
+      });
   if (!rzp.ok || !rzp.data?.id) {
     await sb(`razorpay_qr_collections?id=eq.${collection.id}`, {
       method: "PATCH", body: JSON.stringify({ status: "failed", raw: rzp.data }),
     });
-    return json({ error: rzp.data?.error?.description || "Razorpay QR creation failed. Check keys and that QR Codes are enabled on the Razorpay account." }, 502);
+    return json({ error: rzp.data?.error?.description || "Razorpay payment creation failed. Check keys and that QR Codes / Payment Links are enabled on the Razorpay account." }, 502);
   }
+  const expiryUnix = rzp.data.close_by || rzp.data.expire_by;
   await sb(`razorpay_qr_collections?id=eq.${collection.id}`, {
     method: "PATCH",
     body: JSON.stringify({
-      razorpay_qr_id: rzp.data.id, image_url: rzp.data.image_url || null,
+      // Recorder is keyed by razorpay_qr_id; payment links store their id
+      // there too (plink_...) so webhook/polling share one idempotent path.
+      razorpay_qr_id: rzp.data.id,
+      ...(method !== "upi_qr" ? { razorpay_link_id: rzp.data.id } : {}),
+      image_url: rzp.data.image_url || null,
       short_url: rzp.data.short_url || null,
-      expires_at: rzp.data.close_by ? new Date(rzp.data.close_by * 1000).toISOString() : collection.expires_at,
+      expires_at: expiryUnix ? new Date(expiryUnix * 1000).toISOString() : collection.expires_at,
       raw: rzp.data,
     }),
   });
   return json({
-    collection_id: collection.id, qr_id: rzp.data.id,
+    collection_id: collection.id, qr_id: rzp.data.id, method,
     image_url: rzp.data.image_url, short_url: rzp.data.short_url,
-    amount, expires_at: rzp.data.close_by ? new Date(rzp.data.close_by * 1000).toISOString() : collection.expires_at,
+    amount, expires_at: expiryUnix ? new Date(expiryUnix * 1000).toISOString() : collection.expires_at,
     status: "created",
   });
 }
@@ -177,16 +272,26 @@ async function handleStatus(req: Request, body: any) {
   if (staff.role !== "admin" && row.created_by !== staff.id)
     return json({ error: "Access denied" }, 403);
   if (row.status === "recorded") {
-    return json({ status: "recorded", amount: row.amount_paise / 100, order_part: row.order_part, deposit_part: row.deposit_part, razorpay_payment_id: row.razorpay_payment_id, order_id: row.order_id });
+    return json({ status: "recorded", amount: row.amount_paise / 100, order_part: row.order_part, deposit_part: row.deposit_part, razorpay_payment_id: row.razorpay_payment_id, order_id: row.order_id, method: row.payment_method || "upi_qr" });
   }
   if (row.razorpay_qr_id && RZP_KEY_ID && RZP_KEY_SECRET) {
     // Poll Razorpay as a fallback in case the webhook is delayed/missed.
-    const rzp = await razorpay(`payments/qr_codes/${row.razorpay_qr_id}/payments`);
-    const payments = rzp.data?.items || [];
-    const paid = payments.find((p: any) => ["captured", "authorized"].includes(p.status));
-    if (paid) {
-      const recorded = await recordPayment(row.razorpay_qr_id, paid.id, paid.amount, { source: "poll", payment: paid });
-      return json({ status: "recorded", ...recorded });
+    if (String(row.razorpay_qr_id).startsWith("plink_")) {
+      const rzp = await razorpay(`payment_links/${row.razorpay_qr_id}`);
+      const payments = rzp.data?.payments || [];
+      const paid = payments.find((p: any) => ["captured", "authorized"].includes(p.status));
+      if (rzp.data?.status === "paid" && paid) {
+        const recorded = await recordPayment(row.razorpay_qr_id, paid.payment_id || paid.id, paid.amount, { source: "poll", payment: paid }, paid.method || row.payment_method || "card");
+        return json({ status: "recorded", method: paid.method || row.payment_method, ...recorded });
+      }
+    } else {
+      const rzp = await razorpay(`payments/qr_codes/${row.razorpay_qr_id}/payments`);
+      const payments = rzp.data?.items || [];
+      const paid = payments.find((p: any) => ["captured", "authorized"].includes(p.status));
+      if (paid) {
+        const recorded = await recordPayment(row.razorpay_qr_id, paid.id, paid.amount, { source: "poll", payment: paid }, paid.method || "upi");
+        return json({ status: "recorded", method: paid.method || "upi", ...recorded });
+      }
     }
   }
   const expired = row.expires_at && new Date(row.expires_at) < new Date();
@@ -211,7 +316,14 @@ async function handleWebhook(req: Request) {
     const qr = event.payload?.qr_code?.entity;
     const payment = event.payload?.payment?.entity;
     if (qr?.id && payment?.id) {
-      await recordPayment(qr.id, payment.id, payment.amount, { source: "webhook", event_id: req.headers.get("x-razorpay-event-id"), payment });
+      await recordPayment(qr.id, payment.id, payment.amount, { source: "webhook", event_id: req.headers.get("x-razorpay-event-id"), payment }, payment.method || "upi");
+    }
+  }
+  if (event.event === "payment_link.paid") {
+    const link = event.payload?.payment_link?.entity;
+    const payment = event.payload?.payment?.entity;
+    if (link?.id && payment?.id) {
+      await recordPayment(link.id, payment.id, payment.amount, { source: "webhook", event_id: req.headers.get("x-razorpay-event-id"), payment }, payment.method || "card");
     }
   }
   return json({ ok: true });
