@@ -8,12 +8,11 @@
 -- Defaults: everything ON until admin changes it.
 
 insert into public.app_settings
-  (setting_key, setting_value, setting_category, setting_type, is_editable)
+  (setting_key, setting_value, setting_category, is_editable)
 values (
   'payment_methods_enabled',
   '{"upi_qr":true,"credit_card":true,"debit_card":true,"netbanking":true,"wallet":true,"cod":true}'::jsonb,
   'payment',
-  'json',
   true
 )
 on conflict (setting_key) do nothing;

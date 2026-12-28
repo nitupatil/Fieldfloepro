@@ -1214,7 +1214,7 @@ body#aq-shell.aq-shell .content{flex:1 1 auto!important;min-height:0!important;d
       var ex=await sb.from('app_settings').select('setting_key,is_editable').eq('setting_key','payment_methods_enabled').maybeSingle();
       if(ex.error)throw ex.error;
       if(ex.data&&ex.data.is_editable!==true)throw new Error('This setting is locked in the database.');
-      var payload={setting_key:'payment_methods_enabled',setting_value:updated,setting_category:'payment',setting_type:'json',is_editable:true,updated_by:profile.id,updated_at:new Date().toISOString()};
+      var payload={setting_key:'payment_methods_enabled',setting_value:updated,setting_category:'payment',is_editable:true,updated_by:profile.id,updated_at:new Date().toISOString()};
       var q=ex.data?sb.from('app_settings').update(payload).eq('setting_key','payment_methods_enabled').eq('is_editable',true).select('setting_key')
                    :sb.from('app_settings').upsert(payload,{onConflict:'setting_key'}).select('setting_key');
       var res=await q;
