@@ -1288,5 +1288,30 @@ body.aq-shell .content,.content{padding-bottom:96px!important}
  .fab,body.aq-shell .fab{right:16px!important;bottom:calc(84px + env(safe-area-inset-bottom))!important;width:54px!important;height:54px!important}
  body.aq-shell .content,.content{padding-bottom:170px!important}
 }
-</style></body>
+</style><style id="customers-list-scroll-only">
+/* Only the customer list scrolls; every heading/control stays fixed. */
+html,body{height:100dvh!important;max-height:100dvh!important;overflow:hidden!important}
+body.aq-shell .main,.main{height:100dvh!important;min-height:0!important;max-height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+body.aq-shell .topbar,.topbar{flex:0 0 auto!important}
+body.aq-shell .content,.content{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;padding-bottom:10px!important}
+body.aq-shell .customer-kpis,.customer-kpis{flex:0 0 auto!important}
+body.aq-shell .panel,.panel{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+body.aq-shell .tools,.tools{flex:0 0 auto!important}
+body.aq-shell .tablewrap,.tablewrap{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow:auto!important;overscroll-behavior:contain}
+body.aq-shell .tablewrap thead th,.tablewrap thead th{position:sticky!important;top:0!important;z-index:6!important;background:#eef3fb!important}
+body.aq-shell .cu-pager,.cu-pager{flex:0 0 auto!important}
+.fab,body.aq-shell .fab{bottom:78px!important}
+@media(min-width:1101px){.sidebar{width:232px!important;min-width:232px!important;max-width:232px!important}}
+@media(max-width:767px){
+ body.aq-shell .content,.content{padding-bottom:calc(58px + env(safe-area-inset-bottom))!important}
+ body.aq-shell .panel,.panel{background:transparent!important}
+ body.aq-shell .mobile-cards,.mobile-cards{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-bottom:72px!important}
+ .fab,body.aq-shell .fab{bottom:calc(124px + env(safe-area-inset-bottom))!important}
+}
+@media print{
+ html,body{height:auto!important;max-height:none!important;overflow:visible!important}
+ body.aq-shell .main,.main,body.aq-shell .content,.content,body.aq-shell .panel,.panel{height:auto!important;max-height:none!important;overflow:visible!important}
+ body.aq-shell .tablewrap,.tablewrap{max-height:none!important;overflow:visible!important}
+}
+</style><script>document.addEventListener('click',function(e){if(e.target.closest('[data-cu-page]'))setTimeout(function(){var t=document.querySelector('.tablewrap'),m=document.getElementById('mobileCards');if(t)t.scrollTop=0;if(m)m.scrollTop=0},0)});</script></body>
 </html>
