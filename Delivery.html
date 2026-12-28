@@ -1235,7 +1235,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 #balanceCollectModal .order-dialog-foot strong{font-size:15px;display:block;margin-bottom:8px}
 #balanceCollectModal .order-dialog-foot .pay-actions{display:flex;gap:8px}#balanceCollectModal .pay-actions button{flex:1}
 #balanceCollectModal .order-dialog-foot button{height:52px;padding:0 18px}
-#rzpSettlementBtn{background:linear-gradient(135deg,#1d4ed8,#0ea5e9)!important}
+#rzpSettlementBtn{display:none!important} #confirmBalanceCollection{background:linear-gradient(135deg,#1d4ed8,#0ea5e9);color:#fff;font-weight:800;font-size:16px;border:0;border-radius:12px;cursor:pointer} #confirmBalanceCollection:disabled{opacity:.55}
 #balanceCollectInfo{padding:10px 12px;border-radius:12px;background:#f3f7ff;font-size:14px}
 .settle-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef2f8;border-radius:14px;padding:5px;margin:12px 0 8px}
 .settle-seg button{height:52px;line-height:1.15;border:0;border-radius:10px;background:transparent;font-weight:800;font-size:14px;color:#52627c;cursor:pointer;padding:0 6px}
@@ -2427,8 +2427,8 @@ function openBalanceCollection(id,selectAll=false,mode='settlement'){
   $('balanceCollectModal').classList.add('open');
   renderSettlementSelection(true);
   if(mode==='single'){$('balanceCollectAmount').value=Number(o.totalDue||0).toFixed(2);validateSettlementAmount(false)}
-  const qrBtn=$('rzpSettlementBtn');if(qrBtn)qrBtn.style.display=$('balanceCollectMode').value==='razorpay_qr'?'block':'none';
-  $('confirmBalanceCollection').textContent=$('balanceCollectMode').value==='razorpay_qr'?'Record manually':'Record payment';
+  const qrBtn=$('rzpSettlementBtn');if(qrBtn)qrBtn.style.display='none';
+  $('confirmBalanceCollection').textContent=$('balanceCollectMode').value==='razorpay_qr'?'▦ Generate QR':'Record payment';
 }function closeBalanceCollection(){$('balanceCollectModal').classList.remove('open')}
 function printCustomerReceipt(r,existingWindow){
   const w=(existingWindow&&!existingWindow.closed)?existingWindow:window.open('','_blank','width=460,height=720');
@@ -2480,13 +2480,13 @@ $('balanceCustomerDetail').addEventListener('click',e=>{
 });
 $('settleModeFull').onclick=()=>{settlementSelected=new Set(balanceOrders.map(x=>String(x.order_id)));renderSettlementSelection(true)};
 $('settleModeSelected').onclick=()=>{if(settlementSelected.size===balanceOrders.length)settlementSelected=new Set();renderSettlementSelection(true);$('balanceCollectList').scrollTop=0};
-$('balanceCollectMode').addEventListener('change',()=>{$('confirmBalanceCollection').textContent=$('balanceCollectMode').value==='razorpay_qr'?'Record manually':'Record payment'});
+$('balanceCollectMode').addEventListener('change',()=>{$('confirmBalanceCollection').textContent=$('balanceCollectMode').value==='razorpay_qr'?'▦ Generate QR':'Record payment'});
 $('closeBalanceCollect').onclick=closeBalanceCollection;
 $('balanceCollectModal').addEventListener('click',e=>{if(e.target===$('balanceCollectModal'))closeBalanceCollection()});
 $('confirmBalanceCollection').onclick=async()=>{
   const mode=$('balanceCollectMode').value,ref=$('balanceCollectReference').value.trim();
   const amount=Number($('balanceCollectAmount').value);
-  if(mode==='razorpay_qr'){$('balanceCollectError').textContent='Tap Generate QR and complete the QR payment first.';return}
+  if(mode==='razorpay_qr'){const qb=$('rzpSettlementBtn');if(qb)qb.click();else $('balanceCollectError').textContent='QR is loading, try again.';return}
   if(!validateSettlementAmount(false)){$('balanceCollectError').textContent=paySheetMode==='single'?'Enter a valid amount up to this order due.':'Select exact unpaid transactions first — random amounts cannot be recorded.';return}
   if(paySheetMode==='single'&&paySingleOrder&&Math.abs(amount-Number(paySingleOrder.totalDue||0))>.009){
     // Part payment on one order (previous behaviour): order part first, then deposit.
@@ -2499,7 +2499,7 @@ $('confirmBalanceCollection').onclick=async()=>{
       await refreshBalanceAfterCollection(activeBalanceCustomer.customer_id);
       await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
     }catch(e){$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
-    finally{btn2.disabled=false;btn2.textContent='Record payment'}
+    finally{btn2.disabled=false;btn2.textContent=$('balanceCollectMode').value==='razorpay_qr'?'▦ Generate QR':'Record payment'}
     return;
   }
   const allocations=settlementAllocations();
@@ -2525,7 +2525,7 @@ $('confirmBalanceCollection').onclick=async()=>{
   }catch(e){
     if(receiptWindow&&!receiptWindow.closed)receiptWindow.close();
     $('balanceCollectError').textContent=(e.message||'Unable to record settlement.')+(/record_customer_settlement/.test(e.message||'')?' Run migration 202612290002_exact_customer_settlement.sql in Supabase first.':'');
-  }finally{btn.disabled=false;btn.textContent='Receive payment & generate receipt';validateSettlementAmount(false)}
+  }finally{btn.disabled=false;btn.textContent=$('balanceCollectMode').value==='razorpay_qr'?'▦ Generate QR':'Record payment';validateSettlementAmount(false)}
 };
 
 </script>
@@ -3383,8 +3383,8 @@ main.main>header.top+section.content{margin-top:0!important}
           orderDue:allocs.reduce(function(n,a){return n+a.order_part},0),depositDue:allocs.reduce(function(n,a){return n+a.deposit_part},0),totalPayable:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part},0)});
       };
       var footActions=document.querySelector('#balanceCollectModal .pay-actions');footActions.insertBefore(b2,footActions.firstChild);
-      $('balanceCollectMode').addEventListener('change',function(){b2.style.display=this.value==='razorpay_qr'?'block':'none'});
-      if($('balanceCollectMode').value==='razorpay_qr')b2.style.display='block';
+      $('balanceCollectMode').addEventListener('change',function(){b2.style.display='none'});
+      b2.style.display='none';
     }
   }
   document.addEventListener('click',function(e){
@@ -3392,9 +3392,7 @@ main.main>header.top+section.content{margin-top:0!important}
       var rec=(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&String(deliveryCollectionRecorded.orderId)===String(activeActionOrder.order_id));
       if(!rec){e.preventDefault();e.stopImmediatePropagation();$('orderActionMessage').textContent='Tap “Generate QR” below the payment method and complete the QR payment first.';$('rzpOrderBtn').style.display='block';$('rzpOrderBtn').scrollIntoView({block:'center',behavior:'smooth'})}
     }
-    if(e.target.id==='confirmBalanceCollection'&&$('balanceCollectMode')&&$('balanceCollectMode').value==='razorpay_qr'){
-      e.preventDefault();e.stopImmediatePropagation();$('balanceCollectError').textContent='Tap “Generate QR” below the payment method and complete the QR payment first.';$('rzpSettlementBtn').style.display='block';$('rzpSettlementBtn').scrollIntoView({block:'center',behavior:'smooth'});
-    }
+    
   },true);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){addButtons();loadPaymentMethods()});else{addButtons();loadPaymentMethods()}
 })();
