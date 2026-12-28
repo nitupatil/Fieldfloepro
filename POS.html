@@ -1086,6 +1086,39 @@ function buildOrderRpcPayload(o){
   };
 }
 
+// Duplicate-customer guard: whatsapp_number is stored as +91XXXXXXXXXX and
+// has a unique constraint, while the order RPC looks customers up by the
+// 10-digit mobile. If a customer exists under WhatsApp (contact blank,
+// +91 format, different or inactive), the RPC tried to INSERT again and
+// died on customers_whatsapp_unique. Resolve the existing row first and
+// align contact_number/status so the RPC reuses it. Name/address are
+// never overwritten here.
+async function resolveExistingCustomerForOrder(mobile){
+  const variants=[mobile,'+91'+mobile,'91'+mobile];
+  const cols='customer_id,customer_name,contact_number,whatsapp_number,status';
+  const [waRes,ctRes]=await Promise.all([
+    db.from('customers').select(cols).in('whatsapp_number',variants).limit(5),
+    db.from('customers').select(cols).in('contact_number',variants).limit(5)
+  ]);
+  if(waRes.error)throw waRes.error;
+  if(ctRes.error)throw ctRes.error;
+  const rows=[];const seen=new Set();
+  for(const r of [...(waRes.data||[]),...(ctRes.data||[])]){if(!seen.has(r.customer_id)){seen.add(r.customer_id);rows.push(r)}}
+  if(!rows.length)return null;
+  const existing=rows.find(r=>variants.includes(String(r.whatsapp_number||'')))||rows[0];
+  const contactOwner=rows.find(r=>String(r.contact_number||'')===mobile);
+  const patch={};
+  if(String(existing.contact_number||'')!==mobile&&(!contactOwner||contactOwner.customer_id===existing.customer_id))patch.contact_number=mobile;
+  if(!existing.whatsapp_number)patch.whatsapp_number='+91'+mobile;
+  if(existing.status&&existing.status!=='active')patch.status='active';
+  if(Object.keys(patch).length){
+    const {error}=await db.from('customers').update(patch).eq('customer_id',existing.customer_id);
+    if(error)throw error;
+    Object.assign(existing,patch);
+  }
+  return existing;
+}
+
 async function placeOrder(){
   if(busy)return;
   depositItem.qty=Math.min(intNonNeg(depositItem.qty),filled20JarCount());
@@ -1124,7 +1157,19 @@ async function placeOrder(){
       });
       // Live RPC signature has no location params yet: strip them (persisted post-order below).
       delete payload.p_latitude;delete payload.p_longitude;delete payload.p_google_location_link;delete payload.p_google_place_id;
-      return db.rpc('create_fieldflow_order_finalized',payload);
+      // Reuse existing customer for this mobile/WhatsApp instead of a
+      // duplicate insert (customers_whatsapp_unique). Lookup failure must
+      // not block a genuinely new customer, so only log it here; the
+      // duplicate-key retry below is the safety net.
+      try{await resolveExistingCustomerForOrder(mobile)}catch(e){console.warn('Existing-customer check failed',e)}
+      let result=await db.rpc('create_fieldflow_order_finalized',payload);
+      if(result.error&&/customers_whatsapp_unique|duplicate key/i.test(result.error.message||'')){
+        // Race: customer was created between check and insert. Fetch and
+        // align the existing row, then retry the order exactly once.
+        await resolveExistingCustomerForOrder(mobile);
+        result=await db.rpc('create_fieldflow_order_finalized',payload);
+      }
+      return result;
     })();
     if(error)throw error;
     const orderId=data?.order_id;
