@@ -1116,115 +1116,174 @@ body.aq-shell .app .main .order-content > section.orders-panel table.orders-tabl
  body.aq-shell .app .main .order-content > section.order-kpis > article.order-kpi > strong{font-size:19px!important}
 }
 </style>
+
 <!-- ERP REDESIGN START (delete to END to revert styling) -->
 <style id="erp-redesign">
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-:root{--navy:#10264a;--blue:#1d5cc4;--bg:#f3f5f8;--line:#d9dfe8;--ink:#172033}
-html body#aq-shell{background:var(--bg)!important;color:var(--ink);overflow-x:hidden}
-#aq-shell :is(div,span,a,p,h1,h2,h3,strong,small,button,input,select,textarea,th,td,label){font-family:Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums;letter-spacing:0!important}
-#aq-shell .btn{border-radius:6px!important;box-shadow:none!important;background-image:none!important}
-#aq-shell .btn.primary{background-color:var(--blue)!important;border-color:var(--blue)!important;color:#fff!important}
-#aq-shell :is(.order-kpi,.orders-panel){border:1px solid var(--line)!important;box-shadow:none!important;background:#fff!important}
-#aq-shell .section-head,#aq-shell .order-heading .eyebrow,#aq-shell .orders-panel-icon{display:none!important}
-#aq-shell :focus-visible{outline:2px solid #f0a51a!important;outline-offset:1px}
-#aq-shell th[data-sort]{cursor:pointer}
-#aq-shell th[aria-sort=ascending]:after{content:" ↑"}#aq-shell th[aria-sort=descending]:after{content:" ↓"}
-.erp-keys,.erp-only-m{display:none}
+html body#aq-shell{background:#f4f6fa!important;overflow-x:hidden;-webkit-tap-highlight-color:transparent}
+#aq-shell :is(div,span,a,p,h1,h2,h3,h4,strong,b,small,button,input,select,th,td){font-family:Inter,system-ui,sans-serif!important;letter-spacing:0!important;font-variant-numeric:tabular-nums}
+#aq-shell .btn{border-radius:7px!important;box-shadow:none!important;background-image:none!important}
+#aq-shell .btn.primary{background-color:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+#aq-shell :is(.orders-panel-head p,.orders-panel-icon,.orders-panel-count,.section-head,.eyebrow,.order-heading p),#aqBottomNav,.aq-dashboard-floats{display:none!important}
+#aq-shell .sidebar{background:#13233f!important;overflow-y:auto}
+#aq-shell .sidebar .brand{background:#fff;border-radius:10px;padding:8px!important}
+#aq-shell .sidebar :is(.nav-link,.nav-label,.nav-text,.profile-text strong,.profile-text small,.help-card strong,.help-card p,.logout){color:#dbe4f3!important}
+#aq-shell .sidebar .nav-link{background:transparent!important;box-shadow:none!important;border:0!important;border-radius:7px!important;min-height:36px!important;height:36px!important;flex:0 0 36px!important}
+#aq-shell .sidebar .nav-link.active{background:#2563eb!important}
+#aq-shell .sidebar .help-card{background:#1b3054!important}
+#aq-shell .aq-nav-ico{background:transparent!important;box-shadow:none!important}
+#aq-shell .aq-nav-ico svg{fill:#dbe4f3}#aq-shell .aq-nav-ico [stroke]{stroke:#dbe4f3}
+#aq-shell .topbar{position:sticky;top:0;z-index:100;background:#fff!important;border-bottom:1px solid #e3e8f0;min-height:56px!important;height:56px!important}
+#aq-shell .app .main .order-content>section.order-kpis>article.order-kpi{display:flex!important;align-items:center!important;gap:5px;min-height:0!important;padding:8px 12px!important;border-radius:8px!important;box-shadow:none!important}
+#aq-shell .app .main .order-content>section.order-kpis>article.order-kpi::before{display:none!important}
+#aq-shell .app .main article.order-kpi>*{width:auto!important;margin:0!important;font-size:13px!important;text-transform:none!important;color:#172033!important}
+#aq-shell .orders-panel-head{padding:8px 14px 0!important;border:0!important}
+#aq-shell .orders-tabs{display:flex;flex-wrap:nowrap!important;overflow-x:auto;gap:18px!important;padding:0 14px!important;margin:0!important;border-bottom:1px solid #e3e8f0!important;white-space:nowrap}
+#aq-shell .order-tab{flex:none;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#475569!important;padding:0 2px!important}
+#aq-shell .order-tab.active{color:#2563eb!important;border-bottom-color:#2563eb!important}
+#aq-shell .pay-sel{border:0;border-radius:6px;padding:4px 6px;font-weight:600;font-size:12px;max-width:100%}
+#aq-shell .payment-paid{background:#e3f7ea;color:#146c34}#aq-shell :is(.payment-partial,.payment-pending){background:#fff1dc;color:#9a5300}#aq-shell .payment-unpaid{background:#fde8e8;color:#a61b1b}
+#aq-shell .eye{width:34px;height:34px;flex:none;border:1px solid #dce3ee;border-radius:7px;background:#fff;display:grid;place-items:center;cursor:pointer}
+#aq-shell .eye svg{width:17px;fill:none;stroke:#334155;stroke-width:1.8}
+.av{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#dbe7ff;color:#1d4ed8;font-size:10px;font-weight:700;margin-right:6px}
+#viewModal{position:fixed;inset:0;z-index:9000;background:#0f172a8c;display:none;align-items:center;justify-content:center}
+#viewModal .sheet{background:#fff;width:min(720px,100%);max-height:90vh;border-radius:14px;display:flex;flex-direction:column;overflow:hidden}
+#viewModal header{display:flex;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e3e8f0}
+#viewModal h3{margin:0}#viewModal h4{margin:0 0 8px;color:#2563eb;font-size:13px}
+#viewModal .body{overflow:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+#viewModal section{border:1px solid #e3e8f0;border-radius:10px;padding:12px;font-size:13px;overflow-wrap:anywhere}
+#viewModal .r{display:flex;justify-content:space-between;gap:12px;padding:3px 0}#viewModal .r b{text-align:right}
+#viewModal section select{width:100%;min-height:40px;margin-bottom:8px}#viewModal .btn{width:100%;min-height:40px;margin-bottom:8px}
+#viewModal [data-close]{border:0;background:none;font-size:20px;cursor:pointer}
+.erp-nav,.erp-fab{display:none}#aq-shell .erp-m{display:none!important}
 @media(min-width:768px){
-#aq-shell .sidebar{transform:none!important;width:224px!important;min-width:224px!important;padding:12px 8px!important;border-right:1px solid var(--line);box-shadow:none!important;overflow-y:auto}
-#aq-shell .main{margin-left:224px!important;padding-bottom:40px}
-#aq-shell .sidebar.collapsed{width:68px!important;min-width:68px!important}
-#aq-shell .main.expanded{margin-left:68px!important}
-#aq-shell .sidebar.collapsed :is(.nav-text,.nav-label,.help-card,.profile-text,.aq-brand-sub){display:none!important}
-#aq-shell .sidebar.collapsed .aq-logo{max-width:48px}
-#aq-shell .sidebar .nav{gap:1px!important}
-#aq-shell .sidebar .nav-link{min-height:34px!important;height:34px!important;flex-basis:34px!important;border-radius:5px!important;font-size:13px!important}
-#aq-shell .sidebar .nav-link.active{background:var(--navy)!important;color:#fff!important}
-#aq-shell .sidebar .aq-nav-ico{background:#e9eef7!important;box-shadow:none;width:24px;height:24px;min-width:24px;border-radius:5px}
-#aq-shell .sidebar .aq-nav-ico svg{fill:var(--navy);width:14px!important;height:14px!important;min-width:14px!important}
-#aq-shell .aq-nav-ico [stroke]{stroke:var(--navy)}
-#aq-shell .topbar{position:sticky;top:0;z-index:100;background:var(--navy)!important;min-height:52px!important;height:52px!important;padding:0 16px!important;border:0!important}
-#aq-shell .topbar :is(.crumb,.crumb strong,.menu-btn){color:#fff!important}
-#aq-shell .topbar .menu-btn{background:transparent!important;display:grid!important}
-#aq-shell .order-content{padding:12px 16px!important;max-width:none!important}
-#aq-shell .order-heading{margin:0 0 10px!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important;min-height:0!important}
-#aq-shell .order-heading h1{font-size:20px!important;color:var(--ink)!important;margin:0!important}
-#aq-shell .order-heading p,#aq-shell .welcome-actions,.aq-dashboard-floats,#aqBottomNav{display:none!important}
-#aq-shell .app .main .order-content>section.order-kpis{gap:0!important;margin:0 0 10px!important;border:1px solid var(--line)}
-#aq-shell .app .main .order-content>section.order-kpis>article.order-kpi{border-width:0 1px 0 0!important;border-radius:0!important;padding:9px 14px!important;min-height:0!important}
-#aq-shell .order-kpi strong{font-size:22px!important;margin:2px 0 0!important}
-#aq-shell .orders-panel{border-radius:6px!important;padding:0!important}
-#aq-shell :is(.orders-panel-head,.orders-tabs,.orders-toolbar){padding:8px 12px!important;margin:0!important}
-#aq-shell .orders-toolbar :is(input,select,.btn){height:32px!important;min-height:32px!important;border-radius:5px!important;font-size:13px!important}
-#aq-shell .table-scroll{display:block!important;overflow:auto!important;max-height:calc(100vh - 150px)!important}
+#aq-shell .sidebar{transform:none!important;width:230px!important;min-width:230px!important;padding:12px 10px!important}
+#aq-shell .main{margin-left:230px!important}
+#aq-shell .sidebar.collapsed{width:68px!important;min-width:68px!important}#aq-shell .main.expanded{margin-left:68px!important}
+#aq-shell .sidebar.collapsed :is(.nav-text,.nav-label,.help-card,.profile-text,.brand){display:none!important}
+#aq-shell .order-content{padding:12px 18px!important;max-width:none!important}
+#aq-shell .app .main .order-content>section.order-heading{margin:0 0 8px!important;align-items:center!important}
+#aq-shell .app .main section.order-heading h1{font-size:22px!important}
+#aq-shell .app .main .order-content>section.order-kpis{gap:10px!important;margin:0 0 10px!important}
+#aq-shell .order-kpi small:after{content:':'}
+#aq-shell .kpi-amber:after{content:'(Pending)';color:#b45309;font-size:12px}#aq-shell .kpi-blue:after{content:'(in transit)';color:#64748b;font-size:12px}#aq-shell .kpi-green:after{content:'(Completed)';color:#15803d;font-size:12px}
+#aq-shell .app .main section.orders-panel .orders-toolbar{padding:8px 14px!important;background:#fff!important}
+#aq-shell .orders-toolbar :is(input,select,.btn){height:34px!important;min-height:34px!important}
+#aq-shell .table-scroll{display:block!important;overflow:auto!important;max-height:calc(100vh - 290px)!important;min-height:260px}
 #aq-shell .mobile-cards{display:none!important}
-#aq-shell .orders-table{width:100%;min-width:1080px;border-collapse:collapse!important}
-#aq-shell .orders-table th{position:sticky;top:0;z-index:2;background:#e9eef6!important;color:var(--navy)!important;text-transform:none!important;font-size:12px!important;padding:7px 8px!important;border:1px solid var(--line)!important}
-#aq-shell .orders-table td{padding:5px 8px!important;font-size:12.5px!important;border:1px solid #e6eaf0!important;vertical-align:top}
-#aq-shell .orders-table td:nth-child(4){text-align:right}
-#aq-shell .orders-table td:nth-child(4) :is(.aq-l1,.aq-l2){justify-content:flex-end}
-#aq-shell .orders-table tbody tr:is(:hover,:focus){background:#fff6dc!important}
-.erp-keys{display:flex;gap:18px;position:fixed;right:0;bottom:0;left:224px;height:30px;align-items:center;padding:0 16px;background:#fff;border-top:2px solid var(--navy);font-size:12px;z-index:90;white-space:nowrap;overflow:auto}
-.main.expanded~.erp-keys{left:68px}
+#aq-shell .app .main section.orders-panel table.orders-table{min-width:1180px!important}
+#aq-shell table.orders-table :is(th,td){min-width:0!important;text-align:left;border:0!important;border-bottom:1px solid #e6eaf1!important}
+#aq-shell .app .main section.orders-panel table.orders-table th{position:sticky;top:0;z-index:2;background:#f3f6fa!important;padding:7px 9px!important;font-size:12px!important;text-transform:none!important}
+#aq-shell .app .main section.orders-panel table.orders-table td{padding:5px 9px!important;font-size:12.5px!important}
+#aq-shell table.orders-table td .cell-select{display:inline-block!important;width:auto!important;min-width:0!important;max-width:150px;height:30px!important;font-size:12px!important}
+#aq-shell table.orders-table td .btn{min-height:28px;height:28px;padding:0 9px;margin-left:4px}
+#aq-shell td small{display:block;color:#64748b}#aq-shell th[data-sort]{cursor:pointer}
+#aq-shell .aq-show-more{display:flex;justify-content:space-between;padding:8px 14px}
 }
+#aq-shell [data-pg]{border:0;background:none;padding:4px 9px;border-radius:5px;cursor:pointer}#aq-shell [data-pg][aria-current]{background:#dbe7ff;color:#1d4ed8}
 @media(max-width:767px){
-#aq-shell .main{margin-left:0!important;padding-bottom:calc(96px + env(safe-area-inset-bottom))}
-#aq-shell .topbar{position:sticky;top:0;z-index:100;background:#fff!important}
-#aq-shell .order-content{padding:12px!important}
-#aq-shell .order-heading p,#aq-shell .welcome-actions{display:none!important}
-#aq-shell .app .main .order-content>section.order-kpis{grid-template-columns:1fr 1fr!important;gap:8px!important}
-#aq-shell .order-kpi{border-radius:12px!important;padding:12px!important}
-#aq-shell .orders-panel{background:transparent!important;border:0!important;padding:0!important}
-#aq-shell .orders-tabs{display:flex;overflow-x:auto;white-space:nowrap}
-#aq-shell .table-scroll{display:none!important}
-#aq-shell .mobile-cards{display:flex!important}
-#aq-shell .orders-toolbar{display:grid!important;grid-template-columns:1fr auto;gap:8px}
-#aq-shell .orders-toolbar>*{min-width:0;width:100%;min-height:44px;font-size:16px!important}
-#aq-shell .orders-toolbar:not(.open)>:is(select,#clearFilters,#exportCsv){display:none!important}
-#aq-shell .orders-toolbar.open>:not(#search,.erp-only-m){grid-column:1/-1}
-.erp-only-m{display:block}
-#aq-shell .m-order-card{background:#fff;border:1px solid var(--line);border-radius:14px!important;padding:14px!important;box-shadow:0 2px 8px #10264a0f!important;overflow-wrap:anywhere}
-#aq-shell .m-order-card:not(.open)>:is(:nth-child(3),:nth-child(4),:nth-child(6)){display:none!important}
-#aq-shell .m-order-card :is(.btn,select){min-height:46px;font-size:15px!important}
-#aq-shell .m-card-grid strong{font-size:18px}
-#aq-shell .erp-more{width:100%;margin-top:8px}
-:is(#cancelOrderModal,#recordPaymentModal){align-items:flex-end!important;padding:0!important}
-:is(#cancelOrderModal,#recordPaymentModal)>div{border-radius:18px 18px 0 0!important;max-height:90vh;overflow:auto}
+#aq-shell .app{display:block!important}
+#aq-shell .main{margin:0!important;width:100%!important;padding:0 0 calc(84px + env(safe-area-inset-bottom))!important}
+#aq-shell .sidebar{position:fixed!important;inset:0!important;width:100%!important;max-width:none!important;height:100dvh!important;margin:0!important;border-radius:0!important;z-index:1000!important;padding:14px!important;transform:translateX(-101%)!important}
+#aq-shell .sidebar.mobile-open{transform:none!important}
+#aq-shell .sidebar .nav-text{display:inline!important}
+#aq-shell .sidebar .nav-link{min-height:46px!important;height:46px!important;flex-basis:46px!important;font-size:15px!important;width:100%!important}
+#aq-shell .erp-x{display:block;align-self:flex-end;border:0;background:none;color:#fff;font-size:24px}
+#aq-shell .topbar{padding:0 10px!important;gap:6px}
+#aq-shell :is(.global-search,.profile-menu-wrap,.aq-notification-btn){display:none!important}
+#aq-shell .crumb{display:block!important;font-size:0!important}#aq-shell .crumb span{display:none}#aq-shell .crumb strong{font-size:19px}#aq-shell .crumb strong:before{content:'💧 '}
+#aq-shell .erp-m{display:grid!important}
+#aq-shell .order-content{padding:0!important}
+#aq-shell .app .main .order-content>section.order-heading{display:none!important}
+#aq-shell .app .main .order-content>section.order-kpis{display:flex!important;justify-content:space-between;gap:4px!important;margin:0!important;padding:9px 10px;background:#fff}
+#aq-shell .app .main section.order-kpis>article.order-kpi{border:0!important;padding:0!important}
+#aq-shell .app .main article.order-kpi>small{display:none!important}
+#aq-shell .app .main article.order-kpi>strong{font-size:12px!important}
+#aq-shell article:nth-child(1)>strong:before{content:'Total: ';font-weight:400}#aq-shell article:nth-child(2)>strong:before{content:'Pending: ';font-weight:400}#aq-shell article:nth-child(3)>strong:before{content:'Out: ';font-weight:400}#aq-shell article:nth-child(4)>strong:before{content:'Delivered: ';font-weight:400}
+#aq-shell .app .main section.orders-panel{border:0!important;border-radius:0!important;background:transparent!important}
+#aq-shell .orders-panel-head,#aq-shell .table-scroll{display:none!important}
+#aq-shell .orders-tabs{background:#fff;min-height:42px}
+#aq-shell .app .main section.orders-panel .orders-toolbar{display:none!important}
+#aq-shell .app .main section.orders-panel .orders-toolbar.open{display:grid!important;grid-template-columns:1fr 1fr;padding:8px!important;gap:8px!important;border-radius:0!important}
+#aq-shell .orders-toolbar #search{grid-column:1/-1;font-size:16px!important}
+#aq-shell .mobile-cards{display:flex!important;flex-direction:column;gap:8px;padding:8px!important;margin:0!important}
+#aq-shell .m-order-card{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;box-sizing:border-box;margin:0!important;padding:13px!important;background:#fff;border:1px solid #e0e6ef;border-radius:11px!important}
+#aq-shell .m-order-card>div{min-width:0;overflow-wrap:anywhere}#aq-shell .m-order-card b{display:block;font-size:14px}#aq-shell .m-order-card span{font-size:13px;color:#64748b}
+#aq-shell .erp-nav{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:500;background:#fff;border-top:1px solid #e3e8f0;padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.erp-nav>*{flex:1;display:grid;justify-items:center;border:0;background:none;text-decoration:none;color:#64748b;font:500 11px Inter,sans-serif}.erp-nav i{font-style:normal;font-size:19px;line-height:24px}.erp-nav .on{color:#2563eb}
+.erp-fab{display:grid;place-items:center;position:fixed;right:14px;bottom:calc(76px + env(safe-area-inset-bottom));width:54px;height:54px;border-radius:50%;background:#2563eb;color:#fff;font-size:28px;text-decoration:none;z-index:400;box-shadow:0 6px 16px #2563eb66}
+#viewModal{align-items:flex-end}#viewModal .sheet{border-radius:18px 18px 0 0;max-height:92dvh}
+#recordPaymentModal,#cancelOrderModal{align-items:flex-end!important;padding:0!important}
 }
 </style>
 <script>
 (()=>{
-const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)],wide=()=>innerWidth>=768;
-if(wide()&&innerWidth<1200){q('#sidebar').classList.add('collapsed');q('#main').classList.add('expanded')}
-all('#sidebar .nav-link').forEach(a=>a.title=a.textContent.trim());
-/* sorting: applies to table, cards and CSV export */
-const keys={0:o=>Number(o.order_id),1:o=>o.customers?.customer_name||'',3:o=>Number(o.total_amount||0),4:o=>o.order_status||''};
-let col=null,dir=1;const base=window.filteredOrders;
-window.filteredOrders=()=>{const r=base();return col===null?r:r.sort((a,b)=>{const x=keys[col](a),y=keys[col](b);return dir*(typeof x==='number'?x-y:x.localeCompare(y))})};
-all('.orders-table th').forEach((th,i,list)=>{if(!keys[i])return;th.dataset.sort=i;th.tabIndex=0;
- const go=()=>{dir=col===i?-dir:1;col=i;list.forEach(x=>x.removeAttribute('aria-sort'));th.setAttribute('aria-sort',dir>0?'ascending':'descending');renderOrders()};
- th.onclick=go;th.onkeydown=e=>{if(e.key==='Enter')go()}});
-const tabs=()=>all('[data-order-tab]').forEach(t=>t.classList.toggle('active',t.dataset.orderTab===q('#statusFilter').value));
-q('#statusFilter').addEventListener('change',tabs);q('#clearFilters').addEventListener('click',tabs);
-const f=document.createElement('button');f.type='button';f.className='btn erp-only-m';f.textContent='Filters';f.setAttribute('aria-expanded','false');
-f.onclick=()=>f.setAttribute('aria-expanded',q('.orders-toolbar').classList.toggle('open'));q('#search').after(f);
-const opened=new Set();
-const enhance=()=>{all('#ordersBody tr[data-audit-id]').forEach(r=>r.tabIndex=0);
- all('.m-order-card').forEach(c=>{if(c.querySelector('.erp-more'))return;const id=c.dataset.auditId,b=document.createElement('button');b.type='button';b.className='btn erp-more';
-  const set=on=>{c.classList.toggle('open',on);b.textContent=on?'Hide details':'Show details';b.setAttribute('aria-expanded',on)};
-  set(opened.has(id));b.onclick=()=>{const on=!opened.has(id);on?opened.add(id):opened.delete(id);set(on)};c.append(b)})};
-new MutationObserver(enhance).observe(q('#ordersBody'),{childList:true});new MutationObserver(enhance).observe(q('#ordersCards'),{childList:true});enhance();
-const bar=document.createElement('div');bar.className='erp-keys';bar.innerHTML=['/ Search','Alt+N New order','Alt+R Refresh','Alt+E Export','↑↓ Rows','Enter Change status','Esc Close'].map(t=>'<span>'+t+'</span>').join('');q('#main').after(bar);
+const q=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const sum=(o,k)=>(o.items||[]).reduce((t,i)=>t+Number(i[k]||0),0);
+const name=i=>i.products?.product_name||i.products?.jar_type||'Product';
+const find=id=>orders.find(o=>String(o.order_id)===String(id));
+const calc=o=>{const paid=Number(o.amount_received||0),total=Number(o.total_amount||0);return{paid,total,due:Math.max(total-paid,0),credit:Math.max(paid-total,0),dep:Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0))}};
+const paySel=o=>{const s=paymentStatusOf(o),due=calc(o).due,can=o.order_status==='delivered'&&due>0.009;
+ return '<select class="pay-sel '+paymentClass(s)+'" data-pay="'+o.order_id+'" aria-label="Payment status"'+(can?'':' disabled title="'+(due>0.009?'Can be changed after delivery':'Nothing due')+'"')+'><option value="">'+esc(paymentLabel(s)+(o.payment_mode?' · '+String(o.payment_mode).toUpperCase():''))+'</option><option value="full">Mark as paid</option><option value="part">Record part payment</option></select>'};
+const statSel=o=>'<select class="cell-select" data-status="'+o.order_id+'" aria-label="Order status"'+(['delivered','cancelled'].includes(o.order_status)?' disabled':'')+'>'+statusOptions(o.order_status)+'</select>'+(isCancellableOrder(o)?'<button type="button" class="btn danger" data-cancel-order="'+o.order_id+'" title="Cancel order">✕</button>':'');
+const staffUi=(o,attr)=>o.order_status==='confirmed'&&!o.assigned_delivery_person
+ ?'<select class="cell-select" '+attr+'="'+o.order_id+'"><option value="">Select staff</option>'+staff.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-id="'+o.order_id+'"'+(attr==='data-staff-mobile'?' data-mobile="1"':'')+'>Assign</button>'
+ :(o.delivery_staff_name?'<span class="av">'+esc(o.delivery_staff_name.slice(0,2).toUpperCase())+'</span>'+esc(o.delivery_staff_name):'—');
+const dirs=a=>(a.latitude!=null||a.google_location_link||a.full_address)?'<a href="'+esc(window.AquanicMaps.directionsUrl(a))+'" target="_blank" rel="noopener">Directions →</a>':'';
+const eye=o=>'<button type="button" class="eye" data-view="'+o.order_id+'" aria-label="View order '+o.order_id+'"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>';
+let page=1,openId=null,sortKey=null,sortDir=1;
+const modal=document.createElement('div');modal.id='viewModal';document.body.appendChild(modal);
+const row=(k,v)=>'<div class="r"><span>'+k+'</span><b>'+v+'</b></div>',box=(t,h)=>'<section><h4>'+t+'</h4>'+h+'</section>';
+const close=()=>{openId=null;modal.style.display='none'};
+function paint(){const o=find(openId);if(!o)return close();const c=o.customers||{},a=o.addresses||{},m=calc(o),f=sum(o,'filled_jars_delivered'),e=sum(o,'empty_jars_received');
+ const tel=v=>v?'<a href="tel:'+esc(v)+'">'+esc(v)+'</a>':'—';
+ modal.innerHTML='<div class="sheet" role="dialog" aria-modal="true" aria-label="Order details"><header><div><h3>Order #'+o.order_id+'</h3><small>'+esc(dateText(o.order_date||o.created_at))+'</small></div><button type="button" data-close aria-label="Close">✕</button></header><div class="body">'
+ +box('Customer',row('Name',esc(c.customer_name||'—'))+row('Mobile',tel(c.contact_number))+row('WhatsApp',esc(c.whatsapp_number||'—'))+'<p>'+esc(a.full_address||'—')+'</p>'+row('Floor · Lift',esc(a.floor_number??'—')+' · '+(a.lift_available?'Yes':'No'))+dirs(a))
+ +box('Items and bill',(o.items||[]).map(i=>row(esc(name(i))+' × '+Number(i.quantity||0)+' @ '+money(i.unit_price),money(i.quantity*i.unit_price))).join('')+'<hr>'+row('Subtotal',money(o.subtotal))+row('Delivery','FREE')+row('Handling',money(handlingOf(o)))+row('Discount',money(o.discount))+row('Jar deposit',money(o.jar_deposit_amount))+row('Jar return credit',money(returnCreditOf(o)))+row('Total',money(m.total))+row('Received',money(m.paid))+row(m.credit?'Customer credit':'Balance due',money(m.credit||m.due))+row('Deposit due',money(m.dep))+row('Total collectable',money(m.due+m.dep)))
+ +box('Jars and notes',row('Filled',f)+row('Empty',e)+row('Net change',f-e)+(o.reservations||[]).map(r=>row(esc(r.jar_type),esc(r.status)+' ('+Number(r.quantity)+')')).join('')+'<p>'+esc([o.order_description,o.basic_requirements].filter(Boolean).join(' / ')||'No instructions')+'</p>')
+ +box('Manage','Payment status<br>'+paySel(o)+'Order status<br>'+statSel(o)+'<div>Delivery staff<br>'+staffUi(o,'data-staff-mobile')+'</div>')+'</div></div>';
+ modal.style.display='flex'}
+const keys={id:o=>Number(o.order_id),cust:o=>o.customers?.customer_name||'',amt:o=>Number(o.total_amount||0),stat:o=>o.order_status||''};
+const base=window.filteredOrders;
+window.filteredOrders=()=>{const r=base();return sortKey?r.sort((x,y)=>{const a=keys[sortKey](x),b=keys[sortKey](y);return sortDir*(typeof a==='number'?a-b:a.localeCompare(b))}):r};
+q('.orders-table thead tr').innerHTML=[['Order','id'],['View'],['Customer','cust'],['Items'],['Amount','amt'],['Payment'],['Status','stat'],['Delivery Staff'],['Address & Directions']].map(([t,k])=>'<th'+(k?' data-sort="'+k+'" tabindex="0"':'')+'>'+t+'</th>').join('');
+window.renderOrders=function(){
+ const list=filteredOrders(),size=ordersRenderLimit,pages=Math.max(1,Math.ceil(list.length/size));page=Math.min(page,pages);
+ const view=list.slice((page-1)*size,page*size),none='No orders found for these filters.';
+ q('#ordersBody').innerHTML=view.map(o=>{const c=o.customers||{},a=o.addresses||{};return '<tr data-audit-table="orders" data-audit-id="'+o.order_id+'"><td><strong>#'+o.order_id+'</strong><small>'+shortDate(o.order_date||o.created_at)+'</small></td><td>'+eye(o)+'</td><td><strong>'+esc(c.customer_name||'—')+'</strong><small>'+esc(c.contact_number||c.whatsapp_number||'No contact')+'</small></td><td>'+esc((o.items||[]).map(i=>Number(i.quantity||0)+' × '+name(i)).join(', '))+'</td><td><strong>'+money(o.total_amount)+'</strong></td><td>'+paySel(o)+'</td><td style="white-space:nowrap!important">'+statSel(o)+'</td><td>'+staffUi(o,'data-staff')+'</td><td>'+esc(a.full_address||'—')+'<small>'+dirs(a)+'</small></td></tr>'}).join('')||'<tr><td colspan="9" class="table-empty">'+none+'</td></tr>';
+ q('#ordersCards').innerHTML=view.map(o=>'<article class="m-order-card" data-audit-table="orders" data-audit-id="'+o.order_id+'"><div><b>#'+o.order_id+' - '+esc(o.customers?.customer_name||'Customer')+'</b><span>'+money(o.total_amount)+' · '+esc(paymentLabel(paymentStatusOf(o)))+' · '+esc(String(o.order_status||'').replaceAll('_',' '))+'</span></div>'+eye(o)+'</article>').join('')||'<div class="table-empty">'+none+'</div>';
+ all('[data-order-tab]').forEach(t=>{t.dataset.label??=t.textContent;const v=t.dataset.orderTab;t.textContent=t.dataset.label+' ('+orders.filter(o=>!v||o.order_status===v).length+')';t.classList.toggle('active',v===q('#statusFilter').value)});
+ q('#ordersShowing').innerHTML='Showing '+(list.length?(page-1)*size+1:0)+'–'+((page-1)*size+view.length)+' of '+list.length+' '+[...new Set([1,page-1,page,page+1,pages])].filter(n=>n>0&&n<=pages).map(n=>'<button type="button" data-pg="'+n+'"'+(n===page?' aria-current="page"':'')+'>'+n+'</button>').join('');
+ q('#ordersShowMore').hidden=list.length<=size;
+ if(openId)paint()};
+const add=(where,html)=>where.insertAdjacentHTML('beforeend',html);
+add(document.body,'<nav class="erp-nav"><a href="Dashboard"><i>⌂</i>Overview</a><a class="on" href="Orders"><i>▤</i>Orders</a><a href="POS"><i>🛒</i>POS</a><a href="Customers"><i>👥</i>Customers</a><button type="button" data-more><i>⋯</i>More</button></nav><a class="erp-fab" href="POS" aria-label="New order">＋</a>');
+q('#sidebar').insertAdjacentHTML('afterbegin','<button type="button" class="erp-x erp-m" aria-label="Close menu">✕</button>');
+q('#refreshBtn').insertAdjacentHTML('beforebegin','<button type="button" class="icon-btn erp-m" data-find aria-label="Search and filters">🔍</button>');
+q('.welcome-actions').insertAdjacentHTML('beforeend','<button type="button" class="btn" data-reload>↻ Refresh</button>');
+if(innerWidth>=768&&innerWidth<1200){q('#sidebar').classList.add('collapsed');q('#main').classList.add('expanded')}
+document.addEventListener('click',e=>{const t=s=>e.target.closest(s);
+ if(t('.orders-tabs,#clearFilters'))page=1;
+ if(t('[data-view]')){openId=t('[data-view]').dataset.view;paint()}
+ else if(t('[data-close]')||e.target===modal)close();
+ else if(t('[data-pg]')){page=+t('[data-pg]').dataset.pg;renderOrders()}
+ else if(t('[data-sort]')){const k=t('[data-sort]').dataset.sort;sortDir=sortKey===k?-sortDir:1;sortKey=k;renderOrders()}
+ else if(t('[data-reload]'))q('#refreshBtn').click();
+ else if(t('[data-find]')){if(q('.orders-toolbar').classList.toggle('open'))q('#search').focus()}
+ else if(t('[data-more]')){q('#sidebar').classList.add('mobile-open')}
+ else if(t('.erp-x')){q('#sidebar').classList.remove('mobile-open');q('#mobileOverlay').classList.remove('show')}
+},true);
+['input','change'].forEach(n=>document.addEventListener(n,e=>{if(e.target.closest('.orders-toolbar'))page=1},true));
+document.addEventListener('change',e=>{const s=e.target.closest('[data-pay]');if(!s||!s.value)return;const o=find(s.dataset.pay),mode=s.value;s.value='';if(!o)return;openRecordPayment(o.order_id,calc(o).due,o.customers?.customer_name||'');if(mode==='part'){const a=q('#payAmount');a.value='';a.focus()}});
 document.addEventListener('keydown',e=>{
- const typing=e.target.matches('input,select,textarea');
- if(e.key==='Escape'){const m=q('#recordPaymentModal');if(m)m.style.display='none';if(q('#cancelOrderModal')?.style.display==='flex')closeCancelOrder();return}
- if(e.altKey){const act={KeyN:()=>location.href='POS',KeyR:()=>q('#refreshBtn').click(),KeyE:()=>q('#exportCsv').click()}[e.code];if(act){e.preventDefault();act()}return}
- if(typing||all('#recordPaymentModal,#cancelOrderModal').some(m=>m.style.display==='flex'))return;
- if(e.key==='/'){e.preventDefault();q('#search').focus()}
- const row=e.target.closest('#ordersBody tr');
- if(e.key==='ArrowDown'||e.key==='ArrowUp'){const n=row?(e.key==='ArrowDown'?row.nextElementSibling:row.previousElementSibling):q('#ordersBody tr[tabindex]');if(n){e.preventDefault();n.focus()}}
- if(e.key==='Enter'&&row===e.target)row.querySelector('[data-status]')?.focus();
+ const top=all('#recordPaymentModal,#cancelOrderModal').find(m=>m.style.display==='flex');
+ if(e.key==='Escape'){if(!top)return close();if(top.id==='cancelOrderModal')closeCancelOrder();else top.style.display='none';return}
+ if(top||openId)return;
+ if(e.key==='Enter'&&e.target.dataset.sort)return e.target.click();
+ if(e.altKey){const f={KeyN:()=>location.href='POS',KeyR:()=>q('#refreshBtn').click(),KeyE:()=>q('#exportCsv').click()}[e.code];if(f){e.preventDefault();f()}}
+ else if(e.key==='/'&&!e.target.matches('input,select,textarea')){e.preventDefault();q('#search').focus()}
 });
+if(orders.length)renderOrders();
 })();
 </script>
 <!-- ERP REDESIGN END -->
