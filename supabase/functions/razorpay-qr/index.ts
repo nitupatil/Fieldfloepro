@@ -246,6 +246,14 @@ async function handleCreate(req: Request, body: any) {
     });
     return json({ error: rzp.data?.error?.description || "Razorpay payment creation failed. Check keys and that QR Codes / Payment Links are enabled on the Razorpay account." }, 502);
   }
+  // Plain-QR content (upi://...) so Delivery can render a clean POS QR
+  // itself instead of Razorpay's branded poster image. Create response may
+  // omit it; fetch the QR entity once if needed.
+  let imageContent = rzp.data.image_content || null;
+  if (method === "upi_qr" && !imageContent) {
+    const fetched = await razorpay(`payments/qr_codes/${rzp.data.id}`);
+    if (fetched.ok) imageContent = fetched.data?.image_content || null;
+  }
   const expiryUnix = rzp.data.close_by || rzp.data.expire_by;
   await sb(`razorpay_qr_collections?id=eq.${collection.id}`, {
     method: "PATCH",
@@ -262,7 +270,7 @@ async function handleCreate(req: Request, body: any) {
   });
   return json({
     collection_id: collection.id, qr_id: rzp.data.id, method,
-    image_url: rzp.data.image_url, short_url: rzp.data.short_url,
+    image_url: rzp.data.image_url, image_content: imageContent, short_url: rzp.data.short_url,
     amount, expires_at: expiryUnix ? new Date(expiryUnix * 1000).toISOString() : collection.expires_at,
     status: "created",
   });
