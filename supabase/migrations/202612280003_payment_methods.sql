@@ -129,3 +129,8 @@ revoke all on function public.record_razorpay_qr_payment(text,text,bigint,jsonb,
   from public, anon, authenticated;
 grant execute on function public.record_razorpay_qr_payment(text,text,bigint,jsonb,text)
   to service_role;
+
+-- Edge Function (service role) must be able to read/write; reload
+-- PostgREST schema cache so the new table/columns are visible via REST.
+grant all on public.razorpay_qr_collections to service_role;
+notify pgrst, 'reload schema';

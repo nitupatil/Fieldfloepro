@@ -159,7 +159,7 @@ async function handleCreate(req: Request, body: any) {
     deposit_part: depositPart, status: "created", created_by: staff.id,
     expires_at: new Date(closeBy * 1000).toISOString(),
   };
-  let { ok, data: rows } = await sb("razorpay_qr_collections", {
+  let { ok, status: insStatus, data: rows } = await sb("razorpay_qr_collections", {
     method: "POST",
     body: JSON.stringify({ ...baseRow, channel: method === "upi_qr" ? "qr" : "link", payment_method: method }),
   });
@@ -168,11 +168,16 @@ async function handleCreate(req: Request, body: any) {
     if (method !== "upi_qr") {
       return json({ error: "Card/netbanking/wallet needs the payment-methods SQL migration. Run supabase/migrations/202612280003_payment_methods.sql in Supabase SQL editor." }, 503);
     }
-    ({ ok, data: rows } = await sb("razorpay_qr_collections", {
+    ({ ok, status: insStatus, data: rows } = await sb("razorpay_qr_collections", {
       method: "POST", body: JSON.stringify(baseRow),
     }));
   }
-  if (!ok || !rows?.[0]) return json({ error: "Could not start QR collection. Run the Razorpay SQL migration first." }, 500);
+  if (!ok || !rows?.[0]) {
+    // Surface the real DB error (schema-cache / grant / FK) instead of guessing.
+    console.error("razorpay_qr_collections insert failed", insStatus, JSON.stringify(rows));
+    const detail = rows?.message || rows?.hint || JSON.stringify(rows || {});
+    return json({ error: `Could not start QR collection (${insStatus}): ${detail}` }, 500);
+  }
   const collection = rows[0];
 
   const notes = { collection_id: collection.id, order_id: orderId ? String(orderId) : "", customer_id: resolvedCustomerId ? String(resolvedCustomerId) : "", context, method };
