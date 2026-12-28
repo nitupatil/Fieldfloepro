@@ -1225,6 +1225,31 @@ header.top #topSearch[style*="none"]{display:none !important}
   .balance-result:hover{transform:none!important}
 }
 </style>
+<style id="aq-payux">
+/* Clean payment sheet: single-order QR first; settlement options near. */
+#balanceCollectModal{align-items:flex-end!important;padding:0 0 78px!important;z-index:6000!important}
+#balanceCollectModal .order-dialog{width:min(640px,100%);max-height:calc(100dvh - 90px)!important;display:flex;flex-direction:column;overflow:hidden;border-radius:22px 22px 0 0;margin:0 auto!important}
+#balanceCollectModal .order-dialog-head{padding:14px 16px;flex:0 0 auto}
+#balanceCollectModal .order-dialog-body{padding:12px 16px;overflow-y:auto;flex:1 1 auto;min-height:0}
+#balanceCollectModal .order-dialog-foot{flex:0 0 auto;background:#fff;padding:8px 16px 12px;display:block}
+#balanceCollectModal .order-dialog-foot strong{font-size:15px;display:block;margin-bottom:8px}
+#balanceCollectModal .order-dialog-foot .pay-actions{display:flex;gap:8px}#balanceCollectModal .pay-actions button{flex:1}
+#balanceCollectModal .order-dialog-foot button{height:52px;padding:0 18px}
+#rzpSettlementBtn{background:linear-gradient(135deg,#1d4ed8,#0ea5e9)!important}
+#balanceCollectInfo{padding:10px 12px;border-radius:12px;background:#f3f7ff;font-size:14px}
+.settle-seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#eef2f8;border-radius:14px;padding:5px;margin:12px 0 8px}
+.settle-seg button{height:52px;line-height:1.15;border:0;border-radius:10px;background:transparent;font-weight:800;font-size:14px;color:#52627c;cursor:pointer;padding:0 6px}
+.settle-seg button.active{background:#fff;color:#1d4ed8;box-shadow:0 2px 8px rgba(16,25,45,.12)}
+.settle-seg small{display:block;font-size:11px;font-weight:700;color:#8494ad}
+.settle-list{max-height:26dvh;margin:6px 0}
+.settle-item{padding:9px 11px;border-radius:11px}
+.settle-item:has(input:checked){border-color:#2563eb;background:#eff6ff}
+.pay-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pay-grid label{font-size:12px;font-weight:800;color:#52627c;display:block}
+.pay-grid input,.pay-grid select{width:100%;height:52px;border:1.5px solid #dbe4f3;border-radius:12px;padding:0 12px;font-size:16px;margin-top:5px;background:#fff}
+#balanceCollectAmount{font-weight:800;font-size:19px}
+@media(min-width:901px){#balanceCollectModal{align-items:center;padding:14px}#balanceCollectModal .order-dialog{border-radius:22px;max-height:92dvh}}
+</style>
 </head>
 <body id="aq-shell" class="aq-shell aq-transitions">
 <aside class="sidebar collapsed" id="sidebar">
@@ -1469,18 +1494,26 @@ header.top #topSearch[style*="none"]{display:none !important}
 <!-- BALANCE COLLECT MODAL -->
 <div class="order-modal" id="balanceCollectModal">
   <div class="order-dialog">
-    <div class="order-dialog-head"><h2>Receive customer payment</h2><button type="button" class="btn" id="closeBalanceCollect">✕</button></div>
+    <div class="order-dialog-head"><h2 id="balanceCollectTitle">Receive payment</h2><button type="button" class="btn" id="closeBalanceCollect">✕</button></div>
     <div class="order-dialog-body">
       <div id="balanceCollectInfo" class="finance-empty"></div>
-      <div class="order-fields" style="margin-top:14px">
-        <div class="settle-hint">Select unpaid transactions — amount must exactly equal the selected total. Full settlement selects all.</div><div id="balanceCollectList" class="settle-list"></div><div id="balanceCollectHint" class="settle-hint"></div><label style="display:none">Order<select id="balanceCollectOrder"></select></label>
-        <label>Collection amount — order + jar deposit (₹)<input id="balanceCollectAmount" type="number" min=".01" step=".01"></label>
+      <div class="settle-seg" id="settleSeg" role="tablist" aria-label="Settlement type">
+        <button type="button" id="settleModeFull">Full settlement<small id="settleFullAmt"></small></button>
+        <button type="button" id="settleModeSelected">Selected transactions<small>Tick below</small></button>
+      </div>
+      <div id="balanceCollectList" class="settle-list"></div>
+      <div id="balanceCollectHint" class="settle-hint"></div>
+      <label style="display:none">Order<select id="balanceCollectOrder"></select></label>
+      <div class="pay-grid">
+        <label>Amount to receive (₹)<input id="balanceCollectAmount" type="number" min=".01" step=".01" inputmode="decimal"></label>
         <label>Payment mode<select id="balanceCollectMode"><option value="razorpay_qr">▦ Get QR payment</option><option value="cash">Cash</option><option value="upi">UPI (manual)</option><option value="bank">Bank transfer</option></select></label>
+      </div>
+      <div class="pay-grid" style="grid-template-columns:1fr;margin-top:8px">
         <label>Reference / transaction ID<input id="balanceCollectReference" placeholder="Optional"></label>
       </div>
       <div id="balanceCollectError" class="order-error"></div>
     </div>
-    <div class="order-dialog-foot"><strong id="balanceCollectDue">Due: ₹0</strong><button type="button" id="confirmBalanceCollection">Receive payment & generate receipt</button></div>
+    <div class="order-dialog-foot"><strong id="balanceCollectDue">Due: ₹0</strong><span class="pay-actions"><button type="button" id="confirmBalanceCollection">Record payment</button></span></div>
   </div>
 </div>
 
@@ -2296,7 +2329,7 @@ async function saveBalanceAdjustment(){
   finally{btn.disabled=false;btn.textContent='Save transaction'}
 }
 
-let settlementSelected=new Set(),settlementIdem=null;
+let settlementSelected=new Set(),settlementIdem=null,paySheetMode='settlement',paySingleOrder=null;
 function settlePaise(n){return Math.round(Number(n||0)*100)}
 function settleSubset(amountPaise,items){
   // DP over paise; returns selected ids or null. Items are whole dues.
@@ -2329,11 +2362,22 @@ function renderSettlementSelection(syncAmount=true){
   list.innerHTML=balanceOrders.map(o=>'<label class="settle-item"><input type="checkbox" data-settle-order="'+o.order_id+'" '+(settlementSelected.has(String(o.order_id))?'checked':'')+'><span><b>Order #'+o.order_id+'</b><small>'+dateText(o.order_date)+' · Order due '+money(o.due)+' · Jar deposit due '+money(o.depositDue)+'</small></span><b>'+money(o.totalDue)+'</b></label>').join('')||'<div class="finance-empty">No unpaid transactions.</div>';
   const total=settlementTotal(),all=balanceOrders.reduce((n,o)=>n+Number(o.totalDue||0),0);
   if(syncAmount)$('balanceCollectAmount').value=total?total.toFixed(2):'';
-  $('balanceCollectDue').textContent='Selected '+money(total)+' of '+money(all)+(Math.abs(total-all)<.009&&all>0?' · Full settlement':'');
+  $('balanceCollectDue').textContent='Selected '+money(total)+' of '+money(all);
+  $('settleFullAmt').textContent=money(all)+' · all '+balanceOrders.length;
+  $('settleModeFull').classList.toggle('active',balanceOrders.length>0&&settlementSelected.size===balanceOrders.length);
+  $('settleModeSelected').classList.toggle('active',!(balanceOrders.length>0&&settlementSelected.size===balanceOrders.length));
   validateSettlementAmount(false);
 }
 function validateSettlementAmount(fromAmountInput=true){
   const amount=Number($('balanceCollectAmount').value),hint=$('balanceCollectHint'),btn=$('confirmBalanceCollection');
+  if(paySheetMode==='single'&&paySingleOrder){
+    const due=Number(paySingleOrder.totalDue||0);
+    if(!Number.isFinite(amount)||amount<=0){hint.textContent='Enter amount to receive.';btn.disabled=true;return false}
+    if(amount>due+.009){hint.textContent='Amount cannot exceed this order due '+money(due)+'.';btn.disabled=true;return false}
+    hint.textContent=Math.abs(amount-due)<.009?'✓ Full amount for this order.':'Part payment — '+money(due-amount)+' will remain due on this order.';
+    $('balanceCollectDue').textContent='Order due '+money(due);
+    btn.disabled=false;$('balanceCollectError').textContent='';return true;
+  }
   const items=settlementItems();
   if(!items.length){hint.textContent='No unpaid transactions.';btn.disabled=true;return false}
   if(!Number.isFinite(amount)||amount<=0){hint.textContent='Select transactions or enter an exact amount.';btn.disabled=true;return false}
@@ -2364,18 +2408,27 @@ document.addEventListener('click',e=>{
   $('balanceCollectAmount').value=Number(b.dataset.settleAmount).toFixed(2);
   validateSettlementAmount(true);
 });
-function openBalanceCollection(id,selectAll=false){
+function openBalanceCollection(id,selectAll=false,mode='settlement'){
   const o=balanceOrders.find(x=>String(x.order_id)===String(id))||balanceOrders[0];if(!o||!activeBalanceCustomer)return;
   balanceOrders.forEach(x=>{x.depositDue=orderDepositDue(x);x.totalDue=Number(x.due||0)+x.depositDue});
-  settlementSelected=new Set(selectAll?balanceOrders.map(x=>String(x.order_id)):[String(o.order_id)]);
+  paySheetMode=mode;paySingleOrder=mode==='single'?o:null;
+  settlementSelected=new Set(selectAll?balanceOrders.map(x=>String(x.order_id)):(mode==='single'?[String(o.order_id)]:[]));
   settlementIdem=(crypto.randomUUID?crypto.randomUUID():'settle-'+Date.now()+'-'+Math.random().toString(16).slice(2));
   balanceCollectionRecorded={orderId:o.order_id,orderPart:0,depositPart:0,originalDue:Number(o.due||0),originalDepositDue:o.depositDue,balanceBefore:activeBalanceCustomer.balance==null?null:Number(activeBalanceCustomer.balance)};
   const all=balanceOrders.reduce((n,x)=>n+Number(x.totalDue||0),0);
-  $('balanceCollectInfo').innerHTML='<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>'+balanceOrders.length+' unpaid transaction(s) · Total receivable '+money(all)+'</small>';
+  $('balanceCollectTitle').textContent=mode==='single'?'Receive payment':'Customer settlement';
+  $('settleSeg').style.display=mode==='single'?'none':'grid';
+  $('balanceCollectList').style.display=mode==='single'?'none':'grid';
+  $('balanceCollectInfo').innerHTML=mode==='single'
+    ?'<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong> · Order #'+o.order_id+'<br><small>Order due '+money(o.due)+' · Jar deposit due '+money(o.depositDue)+' · Total '+money(o.totalDue)+'</small>'
+    :'<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>'+balanceOrders.length+' unpaid transaction(s) · Total receivable '+money(all)+'</small>';
   $('balanceCollectOrder').innerHTML='<option value="'+o.order_id+'">Order #'+o.order_id+'</option>';
   $('balanceCollectError').textContent='';
   $('balanceCollectModal').classList.add('open');
   renderSettlementSelection(true);
+  if(mode==='single'){$('balanceCollectAmount').value=Number(o.totalDue||0).toFixed(2);validateSettlementAmount(false)}
+  const qrBtn=$('rzpSettlementBtn');if(qrBtn)qrBtn.style.display=$('balanceCollectMode').value==='razorpay_qr'?'block':'none';
+  $('confirmBalanceCollection').textContent=$('balanceCollectMode').value==='razorpay_qr'?'Record manually':'Record payment';
 }function closeBalanceCollection(){$('balanceCollectModal').classList.remove('open')}
 function printCustomerReceipt(r,existingWindow){
   const w=(existingWindow&&!existingWindow.closed)?existingWindow:window.open('','_blank','width=460,height=720');
@@ -2410,7 +2463,7 @@ async function openHistoryCollection(id){
     const due=Math.max(0,Number(o.total_amount||0)-Number(o.amount_received||0)),depositDue=orderDepositDue(o);
     balanceOrders=[{...o,due,depositDue,totalDue:due+depositDue}];
   }
-  openBalanceCollection(o.order_id,false);
+  openBalanceCollection(o.order_id,false,'single');
 }$('historyOrders').addEventListener('click',e=>{const b=e.target.closest('[data-history-collect]');if(b)openHistoryCollection(b.dataset.historyCollect)});
 $('balanceCollectAmount').addEventListener('input',()=>validateSettlementAmount(true));
 $('balanceSearch').addEventListener('input',()=>{clearTimeout(balanceSearchTimer);balanceSearchTimer=setTimeout(searchBalanceCustomers,220)});
@@ -2423,15 +2476,32 @@ $('balanceCustomerDetail').addEventListener('click',e=>{
   if(e.target.closest('#saveBalanceAdjust')){saveBalanceAdjustment();return}
   if(e.target.closest('[data-full-settlement]')){openBalanceCollection(balanceOrders[0]?.order_id,true);return}
   if(e.target.closest('[data-settle-selected]')){openBalanceCollection(balanceOrders[0]?.order_id,false);return}
-  const collect=e.target.closest('[data-collect-order]');if(collect)openBalanceCollection(collect.dataset.collectOrder);
+  const collect=e.target.closest('[data-collect-order]');if(collect)openBalanceCollection(collect.dataset.collectOrder,false,'single');
 });
+$('settleModeFull').onclick=()=>{settlementSelected=new Set(balanceOrders.map(x=>String(x.order_id)));renderSettlementSelection(true)};
+$('settleModeSelected').onclick=()=>{if(settlementSelected.size===balanceOrders.length)settlementSelected=new Set();renderSettlementSelection(true);$('balanceCollectList').scrollTop=0};
+$('balanceCollectMode').addEventListener('change',()=>{$('confirmBalanceCollection').textContent=$('balanceCollectMode').value==='razorpay_qr'?'Record manually':'Record payment'});
 $('closeBalanceCollect').onclick=closeBalanceCollection;
 $('balanceCollectModal').addEventListener('click',e=>{if(e.target===$('balanceCollectModal'))closeBalanceCollection()});
 $('confirmBalanceCollection').onclick=async()=>{
   const mode=$('balanceCollectMode').value,ref=$('balanceCollectReference').value.trim();
   const amount=Number($('balanceCollectAmount').value);
   if(mode==='razorpay_qr'){$('balanceCollectError').textContent='Tap Generate QR and complete the QR payment first.';return}
-  if(!validateSettlementAmount(false)){$('balanceCollectError').textContent='Select exact unpaid transactions first — random amounts cannot be recorded.';return}
+  if(!validateSettlementAmount(false)){$('balanceCollectError').textContent=paySheetMode==='single'?'Enter a valid amount up to this order due.':'Select exact unpaid transactions first — random amounts cannot be recorded.';return}
+  if(paySheetMode==='single'&&paySingleOrder&&Math.abs(amount-Number(paySingleOrder.totalDue||0))>.009){
+    // Part payment on one order (previous behaviour): order part first, then deposit.
+    const o=paySingleOrder,orderPart=Math.min(amount,Number(o.due||0)),depositPart=Math.round((amount-orderPart)*100)/100;
+    const btn2=$('confirmBalanceCollection');btn2.disabled=true;btn2.textContent='Recording…';
+    try{
+      if(orderPart>.009){const {error:e1}=await db.rpc('record_order_payment',{p_order_id:o.order_id,p_amount:orderPart,p_payment_mode:mode,p_reference:ref||null,p_notes:'Part payment received for order #'+o.order_id});if(e1)throw e1}
+      if(depositPart>.009){const {error:e2}=await db.rpc('record_delivery_customer_charge',{p_customer_id:activeBalanceCustomer.customer_id,p_charge_type:'deposit',p_amount:depositPart,p_payment_mode:mode,p_reference:'Jar deposit received · Order #'+o.order_id,p_notes:'Jar deposit collected for order #'+o.order_id,p_direction:'received'});if(e2)throw e2}
+      closeBalanceCollection();toast('Payment '+money(amount)+' recorded for Order #'+o.order_id+' · '+money(Number(o.totalDue)-amount)+' still due.');
+      await refreshBalanceAfterCollection(activeBalanceCustomer.customer_id);
+      await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
+    }catch(e){$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
+    finally{btn2.disabled=false;btn2.textContent='Record payment'}
+    return;
+  }
   const allocations=settlementAllocations();
   const customerId=activeBalanceCustomer?.customer_id;
   const btn=$('confirmBalanceCollection');btn.disabled=true;btn.textContent='Recording settlement…';
@@ -3107,7 +3177,7 @@ main.main>header.top+section.content{margin-top:0!important}
     state.context=context;
     $('rzpTabOrder').classList.toggle('active',context==='order');
     $('rzpTabSettlement').classList.toggle('active',context==='settlement');
-    $('rzpAmount').value=Number(state.totalPayable||0).toFixed(2);$('rzpAmount').readOnly=!!(state.allocations&&state.allocations.length);$('rzpAmount').title=$('rzpAmount').readOnly?'Exact selected settlement amount':'';
+    $('rzpAmount').value=Number(state.amount!=null?state.amount:state.totalPayable||0).toFixed(2);document.querySelector('.rzp-tabs').style.display=state.hideTabs?'none':'flex';$('rzpAmount').readOnly=!!(state.allocations&&state.allocations.length);$('rzpAmount').title=$('rzpAmount').readOnly?'Exact selected settlement amount':'';
     exitPos();$('rzpQrBox').style.display='none';var lb=$('rzpLinkBox');if(lb)lb.style.display='none';$('rzpError').textContent='';renderMethods();
     stopPoll();refreshSplit();
   }
@@ -3298,14 +3368,23 @@ main.main>header.top+section.content{margin-top:0!important}
         var id=Number($('balanceCollectOrder').value);
         var o=(typeof balanceOrders!=='undefined')?balanceOrders.find(function(x){return String(x.order_id)===String(id)}):null;
         if(!o)return;
-        if(typeof validateSettlementAmount==='function'&&!validateSettlementAmount(false)){document.getElementById('balanceCollectError').textContent='Select exact unpaid transactions first.';return}var allocs=(typeof settlementAllocations==='function')?settlementAllocations():[];openRazorpayQr({context:'settlement',allocations:allocs,orderId:allocs[0]?.order_id||o.order_id,
+        if(typeof validateSettlementAmount==='function'&&!validateSettlementAmount(false)){document.getElementById('balanceCollectError').textContent=(typeof paySheetMode!=='undefined'&&paySheetMode==='single')?'Enter a valid amount first.':'Select exact unpaid transactions first.';return}
+        if(typeof paySheetMode!=='undefined'&&paySheetMode==='single'&&typeof paySingleOrder!=='undefined'&&paySingleOrder){
+          var so=paySingleOrder,amt=Number(document.getElementById('balanceCollectAmount').value||so.totalDue);
+          openRazorpayQr({context:'order',hideTabs:true,amount:amt,orderId:so.order_id,
+            customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:so.customer_id,
+            customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
+            orderDue:Number(so.due||0),depositDue:Number(so.depositDue||0),totalPayable:Number(so.totalDue||0)});
+          return;
+        }
+        var allocs=(typeof settlementAllocations==='function')?settlementAllocations():[];openRazorpayQr({context:'settlement',allocations:allocs,orderId:allocs[0]?.order_id||o.order_id,
           customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:o.customer_id,
           customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
           orderDue:allocs.reduce(function(n,a){return n+a.order_part},0),depositDue:allocs.reduce(function(n,a){return n+a.deposit_part},0),totalPayable:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part},0)});
       };
-      var bcm=$('balanceCollectMode');bcm.closest('label').parentNode.insertBefore(b2,bcm.closest('label').nextSibling);
-      bcm.addEventListener('change',function(){b2.style.display=this.value==='razorpay_qr'?'block':'none'});
-      if(bcm.value==='razorpay_qr')b2.style.display='block';
+      var footActions=document.querySelector('#balanceCollectModal .pay-actions');footActions.insertBefore(b2,footActions.firstChild);
+      $('balanceCollectMode').addEventListener('change',function(){b2.style.display=this.value==='razorpay_qr'?'block':'none'});
+      if($('balanceCollectMode').value==='razorpay_qr')b2.style.display='block';
     }
   }
   document.addEventListener('click',function(e){
