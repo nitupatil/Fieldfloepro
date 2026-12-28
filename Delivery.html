@@ -1581,6 +1581,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/aquanic-maps.js?v=20261224-14"></script>
 <script src="assets/aquanic-receipt.js?v=20261229-2"></script>
+<script src="assets/aquanic-wa-receipt.js?v=20261229-1"></script>
 <script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
 const $=id=>document.getElementById(id);
@@ -2471,6 +2472,15 @@ async function attachOrderItems(list){
   }catch(e){console.warn('Receipt jar details unavailable:',e)}
   return list;
 }
+async function autoSendWaReceipt(kind,extra){
+  try{
+    if(!window.AquanicWaReceipt)return;
+    const cust=activeBalanceCustomer||{};
+    const r=await AquanicWaReceipt.send({db,customerId:cust.customer_id,phone:cust.whatsapp_number||cust.contact_number,kind,...extra});
+    if(r.status==='sent')toast('Receipt PDF sent on WhatsApp to customer.');
+    else if(r.status==='failed'||r.status==='skipped')toast('WhatsApp receipt not sent: '+r.reason+' — use Share PDF on WhatsApp in the receipt.');
+  }catch(e){console.warn('WA receipt',e)}
+}
 function printCustomerReceipt(r,existingWindow){
   if(window.AquanicReceipt&&AquanicReceipt.open(r,existingWindow))return true;
   toast('Payment recorded. Allow pop-ups to print the receipt.');return false;
@@ -2539,6 +2549,8 @@ $('confirmBalanceCollection').onclick=async()=>{
       if(orderPart>.009){const {error:e1}=await db.rpc('record_order_payment',{p_order_id:o.order_id,p_amount:orderPart,p_payment_mode:mode,p_reference:ref||null,p_notes:'Part payment received for order #'+o.order_id});if(e1)throw e1}
       if(depositPart>.009){const {error:e2}=await db.rpc('record_delivery_customer_charge',{p_customer_id:activeBalanceCustomer.customer_id,p_charge_type:'deposit',p_amount:depositPart,p_payment_mode:mode,p_reference:'Jar deposit received · Order #'+o.order_id,p_notes:'Jar deposit collected for order #'+o.order_id,p_direction:'received'});if(e2)throw e2}
       closeBalanceCollection();printCustomerReceipt({title:'Payment Receipt',paymentId:'Order #'+o.order_id,reference:ref||('Part payment · Order #'+o.order_id),orders:[{id:o.order_id,date:o.order_date?new Date(o.order_date).toLocaleDateString('en-IN'):'',...receiptJarFields(o),amount:Number(o.totalDue||0),credit:creditApplied,paid:amount}],total:Number(o.totalDue||0),credit:creditApplied,payable:Math.max(0,Number(o.totalDue||0)-creditApplied),paid:amount,balance:Math.max(0,Number(o.totalDue||0)-covered),mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number},partReceiptWindow);toast('Payment '+money(amount)+' recorded for Order #'+o.order_id+(creditApplied>.009?' · credit '+money(creditApplied)+' applied':'')+' · '+money(Math.max(0,Number(o.totalDue)-covered))+' still due.');
+      {const {data:lp}=await db.from('order_payments').select('payment_id').eq('order_id',o.order_id).order('received_at',{ascending:false}).limit(1);
+       if(lp&&lp[0])autoSendWaReceipt('payment',{key:'payment:'+lp[0].payment_id,paymentId:lp[0].payment_id,detail:'Order #'+o.order_id+' · '+money(amount)});}
       await refreshBalanceAfterCollection(activeBalanceCustomer.customer_id);
       await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
     }catch(e){if(partReceiptWindow&&!partReceiptWindow.closed)partReceiptWindow.close();$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
@@ -2563,6 +2575,8 @@ $('confirmBalanceCollection').onclick=async()=>{
     closeBalanceCollection();
     printCustomerReceipt({title:allocations.length>1?'Settlement Receipt':'Payment Receipt',paymentId:data?.settlement_id,reference:ref||('Settlement · Orders '+allocations.map(a=>'#'+a.order_id).join(', ')),orders:allocations.map(a=>{const o=balanceOrders.find(x=>String(x.order_id)===String(a.order_id));return{id:a.order_id,date:o?.order_date?new Date(o.order_date).toLocaleDateString('en-IN'):'',...receiptJarFields(o),desc:(a.deposit_part>0?'Incl. jar deposit '+money(a.deposit_part):''),amount:Number(a.order_part||0)+Number(a.deposit_part||0)+Number(a.credit_part||0),credit:Number(a.credit_part||0),paid:Number(a.order_part||0)+Number(a.deposit_part||0)}}),amount,creditAmount:allocations.reduce((n,a)=>n+Number(a.credit_part||0),0),balanceBefore,balanceAfter:balanceBefore==null?null:balanceBefore-amount,mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number},receiptWindow);
     toast('Settlement '+money(amount)+' collected'+(allocations.some(a=>a.credit_part>0)?' + credit '+money(allocations.reduce((n,a)=>n+a.credit_part,0))+' applied':'')+' — '+allocations.length+' transaction(s) marked paid.');
+    {const dates=allocations.map(a=>balanceOrders.find(x=>String(x.order_id)===String(a.order_id))?.order_date).filter(Boolean).sort();
+     autoSendWaReceipt('settlement',{key:'settlement:'+(data?.settlement_id||settlementIdem),periodFrom:(dates[0]||new Date().toISOString()).slice(0,10),periodTo:new Date().toISOString().slice(0,10),detail:'Settlement '+(data?.settlement_id||'')+' · '+money(amount)});}
     await refreshBalanceAfterCollection(customerId);
     await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
   }catch(e){
@@ -3255,6 +3269,27 @@ main.main>header.top+section.content{margin-top:0!important}
     $('rzpGetQr').disabled=false;updateGetButton();
     var amount=Number(data.amount||$('rzpAmount').value||0);
     showSuccess(amount);
+    try{
+      if(window.AquanicWaReceipt&&state.customerId){
+        var cust=(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer&&String(activeBalanceCustomer.customer_id)===String(state.customerId))?activeBalanceCustomer:{};
+        var phone=cust.whatsapp_number||cust.contact_number||'';
+        var finishWa=function(r){if(r.status==='sent')toast('Receipt PDF sent on WhatsApp to customer.');else if(r.status==='failed'||r.status==='skipped')toast('WhatsApp receipt not sent: '+r.reason)};
+        if(state.allocations&&state.allocations.length){
+          AquanicWaReceipt.send({db:db,customerId:state.customerId,phone:phone,kind:'settlement',
+            key:'settlement-qr:'+(data.razorpay_payment_id||data.collection_id||state.orderId||amount),
+            periodFrom:new Date(Date.now()-90*864e5).toISOString().slice(0,10),
+            periodTo:new Date().toISOString().slice(0,10),
+            detail:'QR settlement · '+fmt(amount)}).then(finishWa);
+        }else if(state.orderId){
+          db.from('order_payments').select('payment_id').eq('order_id',state.orderId)
+            .order('received_at',{ascending:false}).limit(1).then(function(lp){
+              var pid=lp&&lp.data&&lp.data[0]&&lp.data[0].payment_id;
+              if(pid)AquanicWaReceipt.send({db:db,customerId:state.customerId,phone:phone,kind:'payment',
+                key:'payment:'+pid,paymentId:pid,detail:'QR order #'+state.orderId+' · '+fmt(amount)}).then(finishWa);
+            });
+        }
+      }
+    }catch(e){console.warn('WA receipt',e)}
     var orderPart=Number(data.order_part!=null?data.order_part:splitFor(amount).orderPart);
     var depositPart=Number(data.deposit_part!=null?data.deposit_part:splitFor(amount).depositPart);
     setTimeout(async function(){
