@@ -351,14 +351,12 @@
 
   /* Force-hide chrome inline (beats any page CSS / stale cache):
      header, hamburger (all variants), expand control, Live pill. */
-  document.querySelectorAll('header.topbar, header.top, .menu-btn, #menuBtn,' +
-    ' .ff-menu-toggle, #ffMenuToggle, #menu, [class*="rail-toggle"], [class*="aq-live"],' +
-    ' #aqLiveDot, .aq-summary-toggle, .aq-app-title, .heading, .sidebar .help-card')
+  document.querySelectorAll('header.topbar, header.top,' +
+    ' [class*="aq-live"], #aqLiveDot, .aq-summary-toggle, .aq-app-title, .heading')
     .forEach(function (el) {
       el.style.setProperty('display', 'none', 'important');
     });
-  var rail = document.querySelector('.sidebar');
-  if (rail) rail.style.setProperty('transform', 'none', 'important');
+  var rail = document.querySelector('.sidebar'); /* menu drawer transform owned by aquanic-menu.css */
 
   /* ---------- Desktop ERP top header: breadcrumb/search/quick/profile ---------- */
   var mainEl = document.querySelector('.main, .main-wrap');
@@ -480,14 +478,15 @@
   var ICONS = {
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg>',
     orders: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12l2 4v13H4V7l2-4Z"/><path d="M4 7h16M9 11h6M9 15h6"/></svg>',
+    pos: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.5 12h10L20 8H6M9 20h.01M17 20h.01"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
     customers: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.5-3.5 2.7-5.2 6.5-5.2s6 1.7 6.5 5.2M16 5.2a3.5 3.5 0 0 1 0 6.8m2 3c2.1.7 3.2 2.3 3.5 5"/></svg>',
     menu: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>'
   };
   var TABS = [
-    { href: 'Dashboard', icon: 'home', label: 'Home' },
+    { href: 'Dashboard', icon: 'home', label: 'Overview' },
     { href: 'Orders', icon: 'orders', label: 'Orders' },
-    { href: 'POS', icon: 'plus', label: 'POS', fab: true },
+    { href: 'POS', icon: 'pos', label: 'POS' },
     { href: 'Customers', icon: 'customers', label: 'Customers' }
   ];
   var nav = document.createElement('nav');
