@@ -698,7 +698,7 @@ function openForm(id=null){
 }
 
 async function details(id){
-  window.__payCustomerId=id;
+  window.__payCustomerId=id;window.__payOrders=[];
   const c=customers.find(x=>String(x.customer_id)===String(id));
   if(!c)return;
   const [a,o,e,p]=await Promise.all([
@@ -736,7 +736,7 @@ async function details(id){
     '<div class="detail-section"><div class="section-title">Customer profile</div><div class="helper">Mobile: '+esc(c.contact_number||'—')+' · WhatsApp: '+esc(c.whatsapp_number||'—')+' · Status: '+esc(c.status)+'<br>'+esc(c.notes||'No notes')+'</div></div>'+
     '<div class="detail-section"><div class="section-title">Delivery addresses</div>'+((a.data||[]).map(x=>'<div class="address-card" data-audit-table="customer_addresses" data-audit-id="'+x.address_id+'"><b style="font-size:15px">'+esc(displayAddressLabel(x.address_label))+'</b><div style="font-size:15px;font-weight:600">'+esc(x.full_address)+'</div><div class="helper">Floor '+x.floor_number+' · Lift '+(x.lift_available?'available':'not available')+(x.google_location_link?' · <a target="_blank" rel="noopener" href="'+esc(x.google_location_link)+'">Open map ↗</a>':'')+(x.latitude&&x.longitude?' · '+Number(x.latitude).toFixed(5)+', '+Number(x.longitude).toFixed(5):'')+'</div></div>').join('')||'<div class="helper">No addresses added.</div>')+'</div>'+
     '<div class="detail-section"><div class="section-title">Account ledger</div><div class="ledgerwrap"><table><thead><tr><th>Date / ref</th><th>Details</th><th>Debit</th><th>Credit</th></tr></thead><tbody>'+(ledger.map(x=>'<tr><td><b>'+new Date(x.date).toLocaleDateString('en-IN')+'</b><div class="sub">'+esc(x.ref)+'</div></td><td>'+esc(x.desc)+'</td><td class="negative">'+money(x.debit)+'</td><td class="positive">'+money(x.credit)+'</td></tr>').join('')||'<tr><td colspan="4" class="empty">No account transactions yet.</td></tr>')+'</tbody></table></div></div>'+
-    (deliveredOrders.some(x=>Number(x.total_amount||0)-Number(x.amount_received||0)>0.009)?'<div class="detail-section"><div class="section-title">Record payment</div>'+deliveredOrders.filter(x=>Number(x.total_amount||0)-Number(x.amount_received||0)>0.009).map(x=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #e2e8f0"><span><b>Order #'+x.order_id+'</b> · balance '+money(Number(x.total_amount||0)-Number(x.amount_received||0))+'</span><button type="button" class="btn primary" data-record-payment="'+x.order_id+'" data-due="'+(Number(x.total_amount||0)-Number(x.amount_received||0))+'" data-customer="'+esc(c.customer_name||'')+'">Record payment</button></div>').join('')+'</div>':'')+
+    (deliveredOrders.some(x=>Number(x.total_amount||0)-Number(x.amount_received||0)>0.009)?(window.__payOrders=deliveredOrders.filter(x=>Number(x.total_amount||0)-Number(x.amount_received||0)>0.009).map(x=>({order_id:x.order_id,due:Math.round((Number(x.total_amount||0)-Number(x.amount_received||0))*100)/100,order_date:x.order_date})),'')+'<div class="detail-section"><div class="section-title">Settlement — select unpaid transactions</div><div class="helper">Amount must exactly equal selected transactions. Full settlement selects all; random/partial amounts cannot be recorded.</div>'+window.__payOrders.map(x=>'<label style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #e2e8f0;cursor:pointer"><span><input type="checkbox" data-settle-order="'+x.order_id+'" checked style="width:20px;height:20px;vertical-align:middle"> <b>Order #'+x.order_id+'</b> · '+new Date(x.order_date).toLocaleDateString('en-IN')+'</span><b>'+money(x.due)+'</b></label>').join('')+'<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button type="button" class="btn primary" data-full-settlement="1">✓ Full settlement</button><button type="button" class="btn" data-selected-settlement="1">Settle selected</button></div></div>':'')+
     '<div class="formfoot"><button type="button" class="btn primary" id="editFromDetails">✎ Edit customer</button></div>';
   show('detailModal');
   $('editFromDetails').onclick=()=>{hide('detailModal');openForm(id)};
@@ -745,13 +745,43 @@ async function details(id){
 
 // ---- Admin record payment (delivered orders) ----
 let payOrder=null,payIdem=null;
-function openRecordPayment(orderId,due,customerName){
-  payOrder={id:Number(orderId),due:Number(due)};payIdem=(crypto.randomUUID?crypto.randomUUID():'pay-'+Date.now()+'-'+Math.random().toString(16).slice(2));
+
+let paySelected=new Set();
+function payPaise(n){return Math.round(Number(n||0)*100)}
+function paySubset(target,items){const dp=new Map([[0,[]]]);for(const it of items){for(const [sum,ids] of [...dp.entries()].reverse()){const ns=sum+it.paise;if(ns<=target&&!dp.has(ns))dp.set(ns,[...ids,it.id])}if(dp.has(target))return dp.get(target)}return dp.get(target)||null}
+function payNearest(target,items){const sums=new Set([0]);items.forEach(it=>{[...sums].forEach(x=>sums.add(x+it.paise))});const arr=[...sums].filter(x=>x>0).sort((a,b)=>a-b);let lower=null,higher=null;for(const x of arr){if(x<target)lower=x;if(x>target&&higher===null)higher=x}return{lower,higher}}
+function payItems(){return (window.__payOrders||[]).map(o=>({id:String(o.order_id),paise:payPaise(o.due),order:o}))}
+function payAllocations(){return (window.__payOrders||[]).filter(o=>paySelected.has(String(o.order_id))).map(o=>({order_id:o.order_id,order_part:o.due,deposit_part:0}))}
+function payTotal(){return payAllocations().reduce((n,a)=>n+a.order_part,0)}
+function renderPaySelection(sync=true){
+  const list=document.getElementById('payList');if(!list)return;
+  list.innerHTML=(window.__payOrders||[]).map(o=>'<label style="display:flex;gap:9px;align-items:center;border:1px solid #dbe4f3;border-radius:11px;padding:9px 11px;cursor:pointer"><input type="checkbox" data-pay-order="'+o.order_id+'" '+(paySelected.has(String(o.order_id))?'checked':'')+' style="width:21px;height:21px"><span style="flex:1"><b>Order #'+o.order_id+'</b></span><b>'+money(o.due)+'</b></label>').join('');
+  const total=payTotal(),all=(window.__payOrders||[]).reduce((n,o)=>n+o.due,0);
+  if(sync)document.getElementById('payAmount').value=total?total.toFixed(2):'';
+  document.getElementById('paySub').textContent='Selected '+money(total)+' of '+money(all)+(Math.abs(total-all)<.009&&all>0?' · Full settlement':'');
+  validatePayAmount(false);
+}
+function validatePayAmount(fromInput=true){
+  const amtEl=document.getElementById('payAmount'),hint=document.getElementById('payHint'),btn=document.getElementById('paySave');
+  const amount=Number(amtEl.value),items=payItems();
+  if(!Number.isFinite(amount)||amount<=0){hint.textContent='Select transactions or enter an exact amount.';btn.disabled=true;return false}
+  const paise=payPaise(amount);
+  if(fromInput){const ids=paySubset(paise,items);if(ids){paySelected=new Set(ids);renderPaySelection(false)}}
+  if(payPaise(payTotal())===paise&&paySelected.size){hint.textContent='✓ Exact amount — '+paySelected.size+' transaction(s) will be marked paid.';btn.disabled=false;document.getElementById('payError').textContent='';return true}
+  const near=payNearest(paise,items);
+  hint.innerHTML='Amount '+money(amount)+' does not match any unpaid combination. Choose '+(near.lower?'<button type="button" data-pay-amount="'+(near.lower/100)+'" class="btn">'+money(near.lower/100)+'</button> ':'')+(near.higher?'<button type="button" data-pay-amount="'+(near.higher/100)+'" class="btn">'+money(near.higher/100)+'</button>':'')+' — random amounts cannot be recorded.';
+  btn.disabled=true;return false;
+}
+document.addEventListener('change',e=>{const cb=e.target.closest('[data-pay-order]');if(!cb)return;cb.checked?paySelected.add(cb.dataset.payOrder):paySelected.delete(cb.dataset.payOrder);renderPaySelection(true)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-pay-amount]');if(!b)return;document.getElementById('payAmount').value=Number(b.dataset.payAmount).toFixed(2);validatePayAmount(true)});
+function openRecordPayment(orderId,due,customerName,selectAll=false){
+  payOrder={id:Number(orderId),due:Number(due)};paySelected=new Set(selectAll?(window.__payOrders||[]).map(o=>String(o.order_id)):[String(orderId)]);payIdem=(crypto.randomUUID?crypto.randomUUID():'pay-'+Date.now()+'-'+Math.random().toString(16).slice(2));
   let m=document.getElementById('recordPaymentModal');
   if(!m){m=document.createElement('div');m.id='recordPaymentModal';
     m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px';
     m.innerHTML='<div style="background:#fff;border-radius:16px;max-width:440px;width:100%;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.3)">'
     +'<h3 style="margin:0 0 4px;font-size:19px">Record payment</h3><div id="paySub" style="color:#64748b;font-size:13px;margin-bottom:14px"></div>'
+    +'<div id="payList" style="display:grid;gap:7px;margin-bottom:10px;max-height:32dvh;overflow-y:auto"></div><div id="payHint" style="font-size:13px;font-weight:700;color:#475569;margin-bottom:8px"></div>'
     +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Amount (₹)<input id="payAmount" type="number" min="0.01" step="0.01" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:16px"></label>'
     +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Payment mode<select id="payMode" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="other">Other</option></select></label>'
     +'<label style="display:grid;gap:5px;font-size:13px;font-weight:700;margin-bottom:10px">Date<input id="payDate" type="date" style="height:42px;border:1px solid #cbd5e1;border-radius:9px;padding:0 12px;font-size:15px"></label>'
@@ -768,27 +798,30 @@ function openRecordPayment(orderId,due,customerName){
   const amt=document.getElementById('payAmount');amt.value=payOrder.due.toFixed(2);amt.max=payOrder.due;
   document.getElementById('payDate').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
   document.getElementById('payRef').value='';document.getElementById('payNotes').value='';document.getElementById('payError').textContent='';
-  m.style.display='flex';amt.focus();amt.select();
+  if(!amt.dataset.settleBound){amt.dataset.settleBound='1';amt.addEventListener('input',()=>validatePayAmount(true))}renderPaySelection(true);m.style.display='flex';amt.focus();amt.select();
 }
 async function saveRecordPayment(){
   const err=document.getElementById('payError'),btn=document.getElementById('paySave');
   const amount=Number(document.getElementById('payAmount').value),date=document.getElementById('payDate').value;
   if(!payOrder)return;
   if(!Number.isFinite(amount)||amount<=0){err.textContent='Enter an amount greater than zero.';return}
-  if(amount>payOrder.due+0.009){err.textContent='Amount cannot exceed balance due '+money(payOrder.due)+'.';return}
+  if(!validatePayAmount(false)){err.textContent='Select exact unpaid transactions — random amounts cannot be recorded.';return}
   if(!date){err.textContent='Choose the payment date.';return}
   btn.disabled=true;btn.textContent='Recording…';
   try{
-    const {data,error}=await db.rpc('record_admin_order_payment',{p_order_id:payOrder.id,p_amount:amount,p_payment_mode:document.getElementById('payMode').value,p_reference:document.getElementById('payRef').value.trim()||null,p_notes:document.getElementById('payNotes').value.trim()||null,p_received_at:new Date(date+'T12:00:00+05:30').toISOString(),p_idempotency_key:payIdem});
+    const allocations=payAllocations();
+    const {data,error}=await db.rpc('record_customer_settlement',{p_customer_id:window.__payCustomerId,p_allocations:allocations,p_amount:amount,p_payment_mode:document.getElementById('payMode').value,p_reference:document.getElementById('payRef').value.trim()||null,p_notes:document.getElementById('payNotes').value.trim()||null,p_received_at:new Date(date+'T12:00:00+05:30').toISOString(),p_idempotency_key:payIdem});
     if(error)throw error;
     document.getElementById('recordPaymentModal').style.display='none';
-    toast('Payment '+money(amount)+' recorded for Order #'+payOrder.id+'. Balance now '+money(data?.balance??Math.max(0,payOrder.due-amount))+'.');
+    toast('Settlement '+money(amount)+' recorded — '+payAllocations().length+' transaction(s) marked paid.');
     await (async()=>{await load();if(window.__payCustomerId)await details(window.__payCustomerId)})();
-  }catch(e){err.textContent=(e.message||'Could not record payment.')+(/record_admin_order_payment/.test(e.message||'')?' Apply Supabase migration 202612240003 first.':'')}
+  }catch(e){err.textContent=(e.message||'Could not record payment.')+(/record_customer_settlement/.test(e.message||'')?' Run migration 202612290002_exact_customer_settlement.sql first.':'')}
   finally{btn.disabled=false;btn.textContent='Record payment'}
 }
 
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-full-settlement]')){const boxes=[...document.querySelectorAll('[data-settle-order]')];boxes.forEach(b=>b.checked=true);openRecordPayment(window.__payOrders?.[0]?.order_id,window.__payOrders?.reduce((n,o)=>n+o.due,0),'',true);return}
+  if(e.target.closest('[data-selected-settlement]')){const ids=[...document.querySelectorAll('[data-settle-order]:checked')].map(b=>b.dataset.settleOrder);if(!ids.length){toast('Select at least one unpaid transaction');return}openRecordPayment(ids[0],0,'',false);paySelected=new Set(ids);renderPaySelection(true);return}
   const pb=e.target.closest('[data-record-payment]');
   if(pb){openRecordPayment(pb.dataset.recordPayment,pb.dataset.due,pb.dataset.customer);return}
   const v=e.target.closest('[data-view]'),ed=e.target.closest('[data-edit]');

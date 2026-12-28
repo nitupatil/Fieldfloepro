@@ -120,6 +120,35 @@ async function handleCreate(req: Request, body: any) {
   const orderId = body.order_id ? Number(body.order_id) : null;
   const customerId = body.customer_id ? Number(body.customer_id) : null;
   const amount = Math.round(Number(body.amount) * 100) / 100;
+  const allocations = Array.isArray(body.allocations) && body.allocations.length
+    ? body.allocations.map((a: any) => ({
+        order_id: Number(a.order_id),
+        order_part: Math.round(Number(a.order_part || 0) * 100) / 100,
+        deposit_part: Math.round(Number(a.deposit_part || 0) * 100) / 100,
+      }))
+    : null;
+  if (allocations) {
+    const allocTotal = allocations.reduce((n: number, a: any) => n + a.order_part + a.deposit_part, 0);
+    if (Math.abs(allocTotal - amount) > 0.009)
+      return json({ error: "Settlement amount must exactly equal selected transactions" }, 400);
+    // Validate every selected order server-side (whole due only).
+    for (const a of allocations) {
+      const { data } = await sb(`orders?order_id=eq.${a.order_id}&select=order_id,customer_id,total_amount,amount_received,jar_deposit_amount,order_status,assigned_delivery_person`);
+      const o = Array.isArray(data) ? data[0] : null;
+      if (!o) return json({ error: `Order #${a.order_id} not found` }, 404);
+      if (customerId && o.customer_id !== customerId)
+        return json({ error: `Order #${a.order_id} does not belong to this customer` }, 400);
+      if (["cancelled","refunded"].includes(String(o.order_status).toLowerCase()))
+        return json({ error: `Order #${a.order_id} is cancelled` }, 400);
+      if (staff.role === "delivery_boy" && o.assigned_delivery_person !== staff.id)
+        return json({ error: `Order #${a.order_id} is not assigned to you` }, 403);
+      const due = Math.round(Math.max(0, Number(o.total_amount||0) - Number(o.amount_received||0)) * 100) / 100;
+      if (Math.abs(a.order_part - due) > 0.009)
+        return json({ error: `Order #${a.order_id} due is ₹${due.toFixed(2)}; exact settlement required` }, 400);
+      if (a.deposit_part > Number(o.jar_deposit_amount || 0) + 0.009)
+        return json({ error: `Deposit exceeds jar deposit on order #${a.order_id}` }, 400);
+    }
+  }
   let orderPart = Math.round(Number(body.order_part || 0) * 100) / 100;
   let depositPart = Math.round(Number(body.deposit_part || 0) * 100) / 100;
   if (!Number.isFinite(amount) || amount <= 0) return json({ error: "Enter a valid amount" }, 400);
@@ -158,6 +187,7 @@ async function handleCreate(req: Request, body: any) {
     amount_paise: Math.round(amount * 100), order_part: orderPart,
     deposit_part: depositPart, status: "created", created_by: staff.id,
     expires_at: new Date(closeBy * 1000).toISOString(),
+    ...(allocations ? { allocations } : {}),
   };
   let { ok, status: insStatus, data: rows } = await sb("razorpay_qr_collections", {
     method: "POST",
@@ -165,6 +195,9 @@ async function handleCreate(req: Request, body: any) {
   });
   if (!ok) {
     // Migration 202612280003 not applied yet: QR still works without the new columns.
+    if (allocations) {
+      return json({ error: "Exact settlement needs migration 202612290002_exact_customer_settlement.sql in Supabase SQL editor." }, 503);
+    }
     if (method !== "upi_qr") {
       return json({ error: "Card/netbanking/wallet needs the payment-methods SQL migration. Run supabase/migrations/202612280003_payment_methods.sql in Supabase SQL editor." }, 503);
     }
