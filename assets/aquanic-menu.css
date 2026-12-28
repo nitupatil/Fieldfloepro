@@ -43,18 +43,7 @@ html body#aq-shell.aq-shell .sidebar .logout svg{width:18px!important;height:18p
  html body#aq-shell.aq-shell .main,html body#aq-shell.aq-shell main.shell{margin-left:var(--aq-menu-w)!important;transition:none!important}
  html body#aq-shell.aq-shell header.topbar,html body#aq-shell.aq-shell header.top{left:var(--aq-menu-w)!important;transition:none!important}
 }
-/* collapsed rail (desktop toggle) */
-@media(min-width:1101px){
- #aq-shell.aq-shell:has(.sidebar.collapsed){--aq-menu-w:68px}
- html.aq-menu-collapsed html body#aq-shell.aq-shell .sidebar,html body#aq-shell.aq-shell .sidebar.collapsed{padding:14px 9px!important}
- html.aq-menu-collapsed html body#aq-shell.aq-shell .sidebar :is(.nav-text,.nav-label,.help-card,.profile-text,.aq-brand-sub),
- html body#aq-shell.aq-shell .sidebar.collapsed :is(.nav-text,.nav-label,.help-card,.profile-text,.aq-brand-sub){display:none!important}
- html.aq-menu-collapsed html body#aq-shell.aq-shell .sidebar .brand,html body#aq-shell.aq-shell .sidebar.collapsed .brand{justify-content:center!important;padding:7px 2px!important}
- html.aq-menu-collapsed html body#aq-shell.aq-shell .sidebar .aq-logo,html body#aq-shell.aq-shell .sidebar.collapsed .aq-logo{max-width:44px!important}
- html.aq-menu-collapsed html body#aq-shell.aq-shell .sidebar .nav-link,html body#aq-shell.aq-shell .sidebar.collapsed .nav-link{justify-content:center!important;padding:0!important}
- html.aq-menu-collapsed html body#aq-shell.aq-shell .sidebar .profile-mini,html body#aq-shell.aq-shell .sidebar.collapsed .profile-mini{justify-content:center!important}
- html.aq-menu-collapsed html body#aq-shell.aq-shell .sidebar .logout,html body#aq-shell.aq-shell .sidebar.collapsed .logout{display:none!important}
-}
+/* desktop menu never collapses: exact full menu everywhere, no blink */
 /* tablet rail, same as Orders */
 @media(min-width:768px) and (max-width:1100px){
  html{--aq-menu-w:68px}
@@ -106,3 +95,31 @@ html body#aq-shell.aq-shell .sidebar .logout svg{width:18px!important;height:18p
  html body#aq-shell.aq-shell .sidebar .aq-logo{max-width:140px!important;width:auto!important;height:auto!important}
  .aq-menu-x{display:grid!important;place-items:center;align-self:flex-end;width:38px;height:38px;border:1px solid #2b4a73;border-radius:10px;background:#1b3054;color:#fff;font-size:17px;cursor:pointer;margin-bottom:10px;flex:none}
 }
+
+/* 2026-12-28 top/menu fix: menu always fully visible, never behind page.
+   A persisted collapsed state previously shrank the sidebar to 68px while
+   labels stayed rendered and were clipped behind the content. Desktop menu
+   is now always the exact full 232px Orders menu on every page, no blink,
+   no size change when switching pages. */
+@media(min-width:1101px){
+ html,html.aq-menu-collapsed{--aq-menu-w:232px!important}
+ html body#aq-shell.aq-shell .sidebar{width:232px!important;min-width:232px!important;max-width:232px!important;
+  transform:none!important;visibility:visible!important;opacity:1!important;z-index:900!important;padding:14px 12px!important}
+ html body#aq-shell.aq-shell .sidebar :is(.nav-text,.nav-label,.help-card,.profile-text){display:block!important}
+ html body#aq-shell.aq-shell .sidebar .nav-text{display:inline!important}
+ html body#aq-shell.aq-shell .sidebar .nav-link{justify-content:flex-start!important;padding:0 10px!important}
+ html body#aq-shell.aq-shell .sidebar .brand{justify-content:flex-start!important;padding:7px 10px!important}
+ html body#aq-shell.aq-shell .sidebar .aq-logo{max-width:140px!important}
+ html body#aq-shell.aq-shell .sidebar .profile-mini{justify-content:flex-start!important}
+ html body#aq-shell.aq-shell .sidebar .logout{display:grid!important}
+ html body#aq-shell.aq-shell .main,html body#aq-shell.aq-shell main.shell{margin-left:232px!important;max-width:calc(100vw - 232px)!important}
+ html body#aq-shell.aq-shell header.topbar,html body#aq-shell.aq-shell header.top{z-index:100!important}
+}
+@media(min-width:768px) and (max-width:1100px){
+ html body#aq-shell.aq-shell .sidebar{z-index:900!important;transform:none!important;visibility:visible!important}
+ html body#aq-shell.aq-shell header.topbar,html body#aq-shell.aq-shell header.top{z-index:100!important}
+}
+/* top-right admin name (not Aquanic / Account) */
+.aq-top-admin-name{font:700 13px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.aq-erp-admin-name{font:700 13px Inter,system-ui,sans-serif;color:#172033;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;margin-left:8px}
+@media(max-width:767px){.aq-top-admin-name{max-width:86px;font-size:12px}.aq-erp-admin-name{display:none}}
