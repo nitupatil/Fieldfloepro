@@ -160,12 +160,12 @@ td:nth-child(4),th:nth-child(4){text-align:right;font-weight:700}
  .main{margin-left:0;height:100dvh}
  .topbar{background:var(--navy);border-bottom:0;color:#fff;padding:8px 10px;gap:8px;min-height:54px}
  .menu-btn{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
- .crumb{color:#c6d6ef;font-size:0;font-weight:800}.crumb strong{color:#fff;font-size:15px}
+ .crumb{display:none}
  .global-search{display:none}.search-shortcut{display:none}
  .top-actions{margin-left:auto;gap:7px}
- .date-select{height:34px;font-size:12px;max-width:112px}
+ .date-select{height:34px;font-size:11px;max-width:108px;padding:0 4px}
  .icon-btn{background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
- .profile-label{display:none}.profile-menu-btn{padding:0 6px;background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
+ .profile-label{display:inline-block;max-width:62px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}.profile-menu-btn{padding:0 6px;background:transparent;border-color:rgba(255,255,255,.35);color:#fff}
  .content{padding:8px 3px calc(84px + env(safe-area-inset-bottom))}
  .notice{margin:0 0 8px}
  .welcome{padding:4px 7px 2px;align-items:flex-start}
@@ -190,7 +190,7 @@ td:nth-child(4),th:nth-child(4){text-align:right;font-weight:700}
 }
 
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261228-1"></head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261228-2"></head>
 <body id="aq-shell" class="aq-shell aq-dashboard">
 <div class="app">
 <aside class="sidebar" id="sidebar">
@@ -232,8 +232,8 @@ td:nth-child(4),th:nth-child(4){text-align:right;font-weight:700}
     <select class="date-select" id="dateRange" aria-label="Dashboard date range"><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="month" selected>This month</option><option value="custom">Custom range</option></select>
     <button type="button" class="icon-btn" id="refreshBtn" title="Refresh dashboard" aria-label="Refresh dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14 5l2-2 M20 20v-4h-4"/></svg></button>
     <div class="profile-menu-wrap">
-      <button type="button" class="profile-menu-btn" id="profileMenuBtn" aria-haspopup="true" aria-expanded="false"><span class="profile-dot">A</span><span class="profile-label">Account</span>⌄</button>
-      <div class="profile-dropdown" id="profileDropdown"><div class="profile-caption">Signed in to Aquanic</div></div>
+      <button type="button" class="profile-menu-btn" id="profileMenuBtn" aria-haspopup="true" aria-expanded="false"><span class="profile-dot" id="topProfileDot">A</span><span class="profile-label aq-top-admin-name" id="topAdminName">Administrator</span>⌄</button>
+      <div class="profile-dropdown" id="profileDropdown"><div class="profile-caption" id="topAdminCaption">Administrator</div></div>
     </div>
   </div>
 </header>
@@ -323,7 +323,7 @@ async function boot(){
   if(role!=='admin'&&role!=='administrator'){await sb.auth.signOut();location.replace('./');return}
   currentProfile=profile;
   const name=profile.full_name||session.user.email?.split('@')[0]||'Administrator';
-  $('userName').textContent=name;$('greetingName').textContent=name.split(/\s+/)[0];$('avatar').textContent=initials(name);
+  $('userName').textContent=name;var _tan=document.getElementById('topAdminName');if(_tan)_tan.textContent=name;var _tac=document.getElementById('topAdminCaption');if(_tac)_tac.textContent=name;var _tpd=document.getElementById('topProfileDot');if(_tpd)_tpd.textContent=initials(name);$('greetingName').textContent=name.split(/\s+/)[0];$('avatar').textContent=initials(name);
   await loadDashboard();
 }
 function setKpi(index,value,foot){const card=document.querySelectorAll('.kpi')[index];if(!card)return;card.querySelector('.kpi-value').textContent=value;const f=card.querySelector('.kpi-foot');if(f&&foot)f.innerHTML=foot}
@@ -431,7 +431,7 @@ async function loadDashboard(){
   finally{loading=false;$('refreshBtn').disabled=false}
 }
 const sidebar=$('sidebar'),main=$('main'),overlay=$('mobileOverlay');
-$('menuBtn').addEventListener('click',()=>{if(window.innerWidth<768){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{const collapsed=sidebar.classList.toggle('collapsed');main.classList.toggle('expanded',collapsed);document.body.classList.toggle('aq-side-collapsed',collapsed);try{localStorage.setItem('aqSidebarCollapsed',collapsed?'1':'0')}catch(e){}}});
+$('menuBtn').addEventListener('click',()=>{if(window.innerWidth<768){sidebar.classList.toggle('mobile-open');overlay.classList.toggle('show')}else{sidebar.classList.remove('collapsed');main.classList.remove('expanded');document.body.classList.remove('aq-side-collapsed');document.documentElement.classList.remove('aq-menu-collapsed');try{localStorage.setItem('aqSidebarCollapsed','0')}catch(e){}}});
 overlay.addEventListener('click',()=>{sidebar.classList.remove('mobile-open');overlay.classList.remove('show')});
 $('logoutBtn').addEventListener('click',async()=>{await sb.auth.signOut();location.replace('./')});
 let lastNonCustomRange='month';

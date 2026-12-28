@@ -375,18 +375,24 @@
       '<div class="aq-erp-quick"><a href="POS">+ New order</a><a class="alt" href="Customers">Customers</a></div>' +
       '<a class="aq-erp-iconbtn" href="WhatsApp" title="Notifications / WhatsApp" aria-label="Notifications">🔔</a>' +
       '<button type="button" class="aq-erp-iconbtn aq-erp-refresh" title="Refresh" aria-label="Refresh">↻</button>' +
-      '<a class="aq-erp-avatar" href="Settings" title="Profile & settings" aria-label="Profile and settings">A</a>';
+      '<a class="aq-erp-avatar" href="Settings" title="Profile & settings" aria-label="Profile and settings">A</a><span class="aq-erp-admin-name" id="topAdminName">Administrator</span>';
     topbar.querySelector('.aq-erp-crumb strong').textContent = pageTitle;
     var userNameEl = document.getElementById('userName');
-    if (userNameEl && userNameEl.textContent.trim())
-      topbar.querySelector('.aq-erp-avatar').textContent = userNameEl.textContent.trim().charAt(0).toUpperCase();
+    var syncAdminName = function () {
+      var nm = userNameEl && userNameEl.textContent.trim() ? userNameEl.textContent.trim() : 'Administrator';
+      topbar.querySelector('.aq-erp-avatar').textContent = nm.charAt(0).toUpperCase();
+      var nameEl = topbar.querySelector('.aq-erp-admin-name');
+      if (nameEl) nameEl.textContent = nm;
+    };
+    syncAdminName();
+    if (userNameEl) new MutationObserver(syncAdminName).observe(userNameEl, { childList: true, characterData: true, subtree: true });
     mainEl.insertBefore(topbar, mainEl.firstChild);
     topbar.querySelector('.aq-collapse-btn').addEventListener('click', function () {
-      var collapsed = !body.classList.contains('aq-side-collapsed');
-      body.classList.toggle('aq-side-collapsed', collapsed);
-      document.documentElement.classList.toggle('aq-side-collapsed', collapsed);
-      rail.classList.toggle('collapsed', collapsed);
-      try { localStorage.setItem('aqSidebarCollapsed', collapsed ? '1' : '0'); } catch (e) {}
+      /* Menu stays exact same full size everywhere; clear any old collapsed state. */
+      body.classList.remove('aq-side-collapsed');
+      document.documentElement.classList.remove('aq-side-collapsed', 'aq-menu-collapsed');
+      rail.classList.remove('collapsed');
+      try { localStorage.setItem('aqSidebarCollapsed', '0'); } catch (e) {}
     });
     topbar.querySelector('.aq-erp-refresh').addEventListener('click', function () { location.reload(); });
     var searchInput = topbar.querySelector('.aq-erp-search input');
