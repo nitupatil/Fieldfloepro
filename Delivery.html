@@ -1134,9 +1134,79 @@ header.top #topSearch[style*="none"]{display:none !important}
  .delivery-view.active,#orderActionModal>.finance-item,.order-dialog{animation:none}
 }
 </style>
+
+<style id="delivery-mobilefix">
+/* ===== Delivery mobile fix: drawer / history / create-order steps ===== */
+.aq-drawer-close{display:none}
+.pos-stepbar,.pos-stepnav{display:none}
+@media(max-width:900px){
+ /* 1) Menu drawer: wider than text (~82% screen), smooth slide, clear X */
+ body#aq-shell #sidebar{width:min(82vw,340px)!important;min-width:min(82vw,340px)!important;max-width:340px!important;
+  transform:translateX(-105%)!important;visibility:visible!important;
+  transition:transform .34s cubic-bezier(.22,1,.36,1)!important;border-radius:0 26px 26px 0!important}
+ body#aq-shell #sidebar.open{transform:translateX(0)!important;box-shadow:24px 0 70px rgba(16,25,45,.4)!important}
+ .aq-drawer-close{display:grid!important;place-items:center;position:absolute;top:calc(env(safe-area-inset-top) + 14px);right:14px;
+  width:46px;height:46px;border:0;border-radius:50%;background:#1d4ed8;color:#fff;box-shadow:0 6px 16px rgba(29,78,216,.45);
+  font-size:21px;font-weight:800;z-index:50!important;cursor:pointer}
+ .aq-drawer-close:active{background:rgba(255,255,255,.34);transform:scale(.94)}
+ #sidebar .brand{padding-right:58px!important}
+
+ /* 2) History: compact filter, list gets the major portion */
+ #historyView>.eyebrow,#historyView>h2,#historyView>.muted{display:none!important}
+ #historyView .history-filter-bar{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto!important;gap:7px;
+  align-items:end;padding:9px;margin:0 0 7px;border-radius:15px}
+ #historyView .history-filter-bar label{min-width:0;font-size:10.5px;font-weight:800;color:#7c8aa5;text-transform:uppercase;letter-spacing:.03em}
+ #historyView .history-filter-bar input{min-height:44px;height:44px;padding:0 7px;border-radius:11px;font-size:13.5px!important;width:100%;min-width:0}
+ #historyView .history-filter-actions{display:contents!important}
+ #historyView .history-filter-actions .btn{min-height:44px;height:44px;padding:0 13px;border-radius:11px;font-size:13px;font-weight:800}
+ #historyCount{margin:0 3px 7px!important;font-size:12.5px}
+ #historyOrders{flex:1 1 auto;min-height:0}
+
+ /* 3) Create order: 3 steps like POS — Products / Customer / Billing */
+ #posView.active{display:flex!important;flex-direction:column;min-height:0;height:100%}
+ .pos-stepbar{display:flex!important;align-items:center;gap:6px;flex:0 0 auto;background:#fff;
+  border-radius:16px;padding:8px;margin:0 0 10px;box-shadow:0 4px 14px rgba(16,25,45,.07)}
+ .pos-stepbar i{flex:0 0 14px;height:2px;background:#dbe4f5;border-radius:2px}
+ .pos-step-tab{flex:1;min-width:0;border:0;background:transparent;color:#7c8aa5;min-height:46px;border-radius:12px;
+  font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer}
+ .pos-step-tab span{width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:#e8eef8;color:#52627c;
+  display:grid;place-items:center;font-size:12.5px}
+ .pos-step-tab.active{background:#eef4ff;color:#1d4ed8}
+ .pos-step-tab.active span{background:#1d4ed8;color:#fff}
+ .pos-step-tab.done{color:#15803d}
+ .pos-step-tab.done span{background:#dcfce7;color:#15803d}
+ #posView .pos-layout{flex:1 1 0;min-height:0;overflow:hidden!important;display:flex;flex-direction:column}
+ #posView .pos-catalog,#posView .pos-cart{flex:1 1 auto;min-height:0;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ /* step visibility */
+ #posView[data-pos-step="1"] .pos-cart{display:none!important}
+ #posView[data-pos-step="2"] .pos-catalog,#posView[data-pos-step="3"] .pos-catalog{display:none!important}
+ #posView[data-pos-step="2"] .pos-cart-items,#posView[data-pos-step="2"] .pos-assign,
+ #posView[data-pos-step="2"] .pos-totals,#posView[data-pos-step="2"] #posSubmit,
+ #posView[data-pos-step="2"] #posError{display:none!important}
+ #posView[data-pos-step="3"] .pos-customer{display:none!important}
+ #posView[data-pos-step="3"] .pos-cart{display:flex!important;flex-direction:column}
+ #posView[data-pos-step="3"] .pos-cart>*{flex:0 0 auto}
+ #posView[data-pos-step="3"] .pos-cart-items{overflow:visible!important}
+ #posView[data-pos-step="3"] #posSubmit{position:sticky;bottom:72px;margin-top:12px}
+ #posView .pos-layout{padding-bottom:72px}
+ .pos-stepnav{display:flex!important;gap:10px;position:fixed;left:10px;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:165;background:transparent}
+ .pos-step-back,.pos-step-next{min-height:54px;border-radius:15px;font-size:15.5px;font-weight:800;cursor:pointer}
+ .pos-step-back{flex:0 0 34%;border:1.5px solid #cbd5e1;background:#fff;color:#334155}
+ .pos-step-next{flex:1;border:0;background:linear-gradient(135deg,#1d4ed8,#2e62f7);color:#fff;
+  box-shadow:0 12px 24px -8px rgba(29,78,216,.55)}
+ #posView[data-pos-step="1"] .pos-step-back{display:none}
+ #posView[data-pos-step="3"] .pos-step-next{display:none}
+ #posView[data-pos-step="3"] .pos-step-back{flex:1}
+}
+@media(max-width:900px) and (prefers-reduced-motion:reduce){
+ body#aq-shell #sidebar{transition:none!important}
+}
+</style>
 </head>
 <body id="aq-shell" class="aq-shell aq-transitions">
 <aside class="sidebar collapsed" id="sidebar">
+  <button type="button" id="aqDrawerClose" class="aq-drawer-close" aria-label="Close menu" onclick="closeMenu()">✕</button>
   <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
   <div class="nav-label">WORKSPACE</div>
   <nav class="nav" id="workspaceNav">
@@ -1202,7 +1272,14 @@ header.top #topSearch[style*="none"]{display:none !important}
       <div class="mobile-orders" id="historyOrders"></div>
     </section>
     <!-- POS VIEW -->
-    <section class="delivery-view" id="posView">
+    <section class="delivery-view" id="posView" data-pos-step="1">
+      <div class="pos-stepbar" role="tablist" aria-label="Create order steps">
+        <button type="button" class="pos-step-tab active" data-pos-step-go="1"><span>1</span>Products</button>
+        <i></i>
+        <button type="button" class="pos-step-tab" data-pos-step-go="2"><span>2</span>Customer</button>
+        <i></i>
+        <button type="button" class="pos-step-tab" data-pos-step-go="3"><span>3</span>Billing</button>
+      </div>
       <div class="pos-layout">
         <div class="pos-catalog">
           <div class="pos-heading">
@@ -1252,6 +1329,10 @@ header.top #topSearch[style*="none"]{display:none !important}
           <button type="button" class="pos-submit" id="posSubmit">Create order</button>
           <div class="order-error" id="posError"></div>
         </aside>
+      </div>
+      <div class="pos-stepnav">
+        <button type="button" id="posStepBack" class="pos-step-back">‹ Back</button>
+        <button type="button" id="posStepNext" class="pos-step-next">Continue ›</button>
       </div>
     </section>
 
@@ -3148,5 +3229,70 @@ main.main>header.top+section.content{margin-top:0!important}
 })();
 </script>
 
+
+<script>
+/* Delivery create-order 3 steps (mobile): Products -> Customer -> Billing.
+   Desktop shows everything as before (step bar/nav hidden above 900px).
+   Assign-to + direct-confirmed logic in the existing submit is untouched. */
+(function(){
+  var view=document.getElementById('posView');if(!view)return;
+  var step=1;
+  function cartCount(){try{return (typeof posCart!=='undefined'?posCart:[]).reduce(function(n,x){return n+(x.quantity||0)},0)}catch(e){return 0}}
+  function setStep(n){
+    step=Math.max(1,Math.min(3,n));
+    view.dataset.posStep=String(step);
+    view.querySelectorAll('.pos-step-tab').forEach(function(t){
+      var k=Number(t.dataset.posStepGo);
+      t.classList.toggle('active',k===step);
+      t.classList.toggle('done',k<step);
+      t.setAttribute('aria-selected',String(k===step));
+    });
+    var next=document.getElementById('posStepNext');
+    if(next)next.textContent=step===1?('Continue · '+cartCount()+' item'+(cartCount()===1?'':'s')+' ›'):'Continue to billing ›';
+    var sc=view.querySelector(step===1?'.pos-catalog':'.pos-cart');
+    if(sc)sc.scrollTop=0;
+  }
+  window.__setPosStep=setStep;
+  function err(msg,focusId){
+    var e=document.getElementById('posError');
+    if(e&&step===3)e.textContent=msg;
+    if(typeof toast==='function')toast(msg);
+    if(focusId){var f=document.getElementById(focusId);if(f)setTimeout(function(){f.focus()},60);}
+  }
+  function valid(target){
+    if(target>1&&cartCount()<1){err('Pehle product select karo — kam se kam ek item.');setStep(1);return false;}
+    if(target>2){
+      var name=(document.getElementById('posCustomerName')||{}).value||'';
+      var mobile=((document.getElementById('posMobile')||{}).value||'').replace(/\D/g,'');
+      var address=(document.getElementById('posAddress')||{}).value||'';
+      if(!name.trim()){err('Customer name likho.','posCustomerName');setStep(2);return false;}
+      if(mobile.length!==10){err('Valid 10-digit mobile number likho.','posMobile');setStep(2);return false;}
+      if(address.trim().length<5){err('Delivery address add karo.');setStep(2);
+        if(typeof openPosAddressPopup==='function')openPosAddressPopup(false);return false;}
+    }
+    return true;
+  }
+  document.getElementById('posStepNext').addEventListener('click',function(){
+    if(valid(step+1))setStep(step+1);
+  });
+  document.getElementById('posStepBack').addEventListener('click',function(){setStep(step-1)});
+  view.querySelectorAll('.pos-step-tab').forEach(function(t){
+    t.addEventListener('click',function(){
+      var k=Number(t.dataset.posStepGo);
+      if(k<=step||valid(k))setStep(k);
+    });
+  });
+  /* refresh Continue count when products change */
+  view.addEventListener('click',function(e){
+    if(e.target.closest('[data-pos-add],[data-pos-qty],[data-pos-deposit]'))
+      setTimeout(function(){if(step===1)setStep(1)},30);
+  });
+  /* entering Create order always starts at Products */
+  new MutationObserver(function(){
+    if(view.classList.contains('active')&&step!==1&&!view.dataset.posKeepStep)setStep(1);
+  }).observe(view,{attributes:true,attributeFilter:['class']});
+  setStep(1);
+})();
+</script>
 </body>
 </html>
