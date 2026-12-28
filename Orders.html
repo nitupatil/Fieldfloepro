@@ -685,9 +685,9 @@ function renderOrders(){
     const paymentHtml='<span class="status-pill '+paymentClass(paymentStatusOf(o))+'">'+esc(paymentLabel(paymentStatusOf(o)))+'</span>';
     const balanceText=(credit>0?'Cr '+money(credit):'Bal '+money(due))+' · Recd '+money(paid)+(depositDue>0?' · Dep '+money(depositDue):'')+(o.payment_mode?' · '+esc(o.payment_mode):'');
     const breakdownText='Subtotal '+money(o.subtotal)+' · Delivery FREE · Handling '+money(handlingOf(o))+' · Discount '+money(o.discount)+' · Jar deposit '+money(o.jar_deposit_amount||0)+(returnCreditOf(o)>0?' · Jar return credit '+money(returnCreditOf(o)):'');
-    const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
+    const canAssign=['confirmed','assigned'].includes(o.order_status);
     const assignHtml=canAssign
-      ?'<div class="aq-cell-row"><select class="cell-select assign-select" data-staff="'+o.order_id+'"><option value="">Staff…</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn aq-icon-btn" title="Assign" aria-label="Assign delivery staff" data-id="'+o.order_id+'">✓</button></div>'
+      ?'<div class="aq-cell-row"><select class="cell-select assign-select" data-staff="'+o.order_id+'"><option value="">Staff…</option>'+staff.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===o.assigned_delivery_person?' selected':'')+'>'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn aq-icon-btn" title="Assign" aria-label="Assign delivery staff" data-id="'+o.order_id+'">✓</button></div>'
       :'<strong>'+esc(o.delivery_staff_name||'—')+'</strong>';
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
     const cancelBtn=isCancellableOrder(o)?'<button type="button" class="btn danger aq-icon-btn" title="Cancel order" aria-label="Cancel order" data-cancel-order="'+o.order_id+'">✕</button>':'';
@@ -707,7 +707,7 @@ function renderOrders(){
     const c=o.customers||{},a=o.addresses||{},items=o.items||[];
     const itemsText=items.map(i=>(i.products?.product_name||i.products?.jar_type||'Product')+' × '+Number(i.quantity||0)).join(' · ')||'—';
     const paid=Number(o.amount_received||0),total=Number(o.total_amount||0),balance=total-paid,due=Math.max(balance,0),credit=Math.max(-balance,0);
-    const canAssign=o.order_status==='confirmed'&&!o.assigned_delivery_person;
+    const canAssign=['confirmed','assigned'].includes(o.order_status);
     const statusDisabled=['delivered','cancelled'].includes(o.order_status);
     return '<article class="m-order-card" data-audit-table="orders" data-audit-id="'+o.order_id+'">'+
       '<div class="m-card-top"><div><div class="m-card-title">#'+o.order_id+' · '+esc(c.customer_name||'Customer')+'</div><div class="m-card-sub">'+dateText(o.order_date||o.created_at)+' · '+esc(c.contact_number||c.whatsapp_number||'No contact')+'</div></div><span class="status-pill '+paymentClass(paymentStatusOf(o))+'">'+esc(paymentLabel(paymentStatusOf(o)))+'</span></div>'+
@@ -722,7 +722,7 @@ function renderOrders(){
       '<div class="m-card-controls">'+
         '<div><label>Order status</label><select data-status="'+o.order_id+'" '+(statusDisabled?'disabled':'')+'>'+statusOptions(o.order_status)+'</select></div>'+
         (canAssign
-          ?'<div><label>Assign delivery staff</label><select data-staff-mobile="'+o.order_id+'"><option value="">Choose delivery staff</option>'+staff.map(s=>'<option value="'+esc(s.id)+'">'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-mobile="1" data-id="'+o.order_id+'" style="width:100%;margin-top:8px">Assign delivery</button></div>'
+          ?'<div><label>Assign delivery staff</label><select data-staff-mobile="'+o.order_id+'"><option value="">Choose delivery staff</option>'+staff.map(s=>'<option value="'+esc(s.id)+'"'+(s.id===o.assigned_delivery_person?' selected':'')+'>'+esc(s.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-mobile="1" data-id="'+o.order_id+'" style="width:100%;margin-top:8px">Assign delivery</button></div>'
           :'<div class="m-card-sub"><b>Delivery staff:</b> '+esc(o.delivery_staff_name||'Not assigned')+'</div>')+
       '</div>'+
     '</article>';
@@ -1501,8 +1501,8 @@ const paySel=o=>{const s=paymentStatusOf(o),m=calc(o),blocked=['cancelled','refu
   +(m.paid>0.009?'<option value="change">Change received amount</option><option value="unpaid">Mark as unpaid</option>':'');
  return '<select class="pay-sel '+paymentClass(s)+'" data-pay="'+o.order_id+'" aria-label="Payment status for order '+o.order_id+'" title="Change payment status"'+(blocked?' disabled title="Cancelled order"':'')+'><option value="">'+esc(payText(o))+'</option>'+opts+'</select>'};
 const statSel=o=>'<select class="cell-select" data-status="'+o.order_id+'" aria-label="Order status"'+(['delivered','cancelled'].includes(o.order_status)?' disabled':'')+'>'+statusOptions(o.order_status)+'</select>'+(isCancellableOrder(o)?'<button type="button" class="btn danger" data-cancel-order="'+o.order_id+'" title="Cancel order" aria-label="Cancel order">✕</button>':'');
-const staffUi=(o,attr)=>o.order_status==='confirmed'&&!o.assigned_delivery_person
- ?'<span class="staff-cell"><select class="cell-select" '+attr+'="'+o.order_id+'" aria-label="Select delivery staff"><option value="">Select staff</option>'+staff.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-id="'+o.order_id+'"'+(attr==='data-staff-mobile'?' data-mobile="1"':'')+' title="Assign delivery staff" aria-label="Assign delivery staff">✓ Assign</button></span>'
+const staffUi=(o,attr)=>['confirmed','assigned'].includes(o.order_status)
+ ?'<span class="staff-cell"><select class="cell-select" '+attr+'="'+o.order_id+'" aria-label="Select delivery staff"><option value="">Select staff</option>'+staff.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===o.assigned_delivery_person?' selected':'')+'>'+esc(x.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-id="'+o.order_id+'"'+(attr==='data-staff-mobile'?' data-mobile="1"':'')+' title="Assign delivery staff" aria-label="Assign delivery staff">✓ Assign</button></span>'
  :(o.delivery_staff_name?'<span class="staff-cell"><span class="av">'+esc(o.delivery_staff_name.trim().split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase())+'</span><span>'+esc(o.delivery_staff_name)+'</span></span>':'—');
 const dirs=a=>(a.latitude!=null||a.google_location_link||a.full_address)?'<a href="'+esc(window.AquanicMaps.directionsUrl(a))+'" target="_blank" rel="noopener">Directions →</a>':'';
 const eye=o=>'<button type="button" class="eye" data-view="'+o.order_id+'" aria-label="View order '+o.order_id+' details"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>';
