@@ -125,12 +125,27 @@ async function handleCreate(req: Request, body: any) {
         order_id: Number(a.order_id),
         order_part: Math.round(Number(a.order_part || 0) * 100) / 100,
         deposit_part: Math.round(Number(a.deposit_part || 0) * 100) / 100,
+        credit_part: Math.round(Number(a.credit_part || 0) * 100) / 100,
       }))
     : null;
   if (allocations) {
-    const allocTotal = allocations.reduce((n: number, a: any) => n + a.order_part + a.deposit_part, 0);
-    if (Math.abs(allocTotal - amount) > 0.009)
-      return json({ error: "Settlement amount must exactly equal selected transactions" }, 400);
+    const allocGross = allocations.reduce((n: number, a: any) => n + a.order_part + a.deposit_part, 0);
+    const allocCredit = allocations.reduce((n: number, a: any) => n + (a.credit_part || 0), 0);
+    if (allocations.some((a: any) => (a.credit_part || 0) < 0 || (a.credit_part || 0) > a.order_part + a.deposit_part + 0.009))
+      return json({ error: "Credit applied cannot exceed selected transaction amount" }, 400);
+    if (Math.abs(allocGross - allocCredit - amount) > 0.009)
+      return json({ error: "Settlement collect amount must exactly equal selected total minus credit applied" }, 400);
+    if (allocCredit > 0) {
+      if (!customerId) return json({ error: "Customer is required for credit adjustment" }, 400);
+      const { ok: eok, data: entries } = await sb(
+        `customer_account_entries?customer_id=eq.${customerId}&select=debit,credit`);
+      if (!eok || !Array.isArray(entries))
+        return json({ error: "Could not verify customer credit. Try again." }, 502);
+      const creditAvailable = Math.max(0, -entries.reduce(
+        (n: number, e: any) => n + Number(e.debit || 0) - Number(e.credit || 0), 0));
+      if (allocCredit > creditAvailable + 0.009)
+        return json({ error: `Credit applied ₹${allocCredit.toFixed(2)} exceeds credit available ₹${creditAvailable.toFixed(2)}` }, 400);
+    }
     // Validate every selected order server-side (whole due only).
     for (const a of allocations) {
       const { data } = await sb(`orders?order_id=eq.${a.order_id}&select=order_id,customer_id,total_amount,amount_received,jar_deposit_amount,order_status,assigned_delivery_person`);
@@ -152,11 +167,14 @@ async function handleCreate(req: Request, body: any) {
   // Settlement: order/deposit parts are the SELECTED totals across all
   // allocated orders (e.g. 140 + 100 = 240), never capped by the first
   // order's due. Each allocation was already validated per-order above.
+  // Cash split only: credit covers order part first, then deposit part.
   let orderPart = allocations
-    ? Math.round(allocations.reduce((n: number, a: any) => n + a.order_part, 0) * 100) / 100
+    ? Math.round(allocations.reduce((n: number, a: any) =>
+        n + Math.max(0, a.order_part - (a.credit_part || 0)), 0) * 100) / 100
     : Math.round(Number(body.order_part || 0) * 100) / 100;
   let depositPart = allocations
-    ? Math.round(allocations.reduce((n: number, a: any) => n + a.deposit_part, 0) * 100) / 100
+    ? Math.round(allocations.reduce((n: number, a: any) =>
+        n + Math.max(0, a.deposit_part - Math.max(0, (a.credit_part || 0) - a.order_part)), 0) * 100) / 100
     : Math.round(Number(body.deposit_part || 0) * 100) / 100;
   if (!Number.isFinite(amount) || amount <= 0) return json({ error: "Enter a valid amount" }, 400);
   if (Math.abs(orderPart + depositPart - amount) > 0.009) {
