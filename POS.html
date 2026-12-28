@@ -581,11 +581,13 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 
         <div class="address-row">
           <span class="field-label">Address *</span>
-          <select class="field" id="savedAddress" aria-label="Saved address"><option value="">New address</option></select>
-          <div class="address-summary"><span class="address-summary-text muted" id="addressSummary">No address selected — add a new address</span></div>
-          <div class="address-actions">
-            <button type="button" id="addNewAddressBtn">＋ Add new address</button>
+          <div class="address-box">
+            <div class="address-summary"><span class="address-summary-text muted" id="addressSummary">No address selected — add a new address</span></div>
             <button type="button" id="changeAddressBtn" style="display:none">Change</button>
+          </div>
+          <div class="address-actions">
+            <select class="field" id="savedAddress" aria-label="Saved address"><option value="">Saved addresses…</option></select>
+            <button type="button" id="addNewAddressBtn">＋ Add new address</button>
           </div>
           <!-- Committed address values (saved or popup) used by order/quotation -->
           <input type="hidden" id="address">
@@ -726,7 +728,7 @@ function cappedDiscountCredit(sub,handling,discount,returnCredit){
 }
 function clearCustomerJarState(){
   selectedCustomer=null;customerPrices={};customerJarBalances={'20L':0,'5L':0};jarBalanceLoaded=true;
-  $('empty20').value='0';savedAddressesById=new Map();$('savedAddress').innerHTML='<option value="">New address</option>';$('address').value='';$('floor').value='0';$('lift').value='false';
+  $('empty20').value='0';savedAddressesById=new Map();$('savedAddress').innerHTML='<option value="">Saved addresses…</option>';$('address').value='';$('floor').value='0';$('lift').value='false';
   newAddressState=null;posMapValue=null;committedSavedAddressId='';updateAddressSummary();
   applyCustomerPricesToCart();resetManualHandling();
 }
@@ -887,6 +889,7 @@ function renderCart(){
     : '';
 
   $('cartItems').innerHTML=(prodRows+depositRow)||'<div class="empty">Tap products or Jar Deposit on the right to add</div>';
+  try{localStorage.setItem('aqPosCart',JSON.stringify({cart,depositQty:depositItem.qty,at:Date.now()}))}catch(e){}
   renderProducts();
   updateBillTotals();
   updateDeliveryTotal();
@@ -1046,7 +1049,7 @@ function savedAddressOptionText(a){
 let savedAddressesById=new Map();
 function renderSavedAddressOptions(addresses){
   savedAddressesById=new Map((addresses||[]).map(a=>[String(a.address_id),a]));
-  $('savedAddress').innerHTML='<option value="">New address</option>'+(addresses||[]).map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+intNonNeg(a.floor_number)+'" data-lift="'+!!a.lift_available+'" data-label="'+esc(a.address_label||'')+'">'+esc(savedAddressOptionText(a))+'</option>').join('');
+  $('savedAddress').innerHTML='<option value="">Saved addresses…</option>'+(addresses||[]).map(a=>'<option value="'+a.address_id+'" data-address="'+esc(a.full_address)+'" data-floor="'+intNonNeg(a.floor_number)+'" data-lift="'+!!a.lift_available+'" data-label="'+esc(a.address_label||'')+'">'+esc(savedAddressOptionText(a))+'</option>').join('');
   const def=(addresses||[]).find(a=>a.is_default)||(addresses||[])[0];
   if(def){$('savedAddress').value=String(def.address_id);applySavedAddress()}
   else{$('savedAddress').value='';applySavedAddress()}
@@ -1116,9 +1119,9 @@ async function placeOrder(){
     if(loc)await window.AquanicMaps.persistOrderLocation(db,orderId,loc);
     toast('Order #'+orderId+' created · Order '+money(finalTotal)+(deposit>0?' · Deposit '+money(deposit):''));
     const keepCustomerId=selectedCustomer?.customer_id??data?.customer_id??null;
-    cart=[];depositItem={qty:0,rate:jarDepositRate,manualRate:false};
+    cart=[];try{localStorage.removeItem('aqPosCart')}catch(e){};depositItem={qty:0,rate:jarDepositRate,manualRate:false};
     $('discount').value='0';$('notes').value='';$('empty20').value='0';
-    $('address').value='';$('floor').value='0';$('lift').value='false';$('savedAddress').innerHTML='<option value="">New address</option>';$('savedAddress').value='';
+    $('address').value='';$('floor').value='0';$('lift').value='false';$('savedAddress').innerHTML='<option value="">Saved addresses…</option>';$('savedAddress').value='';
     newAddressState=null;posMapValue=null;committedSavedAddressId='';updateAddressSummary();
     deliveryManuallyEdited=false;deliveryChargeValue=0;$('deliveryCharge').value='0';handlingError=null;
     if(keepCustomerId&&selectedCustomer){
@@ -1183,7 +1186,7 @@ async function chooseCustomer(id){
   $('customerName').value=selectedCustomer.customer_name;
   $('mobile').value=(selectedCustomer.contact_number||selectedCustomer.whatsapp_number||'').replace(/\D/g,'').slice(-10);
   $('customerSuggestions').classList.remove('show');
-  $('savedAddress').innerHTML='<option value="">New address</option>';
+  $('savedAddress').innerHTML='<option value="">Saved addresses…</option>';
   $('address').value='';$('floor').value='0';$('lift').value='false';
   newAddressState=null;posMapValue=null;committedSavedAddressId='';updateAddressSummary();
 
@@ -1324,7 +1327,7 @@ $('cartItems').addEventListener('change',e=>{
 $('floor').addEventListener('input',()=>{resetManualHandling();updateDeliveryTotal()});
 $('floor').addEventListener('change',()=>{$('floor').value=String(floorValue());resetManualHandling();updateDeliveryTotal()});
 $('lift').addEventListener('change',()=>{resetManualHandling();updateDeliveryTotal()});
-$('clearCart').onclick=()=>{cart=[];depositItem={qty:0,rate:jarDepositRate,manualRate:false};$('discount').value='0';$('notes').value='';$('empty20').value='0';deliveryChargeValue=0;$('deliveryCharge').value='0';handlingError=null;customerSelectRun++;clearCustomerJarState();renderCart()};
+$('clearCart').onclick=()=>{cart=[];try{localStorage.removeItem('aqPosCart')}catch(e){};depositItem={qty:0,rate:jarDepositRate,manualRate:false};$('discount').value='0';$('notes').value='';$('empty20').value='0';deliveryChargeValue=0;$('deliveryCharge').value='0';handlingError=null;customerSelectRun++;clearCustomerJarState();renderCart()};
 updateAddressSummary();
 $('placeOrder').onclick=placeOrder;
 $('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
@@ -1354,6 +1357,7 @@ $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='./'};
     const [pr,sr]=await Promise.allSettled([loadProducts(),loadJarSettings()]);
     if(pr.status==='rejected')notice('Catalogue failed: '+(pr.reason?.message||'Error'));
     if(sr.status==='rejected')notice('Settings failed: '+(sr.reason?.message||'Error'));
+    try{const saved=JSON.parse(localStorage.getItem('aqPosCart')||'null');if(saved&&Date.now()-saved.at<86400000&&Array.isArray(saved.cart)){cart=saved.cart.filter(x=>products.some(pr=>pr.product_id===x.product_id));depositItem.qty=Math.min(Number(saved.depositQty||0),filled20JarCount())}}catch(e){}
     renderCart();
   }catch(e){notice('POS startup failed: '+e.message)}
 })();
@@ -1717,5 +1721,58 @@ body.aq-shell #main .product-photo{margin:auto!important}
 }
 </style>
 <script>/*pos-admin-name-sync*/(function(){function sync(){var u=document.getElementById('userName'),t=document.getElementById('topAdminName'),d=document.getElementById('topAdminDot');if(!u||!t)return;var n=(u.textContent||'').trim()||'Administrator';t.textContent=n;if(d)d.textContent=n.charAt(0).toUpperCase()}sync();var u=document.getElementById('userName');if(u)new MutationObserver(sync).observe(u,{childList:true,characterData:true,subtree:true});setTimeout(sync,800);setTimeout(sync,2500);var mb=document.getElementById('posMoreBtn');if(mb)mb.addEventListener('click',function(){var sb=document.getElementById('sidebar'),ov=document.getElementById('overlay');if(sb)sb.classList.add('mobile-open');if(ov)ov.classList.add('show')})})();</script>
+
+<style id="pos-clear-visible-fix">
+/* Populated-state fix: nothing clipped, footer actions always visible */
+body.aq-shell #main .pos-wrap{grid-template-columns:minmax(0,44%) minmax(0,56%)!important}
+body.aq-shell #main .panel,body.aq-shell #main .cart-panel,body.aq-shell #main .catalog-panel{min-width:0!important;overflow:hidden!important}
+body.aq-shell #main .cart-panel{display:flex!important;flex-direction:column!important;height:100%!important}
+body.aq-shell #main .cart-head{flex:none!important}
+body.aq-shell #main .cart-items{flex:1 1 auto!important;min-height:48px!important;overflow-y:auto!important;overflow-x:hidden!important}
+body.aq-shell #main .cart-bottom{flex:none!important;min-width:0!important}
+body.aq-shell #main .cart-row{grid-template-columns:minmax(0,1fr) auto!important;min-width:0!important}
+body.aq-shell #main .cart-row>div{min-width:0!important}
+body.aq-shell #main .cart-row strong{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:14px!important;line-height:1.25!important}
+body.aq-shell #main .price-edit{width:66px!important;height:28px!important}
+body.aq-shell #main .line-controls{flex:none!important;gap:4px!important}
+body.aq-shell #main .qtybtn{width:30px!important;height:30px!important;min-width:30px!important}
+body.aq-shell #main .remove{width:26px!important;height:30px!important}
+body.aq-shell #main .customer-row{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important}
+body.aq-shell #main .customer-row label{min-width:0!important}
+body.aq-shell #main .field-label{font-size:11.5px!important;text-transform:none!important;letter-spacing:0!important;color:#334155!important}
+body.aq-shell #main .address-box{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;align-items:stretch!important}
+body.aq-shell #main .address-summary{min-height:42px!important;height:auto!important;align-items:center!important}
+body.aq-shell #main .address-summary-text{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35!important;font-size:13.5px!important;word-break:break-word!important}
+body.aq-shell #main #changeAddressBtn{min-width:76px!important;border:1.5px solid #94a3b8!important;border-radius:6px!important;background:#fff!important;font:800 13px 'DM Sans',sans-serif!important;cursor:pointer!important}
+body.aq-shell #main .address-actions{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important}
+body.aq-shell #main .address-actions select{min-width:0!important}
+body.aq-shell #main #addNewAddressBtn{padding:0 14px!important;white-space:nowrap!important}
+body.aq-shell #main .inline-strip{grid-template-columns:auto 62px minmax(0,1fr)!important;min-width:0!important}
+body.aq-shell #main .inline-strip input{min-width:0!important;width:100%!important}
+body.aq-shell #main .summary{min-width:0!important}
+body.aq-shell #main .sum-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+body.aq-shell #main .sum-item{min-width:0!important;font-size:13px!important}
+body.aq-shell #main .sum-item input.num-mini{width:72px!important;flex:none!important}
+body.aq-shell #main .checkout-actions{flex:none!important}
+body.aq-shell #main .product{aspect-ratio:auto!important;min-height:168px!important}
+body.aq-shell #main .product-icon{width:76px!important;height:76px!important;min-height:76px!important;font-size:38px!important}
+body.aq-shell #main .product-photo{height:86px!important;width:100%!important;object-fit:contain!important}
+body.aq-shell #main .product strong{font-size:14px!important;line-height:1.3!important}
+@media(max-width:1200px) and (min-width:768px){body.aq-shell #main .pos-wrap{grid-template-columns:minmax(0,48%) minmax(0,52%)!important}}
+@media(max-width:767px){
+ body.aq-shell #main .cart-panel,body.aq-shell #main .catalog-panel{overflow:visible!important;height:auto!important}
+ body.aq-shell #main .cart-items{overflow:visible!important}
+ body.aq-shell #main .customer-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+ body.aq-shell #main .product{min-height:172px!important}
+ body.aq-shell #main .pos-wrap{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:767px){
+ body[data-m-tab="products"] #main .cart-panel{display:none!important}
+ body[data-m-tab="cart"] #main .catalog-panel{display:none!important}
+ body.aq-shell #main .cart-bottom{padding:2px 6px 0!important}
+ body.aq-shell #main .cart-items{padding:2px 10px!important}
+}
+@media(max-width:400px){body.aq-shell #main .customer-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}body.aq-shell #main .sum-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+</style>
 </body>
 </html>
