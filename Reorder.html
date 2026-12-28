@@ -1582,5 +1582,31 @@ html body#aq-shell .topbar{position:static!important;flex:0 0 52px!important;hei
  html body#aq-shell #calendarSection .today-table td:nth-child(6)::before{content:"Status"!important}
 }
 </style>
+
+<style id="repeated-cal-compact">
+/* Compact date blocks: date on top, yellow need + green delivered side-by-side in ONE small row. Nothing overflows into next row. */
+.customer-cal-grid{height:min(42dvh,390px)!important;min-height:282px!important}
+.customer-cal-day{display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto 17px!important;grid-template-areas:"num num" "need del"!important;align-content:start!important;column-gap:3px!important;row-gap:3px!important;padding:4px 5px!important;overflow:hidden!important;min-width:0!important}
+.cal-day-num{grid-area:num!important;font-size:12.5px!important;line-height:1!important;min-width:0!important}
+.cal-badge{height:17px!important;min-width:0!important;padding:0 4px!important;justify-content:center!important;gap:3px!important;font-size:9px!important;line-height:1!important;overflow:hidden!important;white-space:nowrap!important}
+#calendarSection .cal-badge.exp{grid-area:need!important;background:#fef08a!important;border-color:#eab308!important;color:#713f12!important}
+#calendarSection .cal-badge.del{grid-area:del!important;background:#bbf7d0!important;border-color:#22c55e!important;color:#14532d!important}
+.cal-badge span{font-size:8.5px!important;overflow:hidden!important;text-overflow:clip!important}
+.cal-badge b{font-size:11px!important;line-height:1!important}
+.today-dot{font-size:8px!important;padding:1px 5px!important;line-height:1.2!important}
+@media(max-width:1100px){
+ .cal-badge span{display:none!important}
+}
+@media(max-width:767px){
+ .customer-cal-grid{height:min(40dvh,340px)!important;min-height:256px!important;grid-template-rows:20px repeat(6,minmax(0,1fr))!important}
+ .customer-cal-day{grid-template-rows:auto 15px!important;padding:3px 2px!important;column-gap:2px!important;row-gap:2px!important}
+ .cal-day-num{font-size:11px!important}
+ .cal-badge{height:15px!important;padding:0 2px!important}
+ .cal-badge b{font-size:10px!important}
+}
+@media(max-height:700px) and (min-width:768px){
+ .customer-cal-grid{height:min(40dvh,330px)!important;min-height:246px!important}
+}
+</style>
 </body>
 </html>
