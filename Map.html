@@ -404,7 +404,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <span class="map-mobile-title">💧 Live map</span><div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <strong>Live map</strong></div>
     </div>
     <div class="top-actions">
-      <button type="button" class="btn map-icon-btn" id="locateBtn" title="My location" aria-label="My location">◎</button>
+      <button type="button" class="btn map-locate-btn" id="locateBtn" title="Show where you are on the map" aria-label="Locate me"><span aria-hidden="true">◎</span> Locate me</button>
       <button type="button" class="btn map-icon-btn" id="refreshBtn" title="Refresh orders" aria-label="Refresh orders">↻</button><span class="map-admin"><span class="map-admin-dot" id="topAdminDot">A</span><span id="topAdminName">Administrator</span></span>
     </div>
   </header>
@@ -425,7 +425,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <section class="map-panel">
         <div class="map-panel-head">
           <div class="map-section-title"><span class="map-section-icon">⌖</span><div><strong>Customer locations</strong><small>Tap a pin to view order details and directions.</small></div></div>
-          <div class="map-live-meta"><span>My location <b id="locationState">Locating…</b></span><span>Nearest order <b id="nearestOrder">—</b></span></div>
+          <div class="map-live-meta"><span>My location <b id="locationState">Tap Locate me</b></span><span>Nearest order <b id="nearestOrder">—</b></span></div>
         </div>
         <div id="map" aria-label="Map of orders and your current location"></div>
       </section>
@@ -444,14 +444,13 @@ header.topbar + *, header.top + * {margin-top:64px!important}
         <div class="orders-list" id="ordersList">
           <div class="empty">Loading orders…</div>
         </div>
+        <details class="unmapped" id="unmappedPanel" style="display:none">
+          <summary><span>⚠ Orders without map coordinates</span><b id="unmappedCount">0</b></summary>
+          <p>Add a map location in the customer address to place these on the map.</p>
+          <div class="unmapped-list" id="unmappedList"></div>
+        </details>
       </section>
     </div>
-
-    <section class="unmapped" id="unmappedPanel" style="display:none">
-      <h2>Orders without map coordinates</h2>
-      <p>These addresses do not yet have saved latitude and longitude or a coordinate-based map link. Add a map location in the customer address to place them on the map.</p>
-      <div class="unmapped-list" id="unmappedList"></div>
-    </section>
   </div>
 </main>
 <nav class="map-bottomnav" aria-label="Mobile navigation">
@@ -464,7 +463,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co",SUPABASE_KEY="sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true}});
 const $=id=>document.getElementById(id);
-let map=null,gmap=null,orders=[],mapped=[],unmapped=[],myLocation=null,myMarker=null,selectedOrderId=null,booted=false,hasFittedMap=false;
+let map=null,gmap=null,orders=[],mapped=[],unmapped=[],myLocation=null,myAccuracy=null,myMarker=null,myCircle=null,selectedOrderId=null,booted=false,hasFittedMap=false;
 const normalizeRole=r=>{const x=String(r||'').trim().toLowerCase();if(x==='administrator')return 'admin';if(x==='delivery_staff')return 'delivery_boy';return x};
 
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -579,10 +578,11 @@ function renderMap(){
     gmap.addMarker({lat:o.coords.lat,lng:o.coords.lng},{id:o.order_id,title:'Order #'+o.order_id,popupHtml:popupHtml(o),color:statusClass(o.order_status)==='delivered'?'#16a34a':statusClass(o.order_status)==='cancelled'?'#94a3b8':'#2554e8',tooltipHtml:tooltipHtml(o),onClick:()=>{selectedOrderId=String(o.order_id);renderOrderList()}});
   });
 
-  if(myLocation&&gmap)gmap.addMarker({lat:myLocation.lat,lng:myLocation.lng},{title:'Your current location',color:'#f59e0b'});
+  drawMyLocation(false);
 
   renderOrderList();
   $('unmappedPanel').style.display=unmapped.length?'block':'none';
+  $('unmappedCount').textContent=unmapped.length;
   $('unmappedList').innerHTML=unmapped.map(o=>'<div class="unmapped-item"><strong>Order #'+o.order_id+' · '+esc(o.customers?.customer_name||'Customer')+'</strong>'+esc(o.addresses?.full_address||'Address not available')+'</div>').join('');
 
   if(gmap&&!hasFittedMap){
@@ -592,14 +592,44 @@ function renderMap(){
   }
 }
 
+function drawMyLocation(center){
+  if(!map||!myLocation||typeof L==='undefined')return;
+  const ll=[myLocation.lat,myLocation.lng];
+  if(myCircle)myCircle.remove();
+  if(myAccuracy&&myAccuracy>0){
+    myCircle=L.circle(ll,{radius:myAccuracy,color:'#2563eb',weight:1,fillColor:'#2563eb',fillOpacity:.14}).addTo(map);
+  }
+  if(myMarker)myMarker.remove();
+  myMarker=L.marker(ll,{zIndexOffset:1000,icon:L.divIcon({className:'',html:'<div class="my-location-dot" title="You are here"></div>',iconSize:[22,22],iconAnchor:[11,11]})})
+    .addTo(map).bindPopup('<b>You are here</b>'+(myAccuracy?'<br>Accuracy ±'+Math.round(myAccuracy)+' m':''));
+  if(center)map.setView(ll,Math.max(map.getZoom(),16));
+}
+
 function locate(){
   if(!booted){toast('Map is still loading. Try again in a moment.');return}
-  if(!navigator.geolocation){$('locationState').textContent='Not supported';toast('This browser does not support location');return}
+  const btn=$('locateBtn');
+  if(!navigator.geolocation){$('locationState').textContent='Not supported';toast('This browser does not support location. Search or directions still work.');return}
+  btn.disabled=true;btn.innerHTML='<span aria-hidden="true">◎</span> Locating…';
   $('locationState').textContent='Requesting…';
   navigator.geolocation.getCurrentPosition(
-    pos=>{myLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};$('locationState').textContent='Available';renderMap()},
-    err=>{$('locationState').textContent='Unavailable';toast(err.message||'Location permission was not granted')},
-    {enableHighAccuracy:true,timeout:12000,maximumAge:60000}
+    pos=>{
+      myLocation={lat:pos.coords.latitude,lng:pos.coords.longitude};
+      myAccuracy=pos.coords.accuracy||null;
+      $('locationState').textContent=myAccuracy?'Located ±'+Math.round(myAccuracy)+' m':'Located';
+      btn.disabled=false;btn.innerHTML='<span aria-hidden="true">◎</span> Locate me';
+      renderMap();drawMyLocation(true);
+      if(myMarker)myMarker.openPopup();
+      toast('You are here — map centred on your location');
+    },
+    err=>{
+      btn.disabled=false;btn.innerHTML='<span aria-hidden="true">◎</span> Locate me';
+      const msg=err&&err.code===1?'Location permission denied. Allow location for this site in browser site settings, then tap Locate me again.'
+        :err&&err.code===3?'Location timed out. Check GPS/network and tap Locate me again.'
+        :'Location unavailable right now. Check GPS and tap Locate me again.';
+      $('locationState').textContent=err&&err.code===1?'Permission denied':'Unavailable';
+      toast(msg);
+    },
+    {enableHighAccuracy:true,timeout:15000,maximumAge:30000}
   );
 }
 
@@ -638,7 +668,6 @@ async function boot(){
   booted=true;
   initMap();
   await loadOrders();
-  locate();
   setTimeout(()=>{if(gmap)gmap.resize()},250);
 }
 
@@ -766,6 +795,26 @@ body.aq-shell .map-bottomnav{display:grid;grid-template-columns:repeat(5,1fr);po
 body.aq-shell .map-bottomnav a,body.aq-shell .map-bottomnav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 5px;color:#64748b;text-decoration:none;font:700 10px Inter,sans-serif;background:none;border:0;cursor:pointer}
 body.aq-shell .map-bottomnav span{font-size:17px;line-height:1}
 }
+
+/* Locate me + contained unmapped (mobile override fix) */
+body.aq-shell .map-locate-btn{height:36px;padding:0 14px;border:1px solid #1d4ed8;background:#2563eb;color:#fff;border-radius:999px;font:800 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+body.aq-shell .map-locate-btn:disabled{opacity:.65;cursor:wait}
+body.aq-shell .my-location-dot{width:18px;height:18px;border-radius:50%;background:#2563eb;border:3px solid #fff;box-shadow:0 0 0 8px rgba(37,99,235,.28),0 2px 8px rgba(0,0,0,.4)}
+body.aq-shell .orders-panel{min-height:0!important}
+body.aq-shell .orders-list{min-height:0!important}
+body.aq-shell .unmapped{flex:0 1 auto!important;min-height:0!important;max-height:34%!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;margin:0!important;border:0!important;border-top:1px solid #d97706!important;border-radius:0!important;box-shadow:none!important;padding:0!important;background:#fffbeb!important}
+body.aq-shell .unmapped summary{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;background:#fffbeb;cursor:pointer;font:800 13px Inter,sans-serif;color:#92400e;list-style:none}
+body.aq-shell .unmapped summary::-webkit-details-marker{display:none}
+body.aq-shell .unmapped summary::after{content:'▸';font-size:14px}
+body.aq-shell .unmapped[open] summary::after{content:'▾'}
+body.aq-shell .unmapped summary b{background:#d97706;color:#fff;border-radius:999px;min-width:24px;text-align:center;padding:1px 7px;font-size:12px}
+body.aq-shell .unmapped p{display:block!important;margin:0!important;padding:0 12px 6px!important;font:600 11.5px Inter,sans-serif!important;color:#92400e!important}
+body.aq-shell .unmapped-list{display:block!important;padding:0 12px 8px}
+@media(max-width:767px){
+  body.aq-shell .map-locate-btn{height:34px;padding:0 10px;font-size:12px}
+  body.aq-shell .unmapped{max-height:30%!important}
+  body.aq-shell .unmapped summary{padding:10px 12px}
+}
 @media print{body{position:static!important}html,body{height:auto!important;overflow:visible!important}.map-bottomnav{display:none!important}}
 
 html body#aq-shell.aq-shell header.topbar{left:0!important;margin-left:0!important;width:100%!important;max-width:100%!important}
@@ -775,8 +824,7 @@ html body#aq-shell.aq-shell .top-actions{display:flex!important;visibility:visib
 <script id="live-map-ref-js">
 (function(){
   // Unmapped strip lives inside list panel so page never grows/scrolls.
-  var up=document.getElementById('unmappedPanel'),op=document.querySelector('.orders-panel');
-  if(up&&op)op.appendChild(up);
+  /* unmapped panel is inside orders panel in markup */
   var more=document.getElementById('mapMoreBtn');
   if(more)more.onclick=function(){document.getElementById('sidebar').classList.add('mobile-open');var o=document.getElementById('mobileOverlay');if(o)o.classList.add('show')};
   setInterval(function(){var u=document.getElementById('userName'),t=document.getElementById('topAdminName'),d=document.getElementById('topAdminDot');if(u&&t&&u.textContent)t.textContent=u.textContent;if(u&&d&&u.textContent)d.textContent=u.textContent.trim().charAt(0).toUpperCase()},800);
@@ -784,10 +832,10 @@ html body#aq-shell.aq-shell .top-actions{display:flex!important;visibility:visib
   function listEl(){return document.getElementById('ordersList')}
   function internal(t){
     if(!t||!t.closest)return false;
-    if(t.closest('#map,.leaflet-container,.sidebar.mobile-open,select,textarea,.modal.show'))return true; /* map zoom/pan native */
+    if(t.closest('#map,.leaflet-container,.sidebar.mobile-open,select,textarea,.modal.show,#unmappedPanel'))return true; /* map zoom/pan native */
     var el=t;
     while(el&&el!==document.body){
-      if(el.id==='ordersList'||el.id==='unmappedPanel')return false;
+      if(el.id==='ordersList')return false;
       var st=getComputedStyle(el);
       if((st.overflowY==='auto'||st.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+1&&
          !el.classList.contains('main')&&!el.classList.contains('content'))return true;
