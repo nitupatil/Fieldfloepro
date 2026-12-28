@@ -1,0 +1,114 @@
+/* Aquanic unified receipt — same format for settlement, single-order and
+   collection/payment receipts. Orders one after another, then
+   Total -> Less credit -> Total payable -> Paid -> Balance. */
+(function(){
+'use strict';
+var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var num=function(v){var n=Number(v);return isFinite(n)?n:0};
+var money=function(v){return '₹'+num(v).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})};
+var modeLabel=function(m){m=String(m||'').toLowerCase();
+  if(m==='razorpay_qr'||m==='qr')return 'UPI QR (Razorpay)';
+  if(m==='upi')return 'UPI'; if(m==='cash')return 'Cash';
+  if(m==='bank'||m==='bank_transfer')return 'Bank transfer';
+  if(m==='credit'||m==='credit_adjust')return 'Credit adjustment';
+  if(m==='card')return 'Card'; return m?m.replace(/_/g,' ').toUpperCase():'—'};
+
+function normalize(r){
+  r=r||{};
+  var orders=(r.orders&&r.orders.length?r.orders:[{id:r.orderId,date:r.orderDate,amount:num(r.orderAmount)+num(r.depositAmount)||num(r.amount)+num(r.creditAmount),credit:num(r.creditAmount),paid:num(r.amount)}])
+    .map(function(o){return{id:o.id,date:o.date||'',desc:o.desc||'',amount:num(o.amount),credit:num(o.credit),paid:num(o.paid)}});
+  var total=r.total!=null?num(r.total):orders.reduce(function(n,o){return n+o.amount},0);
+  var credit=r.credit!=null?num(r.credit):(r.creditAmount!=null?num(r.creditAmount):orders.reduce(function(n,o){return n+o.credit},0));
+  var payable=r.payable!=null?num(r.payable):Math.max(0,total-credit);
+  var paid=r.paid!=null?num(r.paid):num(r.amount);
+  var balance=r.balance!=null?num(r.balance):Math.max(0,payable-paid);
+  return{title:r.title||'Payment Receipt',receiptNo:r.receiptNo!=null?r.receiptNo:(r.paymentId!=null?r.paymentId:'—'),
+    date:r.date||new Date().toLocaleString('en-IN'),customer:r.customer||'Customer',mobile:r.mobile||'—',
+    mode:modeLabel(r.mode),reference:r.reference||'—',orders:orders,total:total,credit:credit,
+    payable:payable,paid:paid,balance:balance,
+    balanceBefore:r.balanceBefore,balanceAfter:r.balanceAfter,note:r.note||''};
+}
+
+function html(r){
+  var d=normalize(r);
+  var rows=d.orders.map(function(o,i){
+    return '<tr><td class="c">'+(i+1)+'</td><td><b>Order #'+esc(o.id==null?'—':o.id)+'</b>'
+      +(o.date?'<div class="muted">'+esc(o.date)+'</div>':'')
+      +(o.desc?'<div class="muted">'+esc(o.desc)+'</div>':'')+'</td>'
+      +'<td class="n">'+money(o.amount)+'</td>'
+      +'<td class="n">'+(o.credit>0?'−'+money(o.credit):'—')+'</td>'
+      +'<td class="n"><b>'+money(o.paid)+'</b></td></tr>';
+  }).join('');
+  var tot=function(label,val,cls){return '<tr class="'+(cls||'')+'"><td>'+label+'</td><td class="n">'+val+'</td></tr>'};
+  var balLabel=function(v){return money(Math.abs(v))+(v>0.009?' receivable':v<-0.009?' advance':' settled')};
+  var waText='Aquanic '+d.title+'\nReceipt: '+d.receiptNo+'\nCustomer: '+d.customer
+    +'\nTotal: '+money(d.total)+(d.credit>0?'\nLess credit: −'+money(d.credit):'')
+    +'\nTotal payable: '+money(d.payable)+'\nPaid: '+money(d.paid)+' ('+d.mode+')'
+    +'\nBalance: '+money(d.balance)+'\nThank you for choosing Aquanic!';
+  var waNum=String(d.mobile||'').replace(/\D/g,'');
+  if(waNum.length===10)waNum='91'+waNum;
+  var waUrl='https://wa.me/'+waNum+'?text='+encodeURIComponent(waText);
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+  +'<title>Aquanic '+esc(d.title)+'</title>'
+  +'<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"><\/script>'
+  +'<style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+  +'body{font:14px Arial,sans-serif;margin:0;padding:22px;background:#eef3fb;color:#17233d}'
+  +'.receipt{width:100%;max-width:680px;margin:auto;background:#fff;border:1px solid #dbe2ee;border-radius:12px;padding:26px}'
+  +'.head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #2554e8;padding-bottom:14px}'
+  +'.brand{font-size:26px;font-weight:900;color:#173db8;letter-spacing:.5px}.muted{color:#66738a;font-size:12px}'
+  +'.title{text-align:right}.title b{font-size:17px;color:#173db8;text-transform:uppercase}'
+  +'.info{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin:16px 0;font-size:13.5px}'
+  +'.info span{color:#66738a}.info b{float:right;text-align:right;max-width:62%;overflow-wrap:anywhere}'
+  +'table{width:100%;border-collapse:collapse;font-size:13.5px}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'
+  +'th{background:#e8eef8;border:1px solid #94a3b8;padding:8px;text-align:left;font-size:11px;text-transform:uppercase}'
+  +'td{border:1px solid #cbd5e1;padding:8px;vertical-align:top}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.c{text-align:center}'
+  +'.totals{width:min(340px,100%);margin:14px 0 0 auto}.totals td{border:0;padding:6px 8px;font-weight:700}'
+  +'.totals tr.pay td{border-top:2px solid #2554e8;font-size:16px;color:#173db8}'
+  +'.totals tr.paid td{color:#047857;font-size:16px}.totals tr.bal td{border-top:1px dashed #94a3b8}'
+  +'.foot{text-align:center;border-top:1px solid #cbd5e1;margin-top:22px;padding-top:12px;font-size:12px;color:#475569}'
+  +'.actions{text-align:center;margin:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}'
+  +'.actions button,.actions a{background:#2554e8;color:#fff;border:0;border-radius:10px;padding:11px 20px;font:800 14px Arial,sans-serif;cursor:pointer;text-decoration:none}'
+  +'.actions .wa{background:#128c4a}.actions .ghost{background:#fff;color:#2554e8;border:1.5px solid #2554e8}'
+  +'@media print{body{background:#fff;padding:0}.receipt{border:0;padding:4px;max-width:none}.no-print{display:none!important}}'
+  +'@media(max-width:520px){body{padding:10px}.receipt{padding:16px}.info{grid-template-columns:1fr}th,td{padding:6px 5px;font-size:12.5px}}'
+  +'</style></head><body><main class="receipt" id="receiptDoc">'
+  +'<div class="head"><div><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div></div>'
+  +'<div class="title"><b>'+esc(d.title)+'</b><div class="muted">Receipt no. '+esc(d.receiptNo)+'</div><div class="muted">'+esc(d.date)+'</div></div></div>'
+  +'<div class="info"><div><span>Customer</span><b>'+esc(d.customer)+'</b></div><div><span>Mobile</span><b>'+esc(d.mobile)+'</b></div>'
+  +'<div><span>Payment mode</span><b>'+esc(d.mode)+'</b></div><div><span>Reference</span><b>'+esc(d.reference)+'</b></div></div>'
+  +'<table><thead><tr><th class="c">#</th><th>Order</th><th class="n">Amount</th><th class="n">Credit</th><th class="n">Paid</th></tr></thead><tbody>'+rows+'</tbody></table>'
+  +'<table class="totals">'
+  +tot('Total',money(d.total))
+  +(d.credit>0?tot('Less credit','−'+money(d.credit)):'')
+  +tot('Total payable',money(d.payable),'pay')
+  +tot('Paid',money(d.paid),'paid')
+  +tot('Balance',money(d.balance),'bal')
+  +(d.balanceBefore!=null&&d.balanceAfter!=null
+    ?tot('Account balance before',balLabel(num(d.balanceBefore)))+tot('Account balance after',balLabel(num(d.balanceAfter))):'')
+  +'</table>'
+  +(d.note?'<div class="muted" style="margin-top:12px">'+esc(d.note)+'</div>':'')
+  +'<div class="foot"><b>Payment received successfully.</b><br>Thank you for choosing Aquanic!</div></main>'
+  +'<div class="actions no-print"><button onclick="downloadPdf()">⬇ Download PDF</button>'
+  +'<button class="wa" onclick="sharePdf()">Share PDF on WhatsApp</button>'
+  +(waNum?'<a class="ghost" target="_blank" rel="noopener" href="'+esc(waUrl)+'">WhatsApp message</a>':'')
+  +'<button class="ghost" onclick="window.print()">Print</button></div>'
+  +'<script>var FNAME='+JSON.stringify('Aquanic-Receipt-'+String(d.receiptNo).replace(/[^a-z0-9]+/gi,'-')+'.pdf')+';'
+  +'function makePdf(){return window.html2pdf().set({margin:[10,10,10,10],filename:FNAME,image:{type:"jpeg",quality:0.98},'
+  +'html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},'
+  +'pagebreak:{mode:["css","legacy"],avoid:["tr"]}}).from(document.getElementById("receiptDoc"))}'
+  +'function downloadPdf(){if(typeof window.html2pdf!=="function"){window.print();return}makePdf().save()}'
+  +'async function sharePdf(){try{if(typeof window.html2pdf!=="function")throw 0;'
+  +'var blob=await makePdf().outputPdf("blob");var file=new File([blob],FNAME,{type:"application/pdf"});'
+  +'if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Aquanic Receipt"});return}'
+  +'throw 0}catch(e){downloadPdf();alert("PDF downloaded — attach it in WhatsApp to send to the customer.")}}'
+  +'<\/script></body></html>';
+}
+
+function open(r,existingWindow){
+  var w=(existingWindow&&!existingWindow.closed)?existingWindow:window.open('','_blank','width=760,height=900');
+  if(!w)return false;
+  w.document.open();w.document.write(html(r));w.document.close();
+  return true;
+}
+window.AquanicReceipt={html:html,open:open,normalize:normalize};
+})();

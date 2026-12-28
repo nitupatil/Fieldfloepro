@@ -1580,6 +1580,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/aquanic-maps.js?v=20261224-14"></script>
+<script src="assets/aquanic-receipt.js?v=20261229-1"></script>
 <script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
 const $=id=>document.getElementById(id);
@@ -2453,14 +2454,8 @@ function openBalanceCollection(id,selectAll=false,mode='settlement'){
   $('confirmBalanceCollection').textContent=$('balanceCollectMode').value==='razorpay_qr'?'▦ Generate QR':'Record payment';
 }function closeBalanceCollection(){$('balanceCollectModal').classList.remove('open')}
 function printCustomerReceipt(r,existingWindow){
-  const w=(existingWindow&&!existingWindow.closed)?existingWindow:window.open('','_blank','width=460,height=720');
-  if(!w){toast('Payment recorded. Allow pop-ups to print the receipt.');return false}
-  const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const splitRows=(r.orderAmount!=null||r.depositAmount!=null)?'<div class="row"><span>Unpaid total</span><b>'+safe(money((r.orderAmount||0)+(r.depositAmount||0)))+'</b></div>'+(r.creditAmount>0?'<div class="row"><span>Credit applied</span><b>−'+safe(money(r.creditAmount))+'</b></div>':'')+'<div class="row"><span>Collected</span><b>'+safe(money(r.amount))+'</b></div>':'';
-  const balanceRows=(r.balanceBefore!=null&&r.balanceAfter!=null)?'<div class="line"></div><div class="row"><span>Balance before</span><b>'+safe(money(Math.abs(r.balanceBefore)))+(r.balanceBefore>0?' receivable':r.balanceBefore<0?' payable':'')+'</b></div><div class="row"><span>Balance after</span><b>'+safe(money(Math.abs(r.balanceAfter)))+(r.balanceAfter>0?' receivable':r.balanceAfter<0?' payable':' settled')+'</b></div>':'';
-  const html='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquanic Payment Receipt</title><style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{font:14px Arial,sans-serif;padding:28px;margin:0;color:#17233d}.receipt{width:100%;max-width:420px;margin:auto;border:1px solid #dbe2ee;padding:24px;border-radius:12px;break-inside:avoid;page-break-inside:avoid}.brand{font-size:25px;font-weight:bold;color:#2e62f7}.muted{color:#66738a;font-size:12px}.row{display:flex;justify-content:space-between;gap:15px;margin:12px 0}.line{border-top:1px dashed #bbc5d5;margin:16px 0}.amount{text-align:center;font-size:24px;font-weight:bold;margin:20px 0}.foot{text-align:center;margin-top:24px;font-size:11px;color:#66738a}@media print{body{padding:0}.receipt{border:0;padding:8px}.no-print{display:none!important}}</style></head><body><div class="receipt"><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div><div class="line"></div><h2>Payment receipt</h2><div class="row"><span>Receipt no.</span><b>'+safe(r.paymentId??'—')+'</b></div><div class="row"><span>Date</span><b>'+safe(r.date)+'</b></div><div class="row"><span>Customer</span><b>'+safe(r.customer)+'</b></div><div class="row"><span>Mobile</span><b>'+safe(r.mobile||'—')+'</b></div><div class="row"><span>Order</span><b>#'+safe(r.orderId)+'</b></div><div class="row"><span>Mode</span><b>'+safe(String(r.mode||'').toUpperCase())+'</b></div>'+splitRows+'<div class="amount">'+safe(money(r.amount))+'</div>'+balanceRows+'<div class="line"></div><div class="foot">Payment received successfully. Thank you for choosing Aquanic!</div></div><div class="no-print" style="text-align:center;margin:16px"><button onclick="window.print()" style="background:#2e62f7;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print / Save PDF</button></div></body></html>';
-  w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print();
-  return true;
+  if(window.AquanicReceipt&&AquanicReceipt.open(r,existingWindow))return true;
+  toast('Payment recorded. Allow pop-ups to print the receipt.');return false;
 }
 async function openHistoryCollection(id){
   const o=orders.find(x=>String(x.order_id)===String(id));if(!o)return;
@@ -2520,14 +2515,15 @@ $('confirmBalanceCollection').onclick=async()=>{
     // Part payment on one order (previous behaviour): order part first, then deposit.
     const o=paySingleOrder,creditApplied=settleBreakup(o.totalDue).credit,covered=Math.round((amount+creditApplied)*100)/100,orderCovered=Math.min(covered,Number(o.due||0)),depositCovered=Math.round((covered-orderCovered)*100)/100,creditOrder=Math.min(creditApplied,orderCovered),orderPart=Math.round((orderCovered-creditOrder)*100)/100,depositPart=Math.round((depositCovered-Math.max(0,creditApplied-orderCovered))*100)/100;
     const btn2=$('confirmBalanceCollection');btn2.disabled=true;btn2.textContent='Recording…';
+    const partReceiptWindow=window.open('','_blank','width=760,height=900');if(partReceiptWindow){partReceiptWindow.document.write('<!doctype html><title>Recording payment…</title><p style="font:14px Arial,sans-serif;padding:24px">Recording payment…</p>');partReceiptWindow.document.close()}
     try{
       if(creditApplied>.009){const {error:e0}=await db.rpc('apply_customer_credit',{p_customer_id:activeBalanceCustomer.customer_id,p_amount:creditApplied,p_reference:'Credit applied · Order #'+o.order_id,p_notes:'Ledger credit adjusted against order #'+o.order_id,p_idempotency_key:settlementIdem});if(e0)throw e0;if(creditOrder>.009){const {error:ec}=await db.rpc('record_order_payment',{p_order_id:o.order_id,p_amount:creditOrder,p_payment_mode:'credit',p_reference:'Credit adjustment',p_notes:'Ledger credit applied to order #'+o.order_id});if(ec)throw ec}}
       if(orderPart>.009){const {error:e1}=await db.rpc('record_order_payment',{p_order_id:o.order_id,p_amount:orderPart,p_payment_mode:mode,p_reference:ref||null,p_notes:'Part payment received for order #'+o.order_id});if(e1)throw e1}
       if(depositPart>.009){const {error:e2}=await db.rpc('record_delivery_customer_charge',{p_customer_id:activeBalanceCustomer.customer_id,p_charge_type:'deposit',p_amount:depositPart,p_payment_mode:mode,p_reference:'Jar deposit received · Order #'+o.order_id,p_notes:'Jar deposit collected for order #'+o.order_id,p_direction:'received'});if(e2)throw e2}
-      closeBalanceCollection();toast('Payment '+money(amount)+' recorded for Order #'+o.order_id+(creditApplied>.009?' · credit '+money(creditApplied)+' applied':'')+' · '+money(Math.max(0,Number(o.totalDue)-covered))+' still due.');
+      closeBalanceCollection();printCustomerReceipt({title:'Payment Receipt',paymentId:'Order #'+o.order_id,reference:ref||('Part payment · Order #'+o.order_id),orders:[{id:o.order_id,date:o.order_date?new Date(o.order_date).toLocaleDateString('en-IN'):'',amount:Number(o.totalDue||0),credit:creditApplied,paid:amount}],total:Number(o.totalDue||0),credit:creditApplied,payable:Math.max(0,Number(o.totalDue||0)-creditApplied),paid:amount,balance:Math.max(0,Number(o.totalDue||0)-covered),mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number},partReceiptWindow);toast('Payment '+money(amount)+' recorded for Order #'+o.order_id+(creditApplied>.009?' · credit '+money(creditApplied)+' applied':'')+' · '+money(Math.max(0,Number(o.totalDue)-covered))+' still due.');
       await refreshBalanceAfterCollection(activeBalanceCustomer.customer_id);
       await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
-    }catch(e){$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
+    }catch(e){if(partReceiptWindow&&!partReceiptWindow.closed)partReceiptWindow.close();$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
     finally{btn2.disabled=false;btn2.textContent=$('balanceCollectMode').value==='razorpay_qr'?'▦ Generate QR':'Record payment'}
     return;
   }
@@ -2547,7 +2543,7 @@ $('confirmBalanceCollection').onclick=async()=>{
     const depositPart=allocations.reduce((n,a)=>n+a.deposit_part,0);
     const balanceBefore=balanceCollectionRecorded?.balanceBefore??null;
     closeBalanceCollection();
-    printCustomerReceipt({paymentId:data?.settlement_id,orderId:allocations.map(a=>a.order_id).join(', #'),amount,orderAmount:orderPart,depositAmount:depositPart,creditAmount:allocations.reduce((n,a)=>n+Number(a.credit_part||0),0),balanceBefore,balanceAfter:balanceBefore==null?null:balanceBefore-amount,mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number},receiptWindow);
+    printCustomerReceipt({title:allocations.length>1?'Settlement Receipt':'Payment Receipt',paymentId:data?.settlement_id,reference:ref||('Settlement · Orders '+allocations.map(a=>'#'+a.order_id).join(', ')),orders:allocations.map(a=>{const o=balanceOrders.find(x=>String(x.order_id)===String(a.order_id));return{id:a.order_id,date:o?.order_date?new Date(o.order_date).toLocaleDateString('en-IN'):'',desc:(a.deposit_part>0?'Incl. jar deposit '+money(a.deposit_part):''),amount:Number(a.order_part||0)+Number(a.deposit_part||0)+Number(a.credit_part||0),credit:Number(a.credit_part||0),paid:Number(a.order_part||0)+Number(a.deposit_part||0)}}),amount,creditAmount:allocations.reduce((n,a)=>n+Number(a.credit_part||0),0),balanceBefore,balanceAfter:balanceBefore==null?null:balanceBefore-amount,mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number},receiptWindow);
     toast('Settlement '+money(amount)+' collected'+(allocations.some(a=>a.credit_part>0)?' + credit '+money(allocations.reduce((n,a)=>n+a.credit_part,0))+' applied':'')+' — '+allocations.length+' transaction(s) marked paid.');
     await refreshBalanceAfterCollection(customerId);
     await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
