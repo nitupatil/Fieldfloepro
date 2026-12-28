@@ -1223,7 +1223,7 @@ header.top #topSearch[style*="none"]{display:none !important}
     </label>
     <label id="collectModeWrap" style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">Payment mode
       <select id="collectMode" class="filter" required style="width:100%;margin-top:6px;font-size:16px">
-        <option value="">Select payment method *</option><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option><option value="credit">Credit / unpaid</option><option value="already_paid">Already paid earlier</option>
+        <option value="">Select payment method *</option><option value="razorpay_qr">▦ Get QR payment (Razorpay)</option><option value="cash">Cash</option><option value="upi">UPI (manual)</option><option value="bank">Bank transfer</option><option value="credit">Credit / unpaid</option><option value="already_paid">Already paid earlier</option>
       </select>
     </label>
     <label id="collectReferenceWrap" style="display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:10px">UPI / bank reference (if applicable)
@@ -1243,7 +1243,7 @@ header.top #topSearch[style*="none"]{display:none !important}
       <div class="order-fields" style="margin-top:14px">
         <label>Order<select id="balanceCollectOrder"></select></label>
         <label>Collection amount — order + jar deposit (₹)<input id="balanceCollectAmount" type="number" min=".01" step=".01"></label>
-        <label>Payment mode<select id="balanceCollectMode"><option value="cash">Cash</option><option value="upi">UPI</option><option value="bank">Bank transfer</option></select></label>
+        <label>Payment mode<select id="balanceCollectMode"><option value="razorpay_qr">▦ Get QR payment (Razorpay)</option><option value="cash">Cash</option><option value="upi">UPI (manual)</option><option value="bank">Bank transfer</option></select></label>
         <label>Reference / transaction ID<input id="balanceCollectReference" placeholder="Optional"></label>
       </div>
       <div id="balanceCollectError" class="order-error"></div>
@@ -2557,9 +2557,12 @@ main.main>header.top+section.content{margin-top:0!important}
 
 <!-- RAZORPAY QR RECEIVE PAYMENT -->
 <style id="razorpay-qr-ui">
-#razorpayQrModal{position:fixed;inset:0;background:rgba(10,20,40,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:900}
+#razorpayQrModal{position:fixed;inset:0;background:rgba(10,20,40,.55);display:none;align-items:center;justify-content:center;padding:14px;z-index:900;box-sizing:border-box}
 #razorpayQrModal.open{display:flex}
-.rzp-dialog{background:#fff;width:min(100%,440px);max-height:94dvh;overflow-y:auto;border-radius:16px;padding:18px;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+.rzp-dialog{background:#fff;width:min(100%,440px);max-height:94dvh;display:flex;flex-direction:column;overflow:hidden;border-radius:16px;padding:18px 18px 0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+.rzp-scroll{overflow-y:auto;min-height:0;padding-bottom:14px;-webkit-overflow-scrolling:touch}
+.rzp-foot{flex:0 0 auto;position:sticky;bottom:0;background:#fff;border-top:1px solid #d5deec;padding:12px 0 calc(14px + env(safe-area-inset-bottom));margin:0 -18px;padding-left:18px;padding-right:18px;box-shadow:0 -8px 20px rgba(16,25,45,.08);z-index:2}
+.rzp-select{display:block;width:100%;height:52px;margin-top:6px;border:1.5px solid #9fb0c9;border-radius:10px;padding:0 12px;font:800 15px Inter,sans-serif;color:#14213d;background:#fff;box-sizing:border-box}
 .rzp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .rzp-head h2{margin:2px 0;font-size:19px;color:#14213d}
 .rzp-tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0}
@@ -2567,7 +2570,7 @@ main.main>header.top+section.content{margin-top:0!important}
 .rzp-tab.active{background:#2563eb;border-color:#2563eb;color:#fff}
 .rzp-label{display:block;font-size:12px;font-weight:700;color:#52627c;margin-top:12px}
 .rzp-label input{display:block;width:100%;height:48px;margin-top:6px;border:1px solid #9fb0c9;border-radius:9px;padding:0 12px;font-size:18px;font-weight:800;box-sizing:border-box}
-.rzp-get{width:100%;height:50px;margin-top:14px;border:0;border-radius:10px;background:#16a36a;color:#fff;font:800 15px Inter,sans-serif;cursor:pointer}
+.rzp-get{width:100%;height:54px;margin-top:0;border:0;border-radius:10px;background:#16a36a;color:#fff;font:800 15px Inter,sans-serif;cursor:pointer}
 .rzp-get:disabled{background:#94a3b8}
 .rzp-qrbox{display:none;text-align:center;margin-top:16px;border:1px solid #d5deec;border-radius:14px;padding:16px}
 .rzp-qrbox img{width:min(260px,78vw);height:auto}
@@ -2576,24 +2579,25 @@ main.main>header.top+section.content{margin-top:0!important}
 .rzp-status.ok{color:#07885b}.rzp-status.err{color:#dc2626}
 .rzp-note{font-size:12px;color:#64748b;margin-top:10px;line-height:1.5}
 .rzp-open-btn{width:100%;min-height:46px;margin-top:12px;border:0;border-radius:10px;background:#0f2a52;color:#fff;font:800 14px Inter,sans-serif;cursor:pointer}
-@media(max-width:640px){#razorpayQrModal{align-items:flex-end;padding:0}.rzp-dialog{width:100%;border-radius:18px 18px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom))}}
+@media(max-width:640px){#razorpayQrModal{align-items:flex-end;padding:0 0 calc(76px + env(safe-area-inset-bottom))}.rzp-dialog{width:100%;max-height:calc(100dvh - 76px - env(safe-area-inset-bottom));border-radius:18px 18px 0 0;padding:16px 14px 0}.rzp-foot{margin:0 -14px;padding-left:14px;padding-right:14px;padding-bottom:14px}}
 </style>
 <div id="razorpayQrModal" role="dialog" aria-modal="true" aria-label="Receive payment by Razorpay QR">
   <div class="rzp-dialog">
+   <div class="rzp-scroll">
     <div class="rzp-head"><div><div class="eyebrow">RECEIVE PAYMENT</div><h2>Receive payment</h2><p class="muted" id="rzpContextInfo"></p></div>
     <button type="button" class="btn" id="rzpClose">✕</button></div>
     <div class="rzp-tabs">
       <button type="button" class="rzp-tab" id="rzpTabOrder">Order payment</button>
       <button type="button" class="rzp-tab" id="rzpTabSettlement">Settlement</button>
     </div>
-    <div class="rzp-label">Payment method (admin settings)</div>
-    <div id="rzpMethodWrap" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"></div>
+    <label class="rzp-label">Payment method
+      <select id="rzpMethodSelect" class="rzp-select" aria-label="Payment method"></select>
+    </label>
     <div class="rzp-note" id="rzpNoMethod" style="display:none;color:#b91c1c;font-weight:700">All online payment methods are OFF by admin. Ask admin to enable a payment method in Settings.</div>
     <label class="rzp-label">Amount to receive (₹) — total payable, change if needed
       <input id="rzpAmount" type="number" min="0.01" step="0.01" inputmode="decimal">
     </label>
     <div class="rzp-note" id="rzpSplitInfo"></div>
-    <button type="button" class="rzp-get" id="rzpGetQr">Get QR</button>
     <div class="rzp-qrbox" id="rzpQrBox">
       <div class="rzp-amount" id="rzpQrAmount"></div>
       <img id="rzpQrImage" alt="Razorpay UPI QR code">
@@ -2608,6 +2612,8 @@ main.main>header.top+section.content{margin-top:0!important}
       <div class="rzp-status" id="rzpLinkStatus">Waiting for payment…</div>
     </div>
     <div class="rzp-status err" id="rzpError"></div>
+   </div>
+   <div class="rzp-foot"><button type="button" class="rzp-get" id="rzpGetQr">▦ Generate QR</button></div>
   </div>
 </div>
 <script id="razorpay-qr-js">
@@ -2615,7 +2621,7 @@ main.main>header.top+section.content{margin-top:0!important}
   var state=null,pollTimer=null;
   var PM_DEFAULTS={upi_qr:true,credit_card:true,debit_card:true,netbanking:true,wallet:true,cod:true};
   var pmEnabled=Object.assign({},PM_DEFAULTS), pmLoaded=false, selectedMethod='upi_qr';
-  var PM_LABELS={upi_qr:'UPI QR',credit_card:'Credit Card',debit_card:'Debit Card',netbanking:'Net Banking',wallet:'Wallet'};
+  var PM_LABELS={upi_qr:'▦ Get QR payment (UPI QR)',credit_card:'Credit Card',debit_card:'Debit Card',netbanking:'Net Banking',wallet:'Wallet'};
   async function loadPaymentMethods(){
     try{
       if(window.__PAYMENT_METHODS_MOCK__){pmEnabled=Object.assign({},PM_DEFAULTS,window.__PAYMENT_METHODS_MOCK__)}
@@ -2629,23 +2635,24 @@ main.main>header.top+section.content{margin-top:0!important}
   }
   function onlineMethods(){return Object.keys(PM_LABELS).filter(function(k){return pmEnabled[k]})}
   function renderMethods(){
-    var wrap=$('rzpMethodWrap');if(!wrap)return;wrap.innerHTML='';
+    var sel=$('rzpMethodSelect');if(!sel)return;
     var methods=onlineMethods();
     if(methods.indexOf(selectedMethod)<0)selectedMethod=methods[0]||null;
+    sel.innerHTML='';
+    if(!methods.length){var o=document.createElement('option');o.value='';o.textContent='No payment method enabled by admin';sel.appendChild(o)}
     methods.forEach(function(k){
-      var b=document.createElement('button');b.type='button';
-      b.textContent=PM_LABELS[k];
-      b.style.cssText='height:38px;padding:0 14px;border-radius:999px;cursor:pointer;font:800 12.5px Inter,sans-serif;'+
-        (k===selectedMethod?'background:#2563eb;border:1px solid #2563eb;color:#fff':'background:#fff;border:1px solid #9fb0c9;color:#334155');
-      b.onclick=function(){selectedMethod=k;renderMethods();updateGetButton()};
-      wrap.appendChild(b);
+      var o=document.createElement('option');o.value=k;o.textContent=PM_LABELS[k];
+      if(k===selectedMethod)o.selected=true;
+      sel.appendChild(o);
     });
+    sel.disabled=!methods.length;
+    sel.onchange=function(){selectedMethod=sel.value||null;updateGetButton()};
     $('rzpNoMethod').style.display=methods.length?'none':'block';
     updateGetButton();
   }
   function updateGetButton(){
     var btn=$('rzpGetQr');if(!btn||btn.disabled)return;
-    btn.textContent=!selectedMethod?'No payment method enabled':(selectedMethod==='upi_qr'?'Get QR':'Get payment link');
+    btn.textContent=!selectedMethod?'No payment method enabled':(selectedMethod==='upi_qr'?'▦ Generate QR':'Get payment link');
     btn.disabled=!selectedMethod;
   }
   function applyCodVisibility(){
@@ -2654,7 +2661,7 @@ main.main>header.top+section.content{margin-top:0!important}
       var sel=$(id);if(!sel)return;
       Array.prototype.forEach.call(sel.options,function(o){
         if(o.value==='cash')o.style.display=pmEnabled.cod?'':'none';
-        if(o.value==='upi')o.style.display=pmEnabled.upi_qr?'':'none';
+        if(o.value==='upi'||o.value==='razorpay_qr')o.style.display=pmEnabled.upi_qr?'':'none';
       });
       if(!pmEnabled.cod&&sel.value==='cash')sel.value='';
     });
@@ -2749,7 +2756,7 @@ main.main>header.top+section.content{margin-top:0!important}
         $('rzpQrImage').src=data.image_url||'';
         $('rzpQrBox').style.display='block';$('rzpLinkBox').style.display='none';
         st=$('rzpStatus');st.textContent='Waiting for payment… (QR valid 30 minutes)';st.className='rzp-status';
-        btn.textContent='Get new QR';
+        btn.textContent='▦ Generate new QR';
       }else{
         $('rzpLinkAmount').textContent=fmt(data.amount||amount)+' · '+PM_LABELS[method];
         $('rzpLinkOpen').href=data.short_url||'#';
@@ -2782,7 +2789,7 @@ main.main>header.top+section.content{margin-top:0!important}
     var ref=$('collectReferenceWrap');
     if(ref&&!$('rzpOrderBtn')){
       var b=document.createElement('button');b.type='button';b.id='rzpOrderBtn';b.className='rzp-open-btn';
-      b.textContent='▦ Receive payment (QR / Card / UPI)';
+      b.textContent='▦ Generate QR';b.style.display='none';
       b.onclick=function(){
         if(typeof activeActionOrder==='undefined'||!activeActionOrder)return;
         var emptyQty=Number($('actualEmptyJars').value||0);
@@ -2797,12 +2804,13 @@ main.main>header.top+section.content{margin-top:0!important}
           depositDue:Math.max(0,depositDue-(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded?deliveryCollectionRecorded.depositPart:0)),
           totalPayable:Math.max(0,orderDue+depositDue-recorded)});
       };
-      ref.parentNode.insertBefore(b,ref.nextSibling);
+      var cmw=$('collectModeWrap');cmw.parentNode.insertBefore(b,cmw.nextSibling);
+      $('collectMode').addEventListener('change',function(){b.style.display=this.value==='razorpay_qr'?'block':'none'});
     }
     var foot=document.querySelector('#balanceCollectModal .order-dialog-foot');
     if(foot&&!$('rzpSettlementBtn')){
       var b2=document.createElement('button');b2.type='button';b2.id='rzpSettlementBtn';b2.className='rzp-open-btn';
-      b2.textContent='▦ Receive payment (QR / Card / UPI)';
+      b2.textContent='▦ Generate QR';b2.style.display='none';
       b2.onclick=function(){
         var id=Number($('balanceCollectOrder').value);
         var o=(typeof balanceOrders!=='undefined')?balanceOrders.find(function(x){return String(x.order_id)===String(id)}):null;
@@ -2812,9 +2820,20 @@ main.main>header.top+section.content{margin-top:0!important}
           customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
           orderDue:Number(o.due||0),depositDue:Number(o.depositDue||0),totalPayable:Number(o.totalDue||0)});
       };
-      foot.parentNode.insertBefore(b2,foot);
+      var bcm=$('balanceCollectMode');bcm.closest('label').parentNode.insertBefore(b2,bcm.closest('label').nextSibling);
+      bcm.addEventListener('change',function(){b2.style.display=this.value==='razorpay_qr'?'block':'none'});
+      if(bcm.value==='razorpay_qr')b2.style.display='block';
     }
   }
+  document.addEventListener('click',function(e){
+    if(e.target.id==='markDeliveredAction'&&$('collectMode')&&$('collectMode').value==='razorpay_qr'){
+      var rec=(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&String(deliveryCollectionRecorded.orderId)===String(activeActionOrder.order_id));
+      if(!rec){e.preventDefault();e.stopImmediatePropagation();$('orderActionMessage').textContent='Tap “Generate QR” below the payment method and complete the QR payment first.';$('rzpOrderBtn').style.display='block';$('rzpOrderBtn').scrollIntoView({block:'center',behavior:'smooth'})}
+    }
+    if(e.target.id==='confirmBalanceCollection'&&$('balanceCollectMode')&&$('balanceCollectMode').value==='razorpay_qr'){
+      e.preventDefault();e.stopImmediatePropagation();$('balanceCollectError').textContent='Tap “Generate QR” below the payment method and complete the QR payment first.';$('rzpSettlementBtn').style.display='block';$('rzpSettlementBtn').scrollIntoView({block:'center',behavior:'smooth'});
+    }
+  },true);
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){addButtons();loadPaymentMethods()});else{addButtons();loadPaymentMethods()}
 })();
 </script>
