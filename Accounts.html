@@ -1324,7 +1324,7 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/aquanic-receipt.js?v=20261229-1"></script>
+<script src="assets/aquanic-receipt.js?v=20261229-2"></script>
 <script>
 const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
@@ -1525,10 +1525,19 @@ function table(headers,rows){
 }
 function toolbar(left,right){return '<div class="toolbar"><div>'+left+'</div><div style="display:flex;gap:8px;flex-wrap:wrap">'+right+'</div></div>'}
 
+function receiptJarFieldsFor(orderId){
+  const order=(data.life?.orders||data.orders||[]).find(o=>String(o.order_id)===String(orderId));
+  if(!order)return {date:'',jarType:'',qty:'',handling:0};
+  const products={};(data.products||[]).forEach(pr=>products[pr.product_id]=pr);
+  const byType={};let qty=0;
+  (data.order_items||[]).filter(i=>String(i.order_id)===String(orderId)).forEach(i=>{const pr=products[i.product_id]||{};const t=pr.jar_type||pr.product_name||'Jar';const q=Number(i.quantity||0);byType[t]=(byType[t]||0)+q;qty+=q});
+  const types=Object.keys(byType);
+  return {date:order.order_date?new Date(order.order_date).toLocaleDateString('en-IN'):'',jarType:types.length?types.map(t=>types.length>1?t+' × '+byType[t]:t).join(', '):'',qty:qty||'',handling:Number(order.handling_charge??order.delivery_charge??0)||0};
+}
 window.printCollectionReceipt=function(index){
   const x=(window.collectionReceiptData||[])[Number(index)];
   if(!x)return;
-  if(window.AquanicReceipt&&AquanicReceipt.open({title:'Payment Receipt',receiptNo:x.receipt,date:fmt(x.date),customer:x.name||x.party,mobile:x.mobile,mode:x.mode,reference:x.reference,orders:[{id:x.orderId,amount:x.amount,credit:0,paid:x.amount}],paid:x.amount}))return;
+  if(window.AquanicReceipt&&AquanicReceipt.open({title:'Payment Receipt',receiptNo:x.receipt,date:fmt(x.date),customer:x.name||x.party,mobile:x.mobile,mode:x.mode,reference:x.reference,orders:[{id:x.orderId,...receiptJarFieldsFor(x.orderId),amount:x.amount,credit:0,paid:x.amount}],paid:x.amount}))return;
   toast('Allow pop-ups to print the receipt.');
 };
 

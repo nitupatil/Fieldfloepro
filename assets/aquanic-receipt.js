@@ -1,6 +1,7 @@
 /* Aquanic unified receipt — same format for settlement, single-order and
-   collection/payment receipts. Orders one after another, then
-   Total -> Less credit -> Total payable -> Paid -> Balance. */
+   collection/payment receipts. Table: Date | Order | Jar type | Qty |
+   Amount | Handling | Credit | Paid, then Total -> Less credit ->
+   Total payable -> Paid -> Balance. Handling is included in Amount. */
 (function(){
 'use strict';
 var esc=function(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
@@ -15,8 +16,8 @@ var modeLabel=function(m){m=String(m||'').toLowerCase();
 
 function normalize(r){
   r=r||{};
-  var orders=(r.orders&&r.orders.length?r.orders:[{id:r.orderId,date:r.orderDate,amount:num(r.orderAmount)+num(r.depositAmount)||num(r.amount)+num(r.creditAmount),credit:num(r.creditAmount),paid:num(r.amount)}])
-    .map(function(o){return{id:o.id,date:o.date||'',desc:o.desc||'',amount:num(o.amount),credit:num(o.credit),paid:num(o.paid)}});
+  var orders=(r.orders&&r.orders.length?r.orders:[{id:r.orderId,date:r.orderDate,jarType:r.jarType,qty:r.qty,handling:r.handling,amount:num(r.orderAmount)+num(r.depositAmount)||num(r.amount)+num(r.creditAmount),credit:num(r.creditAmount),paid:num(r.amount)}])
+    .map(function(o){return{id:o.id,date:o.date||'',desc:o.desc||'',jarType:o.jarType||o.jar_type||'',qty:o.qty!=null?o.qty:(o.quantity!=null?o.quantity:''),handling:num(o.handling!=null?o.handling:o.handling_charge),amount:num(o.amount),credit:num(o.credit),paid:num(o.paid)}});
   var total=r.total!=null?num(r.total):orders.reduce(function(n,o){return n+o.amount},0);
   var credit=r.credit!=null?num(r.credit):(r.creditAmount!=null?num(r.creditAmount):orders.reduce(function(n,o){return n+o.credit},0));
   var payable=r.payable!=null?num(r.payable):Math.max(0,total-credit);
@@ -31,14 +32,18 @@ function normalize(r){
 
 function html(r){
   var d=normalize(r);
-  var rows=d.orders.map(function(o,i){
-    return '<tr><td class="c">'+(i+1)+'</td><td><b>Order #'+esc(o.id==null?'—':o.id)+'</b>'
-      +(o.date?'<div class="muted">'+esc(o.date)+'</div>':'')
+  var rows=d.orders.map(function(o){
+    return '<tr><td class="nowrap">'+esc(o.date||'—')+'</td>'
+      +'<td><b>'+(o.id==null?'—':'#'+esc(o.id))+'</b>'
       +(o.desc?'<div class="muted">'+esc(o.desc)+'</div>':'')+'</td>'
+      +'<td>'+esc(o.jarType||'—')+'</td>'
+      +'<td class="c">'+esc(o.qty===''||o.qty==null?'—':o.qty)+'</td>'
       +'<td class="n">'+money(o.amount)+'</td>'
+      +'<td class="n">'+(o.handling>0?money(o.handling):'—')+'</td>'
       +'<td class="n">'+(o.credit>0?'−'+money(o.credit):'—')+'</td>'
       +'<td class="n"><b>'+money(o.paid)+'</b></td></tr>';
   }).join('');
+  var hasHandling=d.orders.some(function(o){return o.handling>0});
   var tot=function(label,val,cls){return '<tr class="'+(cls||'')+'"><td>'+label+'</td><td class="n">'+val+'</td></tr>'};
   var balLabel=function(v){return money(Math.abs(v))+(v>0.009?' receivable':v<-0.009?' advance':' settled')};
   var waText='Aquanic '+d.title+'\nReceipt: '+d.receiptNo+'\nCustomer: '+d.customer
@@ -53,7 +58,7 @@ function html(r){
   +'<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"><\/script>'
   +'<style>@page{size:A4 portrait;margin:12mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
   +'body{font:14px Arial,sans-serif;margin:0;padding:22px;background:#eef3fb;color:#17233d}'
-  +'.receipt{width:100%;max-width:680px;margin:auto;background:#fff;border:1px solid #dbe2ee;border-radius:12px;padding:26px}'
+  +'.receipt{width:100%;max-width:760px;margin:auto;background:#fff;border:1px solid #dbe2ee;border-radius:12px;padding:26px}'
   +'.head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #2554e8;padding-bottom:14px}'
   +'.brand{font-size:26px;font-weight:900;color:#173db8;letter-spacing:.5px}.muted{color:#66738a;font-size:12px}'
   +'.title{text-align:right}.title b{font-size:17px;color:#173db8;text-transform:uppercase}'
@@ -61,7 +66,7 @@ function html(r){
   +'.info span{color:#66738a}.info b{float:right;text-align:right;max-width:62%;overflow-wrap:anywhere}'
   +'table{width:100%;border-collapse:collapse;font-size:13.5px}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'
   +'th{background:#e8eef8;border:1px solid #94a3b8;padding:8px;text-align:left;font-size:11px;text-transform:uppercase}'
-  +'td{border:1px solid #cbd5e1;padding:8px;vertical-align:top}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.c{text-align:center}'
+  +'td{border:1px solid #cbd5e1;padding:8px;vertical-align:top}.nowrap{white-space:nowrap}.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.c{text-align:center}'
   +'.totals{width:min(340px,100%);margin:14px 0 0 auto}.totals td{border:0;padding:6px 8px;font-weight:700}'
   +'.totals tr.pay td{border-top:2px solid #2554e8;font-size:16px;color:#173db8}'
   +'.totals tr.paid td{color:#047857;font-size:16px}.totals tr.bal td{border-top:1px dashed #94a3b8}'
@@ -70,13 +75,14 @@ function html(r){
   +'.actions button,.actions a{background:#2554e8;color:#fff;border:0;border-radius:10px;padding:11px 20px;font:800 14px Arial,sans-serif;cursor:pointer;text-decoration:none}'
   +'.actions .wa{background:#128c4a}.actions .ghost{background:#fff;color:#2554e8;border:1.5px solid #2554e8}'
   +'@media print{body{background:#fff;padding:0}.receipt{border:0;padding:4px;max-width:none}.no-print{display:none!important}}'
-  +'@media(max-width:520px){body{padding:10px}.receipt{padding:16px}.info{grid-template-columns:1fr}th,td{padding:6px 5px;font-size:12.5px}}'
+  +'@media(max-width:520px){body{padding:8px}.receipt{padding:12px}.info{grid-template-columns:1fr}table{font-size:11.5px}th,td{padding:5px 4px}th{font-size:9.5px}}'
   +'</style></head><body><main class="receipt" id="receiptDoc">'
   +'<div class="head"><div><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div></div>'
   +'<div class="title"><b>'+esc(d.title)+'</b><div class="muted">Receipt no. '+esc(d.receiptNo)+'</div><div class="muted">'+esc(d.date)+'</div></div></div>'
   +'<div class="info"><div><span>Customer</span><b>'+esc(d.customer)+'</b></div><div><span>Mobile</span><b>'+esc(d.mobile)+'</b></div>'
   +'<div><span>Payment mode</span><b>'+esc(d.mode)+'</b></div><div><span>Reference</span><b>'+esc(d.reference)+'</b></div></div>'
-  +'<table><thead><tr><th class="c">#</th><th>Order</th><th class="n">Amount</th><th class="n">Credit</th><th class="n">Paid</th></tr></thead><tbody>'+rows+'</tbody></table>'
+  +'<table><thead><tr><th>Date</th><th>Order</th><th>Jar type</th><th class="c">Qty</th><th class="n">Amount</th><th class="n">Handling</th><th class="n">Credit</th><th class="n">Paid</th></tr></thead><tbody>'+rows+'</tbody></table>'
+  +(hasHandling?'<div class="muted" style="margin-top:6px">Handling charges are included in the Amount.</div>':'')
   +'<table class="totals">'
   +tot('Total',money(d.total))
   +(d.credit>0?tot('Less credit','−'+money(d.credit)):'')
