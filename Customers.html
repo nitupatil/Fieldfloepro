@@ -1313,5 +1313,59 @@ body.aq-shell .cu-pager,.cu-pager{flex:0 0 auto!important}
  body.aq-shell .main,.main,body.aq-shell .content,.content,body.aq-shell .panel,.panel{height:auto!important;max-height:none!important;overflow:visible!important}
  body.aq-shell .tablewrap,.tablewrap{max-height:none!important;overflow:visible!important}
 }
-</style><script>document.addEventListener('click',function(e){if(e.target.closest('[data-cu-page]'))setTimeout(function(){var t=document.querySelector('.tablewrap'),m=document.getElementById('mobileCards');if(t)t.scrollTop=0;if(m)m.scrollTop=0},0)});</script></body>
+</style><script>document.addEventListener('click',function(e){if(e.target.closest('[data-cu-page]'))setTimeout(function(){var t=document.querySelector('.tablewrap'),m=document.getElementById('mobileCards');if(t)t.scrollTop=0;if(m)m.scrollTop=0},0)});</script>
+<style id="customers-wheel-list-only">
+/* Wheel/touch anywhere moves only the customer list; page shell never moves. */
+html,body{overscroll-behavior:none!important}
+body{position:fixed!important;inset:0!important;width:100%!important}
+@media print{body{position:static!important}}
+</style>
+<script id="customers-wheel-list-only-js">
+(function(){
+  function listEl(){
+    var m=document.getElementById('mobileCards'),t=document.querySelector('.tablewrap');
+    if(window.innerWidth<=767&&m)return m;
+    return t||m;
+  }
+  function internal(target){
+    if(!target||!target.closest)return false;
+    if(target.closest('.modal.show,.sidebar.mobile-open,.sidebar.open,select,textarea,[data-allow-scroll]'))return true;
+    var el=target;
+    while(el&&el!==document.body){
+      if(el.classList&&(el.classList.contains('tablewrap')||el.id==='mobileCards'))return false;
+      var st=getComputedStyle(el);
+      if((st.overflowY==='auto'||st.overflowY==='scroll')&&el.scrollHeight>el.clientHeight+1&&
+         !el.classList.contains('main')&&!el.classList.contains('content')&&!el.classList.contains('panel'))return true;
+      el=el.parentElement;
+    }
+    return false;
+  }
+  document.addEventListener('wheel',function(e){
+    if(e.ctrlKey||internal(e.target))return;
+    var l=listEl();if(!l)return;
+    e.preventDefault();
+    var mul=e.deltaMode===1?16:(e.deltaMode===2?l.clientHeight:1);
+    if(e.shiftKey&&Math.abs(e.deltaX)<Math.abs(e.deltaY))l.scrollLeft+=e.deltaY*mul;
+    else{l.scrollTop+=e.deltaY*mul;l.scrollLeft+=e.deltaX*mul}
+  },{passive:false,capture:true});
+  var lastY=null,lastX=null,active=false;
+  document.addEventListener('touchstart',function(e){
+    if(e.touches.length!==1||internal(e.target)){active=false;return}
+    var l=listEl();
+    active=!(l&&l.contains(e.target)); /* inside list: native scroll */
+    lastY=e.touches[0].clientY;lastX=e.touches[0].clientX;
+  },{passive:true,capture:true});
+  document.addEventListener('touchmove',function(e){
+    if(!active||e.touches.length!==1)return;
+    var y=e.touches[0].clientY,x=e.touches[0].clientX;
+    if(Math.abs(lastY-y)>=Math.abs(lastX-x)){
+      e.preventDefault();
+      var l=listEl();if(l)l.scrollTop+=(lastY-y);
+    }
+    lastY=y;lastX=x;
+  },{passive:false,capture:true});
+  document.addEventListener('touchend',function(){active=false},{passive:true,capture:true});
+})();
+</script>
+</body>
 </html>
