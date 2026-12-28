@@ -8,6 +8,6 @@ test('v29 dense rows, no overlap, jars widened',()=>{
  assert.ok(css.includes('#exportCsvTop{display:none'));
  assert.ok(css.includes('background:#eef3fb!important;opacity:1'));
  const o=readFileSync('Orders.html','utf8');
- assert.ok(o.includes('All Statuses')&&o.includes('All Payments')&&o.includes('Search order'));
- assert.ok(o.includes('20261227-30'));
+ assert.ok(o.includes('All statuses')&&o.includes('All payments')&&o.includes('Search order'));
+ assert.ok(o.includes('data-view')&&o.includes('data-pay')); // Orders now uses its own reference UI, not shared cache
 });
