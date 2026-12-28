@@ -498,7 +498,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 }
 </style>
 <script>/*aq-early-shell*/try{var _s=localStorage.getItem('aqSidebarCollapsed');document.documentElement.classList.toggle('aq-side-collapsed',_s!==null?_s==='1':innerWidth<1200)}catch(e){document.documentElement.classList.toggle('aq-side-collapsed',innerWidth<1200)}</script><!-- POS uses its own reference UI; shared shell hid its topbar/menu -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261229-1"></head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261229-2"></head>
 <body id="aq-shell" data-m-tab="products" class="aq-shell">
 <aside class="sidebar" id="sidebar">
   <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
@@ -1899,5 +1899,36 @@ new MutationObserver(updateSaleTabBadges).observe(document.getElementById('cartC
 new MutationObserver(updateSaleTabBadges).observe(document.getElementById('addressSummary'),{childList:true,characterData:true,subtree:true});
 updateSaleTabBadges();
 </script>
+
+<style>/*aq-allui-final-20261229*/
+html{background:#0b1f3a!important;margin:0!important;padding:0!important}
+body{margin:0!important;padding:0!important}
+header.topbar,header.top{margin-top:0!important;top:0!important}
+header.topbar+*,header.top+*{margin-top:0!important}
+.sidebar,aside.sidebar{top:0!important;margin-top:0!important;height:100dvh!important;max-height:100dvh!important}
+main,.main{margin-top:0!important;padding-top:0!important}
+*{scrollbar-width:thin}
+@media(max-width:900px){
+ header.topbar,header.top{position:sticky!important;left:0!important;right:0!important;height:calc(56px + env(safe-area-inset-top))!important;min-height:calc(56px + env(safe-area-inset-top))!important;padding:env(safe-area-inset-top) 10px 0!important;background:linear-gradient(135deg,#0b1f3a,#12325e)!important;color:#fff!important;border:0!important;z-index:400!important}
+ .sidebar,aside.sidebar{position:fixed!important;left:0!important;z-index:900!important}
+}
+</style>
+
+<style>/*aq-pos-flow-final*/
+@media(max-width:900px){
+ .m-tabs{position:sticky!important;top:calc(56px + env(safe-area-inset-top))!important;z-index:90!important;background:#fff!important;margin:0!important}
+ .pos-wrap{padding:8px 6px 132px!important;gap:8px!important}
+ .panel{margin:0!important;border-radius:10px!important}
+ .catalog-head{display:block!important;padding:10px!important}
+ .catalog-head h2{margin:0 0 8px!important;white-space:nowrap}
+ .catalog-head .search{width:100%!important;max-width:none!important}
+ .categories{padding:8px 10px!important;flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+ .categories::-webkit-scrollbar{display:none}
+ .product-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:8px!important}
+ .product-card,.product{min-height:150px!important;height:100%!important;margin:0!important}
+ .m-cart-bar{position:fixed!important;left:6px!important;right:6px!important;bottom:calc(70px + env(safe-area-inset-bottom))!important;z-index:300!important;margin:0!important}
+}
+@media(min-width:901px){.pos-wrap{gap:10px!important;padding:10px!important}.panel{margin:0!important}}
+</style>
 </body>
 </html>
