@@ -477,7 +477,74 @@ label{color:#425574}
 }
 
   </style>
-<script>/*aq-early-shell*/try{var _s=localStorage.getItem('aqSidebarCollapsed');document.documentElement.classList.toggle('aq-side-collapsed',_s!==null?_s==='1':innerWidth<1200)}catch(e){document.documentElement.classList.toggle('aq-side-collapsed',innerWidth<1200)}</script><link rel="stylesheet" href="assets/aquanic-ui.css?v=20261227-30">
+
+
+<style id="login-ref-ui">
+/* Reference: split navy brand panel + white sign-in, mobile navy hero + white card */
+body{padding:22px!important}
+.shell{width:min(1180px,100%)!important;height:min(700px,calc(100dvh - 44px))!important;border-radius:22px!important;grid-template-columns:1.02fr .98fr!important}
+.brand-panel{background:linear-gradient(155deg,#0a1c44 0%,#14306e 52%,#1d4ed8 100%)!important;padding:26px 36px 20px!important}
+.logo-badge{border-radius:999px!important;padding:8px 18px!important}
+.logo-badge img{height:32px!important}
+.erp-chip{border-radius:999px!important;background:rgba(10,25,55,.45)!important}
+.jar-stage{flex:1!important;justify-content:center!important;margin:0!important}
+.jar-scene{width:min(480px,100%)!important;height:308px!important}
+.jar-svg{width:262px!important;height:272px!important}
+.float-pill{position:absolute!important;z-index:3!important;background:rgba(23,48,102,.72)!important;border:1px solid rgba(255,255,255,.28)!important;backdrop-filter:blur(8px);border-radius:14px!important;padding:9px 13px!important;display:flex!important;gap:9px!important;align-items:center!important;text-align:left!important;box-shadow:0 14px 30px rgba(4,12,32,.35)!important}
+.float-pill.left{left:-6px!important;top:56%!important;right:auto!important;bottom:auto!important}
+.float-pill.right{right:-6px!important;top:34%!important;left:auto!important;bottom:auto!important}
+.float-pill strong{color:#fff!important;font-size:13px!important;display:block}
+.float-pill small{color:#c7d8f8!important;font-size:11px!important;display:block}
+.brand-copy h1{font-size:35px!important;line-height:1.14!important;margin:2px 0 8px!important;color:#fff!important}
+.brand-copy h1 em{color:#fff!important;font-style:normal!important}
+.brand-copy p{font-size:14px!important;max-width:430px!important;margin:0 auto!important}
+.brand-foot{display:flex!important;justify-content:space-between!important;border-top:1px solid rgba(255,255,255,.22)!important;padding-top:12px!important;color:#c7d8f8!important;font-size:12px!important}
+.form-panel{padding:36px 52px!important;justify-content:center!important}
+.form-wrap{max-width:440px!important;width:100%!important;margin:0 auto!important}
+.form-kicker{font:800 12px Manrope,sans-serif!important;letter-spacing:.14em!important}
+.k-orange{color:#f97316}.k-blue{color:#2454e8}
+.form-wrap h2{font-size:31px!important;margin:6px 0 8px!important}
+.intro{font-size:14.5px!important;margin:0 0 22px!important}
+.message{display:none}.message.show{display:block!important;margin:0 0 16px!important;padding:11px 13px!important;border-radius:12px!important;font-size:13px!important;font-weight:700}
+.field{margin-bottom:16px!important}
+.field-head label{font:800 11.5px Manrope,sans-serif!important;letter-spacing:.06em!important;text-transform:uppercase!important}
+.field input{height:52px!important;border-radius:10px!important;font-size:15px!important}
+.submit{height:52px!important;border-radius:10px!important;background:linear-gradient(135deg,#1d4ed8,#2454e8)!important;font-size:16px!important;width:100%!important}
+.helper-row{text-align:left!important;font-size:13px!important;margin-top:14px!important}
+.secure-note{justify-content:center!important;margin-top:14px!important;padding:11px!important}
+.bottom-note{margin-top:26px!important;padding-top:18px!important;font-size:13px!important;text-align:left!important}
+@media(max-width:960px) and (min-width:761px){
+ .shell{grid-template-columns:1fr 1fr!important;height:min(680px,calc(100dvh - 32px))!important}
+ .brand-panel{padding:22px 24px 16px!important}.form-panel{padding:28px 30px!important}
+ .jar-scene{height:260px!important}.jar-svg{width:215px!important;height:224px!important}
+ .float-pill.left{left:-14px!important}.float-pill.right{right:-14px!important}
+ .brand-copy h1{font-size:28px!important}
+}
+@media(max-width:760px){
+ body{padding:0!important}
+ .shell{border-radius:0!important}
+ .brand-panel{min-height:272px!important;padding:16px 18px 40px!important;border-radius:0!important;position:relative!important}
+ .logo-badge{padding:6px 14px!important}.logo-badge img{height:26px!important}
+ .jar-stage{flex-direction:column!important;align-items:flex-start!important;text-align:left!important;margin-top:14px!important;width:100%!important}
+ .jar-scene{position:absolute!important;right:2px!important;top:64px!important;width:132px!important;height:146px!important}
+ .jar-svg{width:126px!important;height:136px!important}
+ .float-pill{display:none!important}
+ .brand-copy{max-width:64%!important;text-align:left!important;margin:0!important;flex:none!important}
+ .brand-copy h1{font-size:25px!important}
+ .brand-copy p{font-size:12.5px!important;margin:0!important;max-width:205px!important}
+ .brand-foot{display:none!important}
+ .form-panel{justify-content:flex-start!important;margin:-20px 0 0!important;border-radius:24px 24px 0 0!important;padding:24px 18px calc(20px + env(safe-area-inset-bottom))!important;position:relative!important;z-index:2!important}
+ .form-wrap h2{font-size:25px!important}
+ .field input{font-size:16px!important;height:52px!important}
+ .submit{height:54px!important;position:static!important}
+ .helper-row{text-align:center!important}
+ .bottom-note{text-align:center!important;margin-top:18px!important}
+}
+@media(max-width:380px){
+ .brand-copy h1{font-size:22px!important}.jar-scene{width:118px!important}.jar-svg{width:112px!important;height:122px!important}
+ .brand-copy{max-width:62%!important}
+}
+</style>
 </head>
 <body class="aq-login">
   <main class="shell">
@@ -596,7 +663,7 @@ label{color:#425574}
     <section class="form-panel">
       <div class="form-wrap">
         <div class="login-form" id="loginView">
-          <div class="form-kicker">Welcome back</div>
+          <div class="form-kicker"><span class="k-orange">WELCOME</span> <span class="k-blue">BACK</span></div>
           <h2>Sign in to Aquanic</h2>
           <p class="intro">Enter your work credentials to access your Aquanic workspace.</p>
 
@@ -772,6 +839,6 @@ label{color:#425574}
       }
     })();
   </script>
-<script src="assets/aquanic-ui.js?v=20261228-2" defer></script>
+
 </body>
 </html>
