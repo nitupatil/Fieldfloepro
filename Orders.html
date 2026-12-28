@@ -861,8 +861,9 @@ document.addEventListener('click',async e=>{
 
 // ---- Admin record payment (delivered orders) ----
 let payOrder=null,payIdem=null;
-function openRecordPayment(orderId,due,customerName){
-  payOrder={id:Number(orderId),due:Number(due)};payIdem=(crypto.randomUUID?crypto.randomUUID():'pay-'+Date.now()+'-'+Math.random().toString(16).slice(2));
+function openRecordPayment(orderId,due,customerName,opts={}){
+  const _o=orders.find(x=>String(x.order_id)===String(orderId));
+  payOrder={id:Number(orderId),due:Number(due),paid:Number(_o?.amount_received||0),total:Number(_o?.total_amount||0),mode:opts.mode||'record'};payIdem=(crypto.randomUUID?crypto.randomUUID():'pay-'+Date.now()+'-'+Math.random().toString(16).slice(2));
   let m=document.getElementById('recordPaymentModal');
   if(!m){m=document.createElement('div');m.id='recordPaymentModal';
     m.style.cssText='position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;z-index:9999;padding:16px';
@@ -880,8 +881,13 @@ function openRecordPayment(orderId,due,customerName){
     document.getElementById('payCancel').onclick=()=>{m.style.display='none'};
     document.getElementById('paySave').onclick=saveRecordPayment;
   }
-  document.getElementById('paySub').textContent='Order #'+payOrder.id+(customerName?' · '+customerName:'')+' · Balance due '+money(payOrder.due);
-  const amt=document.getElementById('payAmount');amt.value=payOrder.due.toFixed(2);amt.max=payOrder.due;
+  const _titles={record:'Record payment',unpaid:'Mark as unpaid',change:'Change received amount'};
+  m.querySelector('h3').textContent=_titles[payOrder.mode]||'Record payment';
+  document.getElementById('paySave').textContent=payOrder.mode==='unpaid'?'Mark unpaid':payOrder.mode==='change'?'Save received amount':'Record payment';
+  document.getElementById('paySub').textContent='Order #'+payOrder.id+(customerName?' · '+customerName:'')+' · Total '+money(payOrder.total)+' · Received '+money(payOrder.paid)+' · Balance due '+money(payOrder.due)+(payOrder.mode==='unpaid'?' · Amount below will be reversed':payOrder.mode==='change'?' · Enter new total received':'');
+  const amt=document.getElementById('payAmount');
+  amt.value=(payOrder.mode==='unpaid'?payOrder.paid:payOrder.mode==='change'?payOrder.paid:payOrder.due).toFixed(2);
+  amt.max=payOrder.mode==='change'?payOrder.total:payOrder.mode==='unpaid'?payOrder.paid:payOrder.due;
   document.getElementById('payDate').value=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).format(new Date());
   document.getElementById('payRef').value='';document.getElementById('payNotes').value='';document.getElementById('payError').textContent='';
   m.style.display='flex';amt.focus();amt.select();
@@ -890,17 +896,40 @@ async function saveRecordPayment(){
   const err=document.getElementById('payError'),btn=document.getElementById('paySave');
   const amount=Number(document.getElementById('payAmount').value),date=document.getElementById('payDate').value;
   if(!payOrder)return;
-  if(!Number.isFinite(amount)||amount<=0){err.textContent='Enter an amount greater than zero.';return}
-  if(amount>payOrder.due+0.009){err.textContent='Amount cannot exceed balance due '+money(payOrder.due)+'.';return}
+  const target=payOrder.mode==='unpaid'?Math.max(0,Math.round((payOrder.paid-amount)*100)/100)
+    :payOrder.mode==='change'?amount:Math.round((payOrder.paid+amount)*100)/100;
+  if(!Number.isFinite(amount)||amount<0||(payOrder.mode!=='change'&&amount<=0)){err.textContent='Enter a valid amount.';return}
+  if(target<0||target>payOrder.total+0.009){err.textContent='Received amount cannot exceed order total '+money(payOrder.total)+'.';return}
   if(!date){err.textContent='Choose the payment date.';return}
-  btn.disabled=true;btn.textContent='Recording…';
+  btn.disabled=true;btn.textContent='Saving…';
+  const mode=document.getElementById('payMode').value,ref=document.getElementById('payRef').value.trim()||null,
+    notes=document.getElementById('payNotes').value.trim()||null,
+    receivedAt=new Date(date+'T12:00:00+05:30').toISOString();
   try{
-    const {data,error}=await sb.rpc('record_admin_order_payment',{p_order_id:payOrder.id,p_amount:amount,p_payment_mode:document.getElementById('payMode').value,p_reference:document.getElementById('payRef').value.trim()||null,p_notes:document.getElementById('payNotes').value.trim()||null,p_received_at:new Date(date+'T12:00:00+05:30').toISOString(),p_idempotency_key:payIdem});
+    let {data,error}=await sb.rpc('admin_set_order_payment',{p_order_id:payOrder.id,p_amount_received:target,p_payment_mode:mode,p_reference:ref,p_notes:notes,p_received_at:receivedAt,p_idempotency_key:payIdem});
+    if(error&&/admin_set_order_payment|PGRST202|Could not find the function/i.test((error.code||'')+' '+(error.message||''))){
+      // Migration 202612280001 not applied yet: admin direct update with a
+      // delta receipt row, rolled back if the order update fails.
+      const delta=Math.round((target-payOrder.paid)*100)/100;let insertedId=null;
+      if(Math.abs(delta)>0.009){
+        const ins=await sb.from('order_payments').insert({order_id:payOrder.id,amount:delta,payment_mode:mode,payment_reference:ref,received_at:receivedAt,notes:(notes?notes+' ':'')+'[idem:'+payIdem+']'}).select('payment_id').single();
+        if(ins.error)throw new Error('Payment change needs Supabase migration 202612280001 applied. ('+ins.error.message+')');
+        insertedId=ins.data?.payment_id;
+      }
+      const {data:{user}}=await sb.auth.getUser();
+      const status=target>=payOrder.total-0.009&&target>0?'paid':target>0?'partial':'unpaid';
+      const upd=await sb.from('orders').update({amount_received:target,payment_status:status,payment_mode:target>0?mode:null,payment_received_by:target>0?user?.id:null,payment_received_at:target>0?receivedAt:null,updated_at:new Date().toISOString()}).eq('order_id',payOrder.id).select('order_id');
+      if(upd.error||!upd.data?.length){
+        if(insertedId)await sb.from('order_payments').delete().eq('payment_id',insertedId);
+        throw new Error('Payment change needs Supabase migration 202612280001 applied. ('+(upd.error?.message||'order not updated')+')');
+      }
+      data={balance:Math.max(0,payOrder.total-target),payment_status:status};error=null;
+    }
     if(error)throw error;
     document.getElementById('recordPaymentModal').style.display='none';
-    toast('Payment '+money(amount)+' recorded for Order #'+payOrder.id+'. Balance now '+money(data?.balance??Math.max(0,payOrder.due-amount))+'.');
+    toast('Order #'+payOrder.id+' payment '+(data?.payment_status||'')+' · Received '+money(target)+' · Balance '+money(data?.balance??Math.max(0,payOrder.total-target))+'.');
     await loadOrders();
-  }catch(e){err.textContent=(e.message||'Could not record payment.')+(/record_admin_order_payment/.test(e.message||'')?' Apply Supabase migration 202612240003 first.':'')}
+  }catch(e){err.textContent=e.message||'Could not change payment status.'}
   finally{btn.disabled=false;btn.textContent='Record payment'}
 }
 
@@ -1354,6 +1383,39 @@ html body#aq-shell{background:#eef2f7!important;color:#172033!important;overflow
  #recordPaymentModal,#cancelOrderModal{align-items:flex-end!important;padding:0!important}
  #aq-shell .toast{bottom:calc(84px + env(safe-area-inset-bottom))!important}
 }
+
+/* ---- 2026-12-28 fix: tabs below header, compact top, dark borders ---- */
+#aq-shell header.topbar{position:sticky!important;top:0!important;left:auto!important;right:auto!important;z-index:200!important;flex:none!important}
+#aq-shell header.topbar+*{margin-top:0!important}
+#aq-shell .section-head{display:none!important}
+#aq-shell .app .main .order-content{padding:8px 14px 10px!important;gap:8px}
+#aq-shell .app .main .order-content>section.order-heading{display:flex!important;align-items:center!important;gap:12px!important;margin:0!important;flex-wrap:nowrap!important;min-height:38px}
+#aq-shell .order-heading .eyebrow{display:none!important}
+#aq-shell .order-heading>div:first-child{display:flex!important;align-items:baseline!important;gap:10px!important;white-space:nowrap}
+#aq-shell .app .main section.order-heading h1{font-size:19px!important}
+#aq-shell .app .main section.order-heading p{margin:0!important;font-size:12px!important}
+#aq-shell .order-heading .order-kpis{display:flex!important;gap:8px!important;margin:0!important;flex:1!important;justify-content:center;min-width:0}
+#aq-shell .order-heading .order-kpis>article.order-kpi{height:34px!important;padding:0 12px!important;border:1px solid #aebdd2!important;border-radius:8px!important;display:flex!important;align-items:center!important;gap:5px!important;white-space:nowrap!important;overflow:hidden!important}
+#aq-shell .order-heading .order-kpis>article.order-kpi::before{display:none!important}
+#aq-shell .order-heading article.order-kpi>small,#aq-shell .order-heading article.order-kpi>strong{display:inline!important;margin:0!important}
+#aq-shell .welcome-actions{flex:none!important;flex-wrap:nowrap!important}
+#aq-shell .welcome-actions .btn.aq-icon-only{width:34px!important;height:34px!important;padding:0!important;display:grid!important;place-items:center!important;font-size:17px!important;border:1px solid #aebdd2!important}
+#aq-shell .welcome-actions .btn.primary.aq-icon-only{border-color:#2563eb!important}
+#aq-shell .app .main section.orders-panel{border:1px solid #aebdd2!important}
+#aq-shell .orders-tabs{border-bottom:1px solid #aebdd2!important;flex:none!important;position:relative;z-index:1;background:#fff}
+#aq-shell .app .main section.orders-panel .orders-toolbar{border-bottom:1px solid #aebdd2!important;padding:7px 12px!important;flex:none}
+#aq-shell table.orders-table :is(th,td){border:1px solid #b6c2d4!important}
+#aq-shell .app .main section.orders-panel table.orders-table th{background:#e9eff7!important;border:1px solid #9fb0c6!important;color:#334155!important}
+#aq-shell .aq-show-more{border-top:1px solid #aebdd2!important}
+@media(max-width:1100px){#aq-shell .order-heading .order-kpis{justify-content:flex-start;overflow-x:auto}#aq-shell .app .main section.order-heading p{display:none!important}}
+@media(max-width:767px){
+ #aq-shell .app .main .order-content>section.order-heading{display:block!important;min-height:0}
+ #aq-shell .order-heading>div:first-child,#aq-shell .welcome-actions{display:none!important}
+ #aq-shell .order-heading .order-kpis{justify-content:space-between!important;padding:9px 12px!important;background:#fff!important;border-bottom:1px solid #d5deeb!important}
+ #aq-shell .order-heading .order-kpis>article.order-kpi{border:0!important;padding:0!important;height:auto!important}
+ #aq-shell .orders-tabs{border-bottom:1px solid #d5deeb!important}
+ #aq-shell .m-order-card{border:1px solid #b6c2d4!important}
+}
 </style>
 <script>
 (()=>{
@@ -1363,8 +1425,10 @@ const name=i=>i.products?.product_name||i.products?.jar_type||'Product';
 const find=id=>orders.find(o=>String(o.order_id)===String(id));
 const calc=o=>{const paid=Number(o.amount_received||0),total=Number(o.total_amount||0);return{paid,total,due:Math.max(total-paid,0),credit:Math.max(paid-total,0),dep:Math.max(0,Number(o.depositDue??o.jar_deposit_amount??0))}};
 const payText=o=>{const s=paymentStatusOf(o);return paymentLabel(s)+(o.payment_mode?' · '+String(o.payment_mode).toUpperCase():'')};
-const paySel=o=>{const s=paymentStatusOf(o),due=calc(o).due,can=o.order_status==='delivered'&&due>0.009;
- return '<select class="pay-sel '+paymentClass(s)+'" data-pay="'+o.order_id+'" aria-label="Payment status for order '+o.order_id+'"'+(can?'':' disabled title="'+(due>0.009?'Payment can be recorded after delivery':'Nothing due')+'"')+'><option value="">'+esc(payText(o))+'</option><option value="full">Mark as paid</option><option value="part">Record part payment</option></select>'};
+const paySel=o=>{const s=paymentStatusOf(o),m=calc(o),blocked=['cancelled','refunded'].includes(o.order_status);
+ const opts=(m.due>0.009?'<option value="full">Mark as paid</option><option value="part">Record part payment</option>':'')
+  +(m.paid>0.009?'<option value="change">Change received amount</option><option value="unpaid">Mark as unpaid</option>':'');
+ return '<select class="pay-sel '+paymentClass(s)+'" data-pay="'+o.order_id+'" aria-label="Payment status for order '+o.order_id+'" title="Change payment status"'+(blocked?' disabled title="Cancelled order"':'')+'><option value="">'+esc(payText(o))+'</option>'+opts+'</select>'};
 const statSel=o=>'<select class="cell-select" data-status="'+o.order_id+'" aria-label="Order status"'+(['delivered','cancelled'].includes(o.order_status)?' disabled':'')+'>'+statusOptions(o.order_status)+'</select>'+(isCancellableOrder(o)?'<button type="button" class="btn danger" data-cancel-order="'+o.order_id+'" title="Cancel order" aria-label="Cancel order">✕</button>':'');
 const staffUi=(o,attr)=>o.order_status==='confirmed'&&!o.assigned_delivery_person
  ?'<span class="staff-cell"><select class="cell-select" '+attr+'="'+o.order_id+'" aria-label="Select delivery staff"><option value="">Select staff</option>'+staff.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.full_name)+'</option>').join('')+'</select><button type="button" class="btn primary assign-btn" data-id="'+o.order_id+'"'+(attr==='data-staff-mobile'?' data-mobile="1"':'')+' title="Assign delivery staff" aria-label="Assign delivery staff">✓ Assign</button></span>'
@@ -1411,6 +1475,10 @@ q('#sidebar').insertAdjacentHTML('afterbegin','<button type="button" class="erp-
 q('.aq-notification-btn').insertAdjacentHTML('beforebegin','<button type="button" class="icon-btn erp-m" data-find aria-label="Search and filters">🔍</button>');
 q('.nav-label').textContent='Operations & Fulfillment';
 q('.welcome-actions').insertAdjacentHTML('beforeend','<button type="button" class="btn" data-reload>↻ Refresh</button>');
+/* compact single top row: title + KPI chips + icon-only actions */
+const _head=q('.order-heading'),_kpis=q('.order-kpis'),_acts=q('.welcome-actions');
+if(_head&&_kpis&&_acts)_head.insertBefore(_kpis,_acts);
+[['.welcome-actions a[href="POS"]','＋','Create order'],['#exportCsvTop','↓','Export CSV'],['[data-reload]','↻','Refresh']].forEach(([sel,ico,label])=>{const b=q(sel);if(b){b.textContent=ico;b.title=label;b.setAttribute('aria-label',label);b.classList.add('aq-icon-only')}});
 q('#search').placeholder='Search order no., customer, mobile or address…';
 q('#statusFilter').options[0].text='All statuses';
 q('#paymentFilter').options[0].text='All payments';
@@ -1428,7 +1496,7 @@ document.addEventListener('click',e=>{const t=s=>e.target.closest(s);
  else if(t('.erp-x')){q('#sidebar').classList.remove('mobile-open');q('#mobileOverlay').classList.remove('show')}
 },true);
 ['input','change'].forEach(n=>document.addEventListener(n,e=>{if(e.target.closest('.orders-toolbar')){page=1;pageSize=13}},true));
-document.addEventListener('change',e=>{const s=e.target.closest('[data-pay]');if(!s||!s.value)return;const o=find(s.dataset.pay),mode=s.value;s.value='';if(!o)return;openRecordPayment(o.order_id,calc(o).due,o.customers?.customer_name||'');if(mode==='part'){const a=q('#payAmount');a.value='';a.focus()}});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-pay]');if(!s||!s.value)return;const o=find(s.dataset.pay),mode=s.value;s.value='';if(!o)return;openRecordPayment(o.order_id,calc(o).due,o.customers?.customer_name||'',{mode:mode==='unpaid'?'unpaid':mode==='change'?'change':'record'});if(mode==='part'){const a=q('#payAmount');a.value='';a.focus()}});
 document.addEventListener('keydown',e=>{
  const top=all('#recordPaymentModal,#cancelOrderModal').find(m=>m.style.display==='flex');
  if(e.key==='Escape'){if(!top)return close();if(top.id==='cancelOrderModal')closeCancelOrder();else top.style.display='none';return}
