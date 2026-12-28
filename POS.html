@@ -562,11 +562,19 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
         <button type="button" class="smallbtn" style="height:30px;padding:0 10px;font-size:12px" id="clearCart">Clear</button>
       </div>
 
+      <div class="sale-tabs" role="tablist" aria-label="Current sale sections">
+        <button type="button" class="sale-tab active" data-sale-tab="items" role="tab" aria-selected="true">Items <span class="sale-tab-badge" id="tabItemsBadge">0</span></button>
+        <button type="button" class="sale-tab" data-sale-tab="customer" role="tab" aria-selected="false">Customer details <span class="sale-tab-badge warn" id="tabCustomerBadge">!</span></button>
+        <button type="button" class="sale-tab" data-sale-tab="billing" role="tab" aria-selected="false">Billing <span class="sale-tab-badge" id="tabBillingBadge">₹0</span></button>
+      </div>
+      <div class="sale-pane active" data-sale-pane="items">
       <div class="cart-items" id="cartItems">
         <div class="empty">Tap products or Jar Deposit on the right to add</div>
       </div>
-
-      <div class="cart-bottom">
+        <div class="sale-pane-foot"><span class="sale-foot-total">Total <strong id="itemsFootTotal">₹0.00</strong></span><button type="button" class="sale-next" data-goto-tab="customer">Customer details →</button></div>
+      </div>
+      <div class="sale-pane" data-sale-pane="customer">
+        <div class="cart-bottom sale-customer">
         <div class="customer-row">
           <label>
             <span class="field-label">Customer *</span>
@@ -594,11 +602,15 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
           <input type="hidden" id="floor" value="0">
           <input type="hidden" id="lift" value="false">
         </div>
-
+          <label class="sale-notes"><span class="field-label">Order notes (optional)</span><input class="note-mini" id="notes" placeholder="Order notes (optional)"></label>
+          <div class="sale-pane-foot"><button type="button" class="sale-next ghost" data-goto-tab="items">← Items</button><button type="button" class="sale-next" data-goto-tab="billing">Billing →</button></div>
+        </div>
+      </div>
+      <div class="sale-pane" data-sale-pane="billing">
+        <div class="cart-bottom sale-billing">
         <div class="inline-strip">
           <span class="jar-chip">20L Held: <b id="jarOwnedCount">0</b> · Collect:</span>
           <input class="num-mini" id="empty20" type="number" inputmode="numeric" min="0" max="0" step="1" value="0" disabled title="Empty 20L jars collected now">
-          <input class="note-mini" id="notes" placeholder="Order notes (optional)">
         </div>
 
         <div class="summary">
@@ -622,6 +634,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
             <button type="button" class="bill-btn pdf" id="downloadPdfBtn">⬇ Quotation PDF</button>
             <button type="button" class="bill-btn" id="printBillBtn">⎙ Print Quotation</button>
           </div>
+        </div>
         </div>
       </div>
     </div>
@@ -971,7 +984,7 @@ function buildBillMarkup(info,logoMarkup){
 function getCurrentDraftBillInfo(){
   const depositOnly=!cart.length&&depositItem.qty>0;
   depositItem.qty=Math.min(intNonNeg(depositItem.qty),filled20JarCount());
-  if(!cart.length){toast(depositOnly?'Add a filled 20L jar first — a deposit-only quotation cannot be issued.':'Add products first.');return null}
+  if(!cart.length){toast(depositOnly?'Items tab: add a filled 20L jar first — a deposit-only quotation cannot be issued.':'Items tab: add products first.');goSaleTab('items');return null}
   if(handlingCalcPending){toast('Calculating handling charges — try again in a moment.');return null}
   if(handlingError){toast('Handling charge could not be calculated: '+handlingError+' Quotation blocked.');notice('Handling charge could not be calculated: '+handlingError+' Order and quotation are blocked until this succeeds.');return null}
   const sub=cart.reduce((s,x)=>s+finiteNonNeg(x.unit_price)*x.quantity,0),del=finiteNonNeg($('deliveryCharge').value),deposit=jarDepositAmount(),empty20=emptyJarCount();
@@ -1076,18 +1089,18 @@ function buildOrderRpcPayload(o){
 async function placeOrder(){
   if(busy)return;
   depositItem.qty=Math.min(intNonNeg(depositItem.qty),filled20JarCount());
-  if(!cart.length){toast('Add at least one product.');return}
+  if(!cart.length){toast('Items tab: add at least one product first.');goSaleTab('items');return}
   if(handlingCalcPending){toast('Calculating handling charges — try again in a moment.');return}
   if(handlingError){toast('Handling charge could not be calculated: '+handlingError+' Order blocked.');notice('Handling charge could not be calculated: '+handlingError+' Order and quotation are blocked until this succeeds.');return}
   const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=floorValue(),lift=$('lift').value==='true',discount=finiteNonNeg($('discount').value),deliveryCharge=finiteNonNeg($('deliveryCharge').value),deposit=jarDepositAmount(),empty20=emptyJarCount();
   $('floor').value=String(floor);$('empty20').value=String(empty20);$('deliveryCharge').value=deliveryCharge.toFixed(2);deliveryChargeValue=deliveryCharge;
-  if(name.length<2){toast('Enter customer name.');$('customerName').focus();return}
-  if(mobile.length!==10){toast('Enter a valid 10-digit mobile.');$('mobile').focus();return}
-  if(address.length<5){toast('Add delivery address.');openNewAddressPopup(false);return}
-  if(empty20>Number(customerJarBalances['20L']||0)){toast('Empty collection exceeds customer 20L jar balance.');return}
+  if(name.length<2){toast('Customer details tab: enter customer name.');goSaleTab('customer','customerName');return}
+  if(mobile.length!==10){toast('Customer details tab: enter a valid 10-digit mobile.');goSaleTab('customer','mobile');return}
+  if(address.length<5){toast('Customer details tab: add delivery address.');goSaleTab('customer');return}
+  if(empty20>Number(customerJarBalances['20L']||0)){toast('Billing tab: empty collection exceeds customer 20L jar balance.');goSaleTab('billing','empty20');return}
   if(!jarBalanceLoaded){toast('Customer jar balance not verified yet.');return}
   const unpriced=cart.filter(x=>x.unit_price<=0);
-  if(unpriced.length){toast('Set selling price for: '+unpriced.map(x=>x.product_name).join(', '));return}
+  if(unpriced.length){toast('Items tab: set selling price for: '+unpriced.map(x=>x.product_name).join(', '));goSaleTab('items');return}
 
   busy=true;$('placeOrder').disabled=true;$('placeOrder').textContent='SAVING ORDER…';
   try{
@@ -1140,7 +1153,7 @@ async function placeOrder(){
       $('customerName').value='';$('mobile').value='';
       clearCustomerJarState();
     }
-    renderCart();
+    renderCart();goSaleTab('items');
   }catch(e){toast(e.message||'Could not save order.');console.error(e)}
   finally{busy=false;$('placeOrder').disabled=false;$('placeOrder').textContent='PLACE ORDER · PAYMENT LATER'}
 }
@@ -1774,5 +1787,78 @@ body.aq-shell #main .product strong{font-size:14px!important;line-height:1.3!imp
 }
 @media(max-width:400px){body.aq-shell #main .customer-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}body.aq-shell #main .sum-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
 </style>
+
+<style id="pos-sale-tabs">
+/* Current Sale 3 tabs: Items / Customer details / Billing. Products get more room. */
+body.aq-shell #main .pos-wrap{grid-template-columns:minmax(430px,42%) minmax(0,58%)!important}
+body.aq-shell #main .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;padding:12px!important}
+body.aq-shell #main .product{min-height:190px!important}
+body.aq-shell #main .product-photo{max-height:62%!important}
+.sale-tabs{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:6px;padding:8px 10px;background:#e8eef8;border-bottom:1.5px solid #94a3b8;flex:none}
+.sale-tab{min-height:42px;border:1.5px solid #94a3b8;border-radius:6px;background:#fff;color:#334155;font:800 13px Inter,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;padding:4px 6px}
+.sale-tab.active{background:#2563eb;border-color:#2563eb;color:#fff}
+.sale-tab-badge{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e2e8f0;color:#17243b;font:800 11.5px Inter,sans-serif;display:inline-grid;place-items:center;white-space:nowrap}
+.sale-tab.active .sale-tab-badge{background:#fff;color:#1d4ed8}
+.sale-tab-badge.warn{background:#fef3c7;color:#92400e}
+.sale-tab-badge.ok{background:#dcfce7;color:#166534}
+.sale-pane{display:none;flex:1;min-height:0;flex-direction:column;overflow:hidden}
+.sale-pane.active{display:flex}
+.sale-pane .cart-items{flex:1;min-height:0;overflow-y:auto}
+.sale-pane .cart-bottom{flex:1;min-height:0;overflow-y:auto;align-content:start}
+.sale-pane-foot{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1.5px solid #b6c2d4;background:#f8fafc}
+.sale-foot-total{font:700 13px Inter,sans-serif;color:#475569}.sale-foot-total strong{font:800 19px Inter,sans-serif;color:#1d4ed8;margin-left:5px}
+.sale-next{min-height:42px;padding:0 16px;border:1.5px solid #2563eb;border-radius:6px;background:#2563eb;color:#fff;font:800 13.5px Inter,sans-serif;cursor:pointer}
+.sale-next.ghost{background:#fff;color:#1d4ed8}
+.sale-customer .customer-row{grid-template-columns:1fr 1fr!important}
+.sale-customer .field{height:44px!important;font-size:15px!important}
+.sale-customer .address-summary{min-height:52px!important}
+.sale-customer .address-summary-text{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.35}
+.sale-notes{display:grid;gap:3px}.sale-notes .note-mini{height:42px;border:1.5px solid #94a3b8;border-radius:6px;padding:0 10px;font:600 14px Inter,sans-serif;width:100%}
+.sale-billing .summary{padding:14px!important}
+.sale-billing .sum-grid{gap:10px 18px!important}
+.sale-billing .sum-item{font-size:14px!important}
+.sale-billing .inline-strip{grid-template-columns:auto 84px!important;justify-content:space-between}
+.sale-billing .checkout-actions{margin-top:2px}
+@media(min-width:768px) and (max-width:1200px){
+ body.aq-shell #main .pos-wrap{grid-template-columns:minmax(360px,44%) minmax(0,56%)!important}
+ body.aq-shell #main .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(max-width:767px){
+ .sale-tabs{position:sticky;top:104px;z-index:40;padding:6px 3px;background:#eef2f8;border:0}
+ .sale-tab{min-height:44px;font-size:12.5px;padding:4px 3px}
+ .sale-pane{overflow:visible}
+ .sale-pane .cart-items,.sale-pane .cart-bottom{overflow:visible}
+ .sale-customer .customer-row{grid-template-columns:1fr!important}
+ body.aq-shell #main .product{min-height:0!important}
+ .sale-pane-foot{border:1.5px solid #b6c2d4;border-radius:6px;margin-top:8px}
+}
+</style>
+<script>
+/* Current Sale tabs */
+function goSaleTab(tab,focusId){
+  document.querySelectorAll('[data-sale-tab]').forEach(b=>{const on=b.dataset.saleTab===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false')});
+  document.querySelectorAll('[data-sale-pane]').forEach(p=>p.classList.toggle('active',p.dataset.salePane===tab));
+  if(window.innerWidth<=767&&document.body.getAttribute('data-m-tab')!=='cart')setMobileTab('cart');
+  if(focusId)setTimeout(()=>{const el=document.getElementById(focusId);if(el)el.focus()},60);
+}
+function updateSaleTabBadges(){
+  const n=(typeof cart!=='undefined'?cart.reduce((a,x)=>a+x.quantity,0):0)+(typeof depositItem!=='undefined'?depositItem.qty:0);
+  const ib=document.getElementById('tabItemsBadge');if(ib){ib.textContent=String(n);ib.className='sale-tab-badge '+(n?'ok':'warn')}
+  const name=(document.getElementById('customerName')?.value||'').trim(),mob=(document.getElementById('mobile')?.value||'').replace(/\D/g,''),addr=(document.getElementById('address')?.value||'').trim();
+  const cb=document.getElementById('tabCustomerBadge');if(cb){const ok=name.length>=2&&mob.length===10&&addr.length>=5;cb.textContent=ok?'✓':'!';cb.className='sale-tab-badge '+(ok?'ok':'warn')}
+  const tot=document.getElementById('total')?.textContent||'₹0';
+  const bb=document.getElementById('tabBillingBadge');if(bb)bb.textContent=tot.replace(/\.00$/,'');
+  const ft=document.getElementById('itemsFootTotal');if(ft)ft.textContent=tot;
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-sale-tab]');if(t){goSaleTab(t.dataset.saleTab);return}
+  const g=e.target.closest('[data-goto-tab]');if(g)goSaleTab(g.dataset.gotoTab);
+});
+['customerName','mobile','address'].forEach(id=>{const el=document.getElementById(id);if(el){el.addEventListener('input',updateSaleTabBadges);el.addEventListener('change',updateSaleTabBadges)}});
+new MutationObserver(updateSaleTabBadges).observe(document.getElementById('total'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(updateSaleTabBadges).observe(document.getElementById('cartCount'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(updateSaleTabBadges).observe(document.getElementById('addressSummary'),{childList:true,characterData:true,subtree:true});
+updateSaleTabBadges();
+</script>
 </body>
 </html>
