@@ -149,8 +149,15 @@ async function handleCreate(req: Request, body: any) {
         return json({ error: `Deposit exceeds jar deposit on order #${a.order_id}` }, 400);
     }
   }
-  let orderPart = Math.round(Number(body.order_part || 0) * 100) / 100;
-  let depositPart = Math.round(Number(body.deposit_part || 0) * 100) / 100;
+  // Settlement: order/deposit parts are the SELECTED totals across all
+  // allocated orders (e.g. 140 + 100 = 240), never capped by the first
+  // order's due. Each allocation was already validated per-order above.
+  let orderPart = allocations
+    ? Math.round(allocations.reduce((n: number, a: any) => n + a.order_part, 0) * 100) / 100
+    : Math.round(Number(body.order_part || 0) * 100) / 100;
+  let depositPart = allocations
+    ? Math.round(allocations.reduce((n: number, a: any) => n + a.deposit_part, 0) * 100) / 100
+    : Math.round(Number(body.deposit_part || 0) * 100) / 100;
   if (!Number.isFinite(amount) || amount <= 0) return json({ error: "Enter a valid amount" }, 400);
   if (Math.abs(orderPart + depositPart - amount) > 0.009) {
     // Default split: everything to the order when no split was supplied.
@@ -170,9 +177,11 @@ async function handleCreate(req: Request, body: any) {
       return json({ error: "This order is not assigned to you" }, 403);
     resolvedCustomerId = resolvedCustomerId || order.customer_id;
     const orderDue = Math.max(0, Number(order.total_amount || 0) - Number(order.amount_received || 0));
-    if (orderPart > orderDue + 0.009)
+    // Single-order cap only; settlement allocations were validated per order
+    // above and their total may exceed this (first) order's due.
+    if (!allocations && orderPart > orderDue + 0.009)
       return json({ error: `Order part exceeds order due ₹${orderDue.toFixed(2)}` }, 400);
-    if (depositPart > Number(order.jar_deposit_amount || 0) + 0.009)
+    if (!allocations && depositPart > Number(order.jar_deposit_amount || 0) + 0.009)
       return json({ error: "Deposit part exceeds jar deposit on this order" }, 400);
   } else if (resolvedCustomerId && staff.role === "delivery_boy") {
     const { data } = await sb(`orders?customer_id=eq.${resolvedCustomerId}&assigned_delivery_person=eq.${staff.id}&select=order_id&limit=1`);

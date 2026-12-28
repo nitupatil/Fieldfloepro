@@ -3378,7 +3378,7 @@ main.main>header.top+section.content{margin-top:0!important}
             orderDue:Number(so.due||0),depositDue:Number(so.depositDue||0),totalPayable:Number(so.totalDue||0)});setTimeout(function(){var g=$('rzpGetQr');if(g&&!g.disabled)g.click()},80);
           return;
         }
-        var allocs=(typeof settlementAllocations==='function')?settlementAllocations():[];openRazorpayQr({context:'settlement',allocations:allocs,orderId:allocs[0]?.order_id||o.order_id,
+        var allocs=(typeof settlementAllocations==='function')?settlementAllocations():[];openRazorpayQr({context:'settlement',allocations:allocs,orderId:null,
           customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:o.customer_id,
           customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
           orderDue:allocs.reduce(function(n,a){return n+a.order_part},0),depositDue:allocs.reduce(function(n,a){return n+a.deposit_part},0),totalPayable:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part},0)});setTimeout(function(){var g=$('rzpGetQr');if(g&&!g.disabled)g.click()},80);
