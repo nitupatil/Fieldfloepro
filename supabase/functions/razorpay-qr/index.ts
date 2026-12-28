@@ -254,6 +254,27 @@ async function handleCreate(req: Request, body: any) {
     const fetched = await razorpay(`payments/qr_codes/${rzp.data.id}`);
     if (fetched.ok) imageContent = fetched.data?.image_content || null;
   }
+  // image_content is only returned when Razorpay's qr_image_content feature
+  // is enabled on the account. Without it we only get image_url: a branded
+  // portrait poster. Proxy that poster as a data URL so Delivery can decode
+  // the QR inside it (no CORS) and re-render the plain square QR only.
+  let posterDataUrl: string | null = null;
+  if (method === "upi_qr" && !imageContent && rzp.data.image_url) {
+    try {
+      const img = await fetch(rzp.data.image_url, { redirect: "follow" });
+      if (img.ok) {
+        const buf = new Uint8Array(await img.arrayBuffer());
+        if (buf.length && buf.length < 3_000_000) {
+          let bin = "";
+          for (let i = 0; i < buf.length; i += 0x8000) {
+            bin += String.fromCharCode(...buf.subarray(i, i + 0x8000));
+          }
+          const type = img.headers.get("content-type") || "image/png";
+          posterDataUrl = `data:${type};base64,${btoa(bin)}`;
+        }
+      }
+    } catch { /* Delivery falls back to image_url, aspect preserved */ }
+  }
   const expiryUnix = rzp.data.close_by || rzp.data.expire_by;
   await sb(`razorpay_qr_collections?id=eq.${collection.id}`, {
     method: "PATCH",
@@ -270,7 +291,7 @@ async function handleCreate(req: Request, body: any) {
   });
   return json({
     collection_id: collection.id, qr_id: rzp.data.id, method,
-    image_url: rzp.data.image_url, image_content: imageContent, short_url: rzp.data.short_url,
+    image_url: rzp.data.image_url, image_content: imageContent, poster_data_url: posterDataUrl, short_url: rzp.data.short_url,
     amount, expires_at: expiryUnix ? new Date(expiryUnix * 1000).toISOString() : collection.expires_at,
     status: "created",
   });
