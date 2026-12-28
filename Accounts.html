@@ -1212,7 +1212,7 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
  #statementContent .statement-summary,#staffStatementContent .statement-summary{width:100%!important;box-sizing:border-box!important;break-inside:avoid!important;page-break-inside:avoid!important}
  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
 }
-</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261229-2"></head>
+</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261229-3"></head>
 <body id="aq-shell" class="aq-shell aq-accounts">
 <aside class="sidebar" id="sidebar">
   <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
@@ -2215,18 +2215,12 @@ body.aq-shell .screenbody:not(:has(.panel)){overflow-y:auto!important}
 })();
 </script>
 
-<style>/*aq-allui-final-20261229*/
-html{background:#0b1f3a!important;margin:0!important;padding:0!important}
-body{margin:0!important;padding:0!important}
+<style>/*aq-topfix3-20261229: header in flow, never fixed-height over content*/
+html{background:#0b1f3a!important}
+body{margin:0!important}
 header.topbar,header.top{margin-top:0!important;top:0!important}
-header.topbar+*,header.top+*{margin-top:0!important}
-.sidebar,aside.sidebar{top:0!important;margin-top:0!important;height:100dvh!important;max-height:100dvh!important}
-main,.main{margin-top:0!important;padding-top:0!important}
-*{scrollbar-width:thin}
-@media(max-width:900px){
- header.topbar,header.top{position:sticky!important;left:0!important;right:0!important;height:calc(56px + env(safe-area-inset-top))!important;min-height:calc(56px + env(safe-area-inset-top))!important;padding:env(safe-area-inset-top) 10px 0!important;background:linear-gradient(135deg,#0b1f3a,#12325e)!important;color:#fff!important;border:0!important;z-index:400!important}
- .sidebar,aside.sidebar{position:fixed!important;left:0!important;z-index:900!important}
-}
+.sidebar,aside.sidebar{top:0!important;margin-top:0!important}
+@media(max-width:900px){header.topbar,header.top{height:auto!important}}
 </style>
 </body>
 </html>

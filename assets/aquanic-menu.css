@@ -150,7 +150,7 @@ html{background:#0b1f3a}
  html body#aq-shell.aq-shell{background:#eef3fb!important}
  html body#aq-shell.aq-shell header.topbar,html body#aq-shell.aq-shell header.top{
   position:sticky!important;top:0!important;left:0!important;right:0!important;margin:0!important;
-  height:calc(58px + env(safe-area-inset-top))!important;min-height:calc(58px + env(safe-area-inset-top))!important;
+  height:auto!important;min-height:calc(58px + env(safe-area-inset-top))!important;
   padding:env(safe-area-inset-top) 12px 0!important;box-sizing:border-box!important;
   background:linear-gradient(135deg,#0b1f3a,#12325e)!important;border:0!important;color:#fff!important;
   box-shadow:0 4px 16px rgba(11,31,58,.28)!important;z-index:400!important}
@@ -160,4 +160,11 @@ html{background:#0b1f3a}
 }
 @media(min-width:768px){
  html body#aq-shell.aq-shell .sidebar{top:0!important;bottom:0!important;margin-top:0!important}
+}
+
+/* topfix3: no legacy fixed-header spacer on mobile either */
+@media(max-width:767px){
+ html body#aq-shell.aq-shell header.topbar + *,
+ html body#aq-shell.aq-shell header.top + *{margin-top:0!important}
+ html body#aq-shell.aq-shell .main{padding-top:0!important;margin-top:0!important}
 }
