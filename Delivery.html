@@ -1505,9 +1505,9 @@ header.top #topSearch[style*="none"]{display:none !important}
       <div id="balanceCollectHint" class="settle-hint"></div>
       <label style="display:none">Order<select id="balanceCollectOrder"></select></label>
       <div class="pay-grid" id="balancePayGrid">
+        <label id="balanceCreditWrap" style="display:none;grid-column:1/-1;background:#ecfdf5;border:2px solid #16a34a;border-radius:14px;padding:12px"><span style="font-size:16px;font-weight:900;color:#166534">✓ Adjust against credit (₹)</span> <small id="balanceCreditAvail" style="font-weight:800;color:#166534"></small><span style="display:flex;gap:8px;margin-top:8px"><input id="balanceCreditAmount" type="number" min="0" step=".01" inputmode="decimal" value="0" style="flex:1;font-size:18px;font-weight:800"><button type="button" id="balanceCreditFull" style="border:0;border-radius:10px;background:#16a34a;color:#fff;font-weight:800;padding:0 14px;cursor:pointer">Use full credit</button></span><small id="balanceCreditAlloc" class="muted"></small></label>
         <label>Amount to receive (₹)<input id="balanceCollectAmount" type="number" min=".01" step=".01" inputmode="decimal"></label>
-        <label>Payment mode<select id="balanceCollectMode"><option value="razorpay_qr">▦ Get QR payment</option><option value="cash">Cash</option><option value="upi">UPI (manual)</option><option value="bank">Bank transfer</option><option value="credit_adjust">Adjust against credit</option></select></label>
-        <label id="balanceCreditWrap" style="display:none;grid-column:1/-1">Adjust against credit (₹) <small id="balanceCreditAvail"></small><span style="display:flex;gap:8px"><input id="balanceCreditAmount" type="number" min="0" step=".01" inputmode="decimal" value="0" style="flex:1"><button type="button" id="balanceCreditFull" style="border:0;border-radius:10px;background:#eef2f7;font-weight:800;padding:0 14px;cursor:pointer">Use full</button></span><small id="balanceCreditAlloc" class="muted"></small></label>
+        <label>Payment mode<select id="balanceCollectMode"><option value="razorpay_qr">▦ Get QR payment</option><option value="cash">Cash</option><option value="upi">UPI (manual)</option><option value="bank">Bank transfer</option><option value="credit_adjust">Adjust against credit (full)</option></select></label>
       </div>
       <div class="pay-grid" id="balanceRefGrid" style="grid-template-columns:1fr;margin-top:8px">
         <label>Reference / transaction ID<input id="balanceCollectReference" placeholder="Optional"></label>
@@ -2434,6 +2434,7 @@ function openBalanceCollection(id,selectAll=false,mode='settlement'){
   const o=balanceOrders.find(x=>String(x.order_id)===String(id))||balanceOrders[0];if(!o||!activeBalanceCustomer)return;
   balanceOrders.forEach(x=>{x.depositDue=orderDepositDue(x);x.totalDue=Number(x.due||0)+x.depositDue});
   paySheetMode=mode;paySingleOrder=mode==='single'?o:null;
+  if(creditAvailable()<=.009&&activeBalanceCustomer.balance!=null){const unpaidAll=balanceOrders.reduce((n,x)=>n+Number(x.totalDue||0),0),balAll=Number(activeBalanceCustomer.balance||0);if(unpaidAll-balAll>.009)activeBalanceCredit=Math.round((unpaidAll-balAll)*100)/100}
   settlementSelected=new Set(selectAll?balanceOrders.map(x=>String(x.order_id)):(mode==='single'?[String(o.order_id)]:[]));
   settlementIdem=(crypto.randomUUID?crypto.randomUUID():'settle-'+Date.now()+'-'+Math.random().toString(16).slice(2));
   $('balanceCreditAmount').value='0';
