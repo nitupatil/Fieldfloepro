@@ -448,7 +448,7 @@ header.topbar, header.top {position:fixed!important;top:0!important;left:var(--s
 header.topbar + *, header.top + * {margin-top:64px!important}
 @media(max-width:900px){header.topbar,header.top{left:0!important}}
 </style>
-<script>/*aq-early-shell*/try{var _s=localStorage.getItem('aqSidebarCollapsed');document.documentElement.classList.toggle('aq-side-collapsed',_s!==null?_s==='1':innerWidth<1200)}catch(e){document.documentElement.classList.toggle('aq-side-collapsed',innerWidth<1200)}</script><link rel="stylesheet" href="assets/aquanic-ui.css?v=20261227-30">
+<script>/*aq-early-shell*/try{var _s=localStorage.getItem('aqSidebarCollapsed');document.documentElement.classList.toggle('aq-side-collapsed',_s!==null?_s==='1':innerWidth<1200)}catch(e){document.documentElement.classList.toggle('aq-side-collapsed',innerWidth<1200)}</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261228-2"></head>
 <body id="aq-shell" class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -484,19 +484,13 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <div class="crumb">Workspace <span style="padding:0 6px;color:#64748b">/</span> <strong>Repeated Orders</strong></div>
     </div>
     <div class="top-actions">
-      <button type="button" class="btn" id="refreshBtn">↻ Refresh</button>
-      <button type="button" class="btn primary" id="openCreateBtn">＋ New schedule</button>
+      <button type="button" class="btn icon-btn" id="refreshBtn" title="Refresh" aria-label="Refresh">↻</button><span class="admin-name" id="adminName">Administrator</span>
+      
     </div>
   </header>
 
   <div class="wrap">
-    <section class="heading">
-      <div>
-        <div class="eyebrow">Delivery planning · Automation</div>
-        <h1>Repeated Orders</h1>
-        <p>Click any calendar date to view expected vs. delivered jars in a popup, or add a new schedule.</p>
-      </div>
-    </section>
+    
 
     <!-- LIVE SUMMARY STRIP -->
     <section class="top-stats">
@@ -518,8 +512,8 @@ header.topbar + *, header.top + * {margin-top:64px!important}
     <section class="panel" id="calendarSection">
       <div class="panel-head">
         <div>
-          <h2>Delivery calendar &amp; jar tracker</h2>
-          <p class="panel-sub">Tap any date to open that day’s expected vs. delivered breakdown popup. Delivered jars are matched approximately by customer and day.</p>
+          <h2>Delivery Calendar</h2>
+          
         </div>
         <div class="cal-controls">
           <div class="field">
@@ -568,6 +562,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
             </table>
           </div>
         </div>
+<div class="today-wrap"><h3 id="todayTitle">Today's Scheduled Deliveries</h3><div class="table-wrap today-table"><table><thead><tr><th>Customer</th><th>Address / Route</th><th>Products &amp; Schedule</th><th class="num">Expected</th><th class="num">Delivered</th><th>Status</th></tr></thead><tbody id="todayTableBody"><tr><td colspan="6" class="empty">Loading…</td></tr></tbody></table></div></div>
       </div>
     </section>
 
@@ -575,10 +570,10 @@ header.topbar + *, header.top + * {margin-top:64px!important}
     <section class="panel hidden" id="schedulesSection">
       <div class="panel-head">
         <div>
-          <h2>Individual customer schedules</h2>
-          <p class="panel-sub">Expected jars per cycle, monthly delivered count (matched approximately by customer and day), and quick calendar view</p>
+          <h2>Customer Schedules</h2>
+          
         </div>
-        <button type="button" class="btn primary small" id="openCreateFromList">＋ New schedule</button>
+        
       </div>
       <div class="panel-body">
         <div class="sched-toolbar">
@@ -695,7 +690,7 @@ async function boot(){
   const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
   if(error||!p?.is_active||p.role!=='admin'){location.replace('Dashboard');return}
   const name=p.full_name||session.user.email||'Administrator';
-  $('userName').textContent=name;
+  $('userName').textContent=name;var an=$('adminName');if(an)an.textContent=name;
   $('avatar').textContent=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase();
 
   const [c,pr]=await Promise.all([
@@ -979,6 +974,10 @@ function renderCustomerCalendar(){
     });
   });
   $('calMonthlyTableBody').innerHTML=allMonthRows.length?allMonthRows.join(''):'<tr><td colspan="6" class="empty">No scheduled or delivered jars in this month.</td></tr>';
+  const todayRows=[];const tEv=events.filter(e=>e.key===todayStr);const tOrds=filteredOrders.filter(o=>o._day===todayStr&&o.order_status==='delivered');
+  [...new Set([...tEv.map(e=>String(e.schedule.customer_id)),...tOrds.map(o=>String(o.customer_id))])].forEach(cid=>{const ce=tEv.filter(e=>String(e.schedule.customer_id)===cid),co=tOrds.filter(o=>String(o.customer_id)===cid);const nm=ce[0]?.schedule?.customers?.customer_name||customers.find(x=>String(x.customer_id)===cid)?.customer_name||('Customer #'+cid);const addr=ce[0]?.schedule?.customer_addresses?.full_address||'—';const exp=ce.reduce((a,e)=>a+e.expectedJars,0),del=co.reduce((a,o)=>a+o._deliveredQty,0);const desc=ce.length?ce.map(e=>scheduleItemsText(e.schedule)).join(' · '):'Direct / extra order';const st=del>=exp&&del>0?'<span class="pill">Delivered</span>':del>0?'<span class="pill amber">Partial</span>':'<span class="pill blue">Scheduled</span>';todayRows.push('<tr><td><b>'+esc(nm)+'</b></td><td>'+esc(addr)+'</td><td>'+desc+'</td><td class="num"><b>'+exp+' jars</b></td><td class="num"><b>'+del+' jars</b></td><td>'+st+'</td></tr>')});
+  if($('todayTableBody'))$('todayTableBody').innerHTML=todayRows.length?todayRows.join(''):'<tr><td colspan="6" class="empty">No scheduled deliveries today.</td></tr>';
+  if($('todayTitle'))$('todayTitle').textContent="Today's Scheduled Deliveries ("+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'})+")";
 }
 
 // Click date on Calendar Grid -> open Popup Modal
@@ -1056,8 +1055,6 @@ $('viewTableBtn').onclick=()=>{
 function openCreateScheduleModal(){
   openModal('createModal');
 }
-$('openCreateBtn').onclick=openCreateScheduleModal;
-$('openCreateFromList').onclick=openCreateScheduleModal;
 $('fabCreateBtn').onclick=openCreateScheduleModal;
 
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>closeModal(b.dataset.close)));
@@ -1139,7 +1136,7 @@ boot().catch(e=>toast(e.message));
 (()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client||typeof client.channel!=='function')return;let timer=null;const refreshData=async()=>{await loadSchedulesAndOrders();};const channel=client.channel('aquanic-live-reorder').on('postgres_changes',{event:'*',schema:'public'},payload=>{if(payload&&payload.table&&!['orders','customers','repeat_orders','reorder_schedules'].includes(payload.table))return;if(document.querySelector('.modal.show,.modal.open'))return;if(document.visibilityState!=='visible')return;clearTimeout(timer);timer=setTimeout(()=>refreshData().catch(error=>console.warn('Realtime refresh failed:',error)),450)}).subscribe(status=>{window.__aqLiveStatus=status;window.dispatchEvent(new CustomEvent('aq-live-status',{detail:status}));if((status==='CHANNEL_ERROR'||status==='TIMED_OUT')&&!window.__aqPollTimer){window.__aqPollTimer=setInterval(()=>{if(document.visibilityState==='visible')refreshData().catch(()=>{})},30000)}if(status==='SUBSCRIBED'&&window.__aqPollTimer){clearInterval(window.__aqPollTimer);window.__aqPollTimer=null}});window.addEventListener('beforeunload',()=>client.removeChannel(channel),{once:true});})();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261228-2" defer></script>
+
 
 <style id="reorder-accounts-parity">
 /* Repeated Orders — approved Aquanic Accounts/Dashboard visual layer. */
@@ -1300,110 +1297,96 @@ body.aq-shell .reorder-mobile-bottom-spacer{height:16px!important}
  body.aq-shell .schedule-top{flex-wrap:wrap!important}
 }
 </style>
-<script id="reorder-page-bootstrap">
+
+
+<script>/*aq-menu-fix*/(function(){var sb=document.querySelector('.sidebar');if(!sb)return;function fix(){if(!sb.querySelector('.aq-menu-x,.erp-x')){var x=document.createElement('button');x.type='button';x.className='aq-menu-x';x.textContent='✕';x.setAttribute('aria-label','Close menu');x.addEventListener('click',function(){sb.classList.remove('mobile-open','open')});sb.insertBefore(x,sb.firstChild)}sb.querySelectorAll('.help-card,.avatar,.profile-text,.nav-label,.nav-text,.logout,.brand,.profile-mini').forEach(function(e){if(e.style&&e.style.display==='none')e.style.removeProperty('display')});if(sb.style.transform==='none'&&window.innerWidth<768)sb.style.removeProperty('transform')}fix();new MutationObserver(fix).observe(sb,{attributes:true,subtree:true,attributeFilter:['style']});setTimeout(fix,300);setTimeout(fix,1200)})();</script>
+<style id="repeated-ref-ui">
+html,body{height:100dvh!important;overflow:hidden!important}
+body{--sidebar:232px}
+.sidebar,.sidebar.collapsed{width:232px!important;min-width:232px!important;max-width:232px!important}
+.main{margin-left:232px!important;height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;transition:none!important}
+.topbar{position:static!important;flex:0 0 52px!important;height:52px!important;margin:0!important;padding:0 14px!important}
+.wrap{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;padding:10px 12px!important;overflow:hidden!important}
+.top-stats{flex:0 0 auto!important;display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:0 0 8px!important}
+.top-stat{padding:8px 12px!important;border-radius:0!important;border:1px solid #94a3b8!important;display:flex!important;justify-content:space-between!important;align-items:center!important}
+.top-stat small{font-size:11px!important}.top-stat strong{font-size:18px!important}
+.page-tabs{flex:0 0 auto!important;margin:0 0 8px!important}.tab-group{display:flex!important;gap:6px!important}
+.page-tab{border-radius:0!important;padding:8px 16px!important}
+.page-tab.active{background:#2554e8!important;color:#fff!important}
+.panel{flex:1!important;min-height:0!important;display:flex!important;flex-direction:column!important;border-radius:0!important;border:1px solid #94a3b8!important;overflow:hidden!important}
+.panel.hidden{display:none!important}
+.panel-head{flex:0 0 auto!important;padding:8px 12px!important;display:flex!important;justify-content:space-between!important;align-items:center!important;gap:10px!important;flex-wrap:wrap!important}
+.panel-head h2{font-size:15px!important;margin:0!important}
+.panel-body{flex:1!important;min-height:0!important;overflow-y:auto!important;padding:8px 12px!important;overscroll-behavior:contain}
+.cal-controls{display:flex!important;gap:8px!important;align-items:end!important}
+.cal-bar{display:flex!important;justify-content:space-between!important;align-items:center!important;margin-bottom:6px!important}
+.customer-cal-grid{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:0!important;border:1px solid #94a3b8!important}
+.customer-cal-dow{padding:6px!important;text-align:center!important;font-weight:800!important;font-size:11px!important;border-right:1px solid #94a3b8!important;border-bottom:1px solid #94a3b8!important;background:#f1f5f9!important}
+.customer-cal-day{min-height:74px!important;border-radius:0!important;border:0!important;border-right:1px solid #cbd5e1!important;border-bottom:1px solid #cbd5e1!important;text-align:left!important;padding:6px!important;background:#fff!important}
+.customer-cal-day.today{outline:2px solid #2554e8!important;outline-offset:-2px!important}
+.customer-cal-day.out{opacity:.45!important}
+.cal-badge{font-size:11px!important}.cal-badge.exp{color:#d97706!important}.cal-badge.del{color:#047857!important}
+.today-wrap{margin-top:12px!important}.today-wrap h3{font-size:14px!important;margin:0 0 6px!important}
+table{width:100%!important;border-collapse:collapse!important}
+th,td{border:1px solid #94a3b8!important;padding:7px 9px!important;font-size:12.5px!important;text-align:left!important}
+thead th{background:#f1f5f9!important;position:sticky!important;top:0!important}
+#scheduleList{display:grid!important;gap:8px!important}
+#scheduleList>*{border-radius:0!important;border:1px solid #94a3b8!important}
+.fab{position:fixed!important;right:18px!important;bottom:18px!important;width:56px!important;height:56px!important;border-radius:50%!important;background:#2554e8!important;color:#fff!important;font-size:28px!important;z-index:90!important;border:0!important;box-shadow:0 8px 20px rgba(0,0,0,.25)!important}
+.admin-name{font-weight:800!important;font-size:13px!important}
+.icon-btn{padding:6px 10px!important}
+.rep-bottomnav{display:none}
+@media(max-width:767px){
+ .sidebar,.sidebar.collapsed{width:100vw!important;min-width:100vw!important;max-width:100vw!important;transform:translateX(-105%)!important;z-index:200!important}
+ .sidebar.mobile-open{transform:none!important}
+ .main{margin-left:0!important;padding-bottom:calc(62px + env(safe-area-inset-bottom))!important}
+ .topbar{background:#0b1e3a!important;color:#fff!important}.crumb,.crumb strong{color:#fff!important}.admin-name{display:none!important}
+ .wrap{padding:6px 3px!important}
+ .top-stats{grid-template-columns:repeat(4,1fr)!important;gap:4px!important}
+ .top-stat{flex-direction:column!important;padding:6px 2px!important;text-align:center!important}.top-stat small{font-size:9px!important}.top-stat strong{font-size:15px!important}
+ .tab-group{width:100%!important}.page-tab{flex:1!important;padding:9px 4px!important}
+ .customer-cal-day{min-height:52px!important;padding:3px!important;font-size:11px!important}
+ .cal-badge{font-size:9px!important;display:block!important}
+ .fab{bottom:calc(76px + env(safe-area-inset-bottom))!important;right:14px!important}
+ .rep-bottomnav{display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;height:calc(60px + env(safe-area-inset-bottom))!important;padding-bottom:env(safe-area-inset-bottom)!important;background:#fff!important;border-top:1px solid #94a3b8!important;z-index:100!important}
+ .rep-bottomnav a,.rep-bottomnav button{flex:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;font-size:18px!important;color:#334155!important;text-decoration:none!important;background:none!important;border:0!important}
+ .rep-bottomnav span{font-size:10px!important}.rep-bottomnav .active{color:#2554e8!important;font-weight:800!important}
+ .today-table{overflow-x:auto!important}.today-table table{min-width:620px!important}
+}
+@media(min-width:768px) and (max-width:1100px){.sidebar,.sidebar.collapsed{width:68px!important;min-width:68px!important;max-width:68px!important}.main{margin-left:68px!important}.sidebar .nav-text,.sidebar .nav-label,.sidebar .help-card,.sidebar .profile-text{display:none!important}}
+</style>
+<script>
 (function(){
- var observer=null,enhanceTimer=null,enhancing=false;
- function setTextIfChanged(node,value){
-  if(node&&node.textContent!==String(value))node.textContent=String(value);
+ function setup(){
+  if(!document.querySelector('.rep-bottomnav')){var nav=document.createElement('nav');nav.className='rep-bottomnav';nav.innerHTML='<a href="Dashboard">⌂<span>Overview</span></a><a href="Orders">▤<span>Orders</span></a><a href="POS">＋<span>POS</span></a><a href="Customers">♙<span>Customers</span></a><button type="button" id="repMore">•••<span>More</span></button>';document.body.appendChild(nav);nav.querySelector('#repMore').onclick=function(){document.getElementById('sidebar').classList.add('mobile-open');var o=document.getElementById('mobileOverlay');if(o)o.classList.add('show')};}
  }
- function updateKpis(){
-  var cards=document.querySelectorAll('.top-stats>.top-stat');
-  if(cards.length!==4)return;
-  var labels=['Active schedules','Due today','Paused schedules','Completed deliveries today'];
-  var hints=['Currently enabled recurring plans','Scheduled customer drops for today','Temporarily stopped plans','Orders marked delivered today'];
-  cards.forEach(function(card,i){
-   setTextIfChanged(card.querySelector('small'),labels[i]);
-   var hint=card.querySelector('.kpi-hint');
-   if(!hint){hint=document.createElement('span');hint.className='kpi-hint';card.appendChild(hint)}
-   setTextIfChanged(hint,hints[i]);
-  });
-  var active=typeof schedules!=='undefined'&&Array.isArray(schedules)?schedules:[];
-  var today=typeof window.istDayKey==='function'?window.istDayKey(new Date()):new Date().toISOString().slice(0,10);
-  var due=0;
-  if(typeof window.occurrencesForMonth==='function'&&typeof window.scheduleJarQty==='function'){
-   var start=new Date(today+'T00:00:00+05:30'),end=new Date(today+'T23:59:59.999+05:30');
-   due=active.filter(function(s){return s.is_active&&window.occurrencesForMonth(s,start,end).some(function(o){return o.key===today})}).length;
-  }
-  var completed=typeof monthOrders!=='undefined'&&Array.isArray(monthOrders)?monthOrders.filter(function(o){return o.order_status==='delivered'&&o._day===today}).length:0;
-  var ids=['activeCount','monthExpectedJars','pausedCount','monthDeliveredJars'];
-  var values=[active.filter(function(s){return s.is_active}).length,due,active.filter(function(s){return !s.is_active}).length,completed];
-  ids.forEach(function(id,i){setTextIfChanged(document.getElementById(id),values[i].toLocaleString('en-IN'))});
- }
- function enhance(){
-  if(enhancing)return;
-  enhancing=true;
-  try{
-   var heading=document.querySelector('.wrap>.heading');
-   if(heading){
-    heading.classList.add('reorder-page-heading');
-    heading.style.setProperty('display','flex','important');
-    heading.style.setProperty('visibility','visible','important');
-    heading.style.setProperty('opacity','1','important');
-    heading.querySelectorAll('.eyebrow,h1,p').forEach(function(el){
-     el.style.setProperty('display','block','important');
-     el.style.setProperty('visibility','visible','important');
-     el.style.setProperty('opacity','1','important');
-    });
-    if(!heading.querySelector('.reorder-heading-actions')){
-     var actions=document.createElement('div');actions.className='reorder-heading-actions';
-     var refresh=document.createElement('button');refresh.type='button';refresh.className='btn reorder-secondary';refresh.textContent='↻ Refresh';
-     refresh.addEventListener('click',function(){var b=document.getElementById('refreshBtn');if(b)b.click()});
-     var create=document.createElement('button');create.type='button';create.className='btn primary';create.textContent='＋ New schedule';
-     create.addEventListener('click',function(){var b=document.getElementById('openCreateBtn');if(b)b.click()});
-     actions.append(refresh,create);heading.appendChild(actions);
-    }
-   }
-   var wrap=document.querySelector('.aq-float-actions');
-   if(wrap&&!wrap.querySelector('.reorder-float-add')){
-    var add=document.createElement('button');add.type='button';add.className='reorder-float-add';add.textContent='+';
-    add.setAttribute('aria-label','New schedule');add.title='New schedule';
-    add.addEventListener('click',function(){var b=document.getElementById('openCreateBtn');if(b)b.click()});
-    wrap.appendChild(add);
-   }
-   if(wrap){
-    wrap.style.setProperty('display','flex','important');
-    wrap.style.setProperty('visibility','visible','important');
-    wrap.style.setProperty('opacity','1','important');
-   }
-   document.querySelectorAll('.table-wrap table').forEach(function(table){
-    var heads=Array.prototype.slice.call(table.querySelectorAll('thead th'));
-    table.querySelectorAll('tbody tr').forEach(function(row){
-     Array.prototype.slice.call(row.children).forEach(function(cell,i){
-      if(cell.tagName==='TD'&&!cell.hasAttribute('colspan')&&heads[i]){
-       var label=heads[i].textContent.trim();
-       if(cell.getAttribute('data-label')!==label)cell.setAttribute('data-label',label);
-      }
-     });
-    });
-   });
-   var nav=document.querySelector('.sidebar [data-page="Reorder"]');if(nav)nav.classList.add('active');
-   updateKpis();
-   // The shared shell creates .aq-float-actions asynchronously. Stop observing
-   // as soon as both page heading and shared action host have been enhanced.
-   if(heading&&wrap&&observer){observer.disconnect();observer=null;clearTimeout(enhanceTimer);enhanceTimer=null}
-  }finally{enhancing=false}
- }
- function queueEnhance(){
-  if(enhanceTimer!==null)clearTimeout(enhanceTimer);
-  enhanceTimer=setTimeout(function(){enhanceTimer=null;enhance()},40);
- }
- if(typeof window.renderScheduleCards==='function'){
-  var oldRenderSchedules=window.renderScheduleCards;
-  window.renderScheduleCards=function(){var result=oldRenderSchedules.apply(this,arguments);updateKpis();return result};
- }
- if(typeof window.renderCustomerCalendar==='function'){
-  var oldRenderCalendar=window.renderCustomerCalendar;
-  window.renderCustomerCalendar=function(){var result=oldRenderCalendar.apply(this,arguments);updateKpis();return result};
- }
- observer=new MutationObserver(function(){
-  if(enhancing)return;
-  queueEnhance();
- });
- observer.observe(document.documentElement,{childList:true,subtree:true});
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',queueEnhance,{once:true});
- else queueEnhance();
+ document.addEventListener('DOMContentLoaded',setup);
+ // wheel anywhere scrolls panel-body list only
+ document.addEventListener('wheel',function(e){
+  if(e.target.closest('.modal,.dialog,select,textarea'))return;
+  var list=document.querySelector('.panel:not(.hidden) .panel-body');
+  if(!list||list.contains(e.target))return;
+  list.scrollTop+=e.deltaY;e.preventDefault();
+ },{passive:false});
 })();
 </script>
 
-<script>/*aq-menu-fix*/(function(){var sb=document.querySelector('.sidebar');if(!sb)return;function fix(){if(!sb.querySelector('.aq-menu-x,.erp-x')){var x=document.createElement('button');x.type='button';x.className='aq-menu-x';x.textContent='✕';x.setAttribute('aria-label','Close menu');x.addEventListener('click',function(){sb.classList.remove('mobile-open','open')});sb.insertBefore(x,sb.firstChild)}sb.querySelectorAll('.help-card,.avatar,.profile-text,.nav-label,.nav-text,.logout,.brand,.profile-mini').forEach(function(e){if(e.style&&e.style.display==='none')e.style.removeProperty('display')});if(sb.style.transform==='none'&&window.innerWidth<768)sb.style.removeProperty('transform')}fix();new MutationObserver(fix).observe(sb,{attributes:true,subtree:true,attributeFilter:['style']});setTimeout(fix,300);setTimeout(fix,1200)})();</script></body>
+<style id="repeated-ref-ui-2">
+html body#aq-shell .wrap{margin-top:52px!important} html body#aq-shell .page-tab.active{background:#2554e8!important;color:#fff!important}
+html body#aq-shell .top-stats{margin:0 0 8px!important}
+html body#aq-shell .top-stat{min-height:0!important;border-radius:0!important;padding:8px 12px!important}
+html body#aq-shell .top-stat strong{font-size:18px!important;margin:0!important}
+html body#aq-shell .aq-menu-x{display:none!important}
+@media(max-width:767px){
+ html body#aq-shell .aq-menu-x{display:block!important}
+ html body#aq-shell .top-stats{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:4px!important;margin-bottom:6px!important}
+ html body#aq-shell .top-stat{min-height:0!important;padding:6px 2px!important}
+ html body#aq-shell .top-stat strong{font-size:15px!important}
+ html body#aq-shell .panel-head{padding:6px 8px!important}
+ html body#aq-shell .panel-head h2{display:none!important}
+ html body#aq-shell .cal-controls{width:100%!important}
+ html body#aq-shell .fab{display:block!important;bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+</style>
+</body>
 </html>
