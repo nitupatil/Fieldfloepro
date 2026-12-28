@@ -399,7 +399,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   header.topbar, header.top { left: 0 !important; }
 }
 </style>
-<script>/*aq-early-shell*/try{var _s=localStorage.getItem('aqSidebarCollapsed');document.documentElement.classList.toggle('aq-side-collapsed',_s!==null?_s==='1':innerWidth<1200)}catch(e){document.documentElement.classList.toggle('aq-side-collapsed',innerWidth<1200)}</script><link rel="stylesheet" href="assets/aquanic-ui.css?v=20261227-30">
+<script>/*aq-early-shell*/try{var _s=localStorage.getItem('aqSidebarCollapsed');document.documentElement.classList.toggle('aq-side-collapsed',_s!==null?_s==='1':innerWidth<1200)}catch(e){document.documentElement.classList.toggle('aq-side-collapsed',innerWidth<1200)}</script>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261228-2"></head>
 <body id="aq-shell" class="aq-shell">
 <aside class="sidebar" id="sidebar">
@@ -432,26 +432,15 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   <header class="topbar">
     <div class="top-left">
       <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle navigation">☰</button>
+      <span class="cu-crumb">Workspace / <strong>Customers</strong></span>
+      <span class="cu-mobile-title">💧 Customers</span>
     </div>
-    <div class="top-actions">
-      <a href="POS" class="btn soft">Open POS →</a>
-      
-    </div>
+    <div class="top-actions"><span class="cu-admin"><span class="cu-admin-dot" id="topAdminDot">A</span><span id="topAdminName">Administrator</span></span></div>
   </header>
 
   <div class="content">
-    <div class="heading">
-      <div>
-        <div class="eyebrow">CUSTOMER DIRECTORY</div>
-        <h1>Customers</h1>
-        <p>Jar custody · account balances · delivery addresses</p>
-      </div>
-      <div class="customer-heading-actions">
-        <span class="count-pill" id="count">Loading…</span>
-
-      </div>
-    </div>
-
+    <div class="heading"><div class="cu-title"><h1>Customers</h1><span class="count-pill" id="count">Loading…</span><span class="cu-sub">Jar custody · balances · addresses</span></div>
+      <button type="button" class="btn primary cu-add" id="topAddBtn">＋ Add customer</button></div>
     <section class="customer-kpis" aria-label="Customer summary">
       <article class="customer-kpi kpi-total"><span>Total customers</span><strong id="kpiTotal">0</strong><small>Matching current view</small></article>
       <article class="customer-kpi kpi-receivable"><span>Receivable</span><strong id="kpiReceivable">₹0.00</strong><small>Outstanding from customers</small></article>
@@ -460,14 +449,9 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     </section>
 
     <section class="panel">
-      <div class="customer-module-head">
-        <span class="customer-module-icon" aria-hidden="true">♙</span>
-        <div class="customer-module-copy"><h2>Customer directory</h2><p>Search, review account balances, and manage customer records.</p></div>
-        <button type="button" class="btn primary" id="topAddBtn">＋ Add customer</button>
-      </div>
       <div class="tools">
         <input id="search" class="search" type="search" placeholder="Search customer ID, name or mobile…">
-        <button type="button" class="btn" id="refresh">↻ Refresh</button>
+        <button type="button" class="btn cu-refresh" id="refresh" title="Refresh" aria-label="Refresh">↻</button>
       </div>
 
       <div class="tablewrap">
@@ -491,10 +475,12 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       <div class="mobile-cards" id="mobileCards">
         <div class="empty">Loading customers…</div>
       </div>
+      <div class="cu-pager" id="cuPager"></div>
     </section>
   </div>
 </main>
 
+<nav class="cu-bottomnav"><a href="Dashboard">⌂<span>Overview</span></a><a href="Orders">▤<span>Orders</span></a><a href="POS">＋<span>POS</span></a><a class="active" href="Customers">♙<span>Customers</span></a><button type="button" id="cuMore">•••<span>More</span></button></nav>
 <button type="button" class="fab" id="addBtn" title="Add customer" aria-label="Add customer">＋</button>
 
 <!-- ADD / EDIT CUSTOMER MODAL -->
@@ -602,6 +588,7 @@ async function load(){
   render();
 }
 
+let cuPage=1;const CU_PAGE=13;
 function render(){
   const q=$('search').value.trim().toLowerCase();
   const list=customers.filter(x=>
@@ -616,7 +603,8 @@ function render(){
   $('kpiPayable').textContent=money(list.reduce((n,x)=>n+Number(x._payable||0),0));
   $('kpiJars').textContent=list.reduce((n,x)=>n+Number(x._jarBalance||0),0).toLocaleString('en-IN');
 
-  $('rows').innerHTML=list.map(x=>
+  const cuPages=Math.max(1,Math.ceil(list.length/CU_PAGE));if(cuPage>cuPages)cuPage=cuPages;const pageList=list.slice((cuPage-1)*CU_PAGE,cuPage*CU_PAGE);
+  $('rows').innerHTML=pageList.map(x=>
     '<tr data-audit-table="customers" data-audit-id="'+x.customer_id+'">'+
       '<td class="id">#'+x.customer_id+'</td>'+
       '<td><div class="name">'+esc(x.customer_name)+'</div><div class="sub">'+esc(x.contact_number||'No mobile')+'</div></td>'+
@@ -630,7 +618,7 @@ function render(){
     '</tr>'
   ).join('')||'<tr><td colspan="6" class="empty">No customers found.</td></tr>';
 
-  $('mobileCards').innerHTML=list.map(x=>
+  $('mobileCards').innerHTML=pageList.map(x=>
     '<article class="customer-card" data-audit-table="customers" data-audit-id="'+x.customer_id+'">'+
       '<div class="customer-card-top">'+
         '<div><div class="name">'+esc(x.customer_name)+'</div><div class="sub">#'+x.customer_id+' · '+esc(x.contact_number||'No mobile')+'</div></div>'+
@@ -647,8 +635,8 @@ function render(){
       '</div>'+
     '</article>'
   ).join('')||'<div class="empty">No customers found.</div>';
+  const pg=$('cuPager');if(pg){const from=list.length?(cuPage-1)*CU_PAGE+1:0,to=Math.min(list.length,cuPage*CU_PAGE);let nums='';for(let i=1;i<=cuPages;i++){if(i===1||i===cuPages||Math.abs(i-cuPage)<=1)nums+='<button type="button" data-cu-page="'+i+'" class="'+(i===cuPage?'active':'')+'">'+i+'</button>';else if(!nums.endsWith('…'))nums+='<span>…</span>'}pg.innerHTML='<span>Showing '+from+'–'+to+' of '+list.length+' customers</span><span class="cu-pager-btns"><button type="button" data-cu-page="prev" '+(cuPage<=1?'disabled':'')+'>‹ Prev</button>'+nums+'<button type="button" data-cu-page="next" '+(cuPage>=cuPages?'disabled':'')+'>Next ›</button></span>'}
 }
-
 function addAddress(a={}){
   const id=++addrCount,d=document.createElement('div');
   d.className='address-card';
@@ -810,7 +798,7 @@ document.addEventListener('click',e=>{
   if(ed){openForm(ed.dataset.edit);return}
 });
 
-$('search').oninput=render;
+$('search').oninput=()=>{cuPage=1;render()};
 $('addBtn').onclick=()=>openForm();
 $('topAddBtn').onclick=()=>openForm();
 $('addAddress').onclick=()=>addAddress();
@@ -915,32 +903,7 @@ $('logout').onclick=async()=>{await db.auth.signOut();location.href='./'};
 })();
 </script>
 <style>.ff-editor-badge{display:inline-grid;place-items:center;vertical-align:middle;width:21px;height:21px;min-width:21px;margin-left:6px;border-radius:50%;background:#e7efff;color:#2149bd;border:1px solid #b9cbff;font:800 9px/1 Arial,sans-serif;cursor:help}</style><script>(()=>{const client=typeof sb!=='undefined'?sb:(typeof db!=='undefined'?db:null);if(!client)return;const cache=new Map();let enabled=false,busy=false;const initials=n=>String(n||'?').trim().split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'?';async function decorate(){if(!enabled||busy)return;const nodes=[...document.querySelectorAll('[data-audit-table][data-audit-id]:not([data-audit-done])')];if(!nodes.length)return;busy=true;try{const groups={};nodes.forEach(n=>{const t=n.dataset.auditTable,id=String(n.dataset.auditId);(groups[t]??=new Set()).add(id)});for(const [table,ids] of Object.entries(groups)){const missing=[...ids].filter(id=>!cache.has(table+'|'+id));if(!missing.length)continue;const {data,error}=await client.from('fieldflow_entry_audit_badges').select('table_name,record_id,creator_name,editor_name').eq('table_name',table).in('record_id',missing);if(error){console.warn('Entry badge lookup:',error.message);missing.forEach(id=>cache.set(table+'|'+id,null));continue}(data||[]).forEach(x=>cache.set(table+'|'+x.record_id,x));missing.forEach(id=>{if(!cache.has(table+'|'+id))cache.set(table+'|'+id,null)})}nodes.forEach(n=>{const row=cache.get(n.dataset.auditTable+'|'+String(n.dataset.auditId));n.dataset.auditDone='1';if(!row||(!row.creator_name&&!row.editor_name))return;const creator=row.creator_name||'Unknown (older record)',editor=row.editor_name||row.creator_name||'Unknown';const badge=document.createElement('span');badge.className='ff-editor-badge';badge.textContent=initials(editor);badge.title='Created: '+creator+' · Edited: '+editor;badge.setAttribute('aria-label',badge.title);const anchor=n.querySelector('strong,b')||n.firstElementChild;if(anchor)anchor.appendChild(badge);else n.prepend(badge)})}finally{busy=false;if(enabled&&document.querySelector('[data-audit-table][data-audit-id]:not([data-audit-done])'))queueMicrotask(decorate)}}async function init(){const {data,error}=await client.from('app_settings').select('setting_value').eq('setting_key','show_entry_editor_badges').maybeSingle();if(error||data?.setting_value!==true)return;enabled=true;await decorate();const observer=new MutationObserver(()=>decorate());observer.observe(document.body,{childList:true,subtree:true})}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init()})();</script>
-<script src="assets/aquanic-ui.js?v=20261228-2" defer></script>
-<script>
-/* Shared aquanic-ui.js deliberately hides .heading and only floats header/tool actions.
-   Restore this page's heading after it runs, then add a dedicated + beside its refresh. */
-(function(){
- function restoreCustomersChrome(){
-   var h=document.querySelector('.content>.heading');
-   if(h){h.style.setProperty('display','flex','important');h.style.setProperty('visibility','visible','important');h.style.setProperty('opacity','1','important');}
-   if(h) h.querySelectorAll('.eyebrow,h1,p,.customer-heading-actions').forEach(function(el){
-     el.style.setProperty('display','block','important');el.style.setProperty('visibility','visible','important');el.style.setProperty('opacity','1','important');
-   });
-   var wrap=document.querySelector('.aq-float-actions');
-   if(wrap&&!wrap.querySelector('.customers-float-add')){
-     var add=document.createElement('button');
-     add.type='button';add.className='customers-float-add';add.textContent='+';
-     add.setAttribute('aria-label','Add customer');add.title='Add customer';
-     add.addEventListener('click',function(){var trigger=document.getElementById('topAddBtn');if(trigger)trigger.click();});
-     wrap.appendChild(add);
-   }
- }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restoreCustomersChrome,{once:true});
- else restoreCustomersChrome();
- var mo=new MutationObserver(function(){restoreCustomersChrome()});
- mo.observe(document.documentElement,{childList:true,subtree:true});
-})();
-</script>
+
 
 <style id="customers-final-accounts-parity">
 :root{--cu-blue:#2563eb;--cu-navy:#14213d;--cu-ink:#17243b;--cu-muted:#64748b;--cu-line:#dce4f0}
@@ -1224,5 +1187,99 @@ body.aq-shell .aq-float-actions .customers-float-add{
 
 </style>
 
-<script>/*aq-menu-fix*/(function(){var sb=document.querySelector('.sidebar');if(!sb)return;function fix(){if(!sb.querySelector('.aq-menu-x,.erp-x')){var x=document.createElement('button');x.type='button';x.className='aq-menu-x';x.textContent='✕';x.setAttribute('aria-label','Close menu');x.addEventListener('click',function(){sb.classList.remove('mobile-open','open')});sb.insertBefore(x,sb.firstChild)}sb.querySelectorAll('.help-card,.avatar,.profile-text,.nav-label,.nav-text,.logout,.brand,.profile-mini').forEach(function(e){if(e.style&&e.style.display==='none')e.style.removeProperty('display')});if(sb.style.transform==='none'&&window.innerWidth<768)sb.style.removeProperty('transform')}fix();new MutationObserver(fix).observe(sb,{attributes:true,subtree:true,attributeFilter:['style']});setTimeout(fix,300);setTimeout(fix,1200)})();</script></body>
+<script>/*aq-menu-fix*/(function(){var sb=document.querySelector('.sidebar');if(!sb)return;function fix(){if(!sb.querySelector('.aq-menu-x,.erp-x')){var x=document.createElement('button');x.type='button';x.className='aq-menu-x';x.textContent='✕';x.setAttribute('aria-label','Close menu');x.addEventListener('click',function(){sb.classList.remove('mobile-open','open')});sb.insertBefore(x,sb.firstChild)}sb.querySelectorAll('.help-card,.avatar,.profile-text,.nav-label,.nav-text,.logout,.brand,.profile-mini').forEach(function(e){if(e.style&&e.style.display==='none')e.style.removeProperty('display')});if(sb.style.transform==='none'&&window.innerWidth<768)sb.style.removeProperty('transform')}fix();new MutationObserver(fix).observe(sb,{attributes:true,subtree:true,attributeFilter:['style']});setTimeout(fix,300);setTimeout(fix,1200)})();</script><style id="customers-ref-ui">
+.sidebar{width:232px!important}.main{margin-left:232px!important}
+.topbar{height:52px!important;display:flex;align-items:center;justify-content:space-between;padding:0 16px!important;background:#fff;border-bottom:1px solid #b9c4d6;position:sticky;top:0;z-index:30}
+.cu-crumb{color:#64748b;font:600 13px Inter,sans-serif}.cu-crumb strong{color:#17243b}.cu-mobile-title{display:none}
+.cu-admin{display:flex;align-items:center;gap:8px;font:700 13px Inter,sans-serif;color:#17243b}.cu-admin-dot{width:30px;height:30px;border-radius:50%;background:#2563eb;color:#fff;display:grid;place-items:center;font-weight:800}
+.content{padding:10px 14px 14px!important}
+.heading{display:flex!important;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px!important;padding:0!important}
+.cu-title{display:flex;align-items:center;gap:10px;min-width:0}.cu-title h1{font:800 20px Inter,sans-serif!important;margin:0!important;color:#14213d}
+.count-pill{background:#eaf1ff;border:1px solid #b9cbff;border-radius:999px;padding:3px 10px;font:700 12px Inter,sans-serif;color:#1d4ed8;white-space:nowrap}
+.cu-sub{color:#64748b;font:600 12px Inter,sans-serif;white-space:nowrap}
+.cu-add{background:#2563eb!important;color:#fff!important;border:1px solid #2563eb!important;border-radius:8px;padding:8px 14px;font:700 13px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.customer-kpis{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 8px!important}
+.customer-kpi{background:#fff;border:1px solid #9fb0c9;border-top:3px solid #2563eb;border-radius:0!important;padding:7px 12px;display:flex;align-items:baseline;gap:8px;box-shadow:none!important}
+.customer-kpi span{font:700 11px Inter,sans-serif;color:#64748b;text-transform:uppercase;letter-spacing:.4px}
+.customer-kpi strong{font:800 17px Inter,sans-serif;color:#14213d}.customer-kpi small{display:none}
+.kpi-receivable{border-top-color:#16a34a}.kpi-payable{border-top-color:#f59e0b}.kpi-jars{border-top-color:#7c3aed}
+.panel{border:1px solid #9fb0c9!important;border-radius:0!important;box-shadow:none!important;background:#fff;overflow:hidden}
+.tools{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #9fb0c9;background:#f8faff}
+.search{flex:1;height:36px;border:1px solid #9fb0c9;border-radius:8px;padding:0 12px;font:600 13px Inter,sans-serif}
+.cu-refresh{width:36px;height:36px;border:1px solid #9fb0c9;background:#fff;border-radius:8px;font-size:17px;cursor:pointer}
+.tablewrap{overflow:auto;max-height:calc(100vh - 265px)}
+.tablewrap table{width:100%;border-collapse:collapse;min-width:0!important}
+.tablewrap th{background:#eef3fb;color:#475569;font:800 11px Inter,sans-serif;text-transform:uppercase;letter-spacing:.4px;padding:8px 12px;border:1px solid #8fa3bf;text-align:left;position:sticky;top:0}
+.tablewrap td{padding:7px 12px;border:1px solid #8fa3bf;font:600 13px Inter,sans-serif;color:#1e293b;background:#fff}
+.tablewrap tbody tr:nth-child(even) td{background:#f8fafc}
+.tablewrap .name{font-weight:800}.tablewrap .sub{color:#64748b;font-size:11px}
+.positive{color:#15803d!important;font-weight:800}.negative{color:#b45309!important;font-weight:800}
+.actions{display:flex;gap:6px}.iconbtn{border:1px solid #9fb0c9;background:#fff;border-radius:7px;padding:5px 10px;font:700 12px Inter,sans-serif;cursor:pointer;white-space:nowrap}
+.cu-pager{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 12px;border-top:1px solid #8fa3bf;font:600 12px Inter,sans-serif;color:#475569;flex-wrap:wrap}
+.cu-pager-btns{display:flex;gap:4px;align-items:center}.cu-pager button{border:1px solid #9fb0c9;background:#fff;border-radius:6px;padding:4px 9px;font:700 12px Inter,sans-serif;cursor:pointer}.cu-pager button.active{background:#2563eb;color:#fff;border-color:#2563eb}.cu-pager button:disabled{opacity:.4}
+.mobile-cards{display:none}.fab{display:none!important}.cu-bottomnav{display:none}
+@media(max-width:1100px) and (min-width:768px){.sidebar{width:68px!important}.main{margin-left:68px!important}.sidebar .nav-text,.sidebar .nav-label,.sidebar .help-card,.sidebar .profile-text,.sidebar .aq-brand-sub{display:none!important}}
+@media(max-width:767px){
+ .sidebar{width:100%!important;max-width:100%!important;transform:translateX(-100%);transition:transform .2s;z-index:80}.sidebar.mobile-open{transform:none!important}
+ .main{margin-left:0!important}.cu-crumb,.cu-sub,.cu-add{display:none!important}.cu-mobile-title{display:inline;font:800 16px Inter,sans-serif;color:#fff}
+ .topbar{background:#14213d!important;border:0;height:54px!important}.cu-admin{color:#fff}.cu-admin #topAdminName{display:none}.menu-btn{color:#fff!important;background:none;border:0;font-size:20px}
+ .content{padding:8px 3px 150px!important}
+ .cu-title h1{display:none}.heading{margin-bottom:6px!important}
+ .customer-kpis{grid-template-columns:repeat(4,1fr);gap:4px}.customer-kpi{flex-direction:column;gap:0;padding:5px 6px;align-items:flex-start}.customer-kpi span{font-size:9px}.customer-kpi strong{font-size:13px}
+ .panel{border:0!important;background:transparent}.tools{border:1px solid #9fb0c9;margin-bottom:6px}.search{font-size:16px}
+ .tablewrap{display:none!important}.mobile-cards{display:block!important}
+ .customer-card{background:#fff;border:1px solid #8fa3bf;border-radius:0!important;padding:10px 12px;margin:0 0 6px;box-shadow:none!important}
+ .customer-card-top{display:flex;justify-content:space-between}.customer-card .name{font:800 15px Inter,sans-serif}.customer-card .sub{color:#64748b;font-size:12px}
+ .customer-card-meta{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:8px 0}.customer-card-meta small{display:block;color:#64748b;font:700 10px Inter,sans-serif;text-transform:uppercase}.customer-card-meta strong{font:800 14px Inter,sans-serif}
+ .customer-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.customer-card-actions .btn{min-height:40px;border:1px solid #9fb0c9;background:#fff;border-radius:8px;font:700 13px Inter,sans-serif;cursor:pointer}.customer-card-actions .btn.primary{background:#eaf1ff;color:#1d4ed8}
+ .cu-pager{background:#fff;border:1px solid #8fa3bf}
+ .fab{display:grid!important;place-items:center;position:fixed;right:16px;bottom:84px;width:54px;height:54px;border-radius:50%;background:#2563eb;color:#fff;border:0;font-size:26px;z-index:60;box-shadow:0 8px 20px rgba(37,99,235,.35)}
+ .cu-bottomnav{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #b9c4d6;z-index:60;padding-bottom:env(safe-area-inset-bottom)}
+ .cu-bottomnav a,.cu-bottomnav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:7px 0 5px;color:#64748b;text-decoration:none;font:700 10px Inter,sans-serif;background:none;border:0;cursor:pointer}
+ .cu-bottomnav .active{color:#2563eb}
+}
+</style>
+<script>
+document.addEventListener('click',function(e){var b=e.target.closest('[data-cu-page]');if(b&&!b.disabled){var v=b.dataset.cuPage;cuPage=v==='prev'?cuPage-1:v==='next'?cuPage+1:Number(v);render();window.scrollTo(0,0)}});
+var cuMore=document.getElementById('cuMore');if(cuMore)cuMore.onclick=function(){document.getElementById('sidebar').classList.add('mobile-open');var o=document.getElementById('mobileOverlay');if(o)o.classList.add('show')};
+setInterval(function(){var u=document.getElementById('userName'),t=document.getElementById('topAdminName'),d=document.getElementById('topAdminDot');if(u&&t&&u.textContent)t.textContent=u.textContent;if(u&&d&&u.textContent)d.textContent=u.textContent.trim().charAt(0).toUpperCase()},800);
+</script><style id="customers-ref-ui-2">
+body.aq-shell .content{padding:10px 14px 14px!important}
+body.aq-shell .heading{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;margin:0 0 8px!important;padding:0!important}
+body.aq-shell .cu-title{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important}
+body.aq-shell .cu-title h1{font-size:20px!important;margin:0!important}
+body.aq-shell .count-pill{min-height:0!important;padding:3px 10px!important;border-radius:999px!important}
+body.aq-shell .customer-kpis{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important;margin:0 0 8px!important}
+body.aq-shell .customer-kpi{border-radius:0!important;padding:7px 12px!important;display:flex!important;flex-direction:row!important;align-items:baseline!important;gap:8px!important;min-height:0!important}
+body.aq-shell .customer-kpi small{display:none!important}
+body.aq-shell .customer-kpi strong{font-size:17px!important}
+body.aq-shell .panel{border-radius:0!important;border:1px solid #9fb0c9!important}
+body.aq-shell .tools{padding:8px 10px!important}
+body.aq-shell .search{height:36px!important}
+body.aq-shell .tablewrap{max-height:calc(100vh - 265px)!important}
+body.aq-shell .tablewrap th{padding:8px 12px!important;border:1px solid #8fa3bf!important}
+body.aq-shell .tablewrap td{padding:6px 12px!important;border:1px solid #8fa3bf!important}
+@media(max-width:767px){
+ body.aq-shell .content{padding:8px 3px 150px!important}
+ body.aq-shell .topbar{background:#14213d!important}
+ body.aq-shell .cu-title h1{display:none!important}
+ body.aq-shell .customer-kpis{grid-template-columns:repeat(4,1fr)!important;gap:4px!important}
+ body.aq-shell .customer-kpi{flex-direction:column!important;align-items:flex-start!important;padding:5px 6px!important;gap:0!important}
+ body.aq-shell .customer-kpi strong{font-size:13px!important}
+ body.aq-shell .customer-card{border-radius:0!important;margin:0 0 6px!important;padding:10px 12px!important}
+}
+</style><style id="customers-ref-ui-3">
+body.aq-shell .cu-title>*{display:inline-flex!important;align-items:center!important}
+body.aq-shell .customer-kpi{justify-content:flex-start!important;text-align:left!important}
+body.aq-shell .customer-kpi span{text-align:left!important}
+@media(max-width:767px){
+ body.aq-shell .heading .cu-title h1{display:none!important}
+ body.aq-shell .customer-card,body.aq-shell .customer-card-meta>div{border-radius:0!important}
+ body.aq-shell .panel{border:0!important}
+}
+</style><style id="customers-ref-ui-4">
+body.aq-shell .cu-title{flex-wrap:nowrap!important;width:auto!important}
+body.aq-shell .heading{align-items:center!important}
+@media(max-width:767px){body.aq-shell .cu-sub{display:none!important}}
+</style></body>
 </html>
