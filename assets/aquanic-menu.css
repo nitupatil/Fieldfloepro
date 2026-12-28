@@ -123,3 +123,22 @@ html body#aq-shell.aq-shell .sidebar .logout svg{width:18px!important;height:18p
 .aq-top-admin-name{font:700 13px Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
 .aq-erp-admin-name{font:700 13px Inter,system-ui,sans-serif;color:#172033;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;margin-left:8px}
 @media(max-width:767px){.aq-top-admin-name{max-width:86px;font-size:12px}.aq-erp-admin-name{display:none}}
+
+/* 2026-12-28 double-offset fix: every redesigned page header and content
+   already sit inside a wrapper offset by the menu width (.main/.main-wrap
+   margin-left). The shared left/margin rules above added the menu width a
+   second time: Coupons main.shell started at 464px (right edge clipped),
+   Employees/Reports/Settings topbars shifted to 464px, and the legacy
+   fixed-header spacer left a 60-64px empty strip under the topbar on
+   Customers/Employees. Headers are in-flow now, so no second offset. */
+@media(min-width:768px){
+ html body#aq-shell.aq-shell .main-wrap{margin-left:var(--aq-menu-w)!important}
+ html body#aq-shell.aq-shell .main header.topbar,
+ html body#aq-shell.aq-shell .main header.top,
+ html body#aq-shell.aq-shell .main-wrap header.topbar,
+ html body#aq-shell.aq-shell .main-wrap header.top{position:relative!important;top:auto!important;left:auto!important;right:auto!important;width:auto!important}
+ html body#aq-shell.aq-shell .main-wrap main.shell,
+ html body#aq-shell.aq-shell .main main.shell{margin-left:0!important;max-width:none!important;width:auto!important}
+ html body#aq-shell.aq-shell header.topbar + *,
+ html body#aq-shell.aq-shell header.top + *{margin-top:0!important}
+}
