@@ -533,8 +533,6 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       <div class="crumb">Workspace <span style="padding:0 5px;color:#64748b">/</span> <strong>Point of sale</strong></div><span class="m-app-title">💧 Point of Sale</span>
     </div>
     <div class="top-actions">
-      <a class="smallbtn" href="POS">＋ New order</a>
-      <a class="smallbtn" href="Orders">Orders</a>
       <button type="button" class="smallbtn primary" id="refreshBtn" title="Refresh" aria-label="Refresh">↻</button><span class="pos-admin-chip" title="Logged-in admin"><span class="pos-admin-dot" id="topAdminDot">A</span><span class="aq-top-admin-name" id="topAdminName">Administrator</span></span>
     </div>
   </header>
@@ -546,10 +544,6 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 
   <div class="notice" id="notice"></div>
 
-<section class="pos-page-heading" aria-label="Point of sale page heading">
-  <div><h1>Point of Sale</h1><p>Create a customer sale, add products, and review the bill before placing the order.</p></div>
-  <div class="pos-heading-actions"><a class="pos-heading-secondary" href="Orders">View orders</a><a class="pos-heading-primary" href="POS">＋ New sale</a></div>
-</section>
 
   <section class="pos-wrap">
     <!-- LEFT: COMPACT CART + CUSTOMER + SUMMARY -->
@@ -559,7 +553,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
           <h1>Current Sale</h1>
           <span class="muted" id="cartCount">0 items</span>
         </div>
-        <button type="button" class="smallbtn" style="height:30px;padding:0 10px;font-size:12px" id="clearCart">Clear</button>
+        <button type="button" class="smallbtn" style="height:30px;padding:0 10px;font-size:12px" id="clearCart" title="Reset sale — clear items, customer and billing">↺ Reset</button>
       </div>
 
       <div class="sale-tabs" role="tablist" aria-label="Current sale sections">
@@ -1385,7 +1379,7 @@ $('cartItems').addEventListener('change',e=>{
 $('floor').addEventListener('input',()=>{resetManualHandling();updateDeliveryTotal()});
 $('floor').addEventListener('change',()=>{$('floor').value=String(floorValue());resetManualHandling();updateDeliveryTotal()});
 $('lift').addEventListener('change',()=>{resetManualHandling();updateDeliveryTotal()});
-$('clearCart').onclick=()=>{cart=[];try{localStorage.removeItem('aqPosCart')}catch(e){};depositItem={qty:0,rate:jarDepositRate,manualRate:false};$('discount').value='0';$('notes').value='';$('empty20').value='0';deliveryChargeValue=0;$('deliveryCharge').value='0';handlingError=null;customerSelectRun++;clearCustomerJarState();renderCart()};
+$('clearCart').onclick=()=>{cart=[];try{localStorage.removeItem('aqPosCart')}catch(e){};depositItem={qty:0,rate:jarDepositRate,manualRate:false};$('discount').value='0';$('notes').value='';$('empty20').value='0';deliveryChargeValue=0;$('deliveryCharge').value='0';handlingError=null;customerSelectRun++;$('customerName').value='';$('mobile').value='';$('customerSuggestions').innerHTML='';clearCustomerJarState();document.querySelectorAll('[data-sale-tab]').forEach(b=>b.classList.toggle('active',b.dataset.saleTab==='items'));document.querySelectorAll('[data-sale-pane]').forEach(x=>x.classList.toggle('active',x.dataset.salePane==='items'));renderCart();toast('Sale reset')};
 updateAddressSummary();
 $('placeOrder').onclick=placeOrder;
 $('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
