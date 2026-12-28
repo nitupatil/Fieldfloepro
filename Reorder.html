@@ -530,7 +530,7 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <div class="panel-body">
         <div class="cal-bar">
           <strong id="calMonthLabel">Loading month…</strong>
-          <div class="cal-actions">
+          <div class="cal-legend"><span class="lg need">Need</span><span class="lg done">Delivered</span></div><div class="cal-actions">
             <button class="btn small" id="calPrev" type="button">‹ Prev</button>
             <button class="btn small soft" id="calToday" type="button">Today</button>
             <button class="btn small" id="calNext" type="button">Next ›</button>
@@ -900,17 +900,24 @@ function openDayDetailModal(dateObj){
     const expQty=custEv.reduce((s,e)=>s+e.expectedJars,0);
     const delQty=custOrds.reduce((s,o)=>s+o._deliveredQty,0);
     const itemsDesc=custEv.length?custEv.map(e=>scheduleItemsText(e.schedule)).join(' · '):'Direct / extra delivered order';
-    const st=delQty>=expQty&&delQty>0?'<span class="pill">Delivered</span>':delQty>0?'<span class="pill amber">Partial</span>':selKey<todayStr?'<span class="pill off">Pending</span>':'<span class="pill blue">Scheduled</span>';
-    return '<tr><td><b>'+esc(custName)+'</b></td><td>'+esc(addr)+'</td><td>'+itemsDesc+'<br><small style="color:#475569">Time: '+esc(time)+'</small></td><td class="num"><b>'+expQty+'</b></td><td class="num" style="color:var(--green)"><b>'+delQty+'</b></td><td>'+st+'</td></tr>';
+    const stKey=delQty>=expQty&&delQty>0?'delivered':delQty>0?'partial':selKey<todayStr?'pending':'scheduled';
+    const st=stKey==='delivered'?'<span class="pill">Delivered</span>':stKey==='partial'?'<span class="pill amber">Partial</span>':stKey==='pending'?'<span class="pill off">Pending</span>':'<span class="pill blue">Scheduled</span>';
+    const searchTxt=(custName+' '+addr+' '+itemsDesc).toLowerCase();
+    return '<tr data-status="'+stKey+'" data-customer="'+esc(custName)+'" data-search="'+esc(searchTxt)+'"><td data-label="Customer"><b>'+esc(custName)+'</b></td><td data-label="Address">'+esc(addr)+'</td><td data-label="Products / Time">'+itemsDesc+'<br><small style="color:#475569">Time: '+esc(time)+'</small></td><td data-label="Need jars" class="num need-num"><b>'+expQty+'</b></td><td data-label="Delivered jars" class="num" style="color:var(--green)"><b>'+delQty+'</b></td><td data-label="Status">'+st+'</td></tr>';
   });
 
+  const custNames=[...new Set(selCids.map(cid=>selEv.find(e=>String(e.schedule.customer_id)===cid)?.schedule?.customers?.customer_name||customers.find(x=>String(x.customer_id)===cid)?.customer_name||('Customer #'+cid)))];
   $('dayModalBody').innerHTML=
-    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">'+
-      '<span class="pill blue">Expected: '+dayTotalExp+' jars</span>'+
+    '<div class="day-filters">'+
+      '<input id="dayFilterSearch" type="search" placeholder="Search customer, address, product…" aria-label="Search deliveries">'+
+      '<select id="dayFilterCustomer" aria-label="Filter by customer"><option value="">All customers</option>'+custNames.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('')+'</select>'+
+      '<select id="dayFilterStatus" aria-label="Filter by status"><option value="">All statuses</option><option value="scheduled">Scheduled</option><option value="delivered">Delivered</option><option value="partial">Partial</option><option value="pending">Pending</option></select>'+
+      '<span class="pill need-pill">Need: '+dayTotalExp+' jars</span>'+
       '<span class="pill">Delivered: '+dayTotalDel+' jars</span>'+
+      '<span id="dayFilterCount" class="day-count"></span>'+
     '</div>'+
     (dayRows.length
-      ?'<div class="table-wrap"><table><thead><tr><th>Customer</th><th>Address</th><th>Products / Time</th><th class="num">Expected jars</th><th class="num">Delivered jars</th><th>Status</th></tr></thead><tbody>'+dayRows.join('')+'</tbody></table></div>'
+      ?'<div class="table-wrap day-list"><table><thead><tr><th>Customer</th><th>Address</th><th>Products / Time</th><th class="num">Need jars</th><th class="num">Delivered jars</th><th>Status</th></tr></thead><tbody>'+dayRows.join('')+'</tbody></table><div class="empty hidden" id="dayNoMatch">No deliveries match these filters.</div></div>'
       :'<div class="empty">No scheduled or delivered jars for this date.</div>');
 
   openModal('dayDetailModal');
@@ -949,8 +956,7 @@ function renderCustomerCalendar(){
     const isSel=key===dayKey(calSelected);
     return '<button type="button" class="customer-cal-day '+(isOut?'out ':'')+(isToday?'today ':'')+(isSel?'selected':'')+'" data-cal-day="'+key+'">'+
       '<div class="cal-day-num"><span>'+d.getDate()+'</span>'+(isToday?'<span class="today-dot">Today</span>':'')+'</div>'+
-      (exp?'<div class="cal-badge exp"><span>Exp</span><span>'+exp+' jars</span></div>':'')+
-      (del?'<div class="cal-badge del"><span>Del</span><span>'+del+' jars</span></div>':'')+
+      ((exp||del)?'<div class="cal-badge exp"><span>Need</span><b>'+exp+'</b></div><div class="cal-badge del"><span>Delivered</span><b>'+del+'</b></div>':'')+
     '</button>';
   }).join('');
   $('calGrid').innerHTML=heads+days;
@@ -1363,9 +1369,10 @@ thead th{background:#f1f5f9!important;position:sticky!important;top:0!important}
  document.addEventListener('DOMContentLoaded',setup);
  // wheel anywhere scrolls panel-body list only
  document.addEventListener('wheel',function(e){
-  if(e.target.closest('.modal,.dialog,select,textarea'))return;
-  var list=document.querySelector('.panel:not(.hidden) .panel-body');
-  if(!list||list.contains(e.target))return;
+  if(e.target.closest('.modal,.dialog,select,textarea,input'))return;
+  var list=document.querySelector('.panel:not(.hidden) .today-table:not(.hidden), .panel:not(.hidden) #calTableWrap:not(.hidden) .table-wrap, .panel:not(.hidden) #scheduleList');
+  if(!list)return;
+  if(list.contains(e.target))return;
   list.scrollTop+=e.deltaY;e.preventDefault();
  },{passive:false});
 })();
@@ -1386,6 +1393,193 @@ html body#aq-shell .aq-menu-x{display:none!important}
  html body#aq-shell .panel-head h2{display:none!important}
  html body#aq-shell .cal-controls{width:100%!important}
  html body#aq-shell .fab{display:block!important;bottom:calc(76px + env(safe-area-inset-bottom))!important}
+}
+</style>
+
+<style id="repeated-cal-fit">
+/* Calendar completely visible: fixed, never scrolls. Only lists scroll. */
+#calendarSection .panel-body{display:flex!important;flex-direction:column!important;overflow:hidden!important;padding:6px 10px!important}
+#calendarSection .cal-bar{flex:0 0 auto!important;margin:0 0 5px!important;gap:8px!important;flex-wrap:nowrap!important}
+#calendarSection .cal-bar strong{font-size:16px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-legend{display:flex;gap:5px;flex:0 0 auto}
+.cal-legend .lg{font:800 10.5px 'DM Sans',sans-serif;padding:3px 8px;border:1px solid}
+.cal-legend .need{background:#fef08a;border-color:#eab308;color:#713f12}
+.cal-legend .done{background:#bbf7d0;border-color:#22c55e;color:#14532d}
+#calGridWrap{flex:0 0 auto!important;overflow:hidden!important;width:100%!important}
+.customer-cal-grid{grid-template-rows:26px repeat(6,minmax(0,1fr))!important;height:min(46dvh,430px)!important;min-height:300px!important}
+.customer-cal-dow{padding:4px!important;font-size:10.5px!important;display:flex;align-items:center;justify-content:center}
+.customer-cal-day{min-height:0!important;height:100%!important;padding:4px 6px!important;gap:3px!important;overflow:hidden!important;touch-action:manipulation}
+.cal-day-num{font-size:13px!important;line-height:1.1}
+.cal-badge{display:flex!important;justify-content:space-between!important;align-items:center!important;padding:2px 6px!important;font-size:10.5px!important;font-weight:800!important;line-height:1.25!important;border:1px solid!important;border-radius:3px!important}
+.cal-badge.exp{background:#fef08a!important;border-color:#eab308!important;color:#713f12!important}
+.cal-badge.del{background:#bbf7d0!important;border-color:#22c55e!important;color:#14532d!important}
+.cal-badge b{font-size:12px}
+.today-wrap{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important;margin-top:8px!important}
+.today-wrap h3{flex:0 0 auto;font-size:13.5px!important;margin:0 0 5px!important}
+.today-table{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+#calTableWrap{flex:1 1 auto!important;min-height:0!important}
+#calTableWrap .table-wrap{height:100%!important;overflow-y:auto!important;overscroll-behavior:contain}
+#calTableWrap.hidden{display:none!important}
+#schedulesSection .panel-body{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+#schedulesSection .sched-toolbar{flex:0 0 auto}
+#scheduleList{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain;padding-bottom:70px}
+/* Day popup: filters fixed, list scrolls */
+#dayDetailModal .dialog{display:flex!important;flex-direction:column!important;max-height:92dvh!important}
+#dayDetailModal .dialog-head{flex:0 0 auto}
+#dayDetailModal .dialog-body{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+.day-filters{flex:0 0 auto;display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+.day-filters input,.day-filters select{height:38px;border:1.5px solid #94a3b8;border-radius:0;padding:0 10px;font:600 13px 'DM Sans',sans-serif;background:#fff;min-width:0}
+.day-filters input{flex:1 1 200px}
+.day-filters select{flex:0 1 180px}
+.need-pill{background:#fef08a!important;border:1px solid #eab308!important;color:#713f12!important}
+.need-num{background:#fef9c3!important;color:#713f12!important}
+.day-count{font:700 12px 'DM Sans',sans-serif;color:#475569}
+.day-list{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;overscroll-behavior:contain}
+.day-list thead th{position:sticky;top:0;z-index:2}
+@media(max-width:767px){
+ #calendarSection .panel-head{padding:5px 6px!important;flex-wrap:nowrap!important}
+ #calendarSection .panel-head h2{display:none!important}
+ #calendarSection .cal-controls{flex:1!important;width:auto!important;flex-wrap:nowrap!important;align-items:center!important}
+ #calendarSection .cal-controls .field{flex:1!important;min-width:0!important}
+ #calendarSection .cal-controls label{display:none!important}
+ #calendarSection .cal-controls select{width:100%!important;height:36px!important}
+ #calendarSection .cal-controls .btn{height:36px!important;padding:0 8px!important}
+ #calendarSection .panel-body{padding:5px 3px!important}
+ #calendarSection .cal-bar strong{font-size:13.5px!important}
+ .cal-legend .lg{padding:2px 5px;font-size:9.5px}
+ #calendarSection .cal-actions .btn{height:32px!important;padding:0 7px!important;font-size:11.5px!important}
+ .customer-cal-grid{grid-template-rows:22px repeat(6,minmax(0,1fr))!important;height:min(42dvh,360px)!important;min-height:272px!important}
+ .customer-cal-day{padding:3px 2px!important;gap:2px!important}
+ .cal-day-num{font-size:11.5px!important}
+ .today-dot{display:none!important}
+ .cal-badge{padding:1px 3px!important;font-size:8.5px!important}
+ .cal-badge span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .cal-badge b{font-size:10px}
+ .today-wrap{margin-top:6px!important}
+ .today-table{overflow-x:hidden!important}
+ .today-table table{min-width:0!important}
+ .today-table thead{display:none!important}
+ .today-table tr{display:block;border:1px solid #94a3b8;margin:0 0 6px;background:#fff}
+ .today-table td{display:flex;justify-content:space-between;gap:12px;border:0!important;border-bottom:1px solid #e2e8f0!important;padding:6px 8px!important;text-align:right}
+ .today-table td::before{font-weight:800;color:#475569;text-align:left}
+ .today-table td:nth-child(1)::before{content:"Customer"}
+ .today-table td:nth-child(2)::before{content:"Address"}
+ .today-table td:nth-child(3)::before{content:"Products"}
+ .today-table td:nth-child(4)::before{content:"Need"}
+ .today-table td:nth-child(5)::before{content:"Delivered"}
+ .today-table td:nth-child(6)::before{content:"Status"}
+ #dayDetailModal{align-items:flex-end!important;padding:0!important}
+ #dayDetailModal .dialog{width:100%!important;max-height:90dvh!important;border-radius:0!important}
+ .day-filters input{flex:1 1 100%}
+ .day-filters select{flex:1 1 0}
+ .day-list{overflow-x:hidden!important}
+ .day-list table{min-width:0!important}
+ .day-list thead{display:none!important}
+ .day-list tr{display:block;border:1px solid #94a3b8;margin:0 0 6px;background:#fff}
+ .day-list td{display:flex;justify-content:space-between;gap:12px;border:0!important;border-bottom:1px solid #e2e8f0!important;padding:6px 8px!important;text-align:right}
+ .day-list td::before{content:attr(data-label);font-weight:800;color:#475569;text-align:left;flex:0 0 auto}
+}
+@media(max-height:700px) and (min-width:768px){
+ .customer-cal-grid{height:min(42dvh,340px)!important;min-height:258px!important}
+ .top-stats{display:none!important}
+}
+</style>
+<script>
+(function(){
+ function applyDayFilters(){
+  var body=document.getElementById('dayModalBody');if(!body)return;
+  var q=(document.getElementById('dayFilterSearch')?.value||'').trim().toLowerCase();
+  var cust=document.getElementById('dayFilterCustomer')?.value||'';
+  var st=document.getElementById('dayFilterStatus')?.value||'';
+  var rows=[...body.querySelectorAll('tbody tr[data-status]')],shown=0;
+  rows.forEach(function(r){
+   var ok=(!q||(r.dataset.search||'').includes(q))&&(!cust||r.dataset.customer===cust)&&(!st||r.dataset.status===st);
+   r.classList.toggle('day-hide',!ok);if(ok)shown++;
+  });
+  var c=document.getElementById('dayFilterCount');if(c)c.textContent=rows.length?shown+' of '+rows.length+' shown':'';
+  var nm=document.getElementById('dayNoMatch');if(nm)nm.classList.toggle('hidden',shown!==0);
+ }
+ document.addEventListener('input',function(e){if(e.target.id==='dayFilterSearch')applyDayFilters()});
+ document.addEventListener('change',function(e){if(e.target.id==='dayFilterCustomer'||e.target.id==='dayFilterStatus')applyDayFilters()});
+ new MutationObserver(function(){if(document.getElementById('dayFilterSearch'))applyDayFilters()}).observe(document.getElementById('dayModalBody'),{childList:true});
+})();
+</script>
+
+<style id="repeated-cal-fit-2">
+html body#aq-shell .wrap{margin-top:0!important}
+.day-list tr.day-hide{display:none!important}
+.top-stats{margin-bottom:5px!important}
+.top-stat{padding:4px 12px!important}
+.top-stat strong{font-size:16px!important}
+.page-tabs{margin-bottom:5px!important;padding:4px!important}
+.page-tab{height:36px!important;padding:0 14px!important;font-size:13px!important}
+#calendarSection .panel-head{padding:5px 10px!important}
+#calendarSection .cal-controls label{display:none!important}
+#calendarSection .cal-controls select,#calendarSection .cal-controls .btn{height:34px!important}
+.customer-cal-grid{height:min(43dvh,392px)!important}
+.cal-badge{padding:1px 6px!important;font-size:10px!important}
+.cal-day-num{font-size:12.5px!important}
+@media(max-width:767px){
+ .top-stat{padding:3px 2px!important}.top-stat small{font-size:8px!important;line-height:1.15}.top-stat strong{font-size:14px!important}
+ .page-tab{height:34px!important;font-size:12px!important}
+ .customer-cal-grid{height:min(40dvh,338px)!important;min-height:262px!important}
+ .cal-badge{font-size:8px!important;padding:1px 2px!important}
+ .day-filters select{flex:1 1 calc(50% - 4px)!important}
+ #calendarSection .cal-controls .field{display:block!important}
+ #calendarSection .cal-controls select{display:block!important;width:100%!important}
+}
+</style>
+
+<style id="repeated-cal-fit-3">
+html body#aq-shell .wrap{padding:6px 10px!important}
+.page-tabs{padding:2px!important}
+@media(max-width:767px){
+ html body#aq-shell .wrap{padding:5px 3px!important}
+ #calendarSection .cal-controls>div{width:auto!important}
+ #calendarSection .cal-controls .field{flex:1 1 auto!important;min-width:110px!important}
+ #calendarSection .cal-controls>div:last-child{flex:0 0 auto!important}
+}
+</style>
+
+<style id="repeated-cal-fit-4">
+.top-stats,.page-tabs{flex:0 0 auto!important}
+#dayModalBody .day-list tbody tr.day-hide{display:none!important}
+.customer-cal-day{padding:3px 5px!important;gap:2px!important}
+.cal-badge{height:17px!important;padding:0 5px!important;font-size:9.5px!important;line-height:1!important}
+.cal-badge b{font-size:11px!important}
+@media(max-width:767px){
+ .cal-badge{height:16px!important;font-size:8px!important;padding:0 2px!important;flex-wrap:nowrap!important}
+ .cal-badge span{white-space:nowrap!important}
+ #calendarSection .today-table td,#dayModalBody .day-list td{display:flex!important;justify-content:space-between!important;align-items:center!important}
+}
+</style>
+
+<style id="repeated-cal-fit-5">
+html body#aq-shell .topbar{position:static!important;flex:0 0 52px!important;height:52px!important}
+.cal-badge span,.cal-badge b{color:inherit!important}
+</style>
+
+<style id="repeated-cal-fit-6">
+.cal-badge.exp span,.cal-badge.exp b{color:#713f12!important}
+.cal-badge.del span,.cal-badge.del b{color:#14532d!important}
+@media(max-width:767px){
+ .cal-badge span{flex:0 0 auto!important;font-size:7.5px!important}
+ html body#aq-shell #calendarSection .today-table td{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important}
+}
+</style>
+
+<style id="repeated-cal-fit-7">
+@media(max-width:767px){
+ .cal-badge{justify-content:center!important}
+ .cal-badge span{display:none!important}
+ .cal-badge b{font-size:11px!important}
+ html body#aq-shell #calendarSection .today-table td::before{font-weight:800!important;color:#475569!important;text-align:left!important;flex:0 0 auto!important}
+ html body#aq-shell #calendarSection .today-table td:nth-child(1)::before{content:"Customer"!important}
+ html body#aq-shell #calendarSection .today-table td:nth-child(2)::before{content:"Address"!important}
+ html body#aq-shell #calendarSection .today-table td:nth-child(3)::before{content:"Products"!important}
+ html body#aq-shell #calendarSection .today-table td:nth-child(4)::before{content:"Need"!important}
+ html body#aq-shell #calendarSection .today-table td:nth-child(5)::before{content:"Delivered"!important}
+ html body#aq-shell #calendarSection .today-table td:nth-child(6)::before{content:"Status"!important}
 }
 </style>
 </body>
