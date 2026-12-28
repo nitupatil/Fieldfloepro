@@ -2696,26 +2696,30 @@ main.main>header.top+section.content{margin-top:0!important}
   var state=null,pollTimer=null,audioCtx=null;
   function primeAudio(){try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume()}catch(e){}}
   function playSuccessChime(){try{primeAudio();if(!audioCtx)return;var ctx=audioCtx,t=ctx.currentTime+0.02;
-    /* Cute coin-fall: soft metallic clinks tumbling down, then a sparkle ding.
-       Each coin = fundamental + inharmonic partials, very short decay, gentle
-       lowpass + compressor so it stays sweet, never harsh. */
-    var master=ctx.createGain();master.gain.value=0.9;
-    var comp=ctx.createDynamicsCompressor();comp.threshold.value=-20;comp.ratio.value=6;comp.attack.value=0.002;comp.release.value=0.18;
-    var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=7200;lp.Q.value=0.4;
+    /* Aquanic payment-received signature: original melodic soundbox chime.
+       Ascending bell notes with warm resonance — musical ding-ding signature. */
+    var master=ctx.createGain();master.gain.value=0.5;
+    var comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.ratio.value=6;
+    var lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;lp.Q.value=0.4;
     master.connect(lp);lp.connect(comp);comp.connect(ctx.destination);
-    function coin(at,freq,vol,pan){var out=master;
-      if(ctx.createStereoPanner){var p=ctx.createStereoPanner();p.pan.value=pan||0;p.connect(master);out=p}
-      [[1,1,0.32],[2.76,0.42,0.16],[5.4,0.16,0.07]].forEach(function(part){
-        var o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=freq*part[0];
-        g.gain.setValueAtTime(0.0001,at);g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*part[1]),at+0.004);
-        g.gain.exponentialRampToValueAtTime(0.0001,at+part[2]);
-        o.connect(g);g.connect(out);o.start(at);o.stop(at+part[2]+0.03)})}
-    /* coins falling: quickening tumble, pitches drifting down, alternating pan */
-    var drops=[[0,3135.96,0.10,-0.25],[0.07,2793.83,0.09,0.2],[0.15,2637.02,0.10,-0.15],[0.24,2349.32,0.09,0.3],
-               [0.34,2093,0.11,-0.3],[0.45,1975.53,0.09,0.15],[0.57,1760,0.10,-0.1],[0.70,1567.98,0.11,0.1]];
-    drops.forEach(function(d){coin(t+d[0],d[1],d[2],d[3])});
-    /* final cute sparkle: two soft high notes settling together */
-    coin(t+0.86,2093,0.13,0);coin(t+0.94,2637.02,0.10,0.12);coin(t+1.02,3135.96,0.07,-0.08);
+    function bell(at,freq,vol,decay){
+      /* fundamental + soft harmonics = bell / soundbox resonance */
+      [[1,1],[2,0.42],[3.01,0.16],[4.16,0.06]].forEach(function(h){
+        var o=ctx.createOscillator(),g=ctx.createGain();
+        o.type='sine';o.frequency.value=freq*h[0];
+        g.gain.setValueAtTime(0.0001,at);
+        g.gain.exponentialRampToValueAtTime(Math.max(0.0002,vol*h[1]),at+0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001,at+decay);
+        o.connect(g);g.connect(master);o.start(at);o.stop(at+decay+0.05);
+      });
+    }
+    /* signature melody: C6 -> E6 -> G6 -> C7, last note rings longest */
+    bell(t,1046.50,0.30,0.55);
+    bell(t+0.16,1318.51,0.32,0.60);
+    bell(t+0.32,1567.98,0.34,0.70);
+    bell(t+0.50,2093.00,0.30,1.05);
+    /* soft warm body underneath the final ding */
+    bell(t+0.50,523.25,0.10,0.90);
   }catch(e){}}
   function posContext(){return (state.customerName?state.customerName+' · ':'')+(state.orderId?'Order #'+state.orderId:'Customer settlement')}
   function enterPos(amount,method){var m=$('razorpayQrModal');m.classList.add('pos-mode');m.classList.remove('expired','success-mode');
