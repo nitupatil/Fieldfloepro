@@ -4,7 +4,7 @@
 // The live `delivery-push` Edge Function source is NOT in this repo, so
 // this file is the exact patch to paste into it in the Supabase
 // dashboard (Edge Functions -> delivery-push -> code), then Deploy.
-// Apply migration 202612300006_delivery_single_onway_whatsapp.sql FIRST.
+// Apply migration 202612300007_delivery_single_onway_whatsapp_fix.sql FIRST (006 failed/rolled back -- never apply it).
 //
 // WHY: a Delivery Create order is inserted, then confirmed+assigned.
 // delivery-push reacts to each event, so the customer got ~3 messages
@@ -39,7 +39,7 @@
 //
 // 3. Deploy. Keep Verify JWT setting exactly as it is now.
 //
-// Behaviour after this patch + migration 006:
+// Behaviour after this patch + migration 007:
 //   * Delivery Create order (created_via='delivery_create'):
 //     booked suppressed; assigned/on-way share one claim -> exactly
 //     ONE customer message (the delivery-assigned / on-the-way one),
