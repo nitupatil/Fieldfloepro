@@ -662,8 +662,7 @@ function renderEmployees(){
       '<td><span class="pill '+(isAdminRole(p.role)?'admin':'')+'">'+roleLabel(p.role)+'</span></td>'+
       '<td><span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span></td>'+
       '<td><div class="row-actions">'+
-        '<button type="button" class="btn soft small" data-qr-emp="'+esc(p.id)+'">▦ QR</button>'+
-        '<button type="button" class="btn soft small" data-qr-emp="'+esc(p.id)+'">▦ QR</button>'+
+        '<button type="button" class="btn soft small" data-qr-emp="'+esc(p.id)+'" title="Show / download this employee payment QR">▦ Employee QR</button>'+
         '<button type="button" class="btn soft small" data-edit-emp="'+esc(p.id)+'">✎ Edit</button>'+
         '<button type="button" class="btn small '+(p.is_active?'danger-soft':'green-soft')+'" data-toggle-emp="'+esc(p.id)+'" '+(isSelf?'disabled title="Cannot deactivate your own account"':'')+'>'+(p.is_active?'Deactivate':'Activate')+'</button>'+
       '</div></td>'+
@@ -1208,6 +1207,6 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
 .sidebar,aside.sidebar{top:0!important;margin-top:0!important}
 @media(max-width:900px){header.topbar,header.top{height:auto!important}}
 </style>
-<script src="assets/aquanic-nav.js?v=20261229-2" defer></script>
+<script src="assets/aquanic-nav.js?v=20261229-3" defer></script>
 </body>
 </html>
