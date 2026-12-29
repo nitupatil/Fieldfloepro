@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-7',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-8',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1748,7 +1748,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-7">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-8">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -2790,8 +2790,8 @@ $('confirmBalanceCollection').onclick=async()=>{
       closeBalanceCollection();printCustomerReceipt({title:'Payment Receipt',paymentId:'Order #'+o.order_id,reference:ref||('Part payment · Order #'+o.order_id),orders:[{id:o.order_id,date:o.order_date?new Date(o.order_date).toLocaleDateString('en-IN'):'',...receiptJarFields(o),amount:Number(o.totalDue||0),credit:creditApplied,paid:amount}],total:Number(o.totalDue||0),credit:creditApplied,payable:Math.max(0,Number(o.totalDue||0)-creditApplied),paid:amount,balance:Math.max(0,Number(o.totalDue||0)-covered),mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number},partReceiptWindow);toast('Payment '+money(amount)+' recorded for Order #'+o.order_id+(creditApplied>.009?' · credit '+money(creditApplied)+' applied':'')+' · '+money(Math.max(0,Number(o.totalDue)-covered))+' still due.');
       {const {data:lp}=await db.from('order_payments').select('payment_id').eq('order_id',o.order_id).order('received_at',{ascending:false}).limit(1);
        if(lp&&lp[0])autoSendWaReceipt('payment',{key:'payment:'+lp[0].payment_id,paymentId:lp[0].payment_id,detail:'Order #'+o.order_id+' · '+money(amount)});}
-      await refreshBalanceAfterCollection(activeBalanceCustomer.customer_id);
       await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
+      $('balanceCustomerDetail').classList.remove('open');showDeliveryView('ordersView');
     }catch(e){if(partReceiptWindow&&!partReceiptWindow.closed)partReceiptWindow.close();$('balanceCollectError').textContent=e.message||'Unable to record payment.'}
     finally{btn2.disabled=false;btn2.textContent=$('balanceCollectMode').value==='razorpay_qr'?'▦ Generate QR':'Record payment'}
     return;
@@ -2816,8 +2816,8 @@ $('confirmBalanceCollection').onclick=async()=>{
     toast('Settlement '+money(amount)+' collected'+(allocations.some(a=>a.credit_part>0)?' + credit '+money(allocations.reduce((n,a)=>n+a.credit_part,0))+' applied':'')+' — '+allocations.length+(allocations.length===1?' transaction':' transactions')+' marked paid.');
     {const dates=allocations.map(a=>balanceOrders.find(x=>String(x.order_id)===String(a.order_id))?.order_date).filter(Boolean).sort();
      autoSendWaReceipt('settlement',{key:'settlement:'+(data?.settlement_id||settlementIdem),periodFrom:(dates[0]||new Date().toISOString()).slice(0,10),periodTo:new Date().toISOString().slice(0,10),detail:'Settlement '+(data?.settlement_id||'')+' · '+money(amount)});}
-    await refreshBalanceAfterCollection(customerId);
     await loadOrders(window.__fieldflowUid);await loadDeliveryProfile();
+    $('balanceCustomerDetail').classList.remove('open');showDeliveryView('ordersView');
   }catch(e){
     if(receiptWindow&&!receiptWindow.closed)receiptWindow.close();
     $('balanceCollectError').textContent=(e.message||'Unable to record settlement.')+(/record_customer_settlement/.test(e.message||'')?' Run migration 202612290002_exact_customer_settlement.sql in Supabase first.':'');
@@ -3503,7 +3503,9 @@ main.main>header.top+section.content{margin-top:0!important}
     }
     return res.data;
   }
-  function onPaid(data){
+  async function onPaid(data){
+    if(state&&state.__paidHandled)return; /* double-success guard: navigate once */
+    if(state)state.__paidHandled=true;
     stopPoll();
     $('rzpGetQr').disabled=false;updateGetButton();
     var amount=Number(data.amount||$('rzpAmount').value||0);
@@ -3511,7 +3513,11 @@ main.main>header.top+section.content{margin-top:0!important}
     try{
       if(window.AquanicWaReceipt&&state.customerId){
         var cust=(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer&&String(activeBalanceCustomer.customer_id)===String(state.customerId))?activeBalanceCustomer:{};
-        var phone=cust.whatsapp_number||cust.contact_number||'';
+        var phone=state.customerPhone||cust.whatsapp_number||cust.contact_number||'';
+        if(!phone&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&String(activeActionOrder.customer_id)===String(state.customerId))
+          phone=(activeActionOrder.customer&&(activeActionOrder.customer.whatsapp_number||activeActionOrder.customer.contact_number))||'';
+        if(!phone){try{var pc=await db.from('customers').select('whatsapp_number,contact_number').eq('customer_id',state.customerId).maybeSingle();
+          if(pc&&pc.data)phone=pc.data.whatsapp_number||pc.data.contact_number||''}catch(e){}}
         var finishWa=function(r){if(r.status==='sent')toast('Receipt PDF sent on WhatsApp to customer.');else if(r.status==='failed'||r.status==='skipped')toast('WhatsApp receipt not sent: '+r.reason)};
         if(state.allocations&&state.allocations.length){
           AquanicWaReceipt.send({db:db,customerId:state.customerId,phone:phone,kind:'settlement',
@@ -3531,25 +3537,23 @@ main.main>header.top+section.content{margin-top:0!important}
     }catch(e){console.warn('WA receipt',e)}
     var orderPart=Number(data.order_part!=null?data.order_part:splitFor(amount).orderPart);
     var depositPart=Number(data.deposit_part!=null?data.deposit_part:splitFor(amount).depositPart);
+    /* Animation + chime play first (~1.9s), then come back to the
+       Orders page automatically — no manual tap. Payment is already
+       recorded server-side (webhook/polling), so closing the order
+       sheet cannot double-record it; reopening the order shows the
+       paid amount in its due. */
     setTimeout(async function(){
       closeQr();
-      if(state.context==='order'&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&String(activeActionOrder.order_id)===String(state.orderId)){
-        // Already recorded by webhook/polling: mark locally so Confirm
-        // delivered does not record the same money a second time.
-        deliveryCollectionRecorded={orderId:state.orderId,orderPart:orderPart,depositPart:depositPart};
-        $('collectMode').value=(data.method&&data.method!=='upi')?'bank':'upi';$('collectAmount').value=amount.toFixed(2);
-        $('collectReference').value=data.razorpay_payment_id||'UPI QR';
-        if(typeof refreshDeliveryJarSettlement==='function')refreshDeliveryJarSettlement(false);
-        $('orderActionMessage').textContent='✓ QR payment '+fmt(amount)+' received and recorded. Now confirm delivery.';
-        toast('Payment recorded: '+fmt(amount));
-      }else{
-        toast('Payment recorded: '+fmt(amount));
-        if(typeof closeBalanceCollection==='function')closeBalanceCollection();
-        if(state.customerId&&typeof refreshBalanceAfterCollection==='function')await refreshBalanceAfterCollection(state.customerId);
+      var needDeliver=state.context==='order'&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&activeActionOrder.order_status!=='delivered';
+      toast('Payment recorded: '+fmt(amount)+(needDeliver?' · Open the order and Confirm delivered to send the delivered bill':''));
+      if(typeof closeBalanceCollection==='function')closeBalanceCollection();
+      if(typeof closeOrderActions==='function')closeOrderActions();
+      if(typeof showDeliveryView==='function')showDeliveryView('ordersView');
+      try{
         if(window.__fieldflowUid&&typeof loadOrders==='function')await loadOrders(window.__fieldflowUid);
         if(typeof loadDeliveryProfile==='function')await loadDeliveryProfile();
-      }
-    },2400);
+      }catch(e){console.warn('post-payment refresh',e)}
+    },1900);
   }
 
   function renderPlainQr(text){
@@ -3678,7 +3682,7 @@ main.main>header.top+section.content{margin-top:0!important}
         var orderDue=x?x.due:Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
         var depositDue=x?x.depositDue:0;
         openRazorpayQr({context:'order',orderId:activeActionOrder.order_id,customerId:activeActionOrder.customer_id,
-          customerName:activeActionOrder.customer?.customer_name||'',
+          customerName:activeActionOrder.customer?.customer_name||'',customerPhone:activeActionOrder.customer?.whatsapp_number||activeActionOrder.customer?.contact_number||'',
           orderDue:Math.max(0,orderDue-(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded?deliveryCollectionRecorded.orderPart:0)),
           depositDue:Math.max(0,depositDue-(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded?deliveryCollectionRecorded.depositPart:0)),
           totalPayable:Math.max(0,orderDue+depositDue-recorded)});
@@ -3701,7 +3705,7 @@ main.main>header.top+section.content{margin-top:0!important}
           var collectable=Math.max(0,Math.round((Number(so.totalDue||0)-creditApplied)*100)/100);
           openRazorpayQr({context:'settlement',hideTabs:true,partialSingle:true,allocations:null,amount:collectable,orderId:so.order_id,
             customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:so.customer_id,
-            customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
+            customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',customerPhone:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?(activeBalanceCustomer.whatsapp_number||activeBalanceCustomer.contact_number||''):'',
             grossOrderDue:Number(so.due||0),grossDepositDue:Number(so.depositDue||0),creditApplied:creditApplied,
             orderDue:Math.max(0,Number(so.due||0)-creditApplied),
             depositDue:Math.max(0,Number(so.depositDue||0)-Math.max(0,creditApplied-Number(so.due||0))),
@@ -3710,7 +3714,7 @@ main.main>header.top+section.content{margin-top:0!important}
         }
         var allocs=(typeof settlementAllocations==='function')?settlementAllocations():[];openRazorpayQr({context:'settlement',allocations:allocs,orderId:null,
           customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:o.customer_id,
-          customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
+          customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',customerPhone:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?(activeBalanceCustomer.whatsapp_number||activeBalanceCustomer.contact_number||''):'',
           amount:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part-(a.credit_part||0)},0),orderDue:allocs.reduce(function(n,a){return n+Math.max(0,a.order_part-(a.credit_part||0))},0),depositDue:allocs.reduce(function(n,a){return n+Math.max(0,a.deposit_part-Math.max(0,(a.credit_part||0)-a.order_part))},0),totalPayable:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part-(a.credit_part||0)},0)});
       };
       var footActions=document.querySelector('#balanceCollectModal .pay-actions');footActions.insertBefore(b2,footActions.firstChild);
