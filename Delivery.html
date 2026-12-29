@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-13',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-14',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1757,7 +1757,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-13">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-14">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -1987,28 +1987,69 @@ $('submitCancelOrder').onclick=async()=>{
   try{const {error}=await db.rpc('cancel_delivery_order',{p_order_id:activeActionOrder.order_id,p_note:note});if(error)throw error;toast('Order cancelled');closeOrderActions();await loadOrders(window.__fieldflowUid)}
   catch(e){$('orderActionMessage').textContent=e.message||'Unable to cancel order'}finally{btn.disabled=false;btn.textContent='Confirm cancellation'}
 };
-/* Delivery-created orders are direct Confirmed + assigned, but
-   complete_delivery_order only accepts assigned/out_for_delivery.
-   Confirming from the sheet needs no extra tap: transition confirmed -> out_for_delivery first (existing
-   start_order_delivery RPC internally; assigned means already started, no start button in UI),
-   then record payment + complete. Already assigned/out orders
-   skip the transition; a race where someone else started it is
-   treated as started. */
+/* Assigned-status chain: delivery-created orders used to land at
+   order_status='confirmed' with a rider set, but
+   start_order_delivery only accepts 'assigned' (else "Order must be
+   assigned before dispatch") and complete_delivery_order only
+   accepts assigned/out_for_delivery. Confirming from the sheet
+   needs no extra tap and there is no Start button (once assigned,
+   delivery is already started): transition confirmed/pending ->
+   assigned (same rider, never changed) -> out_for_delivery
+   internally, then record payment + complete. Already
+   assigned/out orders skip the steps they do not need; races
+   where someone else moved the order are treated as started. */
 window.aqEnsureDeliveryStarted=async function(orderId,knownStatus){
-  let status=knownStatus||null;
-  const fetchStatus=async()=>{
+  const started=['assigned','out_for_delivery','in_progress','delivered'];
+  const fetchOrder=async()=>{
     const {data,error}=await db.from('orders').select('order_status,assigned_delivery_person').eq('order_id',orderId).maybeSingle();
     if(error)throw error;
-    return data?data.order_status:null;
+    return data||null;
   };
-  /* Sheet status can be stale; fresh DB status decides. */
-  try{status=await fetchStatus()||status}catch(e){if(!status)throw e}
-  if(['assigned','out_for_delivery','in_progress','delivered'].includes(status))return status;
-  if(status!=='confirmed')throw new Error('Order must be assigned or out for delivery (current status: '+(status||'unknown')+')');
+  /* Sheet status can be stale; fresh DB status + rider decide. */
+  let fresh=null;
+  try{fresh=await fetchOrder()}catch(e){if(!knownStatus)throw e}
+  let status=(fresh&&fresh.order_status)||knownStatus||null;
+  const assignee=fresh?fresh.assigned_delivery_person:null;
+  if(status==='out_for_delivery'||status==='in_progress'||status==='delivered')return status;
+  if(status!=='confirmed'&&status!=='pending'&&status!=='assigned')
+    throw new Error('Order must be assigned or out for delivery (current status: '+(status||'unknown')+')');
+  if(status!=='assigned'){
+    if(!assignee)throw new Error('Order is not assigned to a delivery person yet. Ask admin to assign it from Orders, then confirm delivery.');
+    /* confirmed/pending + rider -> assigned, same rider only.
+       Try the assign RPCs in order; after each attempt re-check
+       fresh status (an RPC may succeed, or a race may move it).
+       confirm_assign_delivery_created_order is NOT used here: it
+       sets status back to 'confirmed'. */
+    const attempts=[
+      ()=>db.rpc('assign_delivery_order',{p_order_id:orderId,p_delivery_person_id:assignee}),
+      ()=>db.rpc('assign_order_to_delivery',{p_order_id:orderId,p_delivery_person_id:assignee}),
+      ()=>db.rpc('assign_order',{p_order_id:orderId,p_employee_id:assignee}),
+      async()=>{
+        const r=await db.from('orders').update({order_status:'assigned',updated_at:new Date().toISOString()})
+          .eq('order_id',orderId).eq('assigned_delivery_person',assignee)
+          .in('order_status',['confirmed','pending']).select('order_id');
+        if(!r.error&&(!r.data||!r.data.length))return{error:new Error('assign update blocked')};
+        return r;
+      }
+    ];
+    let lastErr=null;
+    for(const attempt of attempts){
+      try{const r=await attempt();if(r&&r.error)lastErr=r.error}catch(e){lastErr=e}
+      try{const now=await fetchOrder();if(now){status=now.order_status;
+        if(started.includes(status))break;
+        if(now.assigned_delivery_person&&String(now.assigned_delivery_person)!==String(assignee))
+          throw new Error('Order was reassigned to another delivery person. Refresh and check before confirming.');
+      }}catch(e){if(/reassigned/.test(e.message||''))throw e}
+    }
+    if(!started.includes(status))
+      throw new Error('Could not mark the order assigned before dispatch'+(lastErr&&lastErr.message?': '+lastErr.message:'')+' (current status: '+(status||'unknown')+')');
+    if(status==='out_for_delivery'||status==='in_progress'||status==='delivered')return status;
+  }
+  /* assigned -> out_for_delivery (already started, internal only). */
   const {error}=await db.rpc('start_order_delivery',{p_order_id:orderId});
   if(error){
-    let now=null;try{now=await fetchStatus()}catch(e){}
-    if(['assigned','out_for_delivery','in_progress','delivered'].includes(now))return now;
+    let now=null;try{const o=await fetchOrder();now=o?o.order_status:null}catch(e){}
+    if(['out_for_delivery','in_progress','delivered'].includes(now))return now;
     throw error;
   }
   return 'out_for_delivery';
@@ -2466,7 +2507,7 @@ $('posSubmit').onclick=async()=>{
       data=created.data;
       const oid=data?.order_id;if(!oid)throw new Error('Order was created but no order number was returned.');
       try{const r=await db.rpc('confirm_assign_delivery_created_order',{p_order_id:oid,p_employee_id:assignee});if(r.error)throw r.error;assignOk=true}catch(e1){assignErr=e1.message||'';
-        try{const r2=await db.from('orders').update({order_status:'confirmed',assigned_delivery_person:assignee,updated_at:new Date().toISOString()}).eq('order_id',oid).select('order_id');if(r2.error)throw r2.error;if(!r2.data||!r2.data.length)throw new Error('update blocked');assignOk=true}catch(e2){assignErr=e2.message||assignErr;
+        try{const r2=await db.from('orders').update({order_status:'assigned',assigned_delivery_person:assignee,updated_at:new Date().toISOString()}).eq('order_id',oid).select('order_id');if(r2.error)throw r2.error;if(!r2.data||!r2.data.length)throw new Error('update blocked');assignOk=true}catch(e2){assignErr=e2.message||assignErr;
           try{const r3=await db.rpc('assign_order',{p_order_id:oid,p_employee_id:assignee});if(r3.error)throw r3.error;assignOk=true}catch(e3){assignErr=e3.message||assignErr}}}
     }
     else throw single.error;
