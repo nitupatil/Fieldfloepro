@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-12',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-13',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1492,7 +1492,6 @@ header.top #topSearch[style*="none"]{display:none !important}
       </label>
     </div>
     <div class="finance-actions" id="staffOrderActions" style="flex-wrap:wrap">
-      <button type="button" class="btn soft" id="startDeliveryAction">Start delivery</button>
       <button type="button" class="btn primary" id="markDeliveredAction">Confirm delivered</button>
       <button type="button" class="btn" id="staffCancelOrder">Cancel order</button>
     </div>
@@ -1758,7 +1757,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-12">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-13">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -1941,7 +1940,7 @@ function openOrderActions(id){
   ['actualEmptyJarsWrap','collectAmountWrap','collectModeWrap','collectReferenceWrap'].forEach(id=>$(id).style.display='block');
   $('adminOrderActions').style.display=isAdmin?'flex':'none';
   $('staffOrderActions').style.display='flex';
-  if(isAdmin){$('startDeliveryAction').style.display='none';$('staffCancelOrder').style.display='none';
+  if(isAdmin){$('staffCancelOrder').style.display='none';
     $('markDeliveredAction').style.display=['confirmed','assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none'}
   $('cancelNoteWrap').style.display='none';$('cancelOrderNote').value='';
   if(isAdmin){
@@ -1951,7 +1950,6 @@ function openOrderActions(id){
     $('adminDeliveryPerson').innerHTML='<option value="">Select delivery person</option>'+deliveryStaff.map(x=>'<option value="'+x.id+'">'+esc(x.full_name||'Delivery staff')+'</option>').join('');
     if(activeActionOrder.assigned_delivery_person)$('adminDeliveryPerson').value=activeActionOrder.assigned_delivery_person;
   }else{
-    $('startDeliveryAction').style.display=['confirmed','assigned'].includes(activeActionOrder.order_status)?'inline-flex':'none';
     $('markDeliveredAction').style.display=['confirmed','assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none';
     $('staffCancelOrder').style.display=['confirmed','assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none';
   }
@@ -1991,9 +1989,8 @@ $('submitCancelOrder').onclick=async()=>{
 };
 /* Delivery-created orders are direct Confirmed + assigned, but
    complete_delivery_order only accepts assigned/out_for_delivery.
-   Confirming from the sheet must not need an extra Start delivery
-   tap: transition confirmed -> out_for_delivery first (existing
-   start_order_delivery RPC, same as the Start delivery button),
+   Confirming from the sheet needs no extra tap: transition confirmed -> out_for_delivery first (existing
+   start_order_delivery RPC internally; assigned means already started, no start button in UI),
    then record payment + complete. Already assigned/out orders
    skip the transition; a race where someone else started it is
    treated as started. */
@@ -2015,13 +2012,6 @@ window.aqEnsureDeliveryStarted=async function(orderId,knownStatus){
     throw error;
   }
   return 'out_for_delivery';
-};
-$('startDeliveryAction').onclick=async()=>{
-  if(!activeActionOrder)return;
-  const {error}=await db.rpc('start_order_delivery',{p_order_id:activeActionOrder.order_id});
-  if(error){$('orderActionMessage').textContent=error.message;return}
-  toast('Delivery started');closeOrderActions();
-  await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
 };
 $('actualEmptyJars').addEventListener('input',()=>refreshDeliveryJarSettlement(true));
 $('collectMode').addEventListener('change',()=>{
