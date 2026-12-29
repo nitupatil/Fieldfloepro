@@ -690,7 +690,7 @@ function renderEmployees(){
 let qrBackfillDone=false;
 async function backfillEmployeeQrs(){
   if(qrBackfillDone)return;qrBackfillDone=true;
-  try{await sb.functions.invoke('razorpay-qr',{body:{action:'employee_qr_backfill'}})}catch(e){console.warn('Employee QR backfill pending',e)}
+  try{const {data:{session}}=await sb.auth.getSession();if(session)await sb.functions.invoke('razorpay-qr',{body:{action:'employee_qr_backfill'},headers:{Authorization:'Bearer '+session.access_token}})}catch(e){console.warn('Employee QR backfill pending',e)}
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-qr-emp]');if(!b)return;

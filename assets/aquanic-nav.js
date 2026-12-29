@@ -80,7 +80,8 @@
         var k = localStorage.key(i);
         if (k && k.indexOf('auth-token') > -1) {
           var v = JSON.parse(localStorage.getItem(k));
-          if (v && v.access_token) return v.access_token;
+          var t = v && (v.access_token || (v.currentSession && v.currentSession.access_token) || (v.session && v.session.access_token));
+          if (t) return t;
         }
       }
     } catch (e) {}

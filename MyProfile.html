@@ -32,10 +32,11 @@
 <script>
 const sb=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let imgUrl='',myName='employee';
+async function invokeQr(body){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Session expired — login again');return sb.functions.invoke('razorpay-qr',{body,headers:{Authorization:'Bearer '+session.access_token}})}
 async function loadQr(){
   $('qrBox').textContent='Loading your QR…';$('msg').textContent='';
   try{
-    const {data,error}=await sb.functions.invoke('razorpay-qr',{body:{action:'employee_qr'}});
+    const {data,error}=await invokeQr({action:'employee_qr'});
     if(error)throw error; if(data&&data.error)throw new Error(data.error);
     myName=(data&&data.employee_name)||myName; $('userName').textContent=myName; $('topAdminName').textContent=myName;
     imgUrl=(data&&data.image_url)||'';
@@ -48,7 +49,7 @@ $('downloadBtn').onclick=async()=>{if(!imgUrl){await loadQr();if(!imgUrl)return}
   a.download='Aquanic-QR-'+myName.replace(/\s+/g,'-')+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
   catch(e){window.open(imgUrl,'_blank')}};
 $('backfillBtn').onclick=async()=>{$('msg').textContent='Sab employees ke QR bana raha hoon…';
-  try{const {data,error}=await sb.functions.invoke('razorpay-qr',{body:{action:'employee_qr_backfill'}});
+  try{const {data,error}=await invokeQr({action:'employee_qr_backfill'});
   if(error)throw error;if(data&&data.error)throw new Error(data.error);
   $('msg').textContent='Done — sab employees ke QR ready hain.';loadQr()}
   catch(e){$('msg').textContent=(e&&e.message)||String(e)}};
@@ -62,5 +63,5 @@ $('backfillBtn').onclick=async()=>{$('msg').textContent='Sab employees ke QR ban
   loadQr();
 })();
 </script>
-<script src="assets/aquanic-nav.js?v=20261229-3" defer></script>
+<script src="assets/aquanic-nav.js?v=20261229-4" defer></script>
 </body></html>
