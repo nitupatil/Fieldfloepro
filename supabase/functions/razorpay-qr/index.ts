@@ -120,6 +120,7 @@ async function handleCreate(req: Request, body: any) {
   const orderId = body.order_id ? Number(body.order_id) : null;
   const customerId = body.customer_id ? Number(body.customer_id) : null;
   const amount = Math.round(Number(body.amount) * 100) / 100;
+  const partialSingle = body.partial_single === true;
   const allocations = Array.isArray(body.allocations) && body.allocations.length
     ? body.allocations.map((a: any) => ({
         order_id: Number(a.order_id),
@@ -158,7 +159,14 @@ async function handleCreate(req: Request, body: any) {
       if (staff.role === "delivery_boy" && o.assigned_delivery_person !== staff.id)
         return json({ error: `Order #${a.order_id} is not assigned to you` }, 403);
       const due = Math.round(Math.max(0, Number(o.total_amount||0) - Number(o.amount_received||0)) * 100) / 100;
-      if (Math.abs(a.order_part - due) > 0.009)
+      if (partialSingle) {
+        // Single-order part payment only: one allocation, same order,
+        // covered gross may be below due; remaining stays receivable.
+        if (allocations.length !== 1 || !orderId || a.order_id !== orderId)
+          return json({ error: "Partial payment is allowed for one order only" }, 400);
+        if (a.order_part < 0 || a.order_part > due + 0.009)
+          return json({ error: `Order part exceeds order due ₹${due.toFixed(2)}` }, 400);
+      } else if (Math.abs(a.order_part - due) > 0.009)
         return json({ error: `Order #${a.order_id} due is ₹${due.toFixed(2)}; exact settlement required` }, 400);
       if (a.deposit_part > Number(o.jar_deposit_amount || 0) + 0.009)
         return json({ error: `Deposit exceeds jar deposit on order #${a.order_id}` }, 400);

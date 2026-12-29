@@ -2014,7 +2014,7 @@ function renderPosProducts(){
 function addPosProduct(id){const p=posProducts.find(x=>String(x.product_id)===String(id));if(!p)return;const x=posCart.find(x=>x.product_id===p.product_id);if(x)x.quantity++;else posCart.push({...p,quantity:1,unit_price:Number(posCustomerPrices[p.product_id]??p.selling_price??0)});renderPosCart()}
 function changePosQty(id,delta){const x=posCart.find(x=>String(x.product_id)===String(id));if(!x)return;x.quantity+=delta;if(x.quantity<=0)posCart=posCart.filter(y=>y!==x);renderPosCart()}
 function renderPosCart(){
-  $('posCartCount').textContent=posCart.reduce((n,x)=>n+x.quantity,0)+' items';
+  const _cartTotal=posCart.reduce((n,x)=>n+x.quantity,0);$('posCartCount').textContent=_cartTotal+(_cartTotal===1?' item':' items');
   $('posCartItems').innerHTML=posCart.length?posCart.map(x=>'<div class="pos-cart-row"><div><b>'+esc(x.product_name||x.jar_type)+'</b><small>'+money(x.unit_price)+' each · '+money(x.unit_price*x.quantity)+'</small></div><div class="pos-qty"><button type="button" data-pos-qty="-1" data-id="'+x.product_id+'">−</button><b>'+x.quantity+'</b><button type="button" data-pos-qty="1" data-id="'+x.product_id+'">＋</button></div></div>').join(''):'<div class="finance-empty">Tap a product to add it to the cart.</div>';
   const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);
   $('posSubtotal').textContent=money(sub);
@@ -2034,7 +2034,7 @@ async function updatePosCharges(){
     posCharge=vals.reduce((a,b)=>a+b,0);
     posChargeError=null;
     $('posDeliveryCharge').textContent=money(posCharge);
-    $('posChargeHint').textContent='Calculated from '+floor+' floor(s) and '+(lift?'lift available':'no lift')+'.';
+    $('posChargeHint').textContent='Calculated from '+floor+(floor===1?' floor':' floors')+' and '+(lift?'lift available':'no lift')+'.';
   }catch(e){
     if(token!==posCalcToken)return;
     posCharge=0;posChargeError=e.message||'Handling charge calculation failed';
@@ -2045,7 +2045,7 @@ async function updatePosCharges(){
   const discount=Number.isFinite(discountRaw)?Math.min(Math.max(0,discountRaw),sub+posCharge):0;
   const deposit=depositQty*posJarDepositRate;
   $('posTotal').textContent=money(Math.max(0,sub+posCharge-discount)+deposit);
-  if(Number.isFinite(depositQtyRaw)&&depositQtyRaw!==depositQty)$('posChargeHint').textContent+=' Deposit quantity is limited to the '+available20+' new 20L jar(s) in this order.';
+  if(Number.isFinite(depositQtyRaw)&&depositQtyRaw!==depositQty)$('posChargeHint').textContent+=' Deposit quantity is limited to the '+available20+(available20===1?' new 20L jar':' new 20L jars')+' in this order.';
 }
 
 let posCustomerSearchTimer=null,posCustomerSearchSeq=0,posCustomerMatches=[],addrCount=0;
@@ -2083,7 +2083,7 @@ $('posAddAddress').onclick=()=>addPosAddress();$('closePosNewCustomer').onclick=
 $('posNewCustomerModal').addEventListener('click',e=>{if(e.target===$('posNewCustomerModal'))closePosNewCustomer()});
 $('posNewCustomerForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('newPosName').value.trim(),mobile=$('newPosMobile').value.replace(/\D/g,''),wa=$('newPosWhatsapp').value.replace(/\D/g,''),nodes=[...$('posAddresses').querySelectorAll('.address-card')],addr=nodes.map(n=>({full_address:n.querySelector('[data-k=full_address]').value.trim(),google_location_link:n.querySelector('[data-k=google_location_link]').value.trim(),floor_number:Number(n.querySelector('[data-k=floor_number]').value||0),lift_available:n.querySelector('[data-k=lift_available]').value==='true',latitude:n.querySelector('[data-k=latitude]').value?Number(n.querySelector('[data-k=latitude]').value):null,longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null,google_place_id:n.querySelector('[data-k=google_place_id]')?.value.trim()||null}));if(name.length<2||mobile.length!==10||!addr.length||addr.some(x=>x.full_address.length<5)){$('posNewCustomerError').textContent='Enter customer name, valid 10-digit mobile and at least one complete delivery address.';return}const btn=$('savePosNewCustomer');btn.disabled=true;btn.textContent='Saving…';try{const {data,error}=await db.rpc('create_delivery_customer',{p_customer_name:name,p_mobile:mobile,p_whatsapp:wa||null,p_status:$('newPosStatus').value,p_notes:$('newPosNotes').value.trim()||null,p_addresses:addr});if(error)throw error;const c=typeof data==='string'?JSON.parse(data):data;choosePosCustomer(c,addr[0]);closePosNewCustomer();toast('Welcome, '+c.customer_name+'! Customer added.')}catch(err){$('posNewCustomerError').textContent=err.message||'Unable to save customer'}finally{btn.disabled=false;btn.textContent='Save customer'}});
 $('posMobile').addEventListener('blur',async()=>{const mobile=$('posMobile').value.replace(/\D/g,'');if(mobile.length!==10){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}const {data:c,error}=await db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();if(error||!c){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}posCustomerId=c.customer_id;if(!$('posCustomerName').value.trim())$('posCustomerName').value=c.customer_name||'';await loadPosCustomerPrices(c.customer_id)});
-$('posProducts').addEventListener('click',e=>{const dep=e.target.closest('[data-pos-deposit]');if(dep){const input=$('posDepositQty'),available20=posCart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+x.quantity,0),next=Math.min(available20,Math.max(0,Math.trunc(Number(input.value||0))+1));if(next<=Number(input.value||0))toast(available20?'Deposit already covers all '+available20+' new 20L jar(s) in this order.':'Add a 20L jar to the order before adding its deposit.');input.value=String(next);updatePosCharges();return}const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
+$('posProducts').addEventListener('click',e=>{const dep=e.target.closest('[data-pos-deposit]');if(dep){const input=$('posDepositQty'),available20=posCart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+x.quantity,0),next=Math.min(available20,Math.max(0,Math.trunc(Number(input.value||0))+1));if(next<=Number(input.value||0))toast(available20?'Deposit already covers all '+available20+(available20===1?' new 20L jar':' new 20L jars')+' in this order.':'Add a 20L jar to the order before adding its deposit.');input.value=String(next);updatePosCharges();return}const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
 $('posCartItems').addEventListener('click',e=>{const b=e.target.closest('[data-pos-qty]');if(b)changePosQty(b.dataset.id,Number(b.dataset.posQty))});
 $('posProductSearch').addEventListener('input',renderPosProducts);
 ['posDiscount','posDepositQty'].forEach(id=>$(id).addEventListener('input',updatePosCharges));
@@ -2344,7 +2344,7 @@ async function saveBalanceAdjustment(){
 }
 
 let settlementSelected=new Set(),settlementIdem=null,paySheetMode='settlement',paySingleOrder=null,settleStep=1;
-function setSettleStep(step){settleStep=step;const single=paySheetMode==='single';const showPay=single||step===2;$('settleSeg').style.display=(!single&&step===1)?'grid':'none';$('balanceCollectList').style.display=(!single&&step===1)?'grid':'none';$('balancePayGrid').style.display=showPay?'grid':'none';$('balanceRefGrid').style.display=showPay?'grid':'none';$('settleContinueBtn').style.display=(!single&&step===1)?'block':'none';$('settleBackBtn').style.display=(!single&&step===2)?'block':'none';$('confirmBalanceCollection').style.display=showPay?'block':'none';if(!single&&step===2){const total=settlementTotal(),b=settleBreakup(total);$('balanceCollectAmount').value=b.collect.toFixed(2);syncCreditUi();$('balanceCollectInfo').innerHTML='<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong> · Settlement<br><small>'+settlementSelected.size+' transaction(s) selected · Total '+money(total)+'</small>'+settleBreakupHtml(total);validateSettlementAmount(false)}if(!single&&step===1){const all=balanceOrders.reduce((n,x)=>n+Number(x.totalDue||0),0);$('balanceCollectInfo').innerHTML='<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>'+balanceOrders.length+' unpaid transaction(s) · Total receivable '+money(all)+'</small>'+settleBreakupHtml(all);renderSettlementSelection(true)}}
+function setSettleStep(step){settleStep=step;const single=paySheetMode==='single';const showPay=single||step===2;$('settleSeg').style.display=(!single&&step===1)?'grid':'none';$('balanceCollectList').style.display=(!single&&step===1)?'grid':'none';$('balancePayGrid').style.display=showPay?'grid':'none';$('balanceRefGrid').style.display=showPay?'grid':'none';$('settleContinueBtn').style.display=(!single&&step===1)?'block':'none';$('settleBackBtn').style.display=(!single&&step===2)?'block':'none';$('confirmBalanceCollection').style.display=showPay?'block':'none';if(!single&&step===2){const total=settlementTotal(),b=settleBreakup(total);$('balanceCollectAmount').value=b.collect.toFixed(2);syncCreditUi();$('balanceCollectInfo').innerHTML='<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong> · Settlement<br><small>'+settlementSelected.size+(settlementSelected.size===1?' transaction':' transactions')+' selected · Total '+money(total)+'</small>'+settleBreakupHtml(total);validateSettlementAmount(false)}if(!single&&step===1){const all=balanceOrders.reduce((n,x)=>n+Number(x.totalDue||0),0);$('balanceCollectInfo').innerHTML='<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>'+balanceOrders.length+(balanceOrders.length===1?' unpaid transaction':' unpaid transactions')+' · Total receivable '+money(all)+'</small>'+settleBreakupHtml(all);renderSettlementSelection(true)}}
 function settlePaise(n){return Math.round(Number(n||0)*100)}
 function settleSubset(amountPaise,items){
   // DP over paise; returns selected ids or null. Items are whole dues.
@@ -2412,7 +2412,7 @@ function validateSettlementAmount(fromAmountInput=true){
   const collectP=Math.max(0,grossP-creditP);
   if(collectP===paise&&settlementSelected.size){
     const br=settleBreakup(settlementTotal());
-    hint.textContent='✓ Exact amount — '+settlementSelected.size+' transaction(s) will be marked paid'+(br.credit>.009?' (credit '+money(br.credit)+' applied, collect '+money(br.collect)+')':'')+'.';
+    hint.textContent='✓ Exact amount — '+settlementSelected.size+(settlementSelected.size===1?' transaction':' transactions')+' will be marked paid'+(br.credit>.009?' (credit '+money(br.credit)+' applied, collect '+money(br.collect)+')':'')+'.';
     btn.disabled=false;$('balanceCollectError').textContent='';syncCreditUi();return true;
   }
   const nearGross=settleNearest(paise+creditP,items);
@@ -2446,7 +2446,7 @@ function openBalanceCollection(id,selectAll=false,mode='settlement'){
   $('balanceCollectTitle').textContent=mode==='single'?'Receive payment':'Customer settlement';
   $('balanceCollectInfo').innerHTML=mode==='single'
     ?'<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong> · Order #'+o.order_id+'<br><small>Order due '+money(o.due)+' · Jar deposit due '+money(o.depositDue)+' · Total '+money(o.totalDue)+'</small>'+settleBreakupHtml(o.totalDue)
-    :'<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>'+balanceOrders.length+' unpaid transaction(s) · Total receivable '+money(all)+'</small>'+settleBreakupHtml(all);
+    :'<strong>'+esc(activeBalanceCustomer.customer_name)+'</strong><br><small>'+balanceOrders.length+(balanceOrders.length===1?' unpaid transaction':' unpaid transactions')+' · Total receivable '+money(all)+'</small>'+settleBreakupHtml(all);
   $('balanceCollectOrder').innerHTML='<option value="'+o.order_id+'">Order #'+o.order_id+'</option>';
   $('balanceCollectError').textContent='';
   $('balanceCollectModal').classList.add('open');
@@ -2575,7 +2575,7 @@ $('confirmBalanceCollection').onclick=async()=>{
     const balanceBefore=balanceCollectionRecorded?.balanceBefore??null;
     closeBalanceCollection();
     printCustomerReceipt({title:allocations.length>1?'Settlement Receipt':'Payment Receipt',paymentId:data?.settlement_id,reference:ref||('Settlement · Orders '+allocations.map(a=>'#'+a.order_id).join(', ')),orders:allocations.map(a=>{const o=balanceOrders.find(x=>String(x.order_id)===String(a.order_id));return{id:a.order_id,date:o?.order_date?new Date(o.order_date).toLocaleDateString('en-IN'):'',...receiptJarFields(o),desc:(a.deposit_part>0?'Incl. jar deposit '+money(a.deposit_part):''),amount:Number(a.order_part||0)+Number(a.deposit_part||0)+Number(a.credit_part||0),credit:Number(a.credit_part||0),paid:Number(a.order_part||0)+Number(a.deposit_part||0)}}),amount,creditAmount:allocations.reduce((n,a)=>n+Number(a.credit_part||0),0),balanceBefore,balanceAfter:balanceBefore==null?null:balanceBefore-amount,mode,date:new Date().toLocaleString('en-IN'),customer:activeBalanceCustomer.customer_name,mobile:activeBalanceCustomer.contact_number||activeBalanceCustomer.whatsapp_number},receiptWindow);
-    toast('Settlement '+money(amount)+' collected'+(allocations.some(a=>a.credit_part>0)?' + credit '+money(allocations.reduce((n,a)=>n+a.credit_part,0))+' applied':'')+' — '+allocations.length+' transaction(s) marked paid.');
+    toast('Settlement '+money(amount)+' collected'+(allocations.some(a=>a.credit_part>0)?' + credit '+money(allocations.reduce((n,a)=>n+a.credit_part,0))+' applied':'')+' — '+allocations.length+(allocations.length===1?' transaction':' transactions')+' marked paid.');
     {const dates=allocations.map(a=>balanceOrders.find(x=>String(x.order_id)===String(a.order_id))?.order_date).filter(Boolean).sort();
      autoSendWaReceipt('settlement',{key:'settlement:'+(data?.settlement_id||settlementIdem),periodFrom:(dates[0]||new Date().toISOString()).slice(0,10),periodTo:new Date().toISOString().slice(0,10),detail:'Settlement '+(data?.settlement_id||'')+' · '+money(amount)});}
     await refreshBalanceAfterCollection(customerId);
@@ -3229,13 +3229,13 @@ main.main>header.top+section.content{margin-top:0!important}
   function refreshSplit(){
     var amount=Number($('rzpAmount').value||0),sp=splitFor(amount);
     $('rzpSplitInfo').textContent='Order due '+fmt(state.orderDue)+' · Jar deposit due '+fmt(state.depositDue)+' · Total payable '+fmt(state.totalPayable)+
-      (amount>0?' · This QR: order '+fmt(sp.orderPart)+' + deposit '+fmt(sp.depositPart):'');
+      (amount>0?' · This QR: order '+fmt(sp.orderPart)+' + deposit '+fmt(sp.depositPart)+(state.partialSingle&&amount<Number(state.totalPayable||0)-0.009?' · '+fmt(Number(state.totalPayable||0)-amount)+' will remain due':''):'');
   }
   function setTab(context){
     state.context=context;
     $('rzpTabOrder').classList.toggle('active',context==='order');
     $('rzpTabSettlement').classList.toggle('active',context==='settlement');
-    $('rzpAmount').value=Number(state.amount!=null?state.amount:state.totalPayable||0).toFixed(2);document.querySelector('.rzp-tabs').style.display=state.hideTabs?'none':'flex';$('rzpAmount').readOnly=!!(state.allocations&&state.allocations.length);$('rzpAmount').title=$('rzpAmount').readOnly?'Exact selected settlement amount':'';
+    $('rzpAmount').value=Number(state.amount!=null?state.amount:state.totalPayable||0).toFixed(2);document.querySelector('.rzp-tabs').style.display=state.hideTabs?'none':'flex';$('rzpAmount').readOnly=!!(state.allocations&&state.allocations.length&&!state.partialSingle);$('rzpAmount').title=$('rzpAmount').readOnly?'Exact selected settlement amount':'';
     exitPos();$('rzpQrBox').style.display='none';var lb=$('rzpLinkBox');if(lb)lb.style.display='none';$('rzpError').textContent='';renderMethods();
     stopPoll();refreshSplit();
   }
@@ -3370,15 +3370,24 @@ main.main>header.top+section.content{margin-top:0!important}
     var amount=Math.round(Number($('rzpAmount').value||0)*100)/100;
     $('rzpError').textContent='';
     if(!Number.isFinite(amount)||amount<=0){$('rzpError').textContent='Enter a valid amount.';$('rzpAmount').focus();return}
-    if(amount>Number(state.totalPayable||0)+0.009){$('rzpError').textContent='Amount cannot exceed total payable '+fmt(state.totalPayable)+'.';return}if(state.allocations&&state.allocations.length&&Math.abs(amount-Number(state.totalPayable||0))>0.009){$('rzpError').textContent='Settlement amount must exactly equal selected transactions '+fmt(state.totalPayable)+'.';return}
+    if(amount>Number(state.totalPayable||0)+0.009){$('rzpError').textContent='Amount cannot exceed total payable '+fmt(state.totalPayable)+'.';return}if(state.allocations&&state.allocations.length&&!state.partialSingle&&Math.abs(amount-Number(state.totalPayable||0))>0.009){$('rzpError').textContent='Settlement amount must exactly equal selected transactions '+fmt(state.totalPayable)+'.';return}
     if(!selectedMethod){$('rzpError').textContent='All online payment methods are OFF by admin.';return}
     primeAudio();
     var sp=splitFor(amount),btn=$('rzpGetQr'),method=selectedMethod;
     enterPos(amount,method);
     btn.disabled=true;btn.textContent=method==='upi_qr'?'Generating QR…':'Generating payment link…';
     try{
+      var sendAllocations=state.allocations||null;
+      if(state.partialSingle&&Number(state.creditApplied||0)>0.009){
+        var covered=Math.round((amount+Number(state.creditApplied||0))*100)/100;
+        var grossOrder=Math.min(covered,Number(state.grossOrderDue||0));
+        sendAllocations=[{order_id:state.orderId,order_part:Math.round(grossOrder*100)/100,
+          deposit_part:Math.round((covered-grossOrder)*100)/100,credit_part:Number(state.creditApplied||0)}];
+        state.allocations=sendAllocations;
+      }
       var data=await invoke({action:'create',method:method,context:state.context,order_id:state.orderId||null,
-        customer_id:state.customerId||null,amount:amount,order_part:sp.orderPart,deposit_part:sp.depositPart,allocations:state.allocations||null});
+        customer_id:state.customerId||null,amount:amount,order_part:sp.orderPart,deposit_part:sp.depositPart,
+        allocations:sendAllocations,partial_single:!!state.partialSingle});
       if(!data||!data.collection_id)throw new Error('Payment could not be generated');
       var st;
       if(method==='upi_qr'){
@@ -3434,7 +3443,7 @@ main.main>header.top+section.content{margin-top:0!important}
           customerName:activeActionOrder.customer?.customer_name||'',
           orderDue:Math.max(0,orderDue-(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded?deliveryCollectionRecorded.orderPart:0)),
           depositDue:Math.max(0,depositDue-(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded?deliveryCollectionRecorded.depositPart:0)),
-          totalPayable:Math.max(0,orderDue+depositDue-recorded)});setTimeout(function(){var g=$('rzpGetQr');if(g&&!g.disabled)g.click()},80);
+          totalPayable:Math.max(0,orderDue+depositDue-recorded)});
       };
       var cmw=$('collectModeWrap');cmw.parentNode.insertBefore(b,cmw.nextSibling);
       $('collectMode').addEventListener('change',function(){b.style.display=this.value==='razorpay_qr'?'block':'none'});
@@ -3449,18 +3458,22 @@ main.main>header.top+section.content{margin-top:0!important}
         if(!o)return;
         if(typeof validateSettlementAmount==='function'&&!validateSettlementAmount(false)){document.getElementById('balanceCollectError').textContent=(typeof paySheetMode!=='undefined'&&paySheetMode==='single')?'Enter a valid amount first.':'Select exact unpaid transactions first.';return}
         if(typeof paySheetMode!=='undefined'&&paySheetMode==='single'&&typeof paySingleOrder!=='undefined'&&paySingleOrder){
-          var so=paySingleOrder,amt=Number(document.getElementById('balanceCollectAmount').value||0);
-          var sAlloc=(typeof settlementAllocations==='function')?settlementAllocations():[];
-          openRazorpayQr({context:'settlement',hideTabs:true,allocations:sAlloc,amount:amt,orderId:null,
+          var so=paySingleOrder;
+          var creditApplied=(typeof chosenCredit==='function')?Math.min(chosenCredit(),creditAvailable(),Number(so.totalDue||0)):0;
+          var collectable=Math.max(0,Math.round((Number(so.totalDue||0)-creditApplied)*100)/100);
+          openRazorpayQr({context:'settlement',hideTabs:true,partialSingle:true,allocations:null,amount:collectable,orderId:so.order_id,
             customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:so.customer_id,
             customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
-            orderDue:sAlloc.reduce(function(n,a){return n+Math.max(0,a.order_part-(a.credit_part||0))},0),depositDue:sAlloc.reduce(function(n,a){return n+Math.max(0,a.deposit_part-Math.max(0,(a.credit_part||0)-a.order_part))},0),totalPayable:amt});setTimeout(function(){var g=$('rzpGetQr');if(g&&!g.disabled)g.click()},80);
+            grossOrderDue:Number(so.due||0),grossDepositDue:Number(so.depositDue||0),creditApplied:creditApplied,
+            orderDue:Math.max(0,Number(so.due||0)-creditApplied),
+            depositDue:Math.max(0,Number(so.depositDue||0)-Math.max(0,creditApplied-Number(so.due||0))),
+            totalPayable:collectable});
           return;
         }
         var allocs=(typeof settlementAllocations==='function')?settlementAllocations():[];openRazorpayQr({context:'settlement',allocations:allocs,orderId:null,
           customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:o.customer_id,
           customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',
-          amount:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part-(a.credit_part||0)},0),orderDue:allocs.reduce(function(n,a){return n+Math.max(0,a.order_part-(a.credit_part||0))},0),depositDue:allocs.reduce(function(n,a){return n+Math.max(0,a.deposit_part-Math.max(0,(a.credit_part||0)-a.order_part))},0),totalPayable:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part-(a.credit_part||0)},0)});setTimeout(function(){var g=$('rzpGetQr');if(g&&!g.disabled)g.click()},80);
+          amount:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part-(a.credit_part||0)},0),orderDue:allocs.reduce(function(n,a){return n+Math.max(0,a.order_part-(a.credit_part||0))},0),depositDue:allocs.reduce(function(n,a){return n+Math.max(0,a.deposit_part-Math.max(0,(a.credit_part||0)-a.order_part))},0),totalPayable:allocs.reduce(function(n,a){return n+a.order_part+a.deposit_part-(a.credit_part||0)},0)});
       };
       var footActions=document.querySelector('#balanceCollectModal .pay-actions');footActions.insertBefore(b2,footActions.firstChild);
       $('balanceCollectMode').addEventListener('change',function(){b2.style.display='none'});
@@ -3625,5 +3638,87 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
  #refillView #completeRefill{height:52px!important}
 }
 </style>
+
+<style id="aq-delivery-mobileflaws-20261229">
+@media(max-width:900px){
+ /* Sheets above bottom nav; payment footer never under nav */
+ #orderActionModal,#balanceCollectModal,#balanceCustomerDetail,#posAddrModal,#posNewCustomerModal,#razorpayQrModal{z-index:9000!important}
+ #orderActionModal{align-items:flex-end!important;padding:0!important}
+ #orderActionModal>.finance-item{width:100%!important;max-width:100%!important;max-height:calc(100dvh - 24px - env(safe-area-inset-top))!important;overflow-y:auto!important;border-radius:20px 20px 0 0!important;padding:16px 14px calc(18px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+ #balanceCollectModal .order-dialog{max-height:calc(100dvh - 24px - env(safe-area-inset-top))!important;margin:0!important}
+ #balanceCollectModal .order-dialog-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom))!important}
+ /* Sticky CTA reserves space in both scroll areas */
+ #posView .pos-catalog,#posView .pos-cart{scroll-padding-bottom:178px!important;padding-bottom:178px!important;box-sizing:border-box!important}
+ #posView .pos-stepbar{position:relative!important;z-index:20!important;flex:0 0 auto!important}
+ #posView .pos-stepnav{z-index:340!important;transition:opacity .18s ease,transform .18s ease}
+ body.aq-suggestions-open #posView .pos-stepnav{opacity:0!important;pointer-events:none!important;transform:translateY(12px)}
+ .pos-name-wrap{position:relative!important;z-index:30!important}
+ .pos-customer-suggestions{z-index:500!important;max-height:min(300px,42dvh)!important}
+ /* 335px: tabs, placeholders, tiles fit */
+ .pos-stepbar{gap:3px!important;padding:6px!important}
+ .pos-stepbar i{display:none!important}
+ .pos-step-tab{min-width:0!important;gap:4px!important;padding:0 2px!important;font-size:12px!important;white-space:nowrap!important}
+ .pos-step-tab span{width:21px!important;height:21px!important;flex-basis:21px!important;font-size:11.5px!important}
+ #posView .pos-products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #posView .pos-product{position:relative!important;min-width:0!important;padding:9px!important;overflow:hidden!important}
+ #posView .pos-product b,#posView .pos-product small,#posView .pos-product strong{min-width:0!important;overflow-wrap:anywhere!important;line-height:1.2!important}
+ #posView .pos-product b{font-size:13px!important}
+ #posView .pos-product strong{font-size:14.5px!important}
+ #posView .pos-product img,#posView .pos-product .placeholder{height:72px!important;max-width:100%!important}
+ input::placeholder,textarea::placeholder{font-size:13.5px!important;text-overflow:ellipsis!important}
+ #search::placeholder{font-size:13px!important}
+ .admin-delivery-filters{max-width:100%!important;box-sizing:border-box!important}
+ .mobile-order-meta{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .mobile-order-meta>div{min-width:0!important;overflow-wrap:anywhere!important}
+ /* Selected product state */
+ #posView .pos-product.aq-selected{border:2px solid #16a34a!important;background:#f0fdf4!important;box-shadow:0 0 0 2px rgba(22,163,74,.16)!important}
+ .aq-selected-qty{position:absolute;top:7px;right:7px;z-index:2;background:#16a34a;color:#fff;border-radius:999px;padding:4px 8px;font-size:11.5px;font-weight:900;line-height:1;box-shadow:0 4px 10px rgba(22,163,74,.35)}
+}
+</style>
+<script id="aq-delivery-mobileflaws-js">
+(function(){
+ function decorate(){
+   var cart=[];try{cart=(typeof posCart!=='undefined'&&Array.isArray(posCart))?posCart:[]}catch(e){}
+   document.querySelectorAll('#posProducts .pos-product').forEach(function(tile){
+     var qty=0;
+     if(tile.dataset.posAdd){var x=cart.find(function(i){return String(i.product_id)===String(tile.dataset.posAdd)});qty=x?Number(x.quantity||0):0}
+     else if(tile.hasAttribute('data-pos-deposit')){var d=document.getElementById('posDepositQty');qty=d?Number(d.value||0):0}
+     tile.classList.toggle('aq-selected',qty>0);
+     tile.setAttribute('aria-pressed',qty>0?'true':'false');
+     var badge=tile.querySelector('.aq-selected-qty');
+     if(qty>0){if(!badge){badge=document.createElement('span');badge.className='aq-selected-qty';tile.appendChild(badge)}
+       badge.textContent='✓ '+qty+' selected';}
+     else if(badge)badge.remove();
+   });
+ }
+ var products=document.getElementById('posProducts');
+ if(products)new MutationObserver(function(){decorate()}).observe(products,{childList:true});
+ document.addEventListener('click',function(e){
+   if(e.target.closest('[data-pos-add],[data-pos-qty],[data-pos-deposit]'))setTimeout(decorate,40);
+ });
+ document.addEventListener('input',function(e){if(e.target.id==='posDepositQty')decorate()});
+ decorate();
+ var sugg=document.getElementById('posCustomerSuggestions');
+ if(sugg)new MutationObserver(function(){
+   document.body.classList.toggle('aq-suggestions-open',sugg.classList.contains('open'));
+ }).observe(sugg,{attributes:true,attributeFilter:['class']});
+ document.addEventListener('keydown',function(e){
+   if(e.key!=='Escape')return;
+   var qr=document.getElementById('razorpayQrModal');
+   if(qr&&qr.classList.contains('open')){var c=document.getElementById('rzpClose');if(c)c.click();return}
+   var bal=document.getElementById('balanceCollectModal');
+   if(bal&&bal.classList.contains('open')){bal.classList.remove('open');return}
+   var detail=document.getElementById('balanceCustomerDetail');
+   if(detail&&detail.classList.contains('open')){detail.classList.remove('open');return}
+   var addr=document.getElementById('posAddrModal');
+   if(addr&&addr.classList.contains('open')){addr.classList.remove('open');return}
+   var cust=document.getElementById('posNewCustomerModal');
+   if(cust&&cust.classList.contains('open')){cust.classList.remove('open');return}
+   var action=document.getElementById('orderActionModal');
+   if(action&&action.style.display!=='none'&&typeof closeOrderActions==='function'){closeOrderActions();return}
+   if(sugg&&sugg.classList.contains('open')){sugg.classList.remove('open');document.body.classList.remove('aq-suggestions-open')}
+ });
+})();
+</script>
 </body>
 </html>
