@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-9',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-10',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1758,7 +1758,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-9">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-10">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -1936,9 +1936,13 @@ function openOrderActions(id){
   $('collectReference').value='';
   $('orderActionMessage').textContent='';
   const isAdmin=window.__fieldflowRole==='admin';
-  ['actualEmptyJarsWrap','collectAmountWrap','collectModeWrap','collectReferenceWrap'].forEach(id=>$(id).style.display=isAdmin?'none':'block');
+  /* Payment fields + Confirm delivered stay visible for admin too:
+     hiding them left admin with no way to confirm a delivery. */
+  ['actualEmptyJarsWrap','collectAmountWrap','collectModeWrap','collectReferenceWrap'].forEach(id=>$(id).style.display='block');
   $('adminOrderActions').style.display=isAdmin?'flex':'none';
-  $('staffOrderActions').style.display=isAdmin?'none':'flex';
+  $('staffOrderActions').style.display='flex';
+  if(isAdmin){$('startDeliveryAction').style.display='none';$('staffCancelOrder').style.display='none';
+    $('markDeliveredAction').style.display=['confirmed','assigned','out_for_delivery'].includes(activeActionOrder.order_status)?'inline-flex':'none'}
   $('cancelNoteWrap').style.display='none';$('cancelOrderNote').value='';
   if(isAdmin){
     $('adminConfirmOrder').style.display=activeActionOrder.order_status==='pending'?'inline-flex':'none';
@@ -2013,7 +2017,13 @@ $('markDeliveredAction').onclick=async()=>{
   const recorded=deliveryCollectionRecorded,recordedTotal=recorded.orderPart+recorded.depositPart;
   const orderCap=settlement.due+recorded.orderPart,depositCap=settlement.depositDue+recorded.depositPart,maxCollectable=orderCap+depositCap;
   const amountText=$('collectAmount').value.trim(),amount=Number(amountText),mode=$('collectMode').value;
-  if(!mode){$('orderActionMessage').textContent='Select the payment method before confirming delivery.';$('collectMode').focus();return}
+  if(!mode){$('orderActionMessage').textContent='Select the payment method to confirm delivery.';
+    if(window.__aqOpenPayPopup)window.__aqOpenPayPopup('collectMode',function(v){
+      $('orderActionMessage').textContent='';
+      if(v==='razorpay_qr'){var qb=document.getElementById('rzpOrderBtn');if(qb){qb.style.display='block';qb.click();return}}
+      document.getElementById('markDeliveredAction').click();
+    });
+    return}
   if(amountText===''){$('orderActionMessage').textContent='Enter the amount collected (order due + jar deposit due). Enter 0 only for Credit / unpaid or Already paid earlier.';$('collectAmount').focus();return}
   if(!Number.isFinite(amount)||amount<0||amount>maxCollectable+.0001){$('orderActionMessage').textContent='Enter a valid amount between ₹0 and the total collectable (order due '+money(orderCap)+' + jar deposit due '+money(depositCap)+').';return}
   if(amount<recordedTotal-.0001){$('orderActionMessage').textContent='₹'+recordedTotal+' was already recorded in this attempt and cannot be reduced here. Keep the amount at least '+money(recordedTotal)+' to finish, or ask admin to correct the recorded payment.';return}
@@ -3785,7 +3795,7 @@ main.main>header.top+section.content{margin-top:0!important}
   document.addEventListener('click',function(e){
     if(e.target.id==='markDeliveredAction'&&$('collectMode')&&$('collectMode').value==='razorpay_qr'){
       var rec=(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&String(deliveryCollectionRecorded.orderId)===String(activeActionOrder.order_id)&&(deliveryCollectionRecorded.orderPart+deliveryCollectionRecorded.depositPart)>0.009);
-      if(!rec){e.preventDefault();e.stopImmediatePropagation();$('orderActionMessage').textContent='Tap “Generate QR” below the payment method and complete the QR payment first.';$('rzpOrderBtn').style.display='block';$('rzpOrderBtn').scrollIntoView({block:'center',behavior:'smooth'})}
+      if(!rec){e.preventDefault();e.stopImmediatePropagation();$('orderActionMessage').textContent='';$('rzpOrderBtn').style.display='block';$('rzpOrderBtn').click()}
     }
     
   },true);
@@ -4290,5 +4300,90 @@ body.aq-create-open .content{padding:8px 6px!important}
  #posView .pos-step-next{border:1px solid #2563eb!important;border-radius:8px!important;background:#2563eb!important;color:#fff!important}
 }
 </style>
+
+<style id="aq-pay-popup-20261230">
+.aq-pay-field{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:52px;margin-top:6px;padding:0 14px;background:#fff;border:1.5px solid #9fb0c9;border-radius:10px;font:700 16px Inter,system-ui,sans-serif;color:#14213d;cursor:pointer;text-align:left;box-sizing:border-box}
+.aq-pay-field .aq-pay-scroll{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;line-height:.72;color:#2563eb;font-size:11px;font-weight:900}
+.aq-pay-field .aq-pay-scroll small{font-size:8.5px;letter-spacing:.06em;color:#64748b;font-weight:800}
+#aqPayPopup{position:fixed;inset:0;z-index:5000;display:none;align-items:flex-end;justify-content:center;background:rgba(10,22,40,.55)}
+#aqPayPopup.open{display:flex}
+.aq-pay-sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 44px rgba(11,31,58,.35);box-sizing:border-box;animation:aqSheetUp .28s cubic-bezier(.22,1,.36,1) both}
+@media(min-width:769px){#aqPayPopup{align-items:center;padding:18px}.aq-pay-sheet{border-radius:18px;padding-bottom:16px}}
+.aq-pay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.aq-pay-head h3{margin:0;font:800 18px Inter,system-ui,sans-serif;color:#14213d}
+.aq-pay-close{width:40px;height:40px;border:1px solid #d5deec;background:#f6f9fd;border-radius:10px;font-size:16px;cursor:pointer;color:#334155}
+.aq-pay-hint{display:flex;align-items:center;gap:6px;color:#64748b;font:700 12px Inter,system-ui,sans-serif;margin:2px 0 10px}
+.aq-pay-hint .aq-pay-scroll{color:#2563eb;font-weight:900}
+.aq-pay-list{max-height:min(52dvh,420px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding-right:2px;-webkit-overflow-scrolling:touch}
+.aq-pay-opt{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 14px;background:#f6f9fd;border:1.5px solid #d5deec;border-radius:12px;font:700 16px Inter,system-ui,sans-serif;color:#14213d;cursor:pointer;text-align:left;box-sizing:border-box}
+.aq-pay-opt:active{background:#e3edfd}
+.aq-pay-opt.selected{border-color:#2563eb;background:#eff6ff}
+.aq-pay-opt .aq-pay-ico{flex:0 0 38px;height:38px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #d5deec;border-radius:10px;font-size:18px}
+.aq-pay-opt .aq-pay-check{margin-left:auto;color:#16a34a;font-weight:900}
+#orderActionMessage:not(:empty){color:#b91c1c!important;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:14px}
+</style>
+<div id="aqPayPopup" role="dialog" aria-modal="true" aria-label="Select payment method">
+  <div class="aq-pay-sheet">
+    <div class="aq-pay-head"><h3>Select payment method</h3><button type="button" class="aq-pay-close" id="aqPayClose" aria-label="Close">✕</button></div>
+    <div class="aq-pay-hint"><span class="aq-pay-scroll">⇕</span> Scroll for more options · tap one to select</div>
+    <div class="aq-pay-list" id="aqPayList"></div>
+  </div>
+</div>
+<script>
+/* Payment method popup (Nitish 2026-12-30): no dropdown. Tapping the
+   payment field pops up the options; tapping one selects it and closes
+   the popup at once. The original <select> stays hidden as the value
+   store so every existing handler/validation keeps working. */
+(function(){
+  var ICONS={razorpay_qr:'▦',upi_qr:'▦',cash:'💵',upi:'📱',bank:'🏦',credit:'🧾',credit_adjust:'✓',already_paid:'✓',credit_card:'💳',debit_card:'💳',netbanking:'🏦',wallet:'👛'};
+  var popup=document.getElementById('aqPayPopup'),list=document.getElementById('aqPayList');
+  var current=null,onSelectCb=null;
+  function labelOf(sel){var o=sel.options[sel.selectedIndex];return o&&o.value?o.textContent.trim():'Select payment method *'}
+  function syncField(sel){if(sel.__aqField)sel.__aqField.querySelector('.aq-pay-label').textContent=labelOf(sel)}
+  function enhance(id){
+    var sel=document.getElementById(id);if(!sel||sel.__aqField)return;
+    var btn=document.createElement('button');btn.type='button';btn.className='aq-pay-field';btn.id=id+'PopupField';
+    btn.setAttribute('aria-haspopup','dialog');
+    btn.innerHTML='<span class="aq-pay-label"></span><span class="aq-pay-scroll" aria-hidden="true">▲<small>SCROLL</small>▼</span>';
+    sel.parentNode.insertBefore(btn,sel);
+    sel.style.display='none';sel.setAttribute('aria-hidden','true');sel.tabIndex=-1;
+    sel.__aqField=btn;syncField(sel);
+    btn.addEventListener('click',function(){openPopup(id,null)});
+    sel.addEventListener('change',function(){syncField(sel)});
+    new MutationObserver(function(){syncField(sel)}).observe(sel,{childList:true,subtree:true,attributes:true,attributeFilter:['style','selected']});
+  }
+  function openPopup(id,cb){
+    var sel=document.getElementById(id);if(!sel)return;
+    current=sel;onSelectCb=cb||null;list.innerHTML='';
+    Array.prototype.forEach.call(sel.options,function(o){
+      if(!o.value||o.style.display==='none')return;
+      var b=document.createElement('button');b.type='button';
+      b.className='aq-pay-opt'+(o.value===sel.value?' selected':'');
+      b.dataset.value=o.value;
+      b.innerHTML='<span class="aq-pay-ico">'+(ICONS[o.value]||'₹')+'</span><span>'+o.textContent.trim()+'</span>'+(o.value===sel.value?'<span class="aq-pay-check">✓</span>':'');
+      b.addEventListener('click',function(){
+        sel.value=o.value;
+        sel.dispatchEvent(new Event('change',{bubbles:true}));
+        syncField(sel);closePopup();
+        var f=onSelectCb;onSelectCb=null;if(f)f(o.value);
+      });
+      list.appendChild(b);
+    });
+    if(!list.children.length)list.innerHTML='<div class="aq-pay-hint">No payment method enabled by admin</div>';
+    popup.classList.add('open');list.scrollTop=0;
+  }
+  function closePopup(){popup.classList.remove('open');current=null}
+  window.__aqOpenPayPopup=openPopup;
+  document.getElementById('aqPayClose').addEventListener('click',closePopup);
+  popup.addEventListener('click',function(e){if(e.target===popup)closePopup()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&popup.classList.contains('open'))closePopup()});
+  /* Confirm-sheet errors: always visible (red box + scroll into view) */
+  var msg=document.getElementById('orderActionMessage');
+  if(msg)new MutationObserver(function(){if(msg.textContent.trim())msg.scrollIntoView({block:'center',behavior:'smooth'})})
+    .observe(msg,{childList:true,characterData:true,subtree:true});
+  function init(){['collectMode','balanceCollectMode','rzpMethodSelect'].forEach(enhance)}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
 </body>
 </html>
