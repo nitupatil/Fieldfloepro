@@ -128,6 +128,7 @@ html{scroll-behavior:smooth}body{-webkit-font-smoothing:antialiased;font-size:15
 </main>
 <div id="toast"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="assets/aquanic-wa-toggles.js?v=20261229-1"></script>
 <script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
@@ -285,6 +286,8 @@ async function send(){
  const mode=$('recipientMode').value,template=$('templateSelect').value;
  const sendToken=contextToken;
  if(mode==='all_opted_in'&&template!=='aquanic_google_review'){notice('Bulk messaging is only enabled for the Google review template.',true);return}
+ if(window.AquanicWaToggles&&!(await AquanicWaToggles.isTemplateEnabled(db,template))){
+   notice('This WhatsApp message type is OFF in Settings > WhatsApp messages. Turn it ON there to send.',true);return}
  const body={action:'send',template_name:template,recipient_mode:mode};
  if(mode==='single'){
   const cid=Number($('customerSelect').value);if(!cid){notice('Select a customer first.',true);return}

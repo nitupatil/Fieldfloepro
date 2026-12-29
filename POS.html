@@ -707,6 +707,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/aquanic-maps.js?v=20261224-14"></script>
+<script src="assets/aquanic-wa-toggles.js?v=20261229-1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
@@ -1027,6 +1028,8 @@ async function downloadAquanicPdf(info){
 
 async function shareQuotationWhatsApp(){
   const info=getCurrentDraftBillInfo();if(!info)return;
+  if(window.AquanicWaToggles&&!(await AquanicWaToggles.isEnabled(db,'quotation_manual'))){
+    toast('Quotation WhatsApp share is OFF in Settings > WhatsApp messages.');return}
   const mobile=String(info.mobile||'').replace(/\D/g,'');
   const btn=$('waQuotationBtn');btn.disabled=true;btn.textContent='Generating…';
   try{

@@ -425,6 +425,18 @@ header.topbar + *, header.top + * {margin-top:64px!important}
       <div id="paymentMethodsStatus" style="font-size:12px;font-weight:700;color:#52627c;margin-top:8px">Loading payment methods…</div>
     </div>
 
+
+    <div id="whatsappTogglesSection" style="margin:0 0 16px;background:#fff;border:1px solid #e6ebf3;border-radius:16px;box-shadow:0 5px 18px rgba(20,35,70,.045);padding:17px 19px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px">
+        <span class="settings-section-icon">✆</span>
+        <div><strong style="font:800 14px Manrope,sans-serif;color:#17233d">WhatsApp messages</strong>
+        <small style="display:block;color:#7b879c;font-size:11.5px;line-height:1.5">Admin only. OFF type ka WhatsApp message customer ko nahi jayega — backdated entries karte time OFF kar do, customer confuse nahi hoga. Kaam ho jaye to wapas ON kar do.</small></div>
+        <span class="settings-live-pill">ADMIN ONLY</span>
+      </div>
+      <div id="whatsappMessageToggles"></div>
+      <div id="whatsappTogglesStatus" style="font-size:12px;font-weight:700;color:#52627c;margin-top:8px">Loading WhatsApp message settings…</div>
+    </div>
+
     <div class="cards">
       <button type="button" class="setting-card" data-open="pricing">
         <span class="card-icon">₹</span>
@@ -1229,6 +1241,79 @@ body#aq-shell.aq-shell .content{flex:1 1 auto!important;min-height:0!important;d
   var iv=setInterval(function(){
     tries++;
     if(isAdmin()||tries>40){clearInterval(iv);loadMethods()}
+  },250);
+})();
+</script>
+
+
+<script id="whatsapp-toggles-js">
+(function(){
+  var TYPES=[
+    ['order_confirmation','Order confirmation','Order booked / confirmed message customer ko'],
+    ['delivery_assigned','Delivery person assigned','Delivery assign hone par customer ko message'],
+    ['delivered','Order delivered + PDF bill','Delivered hone par bill PDF WhatsApp par'],
+    ['payment_received','Payment received + PDF receipt','Payment milne par receipt PDF WhatsApp par'],
+    ['settlement_pdf','Settlement PDF','Settlement ke baad PDF receipt WhatsApp par'],
+    ['quotation_manual','Quotation / manual share','POS quotation aur manual WhatsApp share'],
+    ['admin_notifications','Admin notifications','Admin ko new order / update alerts (customer ko nahi)']
+  ];
+  var DEFAULTS={};TYPES.forEach(function(t){DEFAULTS[t[0]]=true});
+  var current=Object.assign({},DEFAULTS), loaded=false;
+  function $(id){return document.getElementById(id)}
+  function isAdmin(){try{return !!profile&&String(profile.role||'').toLowerCase().replace('administrator','admin')==='admin'}catch(e){return false}}
+  function render(){
+    var wrap=$('whatsappMessageToggles');if(!wrap)return;wrap.innerHTML='';
+    TYPES.forEach(function(t){
+      var row=document.createElement('div');
+      row.style.cssText='display:flex;align-items:center;gap:12px;padding:11px 2px;border-top:1px solid #eef2f8';
+      row.innerHTML='<div style="flex:1;min-width:0"><strong style="font:800 13.5px Manrope,sans-serif;color:#17233d">'+t[1]+'</strong>'+
+        '<small style="display:block;color:#7b879c;font-size:11.5px;line-height:1.45">'+t[2]+'</small></div>'+
+        '<span style="font:800 11px Manrope,sans-serif;color:'+(current[t[0]]?'#07885b':'#b91c1c')+'">'+(current[t[0]]?'ON':'OFF')+'</span>';
+      var btn=document.createElement('button');
+      btn.type='button';btn.className='switch'+(current[t[0]]?' on':'');
+      btn.setAttribute('aria-pressed',String(!!current[t[0]]));
+      btn.setAttribute('aria-label',t[1]);
+      btn.disabled=!loaded||!isAdmin();
+      btn.onclick=function(){save(t[0],!current[t[0]],btn)};
+      row.appendChild(btn);wrap.appendChild(row);
+    });
+    var off=TYPES.filter(function(t){return !current[t[0]]}).map(function(t){return t[1]});
+    $('whatsappTogglesStatus').textContent=!loaded?'Loading WhatsApp message settings…':
+      (off.length?('OFF hai: '+off.join(', ')+' — ye messages nahi jayenge. Backdated entry ke baad ON karna mat bhoolna.'):'Sab WhatsApp messages ON hain.');
+    $('whatsappTogglesStatus').style.color=off.length?'#b45309':'#52627c';
+  }
+  async function loadToggles(){
+    try{
+      var res=await sb.from('app_settings').select('setting_value').eq('setting_key','whatsapp_message_toggles').maybeSingle();
+      if(res.error)throw res.error;
+      var v=res.data&&res.data.setting_value;
+      if(v&&typeof v==='object')TYPES.forEach(function(t){if(typeof v[t[0]]==='boolean')current[t[0]]=v[t[0]]});
+    }catch(e){/* defaults ON until migration/settings row exists */}
+    loaded=true;render();
+  }
+  async function save(key,next,btn){
+    if(!isAdmin()){notice('Only admin can change WhatsApp message settings.',false);return}
+    btn.disabled=true;
+    var updated=Object.assign({},current);updated[key]=next;
+    try{
+      var ex=await sb.from('app_settings').select('setting_key,is_editable').eq('setting_key','whatsapp_message_toggles').maybeSingle();
+      if(ex.error)throw ex.error;
+      if(ex.data&&ex.data.is_editable!==true)throw new Error('This setting is locked in the database.');
+      var payload={setting_key:'whatsapp_message_toggles',setting_value:updated,setting_category:'whatsapp',is_editable:true,updated_by:profile.id,updated_at:new Date().toISOString()};
+      var q=ex.data?sb.from('app_settings').update(payload).eq('setting_key','whatsapp_message_toggles').eq('is_editable',true).select('setting_key')
+                   :sb.from('app_settings').upsert(payload,{onConflict:'setting_key'}).select('setting_key');
+      var res=await q;
+      if(res.error)throw res.error;
+      if(!res.data||res.data.length!==1)throw new Error('Setting was not saved.');
+      current=updated;render();
+      toast(TYPES.find(function(t){return t[0]===key})[1]+(next?' ON — WhatsApp message jayega.':' OFF — ye WhatsApp message nahi jayega.'));
+    }catch(e){notice('Could not save WhatsApp setting: '+e.message,false);render()}
+  }
+  render();
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    if(isAdmin()||tries>40){clearInterval(iv);loadToggles()}
   },250);
 })();
 </script>

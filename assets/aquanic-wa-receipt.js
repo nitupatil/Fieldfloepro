@@ -49,6 +49,11 @@ async function send(opts){
   var phone=normalizePhone(opts.phone);
   if(!opts.customerId)return{status:'skipped',reason:'No customer'};
   if(!phone)return{status:'skipped',reason:'Customer WhatsApp number missing/invalid — use Share PDF button'};
+  var toggleType=opts.kind==='settlement'?'settlement_pdf':'payment_received';
+  if(window.AquanicWaToggles&&opts.db){
+    var enabled=await window.AquanicWaToggles.isEnabled(opts.db,toggleType);
+    if(!enabled)return{status:'skipped',reason:'WhatsApp '+toggleType.replace('_',' ')+' is OFF in Settings — receipt not sent'};
+  }
   var template=opts.kind==='settlement'
     ?'aquanic_customer_settlement_pdf_v2':'aquanic_payment_received_pdf_v2';
   var key=opts.key||(opts.kind+':'+opts.customerId+':'+(opts.paymentId||opts.periodTo||''));
