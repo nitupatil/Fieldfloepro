@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-8',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-9',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1552,7 +1552,7 @@ header.top #topSearch[style*="none"]{display:none !important}
       <circle class="osc-circle" cx="36" cy="36" r="32" fill="none"/>
       <path class="osc-tick" d="M22 37.5 L32.5 48 L51 27" fill="none"/>
     </svg>
-    <h2>Order created successfully</h2>
+    <h2 id="orderSuccessTitle">Order created successfully</h2>
     <p id="orderSuccessDetail"></p>
   </div>
 </div>
@@ -1650,6 +1650,16 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const money=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
 const dateText=d=>d?new Date(d).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—';
 function toast(t){$('toast').textContent=t;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),3200)}
+/* Shared green success animation (Create order + Order delivered):
+   animated check + chime, held ~1.9s, then caller navigates. */
+window.aqShowSuccessOverlay=async function(title,detail,ms){
+  const ov=$('orderSuccessOverlay');if(!ov)return;
+  $('orderSuccessTitle').textContent=title;$('orderSuccessDetail').textContent=detail||'';
+  ov.hidden=false;requestAnimationFrame(()=>ov.classList.add('show'));
+  try{if(window.__aqPlaySuccessChime)window.__aqPlaySuccessChime()}catch(e){}
+  await new Promise(r=>setTimeout(r,ms||1900));
+  ov.classList.remove('show');ov.hidden=true;
+};
 
 function openMenu(){
   $('sidebar').classList.add('open');
@@ -1748,7 +1758,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-8">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-9">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -1990,7 +2000,8 @@ $('collectMode').addEventListener('change',()=>{
   else if(Number($('collectAmount').value||0)===0&&x.totalDue>0)$('collectAmount').value=x.totalDue+recordedTotal;
 });
 $('markDeliveredAction').onclick=async()=>{
-  if(!activeActionOrder)return;
+  if(!activeActionOrder||window.__delivering)return;
+  try{if(window.__aqPrimeSuccessAudio)window.__aqPrimeSuccessAudio()}catch(e){}
   const orderId=activeActionOrder.order_id;
   const emptyQty=Number($('actualEmptyJars').value||0);
   if(!Number.isInteger(emptyQty)||emptyQty<0){$('orderActionMessage').textContent='Enter a valid non-negative empty jar quantity.';return}
@@ -2015,7 +2026,7 @@ $('markDeliveredAction').onclick=async()=>{
     if(settlement.totalDue===0&&mode!=='already_paid'){$('orderActionMessage').textContent='Select Already paid earlier because there is no outstanding order or jar deposit balance.';return}
   }
   if(amount>recordedTotal+.0001&&(mode==='credit'||mode==='already_paid')){$('orderActionMessage').textContent='Choose Cash, UPI or Bank transfer for the amount being collected now. Credit / unpaid and Already paid earlier are only for ₹0 collection.';return}
-  const button=$('markDeliveredAction');button.disabled=true;button.textContent='Saving delivery…';
+  const button=$('markDeliveredAction');button.disabled=true;button.textContent='Saving delivery…';window.__delivering=true;
   try{
     if(deltaOrder>.0001){
       const {error:paymentError}=await db.rpc('record_order_payment',{p_order_id:orderId,p_amount:deltaOrder,p_payment_mode:mode,p_reference:$('collectReference').value.trim()||null,p_notes:'Collected by delivery staff during delivery completion'});
@@ -2032,15 +2043,23 @@ $('markDeliveredAction').onclick=async()=>{
     }
     const {error:completeError}=await db.rpc('complete_delivery_order',{p_order_id:orderId,p_empty_jars_received:emptyQty});
     if(completeError)throw completeError;
-    toast('Order delivered · '+(amount>0?money(amount)+' collected by '+mode+' (order '+money(intendedOrder)+' + jar deposit '+money(intendedDeposit)+')':(mode==='credit'?'balance kept as receivable':'payment already recorded'))+' · '+emptyQty+' empty jars · extra return credit '+money(settlement.credit));
+    /* Delivered status is saved (server sends delivered WhatsApp/PDF);
+       show the same green success animation for EVERY payment type
+       (QR handled in the QR flow; Cash/UPI/Bank/Credit/Already paid
+       here), then come back to the Orders page. */
+    const modeLabel={cash:'Cash',upi:'UPI (manual)',bank:'Bank transfer',credit:'Credit / unpaid',already_paid:'Already paid earlier'}[mode]||mode;
+    const remaining=Math.max(0,settlement.totalDue-(amount-recordedTotal));
+    const detail='Order #'+orderId+' · '+(amount>0?money(amount)+' collected · '+modeLabel:(mode==='credit'?money(settlement.totalDue)+' kept as receivable · Credit':modeLabel))+(remaining>.009&&amount>0?' · '+money(remaining)+' still due':'')+' · '+emptyQty+' empty jars collected';
     closeOrderActions();
+    showDeliveryView('ordersView');
+    await window.aqShowSuccessOverlay('Order delivered successfully',detail,1900);
     await db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id));
   }catch(error){
     const done=recorded.orderPart+recorded.depositPart;
     $('orderActionMessage').textContent='Could not complete delivery: '+(error.message||error)+(done>0?' Already recorded in this attempt: order '+money(recorded.orderPart)+' + jar deposit '+money(recorded.depositPart)+' — retrying will only record any additional difference.':'');
     refreshDeliveryJarSettlement(false);
   }
-  finally{button.disabled=false;button.textContent='Confirm delivered'}
+  finally{window.__delivering=false;button.disabled=false;button.textContent='Confirm delivered'}
 };
 
 let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null,posJarDepositEnabled=false,posJarDepositRate=0,posChargeError=null,posSettingsError=null,posCustomerPriceSeq=0;
@@ -2374,7 +2393,17 @@ $('posSubmit').onclick=async()=>{
   if(address.length<5){$('posError').textContent='Add delivery address.';toast('Add delivery address.');goStep(2);openPosAddressPopup(false);return}
   if(!Number.isInteger(floor)||floor<0){$('posError').textContent='Enter a valid floor number (0 or more).';return}
   if(!Number.isFinite(discount)||discount<0){$('posError').textContent='Enter a valid discount (₹0 or more).';return}
-  if(window.__posCreating)return;window.__posCreating=true;
+  if(window.__posCreating)return;
+  /* Duplicate-create guard (orders 64/65 same-second duplicates):
+     same customer+items+address submitted again within 90s (double
+     tap across reload/tab, or retry after a lost response) is blocked
+     instead of creating a second order. Cleared on a definite error. */
+  const createFp=[name.toLowerCase(),mobile,address.toLowerCase(),floor,lift,posCart.map(x=>x.product_id+'x'+x.quantity).join(','),discount,Number($('posDepositQty').value||0)].join('|');
+  try{const last=JSON.parse(localStorage.getItem('aqLastCreate')||'null');
+    if(last&&last.fp===createFp&&Date.now()-last.at<90000){$('posError').textContent='This order was just created — check the Orders tab. Wait a minute if you really need another identical order.';toast('Order already created — check Orders tab');return}
+    localStorage.setItem('aqLastCreate',JSON.stringify({fp:createFp,at:Date.now()}));
+  }catch(e){}
+  window.__posCreating=true;
   const btn=$('posSubmit');btn.disabled=true;btn.textContent='Creating order…';$('posError').textContent='';
   try{
     const items=posCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
@@ -2418,6 +2447,7 @@ $('posSubmit').onclick=async()=>{
     /* Green success animation, then Orders tab with a clean form --
        never stay on the filled Create page. */
     const ov=$('orderSuccessOverlay');
+    $('orderSuccessTitle').textContent='Order created successfully';
     $('orderSuccessDetail').textContent='Order #'+newOrderId+' · '+money(successTotal)+(assignOk?(' · Assigned to '+assigneeName):' · Admin can assign from Orders');
     ov.hidden=false;requestAnimationFrame(()=>ov.classList.add('show'));
     posCart=[];posCustomerPrices={};posCustomerId=null;posCustomerPriceSeq++;renderPosCart();
@@ -2431,7 +2461,7 @@ $('posSubmit').onclick=async()=>{
     ov.classList.remove('show');ov.hidden=true;
     showDeliveryView('ordersView');
     try{const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id)}catch(loadErr){console.warn('orders reload failed',loadErr)}
-  }catch(e){$('posError').textContent=e.message||'Unable to create order'}
+  }catch(e){try{localStorage.removeItem('aqLastCreate')}catch(_){}$('posError').textContent=e.message||'Unable to create order'}
   finally{window.__posCreating=false;btn.disabled=false;btn.textContent='Create order'}
 };
 
@@ -3349,7 +3379,7 @@ main.main>header.top+section.content{margin-top:0!important}
    <div class="rzp-foot"><button type="button" class="rzp-get" id="rzpGetQr">▦ Generate QR</button></div>
    <div class="rzp-success" id="rzpSuccess" role="status" aria-live="polite">
      <svg class="rzp-tick" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48"></circle><path d="M30 52 L44 66 L72 36"></path></svg>
-     <h2>Payment successful</h2>
+     <h2 id="rzpSuccessTitle">Payment successful</h2>
      <div class="rzp-success-amount" id="rzpSuccessAmount"></div>
      <p id="rzpSuccessInfo">Received &amp; recorded automatically</p>
    </div>
@@ -3404,8 +3434,10 @@ main.main>header.top+section.content{margin-top:0!important}
     if(method==='upi_qr'){$('rzpQrAmount').textContent=fmt(amount);$('rzpSpinner').style.display='block';$('rzpQrFrame').style.display='none';$('rzpScanText').textContent='Generating QR…';var st=$('rzpStatus');st.textContent='Please wait…';st.className='rzp-status waiting'}
     else{$('rzpLinkAmount').textContent=fmt(amount);var ls=$('rzpLinkStatus');ls.textContent='Generating payment link…';ls.className='rzp-status waiting'}}
   function exitPos(){var m=$('razorpayQrModal');m.classList.remove('pos-mode','expired','success-mode');$('rzpQrBox').classList.remove('show');$('rzpLinkBox').classList.remove('show')}
-  function showSuccess(amount){var m=$('razorpayQrModal');m.classList.add('pos-mode','success-mode');$('rzpSuccessAmount').textContent=fmt(amount);
-    $('rzpSuccessInfo').textContent=posContext()+' · Recorded automatically';
+  window.__aqPlaySuccessChime=playSuccessChime;window.__aqPrimeSuccessAudio=primeAudio;
+  function showSuccess(amount,delivered,remaining){var m=$('razorpayQrModal');m.classList.add('pos-mode','success-mode');$('rzpSuccessAmount').textContent=fmt(amount);
+    $('rzpSuccessTitle').textContent=delivered?'Order delivered successfully':'Payment successful';
+    $('rzpSuccessInfo').textContent=posContext()+(delivered?' · Delivered · Payment recorded automatically':' · Recorded automatically')+(remaining>0.009?' · '+fmt(remaining)+' still due':'');
     var box=$('rzpSuccess');box.querySelectorAll('.rzp-confetti').forEach(function(n){n.remove()});
     var colors=['#fff','#fbbf24','#38bdf8','#f472b6','#a7f3d0'];
     for(var i=0;i<42;i++){var c=document.createElement('span');c.className='rzp-confetti';c.style.left=(Math.random()*100)+'%';c.style.background=colors[i%colors.length];c.style.animationDelay=(Math.random()*0.45)+'s';box.appendChild(c)}
@@ -3509,7 +3541,22 @@ main.main>header.top+section.content{margin-top:0!important}
     stopPoll();
     $('rzpGetQr').disabled=false;updateGetButton();
     var amount=Number(data.amount||$('rzpAmount').value||0);
-    showSuccess(amount);
+    /* Confirm-delivered flow: QR was generated from the Confirm
+       delivered sheet, so a received payment must ALSO mark the
+       order delivered (server then sends delivered WhatsApp/PDF
+       once) -- full or partial, exactly like Cash/Credit in the
+       same sheet. Standalone settlement/payment QRs skip this. */
+    var deliveredOk=false,deliverErr='';
+    if(state.confirmDeliver&&state.orderId&&!state.__deliveredHandled){
+      state.__deliveredHandled=true;
+      try{
+        var comp=await db.rpc('complete_delivery_order',{p_order_id:state.orderId,p_empty_jars_received:Number(state.emptyJars||0)});
+        if(comp&&comp.error)throw comp.error;
+        deliveredOk=true;
+      }catch(e){deliverErr=(e&&e.message)||'Could not mark delivered';console.warn('complete after QR',e)}
+    }
+    var remainingDue=Math.max(0,Number(state.totalPayable||0)-amount);
+    showSuccess(amount,deliveredOk,deliveredOk?remainingDue:0);
     try{
       if(window.AquanicWaReceipt&&state.customerId){
         var cust=(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer&&String(activeBalanceCustomer.customer_id)===String(state.customerId))?activeBalanceCustomer:{};
@@ -3544,8 +3591,20 @@ main.main>header.top+section.content{margin-top:0!important}
        paid amount in its due. */
     setTimeout(async function(){
       closeQr();
-      var needDeliver=state.context==='order'&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&activeActionOrder.order_status!=='delivered';
-      toast('Payment recorded: '+fmt(amount)+(needDeliver?' · Open the order and Confirm delivered to send the delivered bill':''));
+      if(state.confirmDeliver&&state.orderId&&!deliveredOk){
+        /* Payment is recorded but delivery completion failed: stay on
+           the order sheet with the error so Confirm delivered can be
+           retried (recorded parts are tracked, nothing double-posts). */
+        if(typeof deliveryCollectionRecorded!=='undefined')deliveryCollectionRecorded={orderId:state.orderId,orderPart:orderPart,depositPart:depositPart};
+        if(typeof activeActionOrder!=='undefined'&&activeActionOrder)activeActionOrder.amount_received=Number(activeActionOrder.amount_received||0)+orderPart;
+        var msg=document.getElementById('orderActionMessage');
+        if(msg)msg.textContent='Payment '+fmt(amount)+' recorded, but delivery could not be confirmed: '+deliverErr+' Tap Confirm delivered to retry.';
+        toast('Payment recorded — tap Confirm delivered to finish');
+        try{if(window.__fieldflowUid&&typeof loadOrders==='function')await loadOrders(window.__fieldflowUid)}catch(e){}
+        return;
+      }
+      var needDeliver=!state.confirmDeliver&&state.context==='order'&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&activeActionOrder.order_status!=='delivered';
+      toast(deliveredOk?('Order #'+state.orderId+' delivered · '+fmt(amount)+' received by QR'+(remainingDue>0.009?' · '+fmt(remainingDue)+' still due':'')):('Payment recorded: '+fmt(amount)+(needDeliver?' · Open the order and Confirm delivered to send the delivered bill':'')));
       if(typeof closeBalanceCollection==='function')closeBalanceCollection();
       if(typeof closeOrderActions==='function')closeOrderActions();
       if(typeof showDeliveryView==='function')showDeliveryView('ordersView');
@@ -3681,7 +3740,8 @@ main.main>header.top+section.content{margin-top:0!important}
           ?deliveryCollectionRecorded.orderPart+deliveryCollectionRecorded.depositPart:0;
         var orderDue=x?x.due:Math.max(0,Number(activeActionOrder.total_amount||0)-Number(activeActionOrder.amount_received||0));
         var depositDue=x?x.depositDue:0;
-        openRazorpayQr({context:'order',orderId:activeActionOrder.order_id,customerId:activeActionOrder.customer_id,
+        var intendedQr=Number($('collectAmount').value||0);
+        openRazorpayQr({context:'order',confirmDeliver:true,emptyJars:emptyQty,amount:intendedQr>0?intendedQr:Math.max(0,orderDue+depositDue-recorded),orderId:activeActionOrder.order_id,customerId:activeActionOrder.customer_id,
           customerName:activeActionOrder.customer?.customer_name||'',customerPhone:activeActionOrder.customer?.whatsapp_number||activeActionOrder.customer?.contact_number||'',
           orderDue:Math.max(0,orderDue-(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded?deliveryCollectionRecorded.orderPart:0)),
           depositDue:Math.max(0,depositDue-(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded?deliveryCollectionRecorded.depositPart:0)),
@@ -3724,7 +3784,7 @@ main.main>header.top+section.content{margin-top:0!important}
   }
   document.addEventListener('click',function(e){
     if(e.target.id==='markDeliveredAction'&&$('collectMode')&&$('collectMode').value==='razorpay_qr'){
-      var rec=(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&String(deliveryCollectionRecorded.orderId)===String(activeActionOrder.order_id));
+      var rec=(typeof deliveryCollectionRecorded!=='undefined'&&deliveryCollectionRecorded&&typeof activeActionOrder!=='undefined'&&activeActionOrder&&String(deliveryCollectionRecorded.orderId)===String(activeActionOrder.order_id)&&(deliveryCollectionRecorded.orderPart+deliveryCollectionRecorded.depositPart)>0.009);
       if(!rec){e.preventDefault();e.stopImmediatePropagation();$('orderActionMessage').textContent='Tap “Generate QR” below the payment method and complete the QR payment first.';$('rzpOrderBtn').style.display='block';$('rzpOrderBtn').scrollIntoView({block:'center',behavior:'smooth'})}
     }
     
