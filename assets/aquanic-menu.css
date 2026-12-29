@@ -364,6 +364,11 @@ html body#aq-shell.aq-shell .sidebar>nav.nav{
  scrollbar-width:none;align-content:start!important;padding-bottom:6px!important}
 html body#aq-shell.aq-shell .sidebar>nav.nav::-webkit-scrollbar{display:none}
 html body#aq-shell.aq-shell .sidebar>.sidebar-bottom,
-html body#aq-shell.aq-shell .sidebar>div:has(>.aq-my-profile-link),
 html body#aq-shell.aq-shell .sidebar>.profile-mini{flex:0 0 auto!important}
 html body#aq-shell.aq-shell .sidebar>.sidebar-bottom{margin-top:0!important}
+
+/* 2026-12-29 menu dedupe: no Need-a-hand/help card, no duplicate
+   My Profile/My QR row — one clean profile + My QR at bottom. */
+html body#aq-shell.aq-shell .sidebar .help-card{display:none!important}
+html body#aq-shell.aq-shell .sidebar .aq-my-profile-link,
+html body#aq-shell.aq-shell .sidebar .aq-my-qr-btn2{display:none!important}

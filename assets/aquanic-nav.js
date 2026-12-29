@@ -143,22 +143,9 @@
       el.dataset.aqQr = '1'; el.style.cursor = 'pointer'; el.title = 'My payment QR';
       el.addEventListener('click', function () { window.aqEmployeeQr(null, el.textContent.trim()); });
       /* Visible My QR button right under/next to the profile name */
-      if (!el.parentNode.querySelector('.aq-my-qr-btn')) el.parentNode.appendChild(myQrBtn(el));
+      /* One clean My QR only, in the sidebar profile block (not topbar) */
+      if (id === 'userName' && !el.parentNode.querySelector('.aq-my-qr-btn')) el.parentNode.appendChild(myQrBtn(el));
     });
-    /* Sidebar: clear My Profile + My QR entries above profile block */
-    var sb = document.querySelector('.sidebar,aside.sidebar');
-    if (sb && !sb.querySelector('.aq-my-profile-link')) {
-      var wrap = document.createElement('div');
-      wrap.style.cssText = 'display:flex;gap:8px;margin:10px 6px 4px';
-      wrap.innerHTML = '<a class="aq-my-profile-link" href="MyProfile" style="flex:1;text-align:center;padding:10px 6px;border-radius:10px;background:#eaf0ff;color:#173db8;font:800 13px Inter,DM Sans,sans-serif;text-decoration:none">My Profile</a>' +
-        '<button type="button" class="aq-my-qr-btn2" style="flex:1;padding:10px 6px;border:0;border-radius:10px;background:#f97316;color:#fff;font:800 13px Inter,DM Sans,sans-serif;cursor:pointer">\u25a6 My QR</button>';
-      wrap.querySelector('.aq-my-qr-btn2').addEventListener('click', function () {
-        var n = document.getElementById('userName') || document.getElementById('topAdminName');
-        window.aqEmployeeQr(null, n ? n.textContent.trim() : '');
-      });
-      var prof = sb.querySelector('.profile-mini,.sidebar-bottom');
-      if (prof) sb.insertBefore(wrap, prof); else sb.appendChild(wrap);
-    }
   }
   wire(); setTimeout(wire, 800); setTimeout(wire, 2500); setInterval(wire, 4000);
 })();
