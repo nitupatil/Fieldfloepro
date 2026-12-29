@@ -538,8 +538,9 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   </header>
 
   <div class="m-tabs" role="tablist">
-    <button type="button" class="m-tab active" id="mTabProducts" role="tab">Products</button>
-    <button type="button" class="m-tab" id="mTabCart" role="tab">Cart <span class="m-tab-badge" id="mTabBadge">0</span></button>
+    <button type="button" class="m-tab active" id="mTabProducts" role="tab">1 Products</button>
+    <button type="button" class="m-tab" id="mTabCustomer" role="tab">2 Customer</button>
+    <button type="button" class="m-tab" id="mTabCart" role="tab">3 Billing <span class="m-tab-badge" id="mTabBadge">0</span></button>
   </div>
 
   <div class="notice" id="notice"></div>
@@ -627,6 +628,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
           <div class="bill-actions">
             <button type="button" class="bill-btn pdf" id="downloadPdfBtn">⬇ Quotation PDF</button>
             <button type="button" class="bill-btn" id="printBillBtn">⎙ Print Quotation</button>
+            <button type="button" class="bill-btn" id="waQuotationBtn" style="grid-column:1/-1;background:#16a34a;color:#fff;border-color:#16a34a">Share Quotation on WhatsApp</button>
           </div>
         </div>
         </div>
@@ -655,7 +657,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       <span id="mBarCount">0 items</span>
       <strong id="mBarTotal">₹0.00</strong>
     </div>
-    <button type="button" class="m-cart-bar-btn" id="mGoCartBtn">View Cart →</button>
+    <button type="button" class="m-cart-bar-btn" id="mGoCartBtn">Continue →</button>
   </div>
 <nav class="pos-bottom-nav" id="aqBottomNav" aria-label="Mobile navigation">
 <a href="Dashboard"><span>⌂</span>Overview</a><a href="Orders"><span>▦</span>Orders</a><a href="POS" class="active"><span>🛒</span>POS</a><a href="Customers"><span>👥</span>Customers</a><button type="button" id="posMoreBtn"><span>☰</span>More</button></nav>
@@ -1062,7 +1064,7 @@ async function openAquanicPrintBill(info){
   if(!win){toast('Allow pop-ups to print.');return}
   const logoMarkup=await getAquanicLogoMarkup();
   win.document.open();
-  win.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquanic Quotation</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#eef3fb;padding:16px;font-family:Arial,sans-serif}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}@media print{body{background:#fff;padding:0}.no-print{display:none!important}}</style></head><body>'+buildBillMarkup(info,logoMarkup)+'<div class="no-print" style="text-align:center;margin:14px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print</button></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></html>');
+  win.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aquanic Quotation</title><style>@page{size:A4 portrait;margin:10mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}body{margin:0;background:#eef3fb;padding:16px;font-family:Arial,sans-serif}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}@media print{body{background:#fff;padding:0}.no-print{display:none!important}}</style></head><body>'+buildBillMarkup(info,logoMarkup)+'<div class="no-print" style="text-align:center;margin:14px"><button onclick="window.print()" style="background:#2554e8;color:#fff;border:0;border-radius:10px;padding:10px 22px;font:800 14px Arial,sans-serif;cursor:pointer">Print</button></div><script>window.onload=()=>setTimeout(()=>window.print(),300)<\/script></body></body></html>');
   win.document.close();
 }
 
@@ -1415,7 +1417,7 @@ $('clearCart').onclick=()=>{cart=[];try{localStorage.removeItem('aqPosCart')}cat
 updateAddressSummary();
 $('placeOrder').onclick=placeOrder;
 $('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
-$('waQuotationBtn').onclick=shareQuotationWhatsApp;
+if($('waQuotationBtn'))$('waQuotationBtn').onclick=shareQuotationWhatsApp;
 $('printBillBtn').onclick=()=>openAquanicPrintBill(getCurrentDraftBillInfo());
 $('refreshBtn').onclick=()=>loadProducts().then(()=>updateDeliveryTotal()).catch(e=>toast(e.message));
 
@@ -1427,12 +1429,17 @@ window.addEventListener('resize',()=>{if(window.innerWidth>860){sidebar.classLis
 function setMobileTab(tab){
   document.body.setAttribute('data-m-tab',tab);
   $('mTabProducts').classList.toggle('active',tab==='products');
-  $('mTabCart').classList.toggle('active',tab==='cart');
+  if($('mTabCustomer'))$('mTabCustomer').classList.toggle('active',tab==='customer');
+  $('mTabCart').classList.toggle('active',tab==='cart'||tab==='billing');
+  if(tab==='customer'&&typeof goSaleTab==='function')goSaleTab('customer');
+  if(tab==='billing'||tab==='cart'){document.body.setAttribute('data-m-tab','billing');if(typeof goSaleTab==='function')goSaleTab('billing')}
+  const btn=$('mGoCartBtn');if(btn)btn.textContent=tab==='products'?'Continue →':(tab==='customer'?'Billing →':'Place order ↓');
   window.scrollTo({top:0,behavior:'smooth'});
 }
 $('mTabProducts').onclick=()=>setMobileTab('products');
-$('mTabCart').onclick=()=>setMobileTab('cart');
-$('mGoCartBtn').onclick=()=>setMobileTab('cart');
+if($('mTabCustomer'))$('mTabCustomer').onclick=()=>setMobileTab('customer');
+$('mTabCart').onclick=()=>setMobileTab('billing');
+$('mGoCartBtn').onclick=()=>{const t=document.body.getAttribute('data-m-tab');if(t==='customer')setMobileTab('billing');else if(t==='billing'||t==='cart'){const b=$('placeOrder');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})}else setMobileTab('customer')};
 $('helpBtn').onclick=()=>toast('Tap products or Jar Deposit to add to the sale.');
 $('logoutBtn').onclick=async()=>{await db.auth.signOut();location.href='./'};
 
@@ -1910,7 +1917,7 @@ body.aq-shell #main .product-photo{max-height:62%!important}
 function goSaleTab(tab,focusId){
   document.querySelectorAll('[data-sale-tab]').forEach(b=>{const on=b.dataset.saleTab===tab;b.classList.toggle('active',on);b.setAttribute('aria-selected',on?'true':'false')});
   document.querySelectorAll('[data-sale-pane]').forEach(p=>p.classList.toggle('active',p.dataset.salePane===tab));
-  if(window.innerWidth<=767&&document.body.getAttribute('data-m-tab')!=='cart')setMobileTab('cart');
+  if(window.innerWidth<=767){const mt=tab==='customer'?'customer':(tab==='billing'?'billing':'products');if(document.body.getAttribute('data-m-tab')!==mt&&typeof setMobileTab==='function')setMobileTab(mt)}
   if(focusId)setTimeout(()=>{const el=document.getElementById(focusId);if(el)el.focus()},60);
 }
 function updateSaleTabBadges(){
@@ -1956,6 +1963,21 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
  .m-cart-bar{position:fixed!important;left:6px!important;right:6px!important;bottom:calc(70px + env(safe-area-inset-bottom))!important;z-index:300!important;margin:0!important}
 }
 @media(min-width:901px){.pos-wrap{gap:10px!important;padding:10px!important}.panel{margin:0!important}}
+</style>
+<style>/*aq-pos-3tabs-final*/
+@media(max-width:900px){
+ html body#aq-shell.aq-shell #main .m-tabs{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;flex-wrap:nowrap!important;gap:6px!important;padding:6px 3px!important;background:#eef2f8!important}
+ .m-tab{min-height:46px!important;border-radius:8px!important;font-weight:800!important}
+ body[data-m-tab="products"] .cart-panel{display:none!important}
+ body[data-m-tab="customer"] .catalog-panel,body[data-m-tab="billing"] .catalog-panel,body[data-m-tab="cart"] .catalog-panel{display:none!important}
+ body[data-m-tab="customer"] .cart-panel,body[data-m-tab="billing"] .cart-panel{display:flex!important;flex-direction:column!important}
+ .sale-tabs{display:none!important}
+ body[data-m-tab="billing"] .sale-pane[data-sale-pane="items"]{display:flex!important;flex:none!important;max-height:38vh!important}
+ body[data-m-tab="billing"] .sale-pane[data-sale-pane="items"] .sale-pane-foot{display:none!important}
+ .product-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
+ .catalog-panel{display:flex!important;flex-direction:column!important}
+}
+@media(min-width:901px){.catalog-panel{display:flex!important}.product-grid{display:grid!important}}
 </style>
 </body>
 </html>
