@@ -62,7 +62,7 @@ function html(r){
   +'.head{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #2554e8;padding-bottom:14px}'
   +'.brand{font-size:26px;font-weight:900;color:#173db8;letter-spacing:.5px}.muted{color:#66738a;font-size:12px}'
   +'.title{text-align:right}.title b{font-size:17px;color:#173db8;text-transform:uppercase}'
-  +'.info{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin:16px 0;font-size:13.5px}'
+  +'.info{display:grid;grid-template-columns:1fr 1fr;gap:6px 20px;margin:16px 0;font-size:13.5px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px}'
   +'.info span{color:#66738a}.info b{float:right;text-align:right;max-width:62%;overflow-wrap:anywhere}'
   +'table{width:100%;border-collapse:collapse;font-size:13.5px}thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}'
   +'th{background:#e8eef8;border:1px solid #94a3b8;padding:8px;text-align:left;font-size:11px;text-transform:uppercase}'
@@ -77,7 +77,7 @@ function html(r){
   +'@media print{body{background:#fff;padding:0}.receipt{border:0;padding:4px;max-width:none}.no-print{display:none!important}}'
   +'@media(max-width:520px){body{padding:8px}.receipt{padding:12px}.info{grid-template-columns:1fr}table{font-size:11.5px}th,td{padding:5px 4px}th{font-size:9.5px}}'
   +'</style></head><body><main class="receipt" id="receiptDoc">'
-  +'<div class="head"><div><div class="brand">AQUANIC</div><div class="muted">Freshness in Every Drop.</div></div>'
+  +'<div class="head"><div><img src="assets/aquanic-logo.svg" alt="Aquanic" width="175" height="56" style="width:175px;height:56px;display:block" onerror="this.outerHTML=\'<div class=&quot;brand&quot;>AQUANIC</div>\'"><div class="muted">Freshness in Every Drop.</div></div>'
   +'<div class="title"><b>'+esc(d.title)+'</b><div class="muted">Receipt no. '+esc(d.receiptNo)+'</div><div class="muted">'+esc(d.date)+'</div></div></div>'
   +'<div class="info"><div><span>Customer</span><b>'+esc(d.customer)+'</b></div><div><span>Mobile</span><b>'+esc(d.mobile)+'</b></div>'
   +'<div><span>Payment mode</span><b>'+esc(d.mode)+'</b></div><div><span>Reference</span><b>'+esc(d.reference)+'</b></div></div>'
@@ -93,7 +93,7 @@ function html(r){
     ?tot('Account balance before',balLabel(num(d.balanceBefore)))+tot('Account balance after',balLabel(num(d.balanceAfter))):'')
   +'</table>'
   +(d.note?'<div class="muted" style="margin-top:12px">'+esc(d.note)+'</div>':'')
-  +'<div class="foot"><b>Payment received successfully.</b><br>Thank you for choosing Aquanic!</div></main>'
+  +'<div class="foot"><b>Aquanic · Freshness in Every Drop.</b><br>Payment received successfully. Thank you for choosing Aquanic!</div></main>'
   +'<div class="actions no-print"><button onclick="downloadPdf()">⬇ Download PDF</button>'
   +'<button class="wa" onclick="sharePdf()">Share PDF on WhatsApp</button>'
   +(waNum?'<a class="ghost" target="_blank" rel="noopener" href="'+esc(waUrl)+'">WhatsApp message</a>':'')
