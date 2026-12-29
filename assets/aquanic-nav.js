@@ -149,3 +149,19 @@
   }
   wire(); setTimeout(wire, 800); setTimeout(wire, 2500); setInterval(wire, 4000);
 })();
+
+/* Phone app (WebView) cache: always enter Delivery with a version query so
+   the WebView cannot serve a stale cached Delivery.html. Bump with Delivery. */
+(function () {
+  var V = '20261230-1';
+  function fresh() {
+    document.querySelectorAll('a[href]').forEach(function (a) {
+      var raw = a.getAttribute('href') || '';
+      var m = raw.match(/^(?:\.\/)?Delivery(?:\.html)?(#[^?]*)?$/i);
+      if (m) a.setAttribute('href', 'Delivery?v=' + V + (m[1] || ''));
+    });
+  }
+  window.aqDeliveryFreshLink = fresh;
+  fresh(); setTimeout(fresh, 600); setTimeout(fresh, 2000);
+  if (document.body) new MutationObserver(fresh).observe(document.body, { childList: true, subtree: true });
+})();

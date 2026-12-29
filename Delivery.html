@@ -4,6 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f3a">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<script id="aq-delivery-fresh-guard">
+/* Phone WebView may hold an old Delivery.html long past the 10-min Pages
+   cache. Once per version per app session, reload with a version query to
+   force a fresh copy, then strip the query back to the clean URL. Runs in
+   <head> before the user can type, and the session flag makes a loop
+   impossible; typed/unsaved form data is never touched. */
+(function(){try{
+  var V='20261230-1',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  if(u.searchParams.get('v')===V){
+    if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
+    return;
+  }
+  if(!sessionStorage.getItem(flag)){
+    sessionStorage.setItem(flag,'1');
+    u.searchParams.set('v',V);location.replace(u.toString());
+  }
+}catch(e){}})();
+</script>
 <title>Delivery | Aquanic</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2216%22 fill=%22%232e62f7%22/%3E%3Cpath d=%22M32 8C24 21 15 31 15 42a17 17 0 0 0 34 0C49 31 40 21 32 8Z%22 fill=%22white%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1691,7 +1712,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-1">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -2138,8 +2159,8 @@ async function searchPosCustomers(term){
   if(seq!==posCustomerSearchSeq)return;
   posCustomerMatches=matches||[];renderMatches();
 }
-$('posCustomerName').addEventListener('input',()=>{if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();clearTimeout(posCustomerSearchTimer);posCustomerSearchTimer=setTimeout(searchPosCustomers,220)});
-$('posMobile').addEventListener('input',()=>{if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();clearTimeout(posCustomerSearchTimer);const v=$('posMobile').value;posCustomerSearchTimer=setTimeout(()=>searchPosCustomers(v),220)});
+$('posCustomerName').addEventListener('input',()=>{if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();clearTimeout(posCustomerSearchTimer);posCustomerSearchTimer=setTimeout(searchPosCustomers,140)});
+$('posMobile').addEventListener('input',()=>{if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();clearTimeout(posCustomerSearchTimer);const v=$('posMobile').value;posCustomerSearchTimer=setTimeout(()=>searchPosCustomers(v),140)});
 $('posCustomerSuggestions').addEventListener('click',async e=>{const b=e.target.closest('[data-pos-customer]');if(b){const c=posCustomerMatches[Number(b.dataset.posCustomer)];choosePosCustomer(c,c);return}if(e.target.closest('#posCreateNewCustomer'))openPosNewCustomer()});
 document.addEventListener('click',e=>{if(!e.target.closest('.pos-name-wrap'))hidePosCustomerSuggestions()});
 $('posAddAddress').onclick=()=>addPosAddress();$('closePosNewCustomer').onclick=closePosNewCustomer;$('cancelPosNewCustomer').onclick=closePosNewCustomer;
@@ -3899,26 +3920,65 @@ body.aq-create-open .content{padding-top:6px!important}
       box=document.getElementById('posCustomerSuggestions'),view=document.getElementById('posView'),
       floor=document.getElementById('posFloor'),lift=document.getElementById('posLift');
   if(!box||!view)return;
-  var anchor=name;
-  [name,mobile].forEach(function(f){if(f)f.addEventListener('focus',function(){anchor=f;place()});
-    if(f)f.addEventListener('input',function(){anchor=f;requestAnimationFrame(place)});});
+  var anchor=name,lastInputAt=0,scrolling=false;
+  function vv(){var v=window.visualViewport;
+    return v?{top:v.offsetTop||0,left:v.offsetLeft||0,w:v.width,h:v.height}
+            :{top:0,left:0,w:innerWidth,h:innerHeight};}
+  /* Keep the typed-in field near the top of the VISIBLE area (above the
+     phone keyboard) so the suggestion list below it is never covered. */
+  function ensureFieldVisible(){
+    if(!anchor||innerWidth>900||scrolling)return;
+    var v=vv(),r=anchor.getBoundingClientRect();
+    if(r.top>=v.top+64&&r.bottom<=v.top+v.h-190)return;
+    scrolling=true;
+    try{anchor.scrollIntoView({block:'start',behavior:'auto'})}catch(e){anchor.scrollIntoView()}
+    setTimeout(function(){scrolling=false;place()},80);
+  }
   function place(){
     if(!box.classList.contains('open')||!anchor)return;
-    var r=anchor.getBoundingClientRect();
-    if(r.bottom<0||r.top>innerHeight){box.style.display='none';return}
+    var v=vv(),r=anchor.getBoundingClientRect(),vBottom=v.top+v.h,vRight=v.left+v.w;
+    if(r.bottom<v.top||r.top>vBottom){box.style.display='none';return}
     box.style.display='block';
-    var w=Math.min(Math.max(r.width,240),innerWidth-12);
-    box.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';
+    var w=Math.min(Math.max(r.width,240),v.w-12);
+    box.style.left=Math.max(v.left+6,Math.min(r.left,vRight-w-6))+'px';
     box.style.width=w+'px';
-    var below=innerHeight-r.bottom-8,above=r.top-8;
-    if(below>=180||below>=above){box.style.top=(r.bottom+4)+'px';box.style.maxHeight=Math.min(300,Math.max(120,below-4))+'px'}
-    else{box.style.maxHeight=Math.min(300,Math.max(120,above-4))+'px';
-      box.style.top=Math.max(6,r.top-Math.min(box.scrollHeight,300)-4)+'px'}
+    var below=vBottom-r.bottom-8,above=r.top-v.top-8,useBelow=below>=150||below>=above;
+    var maxH=Math.max(96,Math.min(300,(useBelow?below:above)-4));
+    box.style.maxHeight=maxH+'px';
+    var h=Math.min(box.scrollHeight||maxH,maxH);
+    var top=useBelow?r.bottom+4:r.top-h-4;
+    box.style.top=Math.max(v.top+6,Math.min(top,vBottom-h-6))+'px';
   }
-  new MutationObserver(function(){requestAnimationFrame(place)}).observe(box,{attributes:true,attributeFilter:['class'],childList:true});
+  [name,mobile].forEach(function(f){if(!f)return;
+    f.addEventListener('focus',function(){anchor=f;
+      setTimeout(ensureFieldVisible,260);setTimeout(ensureFieldVisible,520);place()});
+    f.addEventListener('input',function(){anchor=f;lastInputAt=Date.now();
+      requestAnimationFrame(place)});
+    /* Android WebView + predictive keyboards: some IMEs fire keyup /
+       compositionend without a usable input event. Re-trigger search if
+       input has not fired recently; min chars enforced by the search. */
+    ['keyup','compositionend'].forEach(function(ev){
+      f.addEventListener(ev,function(){anchor=f;
+        if(Date.now()-lastInputAt<400)return;
+        var q=f.value.trim(),min=f===mobile?3:2;
+        if(q.length>=min)f.dispatchEvent(new Event('input',{bubbles:true}));
+      });});
+  });
+  new MutationObserver(function(){requestAnimationFrame(function(){ensureFieldVisible();place()})})
+    .observe(box,{attributes:true,attributeFilter:['class'],childList:true});
   addEventListener('resize',place);addEventListener('scroll',place,true);
-  if(window.visualViewport)visualViewport.addEventListener('resize',place);
-  /* tapping a suggestion must not trigger the wrapping label / refocus name */
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize',function(){ensureFieldVisible();place()});
+    visualViewport.addEventListener('scroll',place);
+  }
+  /* Tap must select before blur/label refocus can hide the list:
+     pointerdown fires first; preventDefault stops the wrapping label and
+     the compatibility click, then we fire the existing click handler. */
+  box.addEventListener('pointerdown',function(e){
+    var b=e.target.closest('[data-pos-customer],#posCreateNewCustomer');
+    if(!b)return;
+    e.preventDefault();e.stopPropagation();b.click();
+  },true);
   box.addEventListener('click',function(e){e.preventDefault()},true);
   /* hide suggestions when switching Products/Customer/Billing step */
   new MutationObserver(function(){box.classList.remove('open')}).observe(view,{attributes:true,attributeFilter:['data-pos-step']});
@@ -3934,5 +3994,10 @@ body.aq-create-open .content{padding-top:6px!important}
   if(lift)lift.addEventListener('change',syncFloorLift);
 })();
 </script>
+<style id="aq-phone-suggest-20261230">
+#posCustomerName,#posMobile{scroll-margin-top:78px}
+#posCustomerSuggestions{touch-action:pan-y;overscroll-behavior:contain}
+#posCustomerSuggestions .pos-suggestion{min-height:52px!important}
+</style>
 </body>
 </html>
