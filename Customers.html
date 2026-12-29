@@ -478,7 +478,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
   </div>
 </main>
 
-<nav class="cu-bottomnav"><a href="Dashboard">⌂<span>Overview</span></a><a href="Orders">▤<span>Orders</span></a><a href="POS">＋<span>POS</span></a><a class="active" href="Customers">♙<span>Customers</span></a><button type="button" id="cuMore">•••<span>More</span></button></nav>
+<nav class="cu-bottomnav" aria-label="Primary"><a href="Dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Overview</span></a><a href="Orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v8H3z"/><path d="M14 10h4l3 3v2h-7z"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>Orders</span></a><a href="POS" class="cu-tab-fab" aria-label="Create order"><span class="cu-fab"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span>Create</span></a><a class="active" href="Customers" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c1.5.7 2.5 2.2 2.8 4.6"/></svg><span>Customers</span></a><button type="button" id="cuMore"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="19" cy="12" r="1.4" fill="currentColor"/></svg><span>More</span></button></nav>
 <button type="button" class="fab" id="addBtn" title="Add customer" aria-label="Add customer">＋</button>
 
 <!-- ADD / EDIT CUSTOMER MODAL -->
@@ -602,7 +602,8 @@ function render(){
   $('kpiJars').textContent=list.reduce((n,x)=>n+Number(x._jarBalance||0),0).toLocaleString('en-IN');
 
   const cuPages=Math.max(1,Math.ceil(list.length/CU_PAGE));if(cuPage>cuPages)cuPage=cuPages;const pageList=list.slice((cuPage-1)*CU_PAGE,cuPage*CU_PAGE);
-  $('rows').innerHTML=pageList.map(x=>
+  const cuMobile=window.innerWidth<=767;
+  if(!cuMobile)$('rows').innerHTML=pageList.map(x=>
     '<tr data-audit-table="customers" data-audit-id="'+x.customer_id+'">'+
       '<td class="id">#'+x.customer_id+'</td>'+
       '<td><div class="name">'+esc(x.customer_name)+'</div><div class="sub">'+esc(x.contact_number||'No mobile')+'</div></td>'+
@@ -616,7 +617,7 @@ function render(){
     '</tr>'
   ).join('')||'<tr><td colspan="6" class="empty">No customers found.</td></tr>';
 
-  $('mobileCards').innerHTML=pageList.map(x=>
+  if(cuMobile)$('mobileCards').innerHTML=pageList.map(x=>
     '<article class="customer-card" data-audit-table="customers" data-audit-id="'+x.customer_id+'">'+
       '<div class="customer-card-top">'+
         '<div><div class="name">'+esc(x.customer_name)+'</div><div class="sub">#'+x.customer_id+' · '+esc(x.contact_number||'No mobile')+'</div></div>'+
@@ -829,7 +830,8 @@ document.addEventListener('click',e=>{
   if(ed){openForm(ed.dataset.edit);return}
 });
 
-$('search').oninput=()=>{cuPage=1;render()};
+let cuSearchT; $('search').oninput=()=>{cuPage=1;clearTimeout(cuSearchT);cuSearchT=setTimeout(render,120)};
+let cuWasMobile=window.innerWidth<=767,cuResizeT;window.addEventListener('resize',()=>{const m=window.innerWidth<=767;if(m!==cuWasMobile){cuWasMobile=m;clearTimeout(cuResizeT);cuResizeT=setTimeout(render,120)}},{passive:true});
 $('addBtn').onclick=()=>openForm();
 $('addAddress').onclick=()=>addAddress();
 $('refresh').onclick=()=>load().catch(e=>toast(e.message));
@@ -1272,7 +1274,7 @@ body.aq-shell .aq-float-actions .customers-float-add{
 <script>
 document.addEventListener('click',function(e){var b=e.target.closest('[data-cu-page]');if(b&&!b.disabled){var v=b.dataset.cuPage;cuPage=v==='prev'?cuPage-1:v==='next'?cuPage+1:Number(v);render();window.scrollTo(0,0)}});
 var cuMore=document.getElementById('cuMore');if(cuMore)cuMore.onclick=function(){document.getElementById('sidebar').classList.add('mobile-open');var o=document.getElementById('mobileOverlay');if(o)o.classList.add('show')};
-setInterval(function(){var u=document.getElementById('userName'),t=document.getElementById('topAdminName'),d=document.getElementById('topAdminDot');if(u&&t&&u.textContent)t.textContent=u.textContent;if(u&&d&&u.textContent)d.textContent=u.textContent.trim().charAt(0).toUpperCase()},800);
+setInterval(function(){var u=document.getElementById('userName'),t=document.getElementById('topAdminName'),d=document.getElementById('topAdminDot');if(u&&t&&u.textContent&&t.textContent!==u.textContent)t.textContent=u.textContent;if(u&&d&&u.textContent){var c=u.textContent.trim().charAt(0).toUpperCase();if(d.textContent!==c)d.textContent=c}},800);
 </script><style id="customers-ref-ui-2">
 body.aq-shell .content{padding:10px 14px 14px!important}
 body.aq-shell .heading{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;margin:0 0 8px!important;padding:0!important}
@@ -1381,13 +1383,6 @@ body{position:fixed!important;inset:0!important;width:100%!important}
     if(e.shiftKey&&Math.abs(e.deltaX)<Math.abs(e.deltaY))l.scrollLeft+=e.deltaY*mul;
     else{l.scrollTop+=e.deltaY*mul;l.scrollLeft+=e.deltaX*mul}
   },{passive:false,capture:true});
-  var lastY=null,lastX=null,active=false;
-  document.addEventListener('touchstart',function(e){
-    if(e.touches.length!==1||internal(e.target)){active=false;return}
-    var l=listEl();
-    active=!(l&&l.contains(e.target)); /* inside list: native scroll */
-    lastY=e.touches[0].clientY;lastX=e.touches[0].clientX;
-  },{passive:true,capture:true});
   document.addEventListener('touchmove',function(e){
     if(!active||e.touches.length!==1)return;
     var y=e.touches[0].clientY,x=e.touches[0].clientX;
@@ -1407,6 +1402,27 @@ body{margin:0!important}
 header.topbar,header.top{margin-top:0!important;top:0!important}
 .sidebar,aside.sidebar{top:0!important;margin-top:0!important}
 @media(max-width:900px){header.topbar,header.top{height:auto!important}}
+</style>
+<style id="customers-delivery-nav-smooth">
+@media(max-width:767px){
+ /* bottom nav identical to Delivery final layer */
+ .cu-bottomnav{display:flex!important;position:fixed;left:0;right:0;bottom:0;z-index:450;background:#fff;border-top:1px solid #b9c4d6;border-radius:0;box-shadow:none;padding:6px 4px calc(6px + env(safe-area-inset-bottom));box-sizing:border-box;transform:translateZ(0)}
+ .cu-bottomnav a,.cu-bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;color:#64748b;font:700 10px Inter,sans-serif;text-decoration:none;padding:4px 0;cursor:pointer;min-width:0;border-radius:0;box-shadow:none}
+ .cu-bottomnav svg{width:21px;height:21px}
+ .cu-bottomnav .active{color:#f97316;background:none}
+ .cu-bottomnav .cu-fab{width:54px;height:54px;margin-top:-28px;border-radius:50%;background:linear-gradient(135deg,#ff6b22,#ff8542);color:#fff;display:grid;place-items:center;box-shadow:0 12px 24px -6px rgba(255,107,34,.65),0 0 0 5px #e8eef8}
+ .cu-bottomnav .cu-fab svg{width:26px;height:26px}
+ /* add-customer FAB: orange, clear of nav */
+ .fab,body.aq-shell .fab{background:linear-gradient(135deg,#ff6b22,#ff8542)!important;bottom:calc(92px + env(safe-area-inset-bottom))!important;box-shadow:0 10px 22px -6px rgba(255,107,34,.55)!important}
+ /* smooth: no blur / heavy shadow / entry animation on scrolling surfaces */
+ .topbar,.sidebar,.mobile-overlay.show,body.aq-shell .modal{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ .customer-card{content-visibility:auto;contain-intrinsic-size:auto 118px;contain:layout paint;animation:none!important;transition:none!important;box-shadow:none!important}
+ .mobile-cards{scrollbar-width:none;scroll-behavior:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .customer-kpi,.tools,.cu-pager{box-shadow:none!important;animation:none!important}
+ *{animation-duration:.01ms!important}
+ .sidebar{transition:transform .2s ease!important}
+ .mobile-cards::-webkit-scrollbar{display:none}
+}
 </style>
 </body>
 </html>
