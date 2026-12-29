@@ -657,11 +657,13 @@ function renderEmployees(){
   $('employeeRows').innerHTML=data.map(p=>{
     const isSelf=p.id===currentUserId;
     return '<tr>'+
-      '<td><strong>'+esc(p.full_name||'Unnamed employee')+'</strong>'+(p.mobile_number?'<span class="sub">Mobile: '+esc(p.mobile_number)+'</span>':'')+(p.whatsapp_number?'<span class="sub">WP: '+esc(p.whatsapp_number)+'</span>':'<span class="sub">WP: Not set</span>')+'</td>'+
+      '<td><strong style="cursor:pointer;color:#2554e8" title="View payment QR" data-qr-emp="'+esc(p.id)+'">'+esc(p.full_name||'Unnamed employee')+'</strong>'+(p.mobile_number?'<span class="sub">Mobile: '+esc(p.mobile_number)+'</span>':'')+(p.whatsapp_number?'<span class="sub">WP: '+esc(p.whatsapp_number)+'</span>':'<span class="sub">WP: Not set</span>')+'</td>'+
       '<td>'+esc(p.email||p.id)+'</td>'+
       '<td><span class="pill '+(isAdminRole(p.role)?'admin':'')+'">'+roleLabel(p.role)+'</span></td>'+
       '<td><span class="'+(p.is_active?'status-active':'status-inactive')+'">'+(p.is_active?'Active':'Inactive')+'</span></td>'+
       '<td><div class="row-actions">'+
+        '<button type="button" class="btn soft small" data-qr-emp="'+esc(p.id)+'">▦ QR</button>'+
+        '<button type="button" class="btn soft small" data-qr-emp="'+esc(p.id)+'">▦ QR</button>'+
         '<button type="button" class="btn soft small" data-edit-emp="'+esc(p.id)+'">✎ Edit</button>'+
         '<button type="button" class="btn small '+(p.is_active?'danger-soft':'green-soft')+'" data-toggle-emp="'+esc(p.id)+'" '+(isSelf?'disabled title="Cannot deactivate your own account"':'')+'>'+(p.is_active?'Deactivate':'Activate')+'</button>'+
       '</div></td>'+
@@ -686,6 +688,16 @@ function renderEmployees(){
   }).join('')||'<div class="empty">No employee accounts match your search.</div>';
 }
 
+let qrBackfillDone=false;
+async function backfillEmployeeQrs(){
+  if(qrBackfillDone)return;qrBackfillDone=true;
+  try{await sb.functions.invoke('razorpay-qr',{body:{action:'employee_qr_backfill'}})}catch(e){console.warn('Employee QR backfill pending',e)}
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-qr-emp]');if(!b)return;
+  const p=employeesList.find(x=>String(x.id)===String(b.dataset.qrEmp));
+  if(window.aqEmployeeQr)window.aqEmployeeQr(b.dataset.qrEmp,p?.full_name||'Employee');
+});
 async function loadEmployees(){
   clearNotice('listNotice');
   $('employeeRows').innerHTML='<tr><td colspan="5" class="empty">Loading employees…</td></tr>';
@@ -694,6 +706,7 @@ async function loadEmployees(){
     const result=await invoke({action:'list'});
     employeesList=result.employees||[];
     renderEmployees();
+    backfillEmployeeQrs();
   }catch(err){
     $('employeeCount').textContent='';
     notice('listNotice',err.message||'Could not load employees.','err');
@@ -770,7 +783,8 @@ $('createForm').addEventListener('submit',async e=>{
     });
     closeModal('createModal');
     $('createForm').reset();
-    toast('Employee account created successfully.');
+    toast('Employee account created successfully. Payment QR generating…');
+    qrBackfillDone=false;
     await loadEmployees();
   }catch(err){
     notice('createNotice',err.message||'Could not create account.','err');
@@ -1194,6 +1208,6 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
 .sidebar,aside.sidebar{top:0!important;margin-top:0!important}
 @media(max-width:900px){header.topbar,header.top{height:auto!important}}
 </style>
-<script src="assets/aquanic-nav.js?v=20261229-1" defer></script>
+<script src="assets/aquanic-nav.js?v=20261229-2" defer></script>
 </body>
 </html>

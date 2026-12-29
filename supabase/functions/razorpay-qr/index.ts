@@ -221,6 +221,7 @@ async function handleCreate(req: Request, body: any) {
     context, order_id: orderId, customer_id: resolvedCustomerId,
     amount_paise: Math.round(amount * 100), order_part: orderPart,
     deposit_part: depositPart, status: "created", created_by: staff.id,
+    received_by: staff.id, received_by_name: staff.name,
     expires_at: new Date(closeBy * 1000).toISOString(),
     ...(allocations ? { allocations } : {}),
   };
@@ -236,8 +237,9 @@ async function handleCreate(req: Request, body: any) {
     if (method !== "upi_qr") {
       return json({ error: "Card/netbanking/wallet needs the payment-methods SQL migration. Run supabase/migrations/202612280003_payment_methods.sql in Supabase SQL editor." }, 503);
     }
+    const { received_by: _rb, received_by_name: _rbn, ...legacyRow } = baseRow as any;
     ({ ok, status: insStatus, data: rows } = await sb("razorpay_qr_collections", {
-      method: "POST", body: JSON.stringify(baseRow),
+      method: "POST", body: JSON.stringify(legacyRow),
     }));
   }
   if (!ok || !rows?.[0]) {
@@ -248,7 +250,7 @@ async function handleCreate(req: Request, body: any) {
   }
   const collection = rows[0];
 
-  const notes = { collection_id: collection.id, order_id: orderId ? String(orderId) : "", customer_id: resolvedCustomerId ? String(resolvedCustomerId) : "", context, method };
+  const notes = { collection_id: collection.id, order_id: orderId ? String(orderId) : "", customer_id: resolvedCustomerId ? String(resolvedCustomerId) : "", context, method, received_by: staff.id, received_by_name: staff.name };
   const description = orderId ? `Aquanic order #${orderId} payment` : "Aquanic settlement payment";
   // Payment Link checkout shows ONLY the admin-enabled methods; card type is
   // restricted to credit/debit exactly as admin toggled.
@@ -365,6 +367,91 @@ async function handleCreate(req: Request, body: any) {
   });
 }
 
+
+// ---- Employee static QR: one multiple-use, any-amount QR per employee ----
+// Auto-created on first profile/Employees view and backfilled for existing
+// staff by an admin. Notes carry employee id/name so every payment tallies
+// to that employee even outside the app.
+async function ensureEmployeeQr(employeeId: string) {
+  const { data: profs } = await sb(`profiles?id=eq.${employeeId}&select=id,full_name,role,is_active`);
+  const prof = Array.isArray(profs) ? profs[0] : null;
+  if (!prof) return { error: "Employee not found", status: 404 };
+  const { data: existing } = await sb(`employee_qr?employee_id=eq.${employeeId}&select=*`);
+  const row = Array.isArray(existing) ? existing[0] : null;
+  if (row?.razorpay_qr_id && row.status === "active") {
+    return { employee_id: employeeId, employee_name: prof.full_name || row.employee_name,
+      qr_id: row.razorpay_qr_id, image_url: row.image_url, image_content: row.image_content,
+      short_url: row.short_url, status: row.status, created: false };
+  }
+  if (!RZP_KEY_ID || !RZP_KEY_SECRET) return { error: "Razorpay setup pending", status: 503 };
+  const name = prof.full_name || "Employee";
+  const notes = { employee_id: employeeId, employee_name: name, received_by: employeeId,
+    received_by_name: name, qr_type: "employee_static" };
+  const rzp = await razorpay("payments/qr_codes", { method: "POST", body: JSON.stringify({
+    type: "upi_qr", name: `Aquanic - ${name}`.slice(0, 50), usage: "multiple_use",
+    fixed_amount: false, description: `Aquanic payment received by ${name}`, notes }) });
+  if (!rzp.ok || !rzp.data?.id)
+    return { error: rzp.data?.error?.description || "Could not create employee QR", status: 502 };
+  let imageContent = rzp.data.image_content || null;
+  if (!imageContent) {
+    const fetched = await razorpay(`payments/qr_codes/${rzp.data.id}`);
+    if (fetched.ok) imageContent = fetched.data?.image_content || null;
+  }
+  const record = { employee_id: employeeId, employee_name: name, razorpay_qr_id: rzp.data.id,
+    image_url: rzp.data.image_url || null, image_content: imageContent,
+    short_url: rzp.data.short_url || null, status: rzp.data.status || "active",
+    notes, raw: rzp.data, updated_at: new Date().toISOString() };
+  const { ok, data } = await sb("employee_qr?on_conflict=employee_id", { method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=representation" },
+    body: JSON.stringify(record) });
+  if (!ok) return { error: data?.message || "employee_qr table missing: run migration 202612290006_employee_static_qr.sql", status: 503 };
+  return { employee_id: employeeId, employee_name: name, qr_id: rzp.data.id,
+    image_url: record.image_url, image_content: imageContent, short_url: record.short_url,
+    status: record.status, created: true };
+}
+async function handleEmployeeQr(req: Request, body: any) {
+  const staff = await requireStaff(req);
+  if (!staff) return json({ error: "Authentication required" }, 401);
+  if (body.action === "employee_qr_backfill") {
+    if (staff.role !== "admin") return json({ error: "Admin only" }, 403);
+    const { data: profs } = await sb("profiles?is_active=eq.true&select=id,full_name&order=full_name");
+    const results = [];
+    for (const p of (Array.isArray(profs) ? profs : [])) {
+      const r: any = await ensureEmployeeQr(p.id);
+      results.push({ employee_id: p.id, employee_name: p.full_name, qr_id: r.qr_id || null,
+        created: !!r.created, error: r.error || null });
+    }
+    return json({ ok: true, results });
+  }
+  const target = body.employee_id ? String(body.employee_id) : staff.id;
+  if (target !== staff.id && staff.role !== "admin")
+    return json({ error: "You can view only your own QR" }, 403);
+  const r: any = await ensureEmployeeQr(target);
+  if (r.error) return json({ error: r.error }, r.status || 500);
+  return json({ ok: true, ...r });
+}
+// Static employee QR payment: no order/customer attached, so record it as a
+// collection tallied to received_by (idempotent on Razorpay payment id).
+async function recordEmployeeQrPayment(qr: any, payment: any, raw: unknown) {
+  const notes = qr?.notes || {};
+  let employeeId = notes.employee_id || notes.received_by || null;
+  let employeeName = notes.employee_name || notes.received_by_name || null;
+  const { data: rows } = await sb(`employee_qr?razorpay_qr_id=eq.${qr.id}&select=employee_id,employee_name`);
+  const row = Array.isArray(rows) ? rows[0] : null;
+  if (row) { employeeId = row.employee_id; employeeName = row.employee_name; }
+  if (!employeeId) return false;
+  const amountPaise = Number(payment.amount || 0);
+  const { ok, status, data } = await sb("razorpay_qr_collections", { method: "POST", body: JSON.stringify({
+    context: "employee_static", order_id: null, customer_id: null,
+    amount_paise: amountPaise, order_part: amountPaise / 100, deposit_part: 0,
+    status: "recorded", created_by: employeeId, received_by: employeeId,
+    received_by_name: employeeName, employee_qr_id: qr.id,
+    razorpay_qr_id: qr.id, razorpay_payment_id: payment.id,
+    channel: "qr", payment_method: payment.method || "upi", raw }) });
+  if (!ok && status !== 409) console.error("employee QR payment record failed", status, JSON.stringify(data));
+  return true;
+}
+
 async function handleStatus(req: Request, body: any) {
   const staff = await requireStaff(req);
   if (!staff) return json({ error: "Authentication required" }, 401);
@@ -418,7 +505,10 @@ async function handleWebhook(req: Request) {
     const qr = event.payload?.qr_code?.entity;
     const payment = event.payload?.payment?.entity;
     if (qr?.id && payment?.id) {
-      await recordPayment(qr.id, payment.id, payment.amount, { source: "webhook", event_id: req.headers.get("x-razorpay-event-id"), payment }, payment.method || "upi");
+      const rawEvent = { source: "webhook", event_id: req.headers.get("x-razorpay-event-id"), payment };
+      const isEmployeeQr = qr.usage === "multiple_use" || qr.notes?.qr_type === "employee_static" || qr.notes?.employee_id;
+      if (!(isEmployeeQr && await recordEmployeeQrPayment(qr, payment, rawEvent)))
+        await recordPayment(qr.id, payment.id, payment.amount, rawEvent, payment.method || "upi");
     }
   }
   if (event.event === "payment_link.paid") {
@@ -438,6 +528,7 @@ Deno.serve(async (req) => {
     if (url.searchParams.get("webhook") === "1") return await handleWebhook(req);
     const body = await req.json().catch(() => ({}));
     if (body.action === "create") return await handleCreate(req, body);
+    if (body.action === "employee_qr" || body.action === "employee_qr_backfill") return await handleEmployeeQr(req, body);
     if (body.action === "status") return await handleStatus(req, body);
     return json({ error: "Unknown action" }, 400);
   } catch (e) {

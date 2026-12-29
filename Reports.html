@@ -611,6 +611,17 @@ header.topbar + *, header.top + * {margin-top:64px!important}
             <tfoot><tr><th>NET PROFIT / (LOSS)</th><th class="amount-col" id="statementNet">₹0.00</th></tr></tfoot>
           </table>
         </div>
+
+      <section class="statement-card" id="employeeQrCard" style="margin-top:16px">
+        <div class="statement-heading">
+          <div><h2>Employee QR Collections</h2><p>Payment received on each employee's static QR (tally by received by)</p></div>
+          <select id="employeeQrFilter" aria-label="Filter by employee" style="height:38px;border:1px solid #9fb0c9;border-radius:8px;padding:0 10px;font:700 13px Inter,sans-serif"><option value="">All employees</option></select>
+        </div>
+        <div class="statement-table-wrap"><table class="profit-table">
+          <thead><tr><th>Received by</th><th class="amount-col">Payments</th><th class="amount-col">Collected (₹)</th></tr></thead>
+          <tbody id="employeeQrRows"><tr><td colspan="3" class="empty">Open Profit &amp; Loss to load…</td></tr></tbody>
+        </table></div>
+      </section>
         <p class="statement-note" id="calculationNote">Income is recognised from delivered orders, not simply from cash collections. Deposits and transfers are not treated as revenue.</p>
       </section>
 
@@ -970,7 +981,35 @@ async function printCustomerBill(){
   win.document.close();
 }
 
+let employeeQrData=[];
+async function loadEmployeeQrTally(){
+  const selected=$('month').value;if(!/^\d{4}-\d{2}$/.test(selected))return;
+  const [y,m]=selected.split('-').map(Number);
+  const from=selected+'-01T00:00:00+05:30';
+  const to=new Date(y,m,1).toISOString();
+  try{
+    const {data,error}=await sb.from('razorpay_qr_collections')
+      .select('received_by,received_by_name,amount_paise,context,status,created_at')
+      .eq('status','recorded').gte('created_at',from).lt('created_at',to).limit(10000);
+    if(error)throw error;
+    const by={};
+    (data||[]).forEach(r=>{const k=r.received_by||'unknown';
+      by[k]=by[k]||{id:k,name:r.received_by_name||'Unknown',count:0,total:0};
+      by[k].count++;by[k].total+=Number(r.amount_paise||0)/100;});
+    employeeQrData=Object.values(by).sort((a,b)=>b.total-a.total);
+    const sel=$('employeeQrFilter'),cur=sel.value;
+    sel.innerHTML='<option value="">All employees</option>'+employeeQrData.map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('');
+    sel.value=cur;renderEmployeeQrTally();
+  }catch(e){$('employeeQrRows').innerHTML='<tr><td colspan="3" class="empty">Employee QR tally needs migration 202612290006 ('+esc(e.message||'error')+')</td></tr>'}
+}
+function renderEmployeeQrTally(){
+  const f=$('employeeQrFilter').value;
+  const rows=employeeQrData.filter(x=>!f||String(x.id)===f);
+  $('employeeQrRows').innerHTML=rows.map(x=>'<tr><td><span>'+esc(x.name)+'</span></td><td class="amount-col">'+x.count+'</td><td class="amount-col">'+money(x.total)+'</td></tr>').join('')
+    ||'<tr><td colspan="3" class="empty">No QR payments received this month.</td></tr>';
+}
 async function loadStatement(){
+  loadEmployeeQrTally();
   const selected=$('month').value;
   if(!/^\d{4}-\d{2}$/.test(selected)){showNotice('Please select a valid month.',true);return}
   const [year,month]=selected.split('-').map(Number);
@@ -1101,6 +1140,7 @@ $('billModal').addEventListener('click',e=>{if(e.target===$('billModal'))closeBi
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBillModal()});
 
 $('month').addEventListener('change',loadStatement);
+$('employeeQrFilter').addEventListener('change',renderEmployeeQrTally);
 $('refreshPnl').addEventListener('click',loadStatement);
 $('printPnl').addEventListener('click',()=>window.print());
 $('exportPnl').addEventListener('click',exportCsv);
@@ -1321,6 +1361,6 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
 .sidebar,aside.sidebar{top:0!important;margin-top:0!important}
 @media(max-width:900px){header.topbar,header.top{height:auto!important}}
 </style>
-<script src="assets/aquanic-nav.js?v=20261229-1" defer></script>
+<script src="assets/aquanic-nav.js?v=20261229-2" defer></script>
 </body>
 </html>

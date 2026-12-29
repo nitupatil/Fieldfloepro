@@ -68,3 +68,72 @@
      theirs is display:none in aquanic-menu.css. Re-add ours if removed. */
   new MutationObserver(function () { build(); }).observe(document.body, { childList: true });
 })();
+
+/* Employee static QR: click profile/admin name -> own QR + download.
+   QR auto-creates server-side on first open (razorpay-qr employee_qr). */
+(function () {
+  var SUPA = 'https://pldwrbjolcytodqedrqc.supabase.co';
+  var KEY = 'sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77';
+  function token() {
+    try {
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i);
+        if (k && k.indexOf('auth-token') > -1) {
+          var v = JSON.parse(localStorage.getItem(k));
+          if (v && v.access_token) return v.access_token;
+        }
+      }
+    } catch (e) {}
+    return '';
+  }
+  window.aqEmployeeQr = function (employeeId, employeeName) {
+    var old = document.getElementById('aqEmpQrModal'); if (old) old.remove();
+    var m = document.createElement('div'); m.id = 'aqEmpQrModal';
+    m.style.cssText = 'position:fixed;inset:0;z-index:12000;background:rgba(7,20,38,.62);display:flex;align-items:center;justify-content:center;padding:16px';
+    m.innerHTML = '<div style="background:#fff;border-radius:18px;max-width:380px;width:100%;padding:22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)">' +
+      '<div style="font:800 13px Inter,sans-serif;color:#2554e8;letter-spacing:.08em">AQUANIC · MY QR</div>' +
+      '<h3 id="aqEmpQrName" style="margin:6px 0 2px;font:800 22px Inter,sans-serif;color:#0b2233"></h3>' +
+      '<p style="margin:0 0 14px;font:600 13px Inter,sans-serif;color:#64748b">Customer scans &amp; enters amount. Payment tallies to this employee.</p>' +
+      '<div id="aqEmpQrBox" style="min-height:260px;display:flex;align-items:center;justify-content:center;font:700 14px Inter,sans-serif;color:#475569">Loading QR…</div>' +
+      '<div style="display:flex;gap:10px;margin-top:16px"><button id="aqEmpQrDownload" type="button" style="flex:1;height:48px;border:0;border-radius:12px;background:#f97316;color:#fff;font:800 15px Inter,sans-serif;cursor:pointer">⬇ Download QR</button>' +
+      '<button id="aqEmpQrClose" type="button" style="flex:1;height:48px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;font:800 15px Inter,sans-serif;cursor:pointer">Close</button></div></div>';
+    document.body.appendChild(m);
+    m.querySelector('#aqEmpQrName').textContent = employeeName || 'Employee';
+    var close = function () { m.remove(); };
+    m.querySelector('#aqEmpQrClose').onclick = close;
+    m.addEventListener('click', function (e) { if (e.target === m) close(); });
+    document.addEventListener('keydown', function esc(e) { if (e.key === 'Escape') { close(); document.removeEventListener('keydown', esc); } });
+    var imgUrl = '';
+    fetch(SUPA + '/functions/v1/razorpay-qr', { method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: KEY, Authorization: 'Bearer ' + token() },
+      body: JSON.stringify({ action: 'employee_qr', employee_id: employeeId || undefined }) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.error) throw new Error(d.error);
+        m.querySelector('#aqEmpQrName').textContent = d.employee_name || employeeName || 'Employee';
+        imgUrl = d.image_url || '';
+        m.querySelector('#aqEmpQrBox').innerHTML = imgUrl
+          ? '<img alt="Employee payment QR" src="' + imgUrl + '" style="width:260px;height:260px;object-fit:contain">'
+          : 'QR created: ' + (d.qr_id || '');
+        m.dataset.qrName = d.employee_name || employeeName || 'employee';
+      })
+      .catch(function (e) { m.querySelector('#aqEmpQrBox').textContent = e.message || 'Could not load QR'; });
+    m.querySelector('#aqEmpQrDownload').onclick = function () {
+      if (!imgUrl) return;
+      fetch(imgUrl).then(function (r) { return r.blob(); }).then(function (b) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b);
+        a.download = 'Aquanic-QR-' + String(m.dataset.qrName || 'employee').replace(/\s+/g, '-') + '.png';
+        a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+      }).catch(function () { window.open(imgUrl, '_blank'); });
+    };
+  };
+  function wire() {
+    ['userName', 'topAdminName'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || el.dataset.aqQr) return;
+      el.dataset.aqQr = '1'; el.style.cursor = 'pointer'; el.title = 'My payment QR';
+      el.addEventListener('click', function () { window.aqEmployeeQr(null, el.textContent.trim()); });
+    });
+  }
+  wire(); setTimeout(wire, 800); setTimeout(wire, 2500);
+})();
