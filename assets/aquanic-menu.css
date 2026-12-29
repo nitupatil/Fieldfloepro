@@ -289,3 +289,59 @@ html{background:#0b1f3a}
  html body#aq-shell.aq-shell .kpis .kpi .kpi-foot{display:none!important}
  html body#aq-shell.aq-shell .kpis .kpi{min-height:52px!important}
 }
+
+/* ============================================================
+   2026-12-29 exact bottom menu everywhere + smooth drawer.
+   Bottom menu = Customers/Delivery exact (Overview, Orders,
+   raised orange Create, Customers, More), injected by
+   assets/aquanic-nav.js. Each page's own differing bottom nav
+   is hidden. Sidebar drawer extends beyond text (~82%),
+   slides smoothly on GPU transform, no jerk. Mobile only.
+   ============================================================ */
+@media(max-width:767px){
+ /* hide every page-own bottom nav; only the exact one shows */
+ html body#aq-shell.aq-shell :is(.cu-bottomnav:not(.aq-exact-nav),.em-bottomnav,.map-bottomnav,.erp-nav,.acc-bottomnav,.inv-bottomnav,.pos-bottom-nav,.aq-bottom-nav,#aqBottomNav):not(.aq-exact-nav){display:none!important}
+ /* exact Customers bottom menu */
+ html body#aq-shell.aq-shell .cu-bottomnav.aq-exact-nav{
+  display:flex!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;z-index:650!important;
+  background:#fff!important;border-top:1px solid #b9c4d6!important;border-radius:0!important;box-shadow:none!important;
+  padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;
+  transform:translateZ(0);-webkit-tap-highlight-color:transparent}
+ html body#aq-shell.aq-shell .cu-bottomnav.aq-exact-nav a,
+ html body#aq-shell.aq-shell .cu-bottomnav.aq-exact-nav button{
+  flex:1!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px!important;
+  background:none!important;border:0!important;color:#64748b!important;font:700 10px Inter,system-ui,sans-serif!important;
+  text-decoration:none!important;padding:4px 0!important;cursor:pointer!important;min-width:0!important;
+  min-height:0!important;border-radius:0!important;box-shadow:none!important}
+ html body#aq-shell.aq-shell .cu-bottomnav.aq-exact-nav svg{width:21px!important;height:21px!important}
+ html body#aq-shell.aq-shell .cu-bottomnav.aq-exact-nav .active{color:#f97316!important;background:none!important}
+ html body#aq-shell.aq-shell .cu-bottomnav.aq-exact-nav .cu-fab{
+  width:54px!important;height:54px!important;margin-top:-28px!important;border-radius:50%!important;
+  background:linear-gradient(135deg,#ff6b22,#ff8542)!important;color:#fff!important;display:grid!important;place-items:center!important;
+  box-shadow:0 12px 24px -6px rgba(255,107,34,.65),0 0 0 5px #e8eef8!important}
+ html body#aq-shell.aq-shell .cu-bottomnav.aq-exact-nav .cu-fab svg{width:26px!important;height:26px!important}
+ /* drawer: ~82% width (beyond text), smooth GPU slide, no jerk */
+ html body#aq-shell.aq-shell aside.sidebar.sidebar#sidebar,html body#aq-shell.aq-shell .sidebar.sidebar{
+  width:min(82vw,340px)!important;min-width:min(82vw,340px)!important;max-width:min(82vw,340px)!important;
+  inset:0 auto 0 0!important;height:100dvh!important;z-index:1200!important;
+  transform:translate3d(-105%,0,0)!important;
+  transition:transform .32s cubic-bezier(.22,1,.36,1)!important;
+  will-change:transform;backface-visibility:hidden;
+  box-shadow:24px 0 48px rgba(8,18,36,.35)!important;
+  padding:calc(14px + env(safe-area-inset-top)) 16px calc(14px + env(safe-area-inset-bottom))!important;
+  overscroll-behavior:contain;scrollbar-width:none}
+ html body#aq-shell.aq-shell aside.sidebar.sidebar#sidebar.mobile-open,
+ html body#aq-shell.aq-shell aside.sidebar.sidebar#sidebar.open,
+ html body#aq-shell.aq-shell .sidebar.sidebar.mobile-open,
+ html body#aq-shell.aq-shell .sidebar.sidebar.open{transform:translate3d(0,0,0)!important}
+ /* overlay fades, no backdrop blur (blur = jerk on scroll/slide) */
+ html body#aq-shell.aq-shell :is(.mobile-overlay,.overlay,.ff-menu-shade){
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  transition:opacity .3s ease!important}
+ /* smoothness: no blur on scrolling surfaces, contained overscroll X */
+ html body#aq-shell.aq-shell :is(header.topbar,header.top){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ html body#aq-shell.aq-shell{overscroll-behavior-x:none;-webkit-tap-highlight-color:transparent}
+}
+@media(prefers-reduced-motion:reduce){
+ @media(max-width:767px){html body#aq-shell.aq-shell .sidebar{transition:none!important}}
+}
