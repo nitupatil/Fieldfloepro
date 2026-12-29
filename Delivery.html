@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-5',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-6',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1341,6 +1341,7 @@ header.top #topSearch[style*="none"]{display:none !important}
     </section>
     <!-- POS VIEW -->
     <section class="delivery-view" id="posView" data-pos-step="1">
+      <div class="delivery-tabs" role="tablist" aria-label="Delivery sections"><button type="button" class="delivery-tab" data-delivery-view="ordersView">Orders</button><button type="button" class="delivery-tab" data-delivery-view="historyView">History</button><button type="button" class="delivery-tab active" data-delivery-view="posView">Create order</button><button type="button" class="delivery-tab" data-delivery-view="refillView">Refill jars</button><button type="button" class="delivery-tab" data-delivery-view="profileView">Earnings</button><button type="button" class="delivery-tab" data-delivery-view="balanceView">Balances</button></div>
       <div class="pos-stepbar" role="tablist" aria-label="Create order steps">
         <button type="button" class="pos-step-tab active" data-pos-step-go="1"><span>1</span>Products</button>
         <i></i>
@@ -1716,7 +1717,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-5">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-6">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -4095,6 +4096,72 @@ body.aq-create-open .content{padding-top:6px!important}
 #posView .pos-save-customer-msg{font-size:13px;font-weight:700;line-height:1.35;min-height:0}
 #posView .pos-save-customer-msg.ok{color:#15803d}
 #posView .pos-save-customer-msg.error{color:#dc2626}
+</style>
+<style id="aq-create-orders-ui-20261230">
+/* Create tab UI = Orders tab UI (Nitish 2026-12-30): same header, same
+   delivery tab row, same sharp cards/borders/typography/buttons.
+   One clean header like Orders (title = Create order), no duplicate
+   heading; form immediately below the tab row. Functionality untouched. */
+html body#aq-shell.aq-shell.aq-create-open header.top{display:flex!important}
+body.aq-create-open #deliveryNewBtn{display:none!important}
+body.aq-create-open .content{padding:8px 6px!important}
+#posView{padding:0!important;overflow:hidden!important}
+#posView.active{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important}
+#posView .delivery-tabs{flex:0 0 auto!important;margin:0 0 8px!important}
+#posView .pos-layout{flex:1 1 0!important;min-height:0!important;height:auto!important;gap:8px!important}
+/* panels = order cards: sharp, 1px #9fb0c9, 12px padding, no shadow */
+#posView .pos-catalog,#posView .pos-cart{background:#fff!important;border:1px solid #9fb0c9!important;
+ border-radius:0!important;box-shadow:none!important;padding:12px!important}
+#posView .pos-heading h2,#posView .pos-cart-head h2{font:800 16px Inter,system-ui,sans-serif!important;color:#14213d!important}
+#posView .pos-cart-head{border-bottom:1px solid #d5deec!important}
+#posView .cart-count{background:#eef3fb!important;border:1px solid #c7d6fe!important;color:#2563eb!important;
+ font:800 11px Inter,sans-serif!important;text-transform:uppercase!important}
+/* inputs/search = orders search + meta boxes */
+#posView .pos-heading .search,#posView .pos-customer input,#posView .pos-customer select,
+#posView .pos-assign select,#posView .pos-totals input{border:1px solid #9fb0c9!important;border-radius:8px!important;
+ font-family:Inter,system-ui,sans-serif!important;color:#14213d!important;background:#fff!important}
+#posView .pos-customer label{font:700 12px Inter,sans-serif!important;color:#64748b!important}
+#posView .pos-address-summary{background:#f6f9fd!important;border:1px solid #d5deec!important;border-radius:8px!important;
+ font:500 13px/1.45 Inter,sans-serif!important;color:#334155!important}
+#posView .pos-address-actions button{border:1px solid #9fb0c9!important;border-radius:8px!important;background:#fff!important;
+ color:#334155!important;font:800 12.5px Inter,sans-serif!important}
+#posView #posAddNewAddressBtn{border:1.5px dashed #2563eb!important;color:#2563eb!important;background:#eef4ff!important}
+/* product tiles = order meta boxes */
+#posView .pos-product{border:1px solid #d5deec!important;border-radius:8px!important;padding:12px!important;box-shadow:none!important}
+#posView .pos-product img,#posView .pos-product .placeholder{background:#f6f9fd!important;border-radius:8px!important}
+#posView .pos-product b{font:800 13.5px Inter,sans-serif!important;color:#14213d!important}
+#posView .pos-product small{font:600 11.5px Inter,sans-serif!important;color:#64748b!important}
+/* assign/totals = order address/meta boxes */
+#posView .pos-assign,#posView .pos-totals{background:#f6f9fd!important;border:1px solid #d5deec!important;border-radius:8px!important}
+#posView .pos-assign b{font:800 14px Inter,sans-serif!important;color:#14213d!important}
+#posView .pos-assign small{font:600 12px Inter,sans-serif!important;color:#64748b!important}
+#posView .pos-totals>div{font:600 13px Inter,sans-serif!important;color:#334155!important}
+#posView .pos-cart-items{border-top:1px solid #d5deec!important}
+#posView .pos-qty button{border:1px solid #9fb0c9!important;border-radius:8px!important;background:#fff!important;color:#334155!important}
+#posView .finance-empty{border:1px dashed #9fb0c9!important;border-radius:0!important;background:#fff!important;
+ font:600 13px Inter,sans-serif!important;color:#64748b!important}
+/* buttons = orders actions (blue primary, radius 8) */
+#posView #posSubmit{background:#2563eb!important;border:1px solid #2563eb!important;border-radius:8px!important;
+ font:800 15px Inter,sans-serif!important;box-shadow:none!important}
+#posSaveCustomerBtn{border-radius:8px!important;font-family:Inter,system-ui,sans-serif!important}
+@media(max-width:900px){
+ body.aq-create-open .content{padding:8px 6px calc(78px + env(safe-area-inset-bottom))!important}
+ /* same side margins as orders list (content 6px + list 1px) */
+ #posView{padding:0 1px!important}
+ #posView .pos-stepbar{background:transparent!important;border:0!important;border-radius:0!important;
+  padding:0!important;margin:0 0 8px!important;gap:6px!important;box-shadow:none!important}
+ #posView .pos-step-tab{min-height:44px!important;border:1px solid #9fb0c9!important;border-radius:8px!important;
+  background:#fff!important;color:#334155!important;font:700 12.5px Inter,sans-serif!important;box-shadow:none!important}
+ #posView .pos-step-tab span{background:#eef3fb!important;color:#52627c!important}
+ #posView .pos-step-tab.active{background:#2563eb!important;border-color:#2563eb!important;color:#fff!important}
+ #posView .pos-step-tab.active span{background:#fff!important;color:#1d4ed8!important}
+ #posView .pos-step-tab.done{background:#dcfce7!important;border-color:#86efac!important;color:#166534!important}
+ #posView .pos-catalog,#posView .pos-cart{padding:12px 12px 86px!important}
+ #posView .pos-stepnav{left:6px!important;right:6px!important;border:1px solid #9fb0c9!important;border-radius:8px!important;
+  box-shadow:0 8px 24px rgba(11,31,58,.18)!important}
+ #posView .pos-step-back{border:1px solid #9fb0c9!important;border-radius:8px!important;background:#fff!important;color:#334155!important}
+ #posView .pos-step-next{border:1px solid #2563eb!important;border-radius:8px!important;background:#2563eb!important;color:#fff!important}
+}
 </style>
 </body>
 </html>
