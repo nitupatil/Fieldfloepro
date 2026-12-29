@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-1',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-2',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1381,6 +1381,10 @@ header.top #topSearch[style*="none"]{display:none !important}
               <label>Lift<select id="posLift"><option value="false">No lift</option><option value="true">Lift available</option></select></label>
             </div>
             <label class="wide">Notes<input id="posNotes" placeholder="Optional delivery instructions"></label>
+            <div class="wide pos-save-customer-wrap">
+              <button type="button" id="posSaveCustomerBtn">＋ Save customer</button>
+              <div id="posSaveCustomerMsg" class="pos-save-customer-msg" aria-live="polite"></div>
+            </div>
           </div>
           <div class="pos-cart-items" id="posCartItems"><div class="finance-empty">Tap a product to add it to the cart.</div></div>
           <div class="pos-assign" id="posAssignWrap">
@@ -1712,7 +1716,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-1">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-2">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -2071,7 +2075,7 @@ async function updatePosCharges(){
   if(Number.isFinite(depositQtyRaw)&&depositQtyRaw!==depositQty)$('posChargeHint').textContent+=' Deposit quantity is limited to the '+available20+(available20===1?' new 20L jar':' new 20L jars')+' in this order.';
 }
 
-let posCustomerSearchTimer=null,posCustomerSearchSeq=0,posCustomerMatches=[],addrCount=0;
+let posCustomerSearchTimer=null,posCustomerSearchSeq=0,posCustomerMatches=[],addrCount=0,posLocalCustomers=[];
 function hidePosCustomerSuggestions(){$('posCustomerSuggestions').classList.remove('open');$('posCustomerSuggestions').innerHTML=''}
 function addAddress(a={}){
   const id=++addrCount,d=document.createElement('div');
@@ -2157,7 +2161,12 @@ async function searchPosCustomers(term){
     }
   }
   if(seq!==posCustomerSearchSeq)return;
-  posCustomerMatches=matches||[];renderMatches();
+  matches=matches||[];
+  const ql=q.toLowerCase(),qd=q.replace(/\D/g,'');
+  const localHits=posLocalCustomers.filter(c=>String(c.customer_name||'').toLowerCase().includes(ql)||(qd.length>=3&&String(c.contact_number||c.whatsapp_number||'').replace(/\D/g,'').includes(qd)));
+  const seenIds=new Set(matches.map(c=>String(normalizePosCustomer(c).customer_id)));
+  posCustomerMatches=[...localHits.filter(c=>!seenIds.has(String(c.customer_id))),...matches].slice(0,10);
+  renderMatches();
 }
 $('posCustomerName').addEventListener('input',()=>{if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();clearTimeout(posCustomerSearchTimer);posCustomerSearchTimer=setTimeout(searchPosCustomers,140)});
 $('posMobile').addEventListener('input',()=>{if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();clearTimeout(posCustomerSearchTimer);const v=$('posMobile').value;posCustomerSearchTimer=setTimeout(()=>searchPosCustomers(v),140)});
@@ -2245,6 +2254,75 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'&&$('posAddrModal').classList.contains('open'))closePosAddressPopup();
 });
 updatePosAddressSummary();
+
+/* Delivery person can add a customer too: save the typed customer without
+   creating an order. Duplicate mobile reuses the existing customer. */
+async function savePosCustomerOnly(){
+  const btn=$('posSaveCustomerBtn'),msg=$('posSaveCustomerMsg');
+  const name=$('posCustomerName').value.trim();
+  let mobile=$('posMobile').value.replace(/\D/g,'');
+  if(mobile.length===12&&mobile.startsWith('91'))mobile=mobile.slice(2);
+  if(mobile.length===11&&mobile.startsWith('0'))mobile=mobile.slice(1);
+  const address=$('posAddress').value.trim();
+  const floorRaw=Number($('posFloor').value||0),floor=Number.isFinite(floorRaw)?Math.max(0,Math.trunc(floorRaw)):0;
+  const lift=$('posLift').value==='true';
+  const goStep=n=>{if(window.__setPosStep)window.__setPosStep(n)};
+  const fail=(text,focusId)=>{msg.textContent=text;msg.className='pos-save-customer-msg error';toast(text);goStep(2);if(focusId)setTimeout(()=>$(focusId).focus(),60)};
+  if(name.length<2){fail('Enter customer name first, then tap Save customer.','posCustomerName');return}
+  if(!/^[6-9]\d{9}$/.test(mobile)){fail('Enter a valid 10-digit mobile number, then tap Save customer.','posMobile');return}
+  if(address.length<5){msg.textContent='Add the delivery address first, then tap Save customer.';msg.className='pos-save-customer-msg error';toast('Add the delivery address first.');goStep(2);openPosAddressPopup(false);return}
+  const loc=posNewAddressState?posMapValue:posSavedLoc;
+  const payload={
+    p_customer_name:name,p_mobile:mobile,p_full_address:address,
+    p_floor_number:floor,p_lift_available:lift,
+    p_latitude:loc&&loc.latitude!=null?Number(loc.latitude):null,
+    p_longitude:loc&&loc.longitude!=null?Number(loc.longitude):null,
+    p_google_location_link:loc?(loc.google_location_link||null):null,
+    p_google_place_id:loc?(loc.google_place_id||null):null,
+    p_location_source:loc?(loc.location_source||null):null,
+    p_address_label:posNewAddressState?(posNewAddressState.label||null):null,
+    p_notes:$('posNotes').value.trim()||null
+  };
+  btn.disabled=true;btn.textContent='Saving customer…';msg.textContent='';msg.className='pos-save-customer-msg';
+  try{
+    let {data,error}=await db.rpc('add_customer_for_delivery',payload);
+    if(error&&/add_customer_for_delivery|PGRST202|function.*not found|schema cache/i.test((error.message||'')+(error.code||''))){
+      /* Older live DB: the modal RPC may already exist there. */
+      const r=await db.rpc('create_delivery_customer',{
+        p_customer_name:name,p_mobile:mobile,p_whatsapp:mobile,p_status:'active',
+        p_notes:payload.p_notes,
+        p_addresses:[{full_address:address,floor_number:floor,lift_available:lift,
+          latitude:payload.p_latitude,longitude:payload.p_longitude,
+          google_location_link:payload.p_google_location_link,
+          google_place_id:payload.p_google_place_id,
+          address_label:payload.p_address_label}]});
+      data=r.data;error=r.error;
+      if(error&&/create_delivery_customer|PGRST202|function.*not found|schema cache/i.test((error.message||'')+(error.code||''))){
+        throw new Error('Customer save is not enabled on the server yet. Please ask admin to apply the delivery add-customer update, then try again.');
+      }
+    }
+    if(error)throw error;
+    const raw=typeof data==='string'?JSON.parse(data):data;
+    const c=normalizePosCustomer(raw||{});
+    if(!c.customer_id)throw new Error('Customer was saved but no customer details came back. Search the name to select them.');
+    c.full_address=c.full_address||address;c.floor_number=c.floor_number??floor;c.lift_available=c.lift_available??lift;
+    posLocalCustomers=[c,...posLocalCustomers.filter(x=>String(x.customer_id)!==String(c.customer_id))];
+    choosePosCustomer(c,c);
+    const already=raw&&raw.already_exists===true;
+    const text=already
+      ?'✓ This mobile already exists — '+(c.customer_name||name)+' selected. No duplicate created.'
+      :'✓ Customer saved — '+(c.customer_name||name)+' will now appear in suggestions.';
+    msg.textContent=text;msg.className='pos-save-customer-msg ok';toast(text);
+    /* Prove it immediately: show the suggestion list for this customer. */
+    setTimeout(()=>searchPosCustomers(c.customer_name||name),60);
+  }catch(e){
+    msg.textContent=e.message||'Unable to save customer. Try again.';
+    msg.className='pos-save-customer-msg error';toast(msg.textContent);
+  }finally{
+    btn.disabled=false;btn.textContent='＋ Save customer';
+  }
+}
+$('posSaveCustomerBtn').addEventListener('click',savePosCustomerOnly);
 $('posSubmit').onclick=async()=>{
   const name=$('posCustomerName').value.trim(),mobile=$('posMobile').value.replace(/\D/g,''),address=$('posAddress').value.trim(),floor=Number($('posFloor').value),lift=$('posLift').value==='true';
   let discount=Number($('posDiscount').value||0);
@@ -3998,6 +4076,16 @@ body.aq-create-open .content{padding-top:6px!important}
 #posCustomerName,#posMobile{scroll-margin-top:78px}
 #posCustomerSuggestions{touch-action:pan-y;overscroll-behavior:contain}
 #posCustomerSuggestions .pos-suggestion{min-height:52px!important}
+</style>
+
+<style id="aq-delivery-add-customer-20261230">
+#posView .pos-save-customer-wrap{display:grid;gap:6px}
+#posSaveCustomerBtn{width:100%;min-height:50px;border:1.5px solid #16a34a;background:#ecfdf5;color:#15803d;
+ font:800 15px 'DM Sans',sans-serif;cursor:pointer;border-radius:0}
+#posSaveCustomerBtn:disabled{opacity:.55;cursor:wait}
+#posView .pos-save-customer-msg{font-size:13px;font-weight:700;line-height:1.35;min-height:0}
+#posView .pos-save-customer-msg.ok{color:#15803d}
+#posView .pos-save-customer-msg.error{color:#dc2626}
 </style>
 </body>
 </html>
