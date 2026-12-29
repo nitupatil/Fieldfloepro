@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-6',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-7',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1546,6 +1546,37 @@ header.top #topSearch[style*="none"]{display:none !important}
   </div>
 </div>
 
+<div id="orderSuccessOverlay" role="status" aria-live="polite" hidden>
+  <div class="order-success-card">
+    <svg class="order-success-check" viewBox="0 0 72 72" aria-hidden="true">
+      <circle class="osc-circle" cx="36" cy="36" r="32" fill="none"/>
+      <path class="osc-tick" d="M22 37.5 L32.5 48 L51 27" fill="none"/>
+    </svg>
+    <h2>Order created successfully</h2>
+    <p id="orderSuccessDetail"></p>
+  </div>
+</div>
+<style id="aq-order-success-20261230">
+#orderSuccessOverlay{position:fixed;inset:0;z-index:4000;display:flex;align-items:center;justify-content:center;
+ background:rgba(20,33,61,.45);padding:20px;box-sizing:border-box}
+#orderSuccessOverlay[hidden]{display:none!important}
+.order-success-card{background:#fff;border:1px solid #9fb0c9;border-radius:0;box-shadow:none;
+ padding:28px 24px;text-align:center;max-width:340px;width:100%;box-sizing:border-box;
+ font-family:Inter,system-ui,sans-serif;animation:osc-pop .35s ease-out}
+.order-success-card h2{margin:14px 0 6px;font:800 19px Inter,system-ui,sans-serif;color:#14213d}
+.order-success-card p{margin:0;font:600 13.5px/1.5 Inter,system-ui,sans-serif;color:#64748b}
+.order-success-check{width:84px;height:84px}
+.osc-circle{stroke:#16a34a;stroke-width:4;stroke-linecap:round;
+ stroke-dasharray:202;stroke-dashoffset:202;transform:rotate(-90deg);transform-origin:center}
+.osc-tick{stroke:#16a34a;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;
+ stroke-dasharray:44;stroke-dashoffset:44}
+#orderSuccessOverlay.show .osc-circle{animation:osc-draw .55s ease-out forwards}
+#orderSuccessOverlay.show .osc-tick{animation:osc-draw .35s ease-out .45s forwards}
+@keyframes osc-draw{to{stroke-dashoffset:0}}
+@keyframes osc-pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.order-success-card,#orderSuccessOverlay.show .osc-circle,
+ #orderSuccessOverlay.show .osc-tick{animation:none}.osc-circle,.osc-tick{stroke-dashoffset:0}}
+</style>
 <div class="toast" id="toast"></div>
 
 <!-- ADD NEW ADDRESS POPUP (Delivery POS): search / paste Google link / pin -->
@@ -1717,7 +1748,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-6">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-7">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -2343,6 +2374,7 @@ $('posSubmit').onclick=async()=>{
   if(address.length<5){$('posError').textContent='Add delivery address.';toast('Add delivery address.');goStep(2);openPosAddressPopup(false);return}
   if(!Number.isInteger(floor)||floor<0){$('posError').textContent='Enter a valid floor number (0 or more).';return}
   if(!Number.isFinite(discount)||discount<0){$('posError').textContent='Enter a valid discount (₹0 or more).';return}
+  if(window.__posCreating)return;window.__posCreating=true;
   const btn=$('posSubmit');btn.disabled=true;btn.textContent='Creating order…';$('posError').textContent='';
   try{
     const items=posCart.map(x=>({product_id:x.product_id,quantity:x.quantity}));
@@ -2356,20 +2388,51 @@ $('posSubmit').onclick=async()=>{
     if(posChargeError)throw new Error('Handling charges could not be calculated ('+posChargeError+'), so the order was not created. Check the floor/lift details and try again.');
     const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);
     discount=Math.min(discount,sub+posCharge);
-    const {data,error}=await db.rpc('create_delivery_order_with_deposit',{p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount,p_deposit_quantity:depositQty});
-    if(error)throw error;
-    const newOrderId=data?.order_id;if(!newOrderId)throw new Error('Order was created but no order number was returned.');
     const assignSel=$('posAssignSelect');const assignee=(!assignSel||assignSel.value==='me')?window.__fieldflowUid:assignSel.value;
     const assigneeName=assignee===window.__fieldflowUid?'you':(deliveryStaff.find(x=>x.id===assignee)?.full_name||'delivery staff');
-    let assignOk=false,assignErr='';
-    try{const r=await db.rpc('confirm_assign_delivery_created_order',{p_order_id:newOrderId,p_employee_id:assignee});if(r.error)throw r.error;assignOk=true}catch(e1){assignErr=e1.message||'';
-      try{const r2=await db.from('orders').update({order_status:'confirmed',assigned_delivery_person:assignee,updated_at:new Date().toISOString()}).eq('order_id',newOrderId).select('order_id');if(r2.error)throw r2.error;if(!r2.data||!r2.data.length)throw new Error('update blocked');assignOk=true}catch(e2){assignErr=e2.message||assignErr;
-        try{const r3=await db.rpc('assign_order',{p_order_id:newOrderId,p_employee_id:assignee});if(r3.error)throw r3.error;assignOk=true}catch(e3){assignErr=e3.message||assignErr}}}
+    const createParams={p_customer_name:name,p_mobile:mobile,p_full_address:address,p_floor_number:floor,p_lift_available:lift,p_items:items,p_notes:$('posNotes').value.trim()||null,p_discount:discount,p_deposit_quantity:depositQty};
+    /* One transaction: create + confirm + assign, stamped
+       created_via='delivery_create' so the customer gets exactly ONE
+       WhatsApp (delivery on the way), not confirm+assign+on-way.
+       Fallback to the old two-step only if migration 006 is not
+       applied yet (function missing) -- never on a real create error,
+       so an order can never be created twice. */
+    let data=null,assignOk=false,assignErr='';
+    const single=await db.rpc('create_delivery_order_confirmed',{...createParams,p_employee_id:assignee});
+    if(!single.error){data=single.data;assignOk=true}
+    else if(single.error.code==='PGRST202'||single.error.code==='42883'||/could not find the function|function .* does not exist/i.test(single.error.message||'')){
+      const created=await db.rpc('create_delivery_order_with_deposit',createParams);
+      if(created.error)throw created.error;
+      data=created.data;
+      const oid=data?.order_id;if(!oid)throw new Error('Order was created but no order number was returned.');
+      try{const r=await db.rpc('confirm_assign_delivery_created_order',{p_order_id:oid,p_employee_id:assignee});if(r.error)throw r.error;assignOk=true}catch(e1){assignErr=e1.message||'';
+        try{const r2=await db.from('orders').update({order_status:'confirmed',assigned_delivery_person:assignee,updated_at:new Date().toISOString()}).eq('order_id',oid).select('order_id');if(r2.error)throw r2.error;if(!r2.data||!r2.data.length)throw new Error('update blocked');assignOk=true}catch(e2){assignErr=e2.message||assignErr;
+          try{const r3=await db.rpc('assign_order',{p_order_id:oid,p_employee_id:assignee});if(r3.error)throw r3.error;assignOk=true}catch(e3){assignErr=e3.message||assignErr}}}
+    }
+    else throw single.error;
+    const newOrderId=data?.order_id;if(!newOrderId)throw new Error('Order was created but no order number was returned.');
+    const successTotal=Math.max(0,sub+posCharge-discount)+Number(data?.jar_deposit_amount||0);
     window.__lastAssign={order_id:newOrderId,assignee,ok:assignOk,error:assignErr};
-    const orderLoc=posNewAddressState?posMapValue:posSavedLoc;if(orderLoc&&orderLoc.latitude!=null)await window.AquanicMaps.persistOrderLocation(db,newOrderId,orderLoc);
-    toast(assignOk?('Order #'+newOrderId+' confirmed · Assigned to '+assigneeName):('Order #'+newOrderId+' created, but confirm/assign failed — admin can assign from Orders'));// 'Order #'+newOrderId+' created'+(Number(data?.jar_deposit_amount||0)>0?' · Deposit '+money(data.jar_deposit_amount):''));posCart=[];posCustomerPrices={};posCustomerId=null;posCustomerPriceSeq++;renderPosCart();['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');hidePosCustomerSuggestions();$('posFloor').value='0';$('posLift').value='false';posNewAddressState=null;posMapValue=null;posSavedLoc=null;updatePosAddressSummary();$('posDiscount').value='0';$('posDepositQty').value='0';await updatePosCharges();showDeliveryView('ordersView');const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id);
+    const orderLoc=posNewAddressState?posMapValue:posSavedLoc;
+    if(orderLoc&&orderLoc.latitude!=null){try{await window.AquanicMaps.persistOrderLocation(db,newOrderId,orderLoc)}catch(locErr){console.warn('order location save failed',locErr)}}
+    /* Green success animation, then Orders tab with a clean form --
+       never stay on the filled Create page. */
+    const ov=$('orderSuccessOverlay');
+    $('orderSuccessDetail').textContent='Order #'+newOrderId+' · '+money(successTotal)+(assignOk?(' · Assigned to '+assigneeName):' · Admin can assign from Orders');
+    ov.hidden=false;requestAnimationFrame(()=>ov.classList.add('show'));
+    posCart=[];posCustomerPrices={};posCustomerId=null;posCustomerPriceSeq++;renderPosCart();
+    ['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');
+    hidePosCustomerSuggestions();$('posFloor').value='0';$('posLift').value='false';
+    posNewAddressState=null;posMapValue=null;posSavedLoc=null;updatePosAddressSummary();
+    $('posDiscount').value='0';$('posDepositQty').value='0';$('posError').textContent='';
+    try{await updatePosCharges()}catch(chargeErr){console.warn(chargeErr)}
+    if(window.__setPosStep)window.__setPosStep(1);
+    await new Promise(r=>setTimeout(r,1650));
+    ov.classList.remove('show');ov.hidden=true;
+    showDeliveryView('ordersView');
+    try{const {data:{session}}=await db.auth.getSession();if(session)await loadOrders(session.user.id)}catch(loadErr){console.warn('orders reload failed',loadErr)}
   }catch(e){$('posError').textContent=e.message||'Unable to create order'}
-  finally{btn.disabled=false;btn.textContent='Create order'}
+  finally{window.__posCreating=false;btn.disabled=false;btn.textContent='Create order'}
 };
 
 let refillRates={'20L':null,'5L':null};
