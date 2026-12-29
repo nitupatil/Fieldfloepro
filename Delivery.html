@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-14',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-15',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1757,7 +1757,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-14">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-15">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -1995,11 +1995,12 @@ $('submitCancelOrder').onclick=async()=>{
    needs no extra tap and there is no Start button (once assigned,
    delivery is already started): transition confirmed/pending ->
    assigned (same rider, never changed) -> out_for_delivery
-   internally, then record payment + complete. Already
-   assigned/out orders skip the steps they do not need; races
-   where someone else moved the order are treated as started. */
+   internally via start_order_delivery (server accepts
+   confirmed+assignee, migration 202612300009; delivery staff
+   have no orders UPDATE policy, so no client status update),
+   then record payment + complete. Already out orders skip;
+   races where someone else moved the order count as started. */
 window.aqEnsureDeliveryStarted=async function(orderId,knownStatus){
-  const started=['assigned','out_for_delivery','in_progress','delivered'];
   const fetchOrder=async()=>{
     const {data,error}=await db.from('orders').select('order_status,assigned_delivery_person').eq('order_id',orderId).maybeSingle();
     if(error)throw error;
@@ -2008,44 +2009,16 @@ window.aqEnsureDeliveryStarted=async function(orderId,knownStatus){
   /* Sheet status can be stale; fresh DB status + rider decide. */
   let fresh=null;
   try{fresh=await fetchOrder()}catch(e){if(!knownStatus)throw e}
-  let status=(fresh&&fresh.order_status)||knownStatus||null;
+  const status=(fresh&&fresh.order_status)||knownStatus||null;
   const assignee=fresh?fresh.assigned_delivery_person:null;
   if(status==='out_for_delivery'||status==='in_progress'||status==='delivered')return status;
   if(status!=='confirmed'&&status!=='pending'&&status!=='assigned')
     throw new Error('Order must be assigned or out for delivery (current status: '+(status||'unknown')+')');
-  if(status!=='assigned'){
-    if(!assignee)throw new Error('Order is not assigned to a delivery person yet. Ask admin to assign it from Orders, then confirm delivery.');
-    /* confirmed/pending + rider -> assigned, same rider only.
-       Try the assign RPCs in order; after each attempt re-check
-       fresh status (an RPC may succeed, or a race may move it).
-       confirm_assign_delivery_created_order is NOT used here: it
-       sets status back to 'confirmed'. */
-    const attempts=[
-      ()=>db.rpc('assign_delivery_order',{p_order_id:orderId,p_delivery_person_id:assignee}),
-      ()=>db.rpc('assign_order_to_delivery',{p_order_id:orderId,p_delivery_person_id:assignee}),
-      ()=>db.rpc('assign_order',{p_order_id:orderId,p_employee_id:assignee}),
-      async()=>{
-        const r=await db.from('orders').update({order_status:'assigned',updated_at:new Date().toISOString()})
-          .eq('order_id',orderId).eq('assigned_delivery_person',assignee)
-          .in('order_status',['confirmed','pending']).select('order_id');
-        if(!r.error&&(!r.data||!r.data.length))return{error:new Error('assign update blocked')};
-        return r;
-      }
-    ];
-    let lastErr=null;
-    for(const attempt of attempts){
-      try{const r=await attempt();if(r&&r.error)lastErr=r.error}catch(e){lastErr=e}
-      try{const now=await fetchOrder();if(now){status=now.order_status;
-        if(started.includes(status))break;
-        if(now.assigned_delivery_person&&String(now.assigned_delivery_person)!==String(assignee))
-          throw new Error('Order was reassigned to another delivery person. Refresh and check before confirming.');
-      }}catch(e){if(/reassigned/.test(e.message||''))throw e}
-    }
-    if(!started.includes(status))
-      throw new Error('Could not mark the order assigned before dispatch'+(lastErr&&lastErr.message?': '+lastErr.message:'')+' (current status: '+(status||'unknown')+')');
-    if(status==='out_for_delivery'||status==='in_progress'||status==='delivered')return status;
-  }
-  /* assigned -> out_for_delivery (already started, internal only). */
+  if(!assignee)throw new Error('Order is not assigned to a delivery person yet. Ask admin to assign it from Orders, then confirm delivery.');
+  /* confirmed/pending/assigned + rider: server start_order_delivery
+     accepts confirmed+assignee directly (migration 202612300009);
+     delivery staff have no orders UPDATE policy and there is no
+     assign RPC, so no client-side status update is attempted. */
   const {error}=await db.rpc('start_order_delivery',{p_order_id:orderId});
   if(error){
     let now=null;try{const o=await fetchOrder();now=o?o.order_status:null}catch(e){}

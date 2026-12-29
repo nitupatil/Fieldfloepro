@@ -153,7 +153,7 @@
 /* Phone app (WebView) cache: always enter Delivery with a version query so
    the WebView cannot serve a stale cached Delivery.html. Bump with Delivery. */
 (function () {
-  var V = '20261230-14';
+  var V = '20261230-15';
   function fresh() {
     document.querySelectorAll('a[href]').forEach(function (a) {
       var raw = a.getAttribute('href') || '';
