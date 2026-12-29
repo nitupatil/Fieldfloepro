@@ -345,3 +345,25 @@ html{background:#0b1f3a}
 @media(prefers-reduced-motion:reduce){
  @media(max-width:767px){html body#aq-shell.aq-shell .sidebar{transition:none!important}}
 }
+
+/* ============================================================
+   2026-12-29 menu scroll fix: Aquanic logo + Operations &
+   Fulfillment stay fixed at top, only the menu options scroll,
+   profile / My QR stay fixed at bottom. Desktop + mobile drawer.
+   ============================================================ */
+html body#aq-shell.aq-shell .sidebar{
+ overflow:hidden!important;overflow-y:hidden!important;
+ display:flex!important;flex-direction:column!important}
+html body#aq-shell.aq-shell .sidebar>.aq-menu-x,
+html body#aq-shell.aq-shell .sidebar>.brand,
+html body#aq-shell.aq-shell .sidebar>.nav-label{flex:0 0 auto!important}
+html body#aq-shell.aq-shell .sidebar>nav.nav{
+ flex:1 1 auto!important;min-height:0!important;
+ overflow-y:auto!important;overflow-x:hidden!important;
+ overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+ scrollbar-width:none;align-content:start!important;padding-bottom:6px!important}
+html body#aq-shell.aq-shell .sidebar>nav.nav::-webkit-scrollbar{display:none}
+html body#aq-shell.aq-shell .sidebar>.sidebar-bottom,
+html body#aq-shell.aq-shell .sidebar>div:has(>.aq-my-profile-link),
+html body#aq-shell.aq-shell .sidebar>.profile-mini{flex:0 0 auto!important}
+html body#aq-shell.aq-shell .sidebar>.sidebar-bottom{margin-top:0!important}
