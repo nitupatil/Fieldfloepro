@@ -13,7 +13,7 @@ var TYPES={
   delivered:'Order delivered + PDF bill',
   payment_received:'Payment received + PDF receipt',
   settlement_pdf:'Settlement PDF',
-  quotation_manual:'Quotation / manual WhatsApp share',
+  quotation_manual:'Quotation / manual WhatsApp send',
   admin_notifications:'Admin notifications'
 };
 var TEMPLATE_TYPE={
@@ -25,6 +25,7 @@ var TEMPLATE_TYPE={
   aquanic_payment_received:'payment_received',
   aquanic_customer_settlement_pdf_v2:'settlement_pdf',
   aquanic_customer_settlement:'settlement_pdf',
+  aquanic_quotation_pdf_v1:'quotation_manual',
   aquanic_admin_new_order_v2:'admin_notifications',
   aquanic_admin_order_update_v2:'admin_notifications'
 };
@@ -47,7 +48,7 @@ async function isEnabled(db,type){
 function typeForTemplate(name){return TEMPLATE_TYPE[name]||null}
 async function isTemplateEnabled(db,name){
   var type=typeForTemplate(name);
-  if(!type)return true; /* unknown/manual templates: quotation_manual governs share only */
+  if(!type)return true; /* unknown/manual templates are not governed here */
   return isEnabled(db,type);
 }
 window.AquanicWaToggles={TYPES:TYPES,TEMPLATE_TYPE:TEMPLATE_TYPE,defaults:defaults,

@@ -628,7 +628,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
           <div class="bill-actions">
             <button type="button" class="bill-btn pdf" id="downloadPdfBtn">⬇ Quotation PDF</button>
             <button type="button" class="bill-btn" id="printBillBtn">⎙ Print Quotation</button>
-            <button type="button" class="bill-btn" id="waQuotationBtn" style="grid-column:1/-1;background:#16a34a;color:#fff;border-color:#16a34a">Share Quotation on WhatsApp</button>
+            <button type="button" class="bill-btn" id="waQuotationBtn" style="grid-column:1/-1;background:#16a34a;color:#fff;border-color:#16a34a">Send Quotation on WhatsApp</button>
           </div>
         </div>
         </div>
@@ -709,7 +709,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/aquanic-maps.js?v=20261224-14"></script>
-<script src="assets/aquanic-wa-toggles.js?v=20261229-1"></script>
+<script src="assets/aquanic-wa-toggles.js?v=20261229-2"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
@@ -1028,12 +1028,29 @@ async function downloadAquanicPdf(info){
 }
 
 
-async function shareQuotationWhatsApp(){
+function normalizeWhatsAppNumber(raw){
+  let d=String(raw||'').replace(/\D/g,'');
+  if(d.length===11&&d[0]==='0')d=d.slice(1);
+  if(d.length===10)d='91'+d;
+  return /^91[6-9]\d{9}$/.test(d)?d:'';
+}
+async function blobToBase64(blob){
+  const buf=new Uint8Array(await blob.arrayBuffer());let bin='';
+  for(let i=0;i<buf.length;i+=0x8000)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));
+  return btoa(bin);
+}
+/* Direct WhatsApp API send (no share sheet / wa.me): the exact quotation
+   PDF generated here is sent to whatsapp-center, which uploads it as
+   media and sends the approved Document-header template
+   aquanic_quotation_pdf_v1 to the customer's number. */
+async function sendQuotationWhatsApp(){
   const info=getCurrentDraftBillInfo();if(!info)return;
+  if(!$('customerName').value.trim()){toast('Customer details tab: enter customer name first.');goSaleTab('customer','customerName');return}
+  const phone=normalizeWhatsAppNumber($('mobile').value);
+  if(!phone){toast('Customer details tab: enter a valid 10-digit WhatsApp number.');goSaleTab('customer','mobile');return}
   if(window.AquanicWaToggles&&!(await AquanicWaToggles.isEnabled(db,'quotation_manual'))){
-    toast('Quotation WhatsApp share is OFF in Settings > WhatsApp messages.');return}
-  const mobile=String(info.mobile||'').replace(/\D/g,'');
-  const btn=$('waQuotationBtn');btn.disabled=true;btn.textContent='Generating…';
+    toast('Quotation WhatsApp is OFF in Settings > WhatsApp messages.');return}
+  const btn=$('waQuotationBtn');btn.disabled=true;btn.textContent='Sending quotation…';
   try{
     const logoMarkup=await getAquanicLogoMarkup();
     const wrap=document.createElement('div');
@@ -1046,16 +1063,36 @@ async function shareQuotationWhatsApp(){
       await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
       blob=await window.html2pdf().set({margin:[8,8,8,8],filename:'Aquanic-Quotation.pdf',image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,scrollX:0,scrollY:0,onclone:(d)=>{const c=d.body.lastElementChild;if(c)c.style.opacity='1';}},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}}).from(host).outputPdf('blob');
     }finally{wrap.remove();}
-    const file=new File([blob],'Aquanic-Quotation-'+String(info.name||'Customer').replace(/[^a-z0-9]+/gi,'-')+'.pdf',{type:'application/pdf'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Aquanic Quotation',text:'Aquanic quotation · Total '+money(info.total)});toast('Quotation PDF shared.');}
-    else{
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=file.name;a.click();
-      const num=mobile.length===10?'91'+mobile:mobile;
-      if(num)window.open('https://wa.me/'+num+'?text='+encodeURIComponent('Aquanic quotation · Total '+money(info.total)+' · PDF downloaded, please attach it here.\n- Team Aquanic'),'_blank');
-      toast('Quotation PDF downloaded — attach it in WhatsApp.');
-    }
-  }catch(e){console.error(e);toast('Could not share quotation PDF.');}
-  finally{btn.disabled=false;btn.textContent='Share Quotation on WhatsApp';}
+    const safeName=String(info.name||'Customer').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'')||'Customer';
+    const body={
+      action:'send_quotation',
+      template_name:'aquanic_quotation_pdf_v1',
+      recipient_mode:'single',
+      recipient_number:phone,
+      customer_id:selectedCustomer?.customer_id?Number(selectedCustomer.customer_id):null,
+      customer_name:info.name,
+      quotation:{
+        date:info.date,total:info.total,subtotal:info.subtotal,
+        handling:info.delivery,deposit:info.deposit,discount:info.discount,
+        items:info.items.map(x=>({product_name:x.product_name,quantity:x.quantity,unit_price:x.unit_price}))
+      },
+      pdf_filename:'Aquanic-Quotation-'+safeName+'.pdf',
+      pdf_base64:await blobToBase64(blob)
+    };
+    const {data,error}=await db.functions.invoke('whatsapp-center',{body});
+    if(error)throw error;
+    if(!data||!data.ok)throw new Error((data&&data.error)||'WhatsApp request failed');
+    const r=data.result||{};
+    if(r.skipped){toast('Quotation not sent: '+(r.reason||'skipped'));return}
+    toast('Quotation sent on WhatsApp to '+phone.slice(2)+'.');
+  }catch(e){
+    console.error(e);
+    const msg=String(e&&e.message||e);
+    toast(/template/i.test(msg)
+      ?'Quotation template is not approved/active yet — message not sent.'
+      :'Could not send quotation on WhatsApp: '+msg);
+  }
+  finally{btn.disabled=false;btn.textContent='Send Quotation on WhatsApp';}
 }
 
 async function openAquanicPrintBill(info){
@@ -1417,7 +1454,7 @@ $('clearCart').onclick=()=>{cart=[];try{localStorage.removeItem('aqPosCart')}cat
 updateAddressSummary();
 $('placeOrder').onclick=placeOrder;
 $('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
-if($('waQuotationBtn'))$('waQuotationBtn').onclick=shareQuotationWhatsApp;
+if($('waQuotationBtn'))$('waQuotationBtn').onclick=sendQuotationWhatsApp;
 $('printBillBtn').onclick=()=>openAquanicPrintBill(getCurrentDraftBillInfo());
 $('refreshBtn').onclick=()=>loadProducts().then(()=>updateDeliveryTotal()).catch(e=>toast(e.message));
 
