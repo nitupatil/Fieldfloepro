@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-4',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-5',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1716,7 +1716,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-4">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-5">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -1782,7 +1782,7 @@ async function loadOrders(uid){
   const staffIds=[...new Set((base||[]).map(x=>x.assigned_delivery_person).filter(Boolean))];
   const [cr,ar,ir,sr,er]=await Promise.all([
     ids.length?db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').in('customer_id',ids):Promise.resolve({data:[]}),
-    aids.length?db.from('customer_addresses').select('address_id,customer_id,full_address,landmark,floor,lift_available,is_default').in('address_id',aids):Promise.resolve({data:[]}),
+    aids.length?db.from('customer_addresses').select('address_id,customer_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link,google_place_id,location_source').in('address_id',aids):Promise.resolve({data:[]}),
     oids.length?db.from('order_items').select('order_id,quantity,unit_price,product_id,products(product_name,jar_type)').in('order_id',oids):Promise.resolve({data:[]}),
     window.__fieldflowRole==='admin'&&staffIds.length?db.from('profiles').select('id,full_name').in('id',staffIds):Promise.resolve({data:[]}),
     ids.length?db.from('customer_account_entries').select('customer_id,entry_type,debit,credit,reference').in('customer_id',ids).eq('entry_type','deposit'):Promise.resolve({data:[]})
@@ -1793,7 +1793,7 @@ async function loadOrders(uid){
     $('notice').classList.add('show');
   }
   const customers=new Map((cr.data||[]).map(x=>[x.customer_id,x]));
-  const addresses=new Map((ar.data||[]).map(x=>[x.address_id,{...x,full_address:x.full_address||'',address:x.full_address||'',floor_number:x.floor??0}]));
+  const addresses=new Map((ar.data||[]).map(x=>[x.address_id,{...x,full_address:x.full_address||'',address:x.full_address||'',floor_number:x.floor_number??0,landmark:null}]));
   const staff=new Map((sr.data||[]).map(x=>[x.id,x.full_name]));
   const depositMap=depositDueByOrder(base||[],er?.error?[]:(er?.data||[]));
   const itemsByOrder=new Map();(ir.data||[]).forEach(i=>{const a=itemsByOrder.get(i.order_id)||[];a.push(i);itemsByOrder.set(i.order_id,a)});orders=(base||[]).map(o=>{const cust=customers.get(o.customer_id)||{},addr=addresses.get(o.address_id)||{};return {...o,depositDue:depositMap.get(o.order_id)??Number(o.jar_deposit_amount||0),delivery_person_name:staff.get(o.assigned_delivery_person)||'Not assigned',customer:cust,address:addr,items:itemsByOrder.get(o.order_id)||[],_hay:[o.order_id,cust.customer_name,cust.contact_number,cust.whatsapp_number,addr.full_address,o.order_description,o.basic_requirements,staff.get(o.assigned_delivery_person)||''].join(' ').toLowerCase()}});
@@ -2101,7 +2101,7 @@ function closePosNewCustomer(){$('posNewCustomerModal').classList.remove('open')
 function resetPosCustomerPrices(){posCustomerPriceSeq++;posCustomerId=null;posCustomerPrices={};posCart.forEach(x=>x.unit_price=Number(x.selling_price??x.unit_price));renderPosCart()}
 async function loadPosCustomerPrices(id){const seq=++posCustomerPriceSeq;const {data:prices}=await db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true);if(seq!==posCustomerPriceSeq||String(posCustomerId)!==String(id))return;posCustomerPrices=Object.fromEntries((prices||[]).map(x=>[x.product_id,Number(x.unit_price)]));posCart.forEach(x=>x.unit_price=Number(posCustomerPrices[x.product_id]??x.selling_price??x.unit_price));renderPosCart()}
 function posCustomerDisplayName(c){c=c||{};return String(c.customer_name||c.name||c.full_name||c.customerName||c.display_name||'').trim()}
-function normalizePosCustomer(c){c=c||{};const name=posCustomerDisplayName(c);return {...c,customer_id:c.customer_id??c.id??null,customer_name:name,contact_number:c.contact_number||c.mobile||c.phone||'',whatsapp_number:c.whatsapp_number||c.whatsapp||'',full_address:c.full_address||c.address||'',floor_number:c.floor_number??c.floor??null,lift_available:c.lift_available??c.lift??null}}
+function normalizePosCustomer(c){c=c||{};const name=posCustomerDisplayName(c);return {...c,customer_id:c.customer_id??c.id??null,customer_name:name,contact_number:c.contact_number||c.mobile||c.phone||'',whatsapp_number:c.whatsapp_number||c.whatsapp||'',full_address:c.full_address||c.address||'',floor_number:c.floor_number??null,lift_available:c.lift_available??null,landmark:null}}
 function choosePosCustomer(c,address){c=normalizePosCustomer(c);const a=normalizePosCustomer(address||c);posCustomerId=c.customer_id;$('posCustomerName').value=c.customer_name||'';$('posMobile').value=c.contact_number||c.whatsapp_number||'';$('posAddress').value=a.full_address||'';$('posFloor').value=a.floor_number??0;$('posLift').value=String(a.lift_available===true||a.lift_available==='true');posNewAddressState=null;posMapValue=null;posSavedLoc=(a.latitude!=null&&a.longitude!=null)?{latitude:Number(a.latitude),longitude:Number(a.longitude),google_location_link:a.google_location_link||null,google_place_id:a.google_place_id||null,location_source:a.location_source||null}:null;updatePosAddressSummary();hidePosCustomerSuggestions();loadPosCustomerPrices(c.customer_id);updatePosCharges()}
 async function searchPosCustomers(term){
   const fromMobile=term!==undefined&&document.activeElement&&document.activeElement.id==='posMobile';
@@ -2142,7 +2142,7 @@ async function searchPosCustomers(term){
   if(!matches){
     try{
       const digits=q.replace(/\D/g,''),safe=q.replace(/[,()%*\\]/g,' ').trim();
-      let query=db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number,address').ilike('status','active').limit(50);
+      let query=db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number,status,notes').ilike('status','active').limit(50);
       query=digits.length>=3?query.or('contact_number.ilike.%'+digits+'%,whatsapp_number.ilike.%'+digits+'%,customer_name.ilike.%'+safe+'%'):query.ilike('customer_name','%'+safe+'%');
       const {data,error}=await query;
       if(seq!==posCustomerSearchSeq)return;
@@ -2150,8 +2150,8 @@ async function searchPosCustomers(term){
       matches=(data||[]).slice(0,10).map(normalizePosCustomer);
       if(matches.length){
         try{
-          const {data:addrs}=await db.from('customer_addresses').select('customer_id,address_id,full_address,floor,lift_available,is_default,landmark').in('customer_id',matches.map(c=>c.customer_id)).order('is_default',{ascending:false});
-          const byCustomer={};(addrs||[]).forEach(a=>{if(!byCustomer[a.customer_id])byCustomer[a.customer_id]={...a,full_address:a.full_address||'',address:a.full_address||'',floor_number:a.floor??null}});
+          const {data:addrs}=await db.from('customer_addresses').select('customer_id,address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link,google_place_id,location_source').in('customer_id',matches.map(c=>c.customer_id)).order('is_default',{ascending:false});
+          const byCustomer={};(addrs||[]).forEach(a=>{if(!byCustomer[a.customer_id])byCustomer[a.customer_id]={...a,full_address:a.full_address||'',address:a.full_address||'',floor_number:a.floor_number??null,landmark:null}});
           matches=matches.map(c=>({...c,...(byCustomer[c.customer_id]||{})}));
         }catch(e){/* address lookup optional; customer still selectable */}
       }
