@@ -1580,7 +1580,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/aquanic-maps.js?v=20261224-14"></script>
-<script src="assets/aquanic-receipt.js?v=20261229-3"></script>
+<script src="assets/aquanic-receipt.js?v=20261229-4"></script>
 <script src="assets/aquanic-wa-receipt.js?v=20261229-1"></script>
 <script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
@@ -3396,7 +3396,7 @@ main.main>header.top+section.content{margin-top:0!important}
         $('rzpLinkShare').onclick=async function(){
           var url=data.short_url||'';
           try{if(navigator.share){await navigator.share({title:'Aquanic payment',text:'Pay '+fmt(data.amount||amount)+' to Aquanic',url:url});return}}catch(e){}
-          try{await navigator.clipboard.writeText(url);toast('Payment link copied')}catch(e){window.open('https://wa.me/?text='+encodeURIComponent('Pay '+fmt(data.amount||amount)+' to Aquanic: '+url),'_blank')}
+          try{await navigator.clipboard.writeText(url);toast('Payment link copied')}catch(e){window.open('https://wa.me/?text='+encodeURIComponent('Pay '+fmt(data.amount||amount)+' to Aquanic: '+url+'\n- Team Aquanic'),'_blank')}
         };
       }
       btn.disabled=false;

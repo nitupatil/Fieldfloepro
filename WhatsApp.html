@@ -137,7 +137,7 @@ const today=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata'}).forma
 const counts={aquanic_order_booked_v2:9,aquanic_delivery_assigned_v2:8,aquanic_order_delivered:13,aquanic_payment_reminder:6,aquanic_customer_settlement:9,aquanic_payment_received:8,aquanic_google_review:1,aquanic_order_delivered_pdf_v2:13,aquanic_customer_settlement_pdf_v2:9,aquanic_payment_received_pdf_v2:8};
 const labels={
  aquanic_order_booked_v2:['Customer name','Order ID','Product / quantity','Quantity','Water charges','Jar deposit','Return deposit credit','Handling charges','Total payable'],
- aquanic_delivery_assigned_v2:['Customer name','Order ID','Delivery person name','Delivery person contact','Product','Quantity','Delivery address','Amount payable'],
+ aquanic_delivery_assigned_v2:['Customer name','Order ID','Delivery team (Team Aquanic)','Aquanic contact','Product','Quantity','Delivery address','Amount payable'],
  aquanic_order_delivered_pdf_v2:['Customer name','Order ID','Filled jars delivered','Empty jars returned','Water charges','Jar deposit','Return deposit credit','Handling charges','Discount','Final bill','Amount received','Remaining balance','Payment method'],
  aquanic_order_delivered:['Customer name','Order ID','Filled jars delivered','Empty jars returned','Water charges','Jar deposit','Return deposit credit','Handling charges','Discount','Final bill','Amount received','Remaining balance','Payment method'],
  aquanic_payment_reminder:['Customer name','Bill / order ID','Bill date','Total bill','Amount paid','Outstanding amount'],
@@ -231,8 +231,8 @@ async function fillFromOrder(){
   case 'aquanic_order_booked_v2':
    vals=[name,'AQ-'+o.order_id,product,String(qty),Number(o.subtotal||0).toFixed(2),Number(o.jar_deposit_amount||0).toFixed(2),ret.toFixed(2),Number(o.handling_charge||0).toFixed(2),Number(o.total_amount||0).toFixed(2)];break;
   case 'aquanic_delivery_assigned_v2':{
-   let riderName='Not assigned',riderPhone='Not available';
-   if(o.assigned_delivery_person){const {data:r}=await db.from('profiles').select('full_name,mobile_number,whatsapp_number').eq('id',o.assigned_delivery_person).maybeSingle();if(token!==fillToken||String($('orderSelect').value)!==String(orderId)||String(selectedCustomer?.customer_id)!==String(customerId))return;riderName=r?.full_name||riderName;riderPhone=r?.mobile_number||r?.whatsapp_number||riderPhone}
+   /* Customer-facing: never send staff/admin name; e-commerce style Team Aquanic + company number */
+   let riderName='Team Aquanic',riderPhone='+91 90675 05161';
    vals=[name,'AQ-'+o.order_id,riderName,riderPhone,product,String(qty),addresses[o.address_id]||'Address on order',Number(o.total_amount||0).toFixed(2)];break;
   }
   case 'aquanic_order_delivered_pdf_v2':case 'aquanic_order_delivered':

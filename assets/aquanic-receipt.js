@@ -49,7 +49,7 @@ function html(r){
   var waText='Aquanic '+d.title+'\nReceipt: '+d.receiptNo+'\nCustomer: '+d.customer
     +'\nTotal: '+money(d.total)+(d.credit>0?'\nLess credit: −'+money(d.credit):'')
     +'\nTotal payable: '+money(d.payable)+'\nPaid: '+money(d.paid)+' ('+d.mode+')'
-    +'\nBalance: '+money(d.balance)+'\nThank you for choosing Aquanic!';
+    +'\nBalance: '+money(d.balance)+'\nThank you for choosing Aquanic!\n- Team Aquanic';
   var waNum=String(d.mobile||'').replace(/\D/g,'');
   if(waNum.length===10)waNum='91'+waNum;
   var waUrl='https://wa.me/'+waNum+'?text='+encodeURIComponent(waText);
@@ -93,7 +93,7 @@ function html(r){
     ?tot('Account balance before',balLabel(num(d.balanceBefore)))+tot('Account balance after',balLabel(num(d.balanceAfter))):'')
   +'</table>'
   +(d.note?'<div class="muted" style="margin-top:12px">'+esc(d.note)+'</div>':'')
-  +'<div class="foot"><b>Aquanic · Freshness in Every Drop.</b><br>Payment received successfully. Thank you for choosing Aquanic!</div></main>'
+  +'<div class="foot"><b>Aquanic · Freshness in Every Drop.</b><br>Payment received successfully. Thank you for choosing Aquanic!<br><b>- Team Aquanic</b></div></main>'
   +'<div class="actions no-print"><button onclick="downloadPdf()">⬇ Download PDF</button>'
   +'<button class="wa" onclick="sharePdf()">Share PDF on WhatsApp</button>'
   +(waNum?'<a class="ghost" target="_blank" rel="noopener" href="'+esc(waUrl)+'">WhatsApp message</a>':'')
