@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-10',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-11',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1758,7 +1758,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-10">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-11">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -4305,8 +4305,13 @@ body.aq-create-open .content{padding:8px 6px!important}
 .aq-pay-field{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:52px;margin-top:6px;padding:0 14px;background:#fff;border:1.5px solid #9fb0c9;border-radius:10px;font:700 16px Inter,system-ui,sans-serif;color:#14213d;cursor:pointer;text-align:left;box-sizing:border-box}
 .aq-pay-field .aq-pay-scroll{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;line-height:.72;color:#2563eb;font-size:11px;font-weight:900}
 .aq-pay-field .aq-pay-scroll small{font-size:8.5px;letter-spacing:.06em;color:#64748b;font-weight:800}
-#aqPayPopup{position:fixed;inset:0;z-index:5000;display:none;align-items:flex-end;justify-content:center;background:rgba(10,22,40,.55)}
-#aqPayPopup.open{display:flex}
+/* z-index must beat the order/balance sheets (9000 !important) and QR
+   modal, otherwise the popup opens INVISIBLE behind the sheet — Nitish
+   2026-12-30: tapping Select payment method, nothing appeared. */
+#aqPayPopup{position:fixed;inset:0;z-index:20000!important;display:none;align-items:flex-end;justify-content:center;background:rgba(10,22,40,.55)}
+#aqPayPopup.open{display:flex!important}
+.aq-pay-field,.aq-pay-opt,.aq-pay-close{touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto!important}
+.aq-pay-field *{pointer-events:none}
 .aq-pay-sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 44px rgba(11,31,58,.35);box-sizing:border-box;animation:aqSheetUp .28s cubic-bezier(.22,1,.36,1) both}
 @media(min-width:769px){#aqPayPopup{align-items:center;padding:18px}.aq-pay-sheet{border-radius:18px;padding-bottom:16px}}
 .aq-pay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
@@ -4337,7 +4342,7 @@ body.aq-create-open .content{padding:8px 6px!important}
 (function(){
   var ICONS={razorpay_qr:'▦',upi_qr:'▦',cash:'💵',upi:'📱',bank:'🏦',credit:'🧾',credit_adjust:'✓',already_paid:'✓',credit_card:'💳',debit_card:'💳',netbanking:'🏦',wallet:'👛'};
   var popup=document.getElementById('aqPayPopup'),list=document.getElementById('aqPayList');
-  var current=null,onSelectCb=null;
+  var current=null,onSelectCb=null,openedAt=0;
   function labelOf(sel){var o=sel.options[sel.selectedIndex];return o&&o.value?o.textContent.trim():'Select payment method *'}
   function syncField(sel){if(sel.__aqField)sel.__aqField.querySelector('.aq-pay-label').textContent=labelOf(sel)}
   function enhance(id){
@@ -4348,7 +4353,23 @@ body.aq-create-open .content{padding:8px 6px!important}
     sel.parentNode.insertBefore(btn,sel);
     sel.style.display='none';sel.setAttribute('aria-hidden','true');sel.tabIndex=-1;
     sel.__aqField=btn;syncField(sel);
-    btn.addEventListener('click',function(){openPopup(id,null)});
+    /* Whole field row is the tap target. pointerdown first (Android
+       WebView: a button inside a <label> can lose the tap to the
+       label's hidden select); preventDefault stops the label and the
+       compatibility click, timestamp guard stops double-open. */
+    var lastOpen=0;
+    function fieldTap(e){
+      if(e){e.preventDefault();e.stopPropagation()}
+      var now=Date.now();if(now-lastOpen<600)return;lastOpen=now;
+      openPopup(id,null);
+    }
+    btn.addEventListener('pointerdown',fieldTap);
+    btn.addEventListener('click',fieldTap);
+    var wrap=sel.closest('label');
+    if(wrap)wrap.addEventListener('pointerdown',function(e){
+      if(e.target===btn||btn.contains(e.target))return;
+      fieldTap(e);
+    });
     sel.addEventListener('change',function(){syncField(sel)});
     new MutationObserver(function(){syncField(sel)}).observe(sel,{childList:true,subtree:true,attributes:true,attributeFilter:['style','selected']});
   }
@@ -4361,27 +4382,45 @@ body.aq-create-open .content{padding:8px 6px!important}
       b.className='aq-pay-opt'+(o.value===sel.value?' selected':'');
       b.dataset.value=o.value;
       b.innerHTML='<span class="aq-pay-ico">'+(ICONS[o.value]||'₹')+'</span><span>'+o.textContent.trim()+'</span>'+(o.value===sel.value?'<span class="aq-pay-check">✓</span>':'');
-      b.addEventListener('click',function(){
+      var picked=false;
+      function pick(e){
+        if(e){e.preventDefault();e.stopPropagation()}
+        /* Ghost compatibility click from the field tap can land on an
+           option under the finger and select it unseen — ignore picks
+           in the first moments after opening. */
+        if(Date.now()-openedAt<400)return;
+        if(picked)return;picked=true;
         sel.value=o.value;
         sel.dispatchEvent(new Event('change',{bubbles:true}));
         syncField(sel);closePopup();
         var f=onSelectCb;onSelectCb=null;if(f)f(o.value);
-      });
+      }
+      b.addEventListener('pointerdown',pick);
+      b.addEventListener('click',pick);
       list.appendChild(b);
     });
     if(!list.children.length)list.innerHTML='<div class="aq-pay-hint">No payment method enabled by admin</div>';
-    popup.classList.add('open');list.scrollTop=0;
+    popup.classList.add('open');list.scrollTop=0;openedAt=Date.now();
   }
   function closePopup(){popup.classList.remove('open');current=null}
   window.__aqOpenPayPopup=openPopup;
   document.getElementById('aqPayClose').addEventListener('click',closePopup);
-  popup.addEventListener('click',function(e){if(e.target===popup)closePopup()});
+  /* The same tap that opens the popup can deliver a compatibility
+     click onto the new backdrop and close it instantly (balance sheet
+     field sits above the popup sheet) — ignore backdrop clicks that
+     land right after opening. */
+  popup.addEventListener('click',function(e){
+    if(e.target===popup&&Date.now()-openedAt>400)closePopup();
+  });
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&popup.classList.contains('open'))closePopup()});
   /* Confirm-sheet errors: always visible (red box + scroll into view) */
   var msg=document.getElementById('orderActionMessage');
   if(msg)new MutationObserver(function(){if(msg.textContent.trim())msg.scrollIntoView({block:'center',behavior:'smooth'})})
     .observe(msg,{childList:true,characterData:true,subtree:true});
-  function init(){['collectMode','balanceCollectMode','rzpMethodSelect'].forEach(enhance)}
+  function init(){
+    if(popup.parentNode!==document.body)document.body.appendChild(popup);
+    ['collectMode','balanceCollectMode','rzpMethodSelect'].forEach(enhance);
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
