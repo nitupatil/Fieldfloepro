@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-26-bottom-text',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-27-orderid-fix',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1773,7 +1773,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-26-bottom-text">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-27-orderid-fix">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
