@@ -41,14 +41,14 @@ begin;
 --    jar_location_balances is a view over jar_movements, so the opening
 --    adjustment movement (to warehouse/company, quantity 20,
 --    filled_delta +20) is the only write needed; the view balance rises
---    by 20 automatically. The batch_no marker makes re-runs a no-op.
+--    by 20 automatically. The movement_type marker
+--    ('opening_adjustment_202612300010') makes re-runs a no-op.
 -- ----------------------------------------------------------------------------
 do $$
 begin
   if exists (
     select 1 from public.jar_movements
-    where movement_type = 'opening_adjustment'
-      and batch_no = '202612300010'
+    where movement_type = 'opening_adjustment_202612300010'
   ) then
     raise notice '202612300010: 20 filled jars already added, skipping';
     return;
@@ -57,11 +57,11 @@ begin
   insert into public.jar_movements
     (movement_type, jar_type, jar_condition, quantity, empty_delta, filled_delta,
      from_location_type, from_location_id, to_location_type, to_location_id,
-     created_by, batch_no)
+     created_by)
   values
-    ('opening_adjustment', '20L', 'filled', 20, 0, 20,
+    ('opening_adjustment_202612300010', '20L', 'filled', 20, 0, 20,
      null, null, 'warehouse', 'company',
-     auth.uid(), '202612300010');
+     auth.uid());
 end $$;
 
 -- ----------------------------------------------------------------------------
@@ -330,12 +330,11 @@ begin
     insert into public.jar_movements
       (movement_type, jar_type, jar_condition, quantity, empty_delta,
        filled_delta, from_location_type, from_location_id,
-       to_location_type, to_location_id, order_id, created_by, batch_no)
+       to_location_type, to_location_id, order_id, created_by)
     values
       ('transfer', r.jar_type, 'filled', v_shortfall, 0,
        0, r.source_type, r.source_id,
-       'delivery_person', v_rider, p_order_id, auth.uid(),
-       '202612300010');
+       'delivery_person', v_rider, p_order_id, auth.uid());
   end loop;
 
   perform private.mark_order_delivered_legacy_202612300010(p_order_id);
