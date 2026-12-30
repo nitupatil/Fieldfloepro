@@ -558,8 +558,8 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
       </div>
 
       <div class="sale-tabs" role="tablist" aria-label="Current sale sections">
-        <button type="button" class="sale-tab active" data-sale-tab="items" role="tab" aria-selected="true">Items <span class="sale-tab-badge" id="tabItemsBadge">0</span></button>
-        <button type="button" class="sale-tab" data-sale-tab="customer" role="tab" aria-selected="false">Customer details <span class="sale-tab-badge warn" id="tabCustomerBadge">!</span></button>
+        <button type="button" class="sale-tab active" data-sale-tab="items" role="tab" aria-selected="true">Products <span class="sale-tab-badge" id="tabItemsBadge">0</span></button>
+        <button type="button" class="sale-tab" data-sale-tab="customer" role="tab" aria-selected="false">Customer <span class="sale-tab-badge warn" id="tabCustomerBadge">!</span></button>
         <button type="button" class="sale-tab" data-sale-tab="billing" role="tab" aria-selected="false">Billing <span class="sale-tab-badge" id="tabBillingBadge">₹0</span></button>
       </div>
       <div class="sale-pane active" data-sale-pane="items">
@@ -1258,7 +1258,7 @@ async function placeOrder(){
       renderCart();
       const [jarRes,priceRes,addrRes]=await Promise.all([
         db.rpc('get_customer_jar_balances',{p_customer_id:Number(keepCustomerId)}),
-        db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',keepCustomerId).eq('is_active',true),
+        loadCustomerLastPrices(keepCustomerId).then(m=>({data:Object.entries(m).map(([product_id,unit_price])=>({product_id:Number(product_id),unit_price}))})),
         db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link,google_place_id,location_source').eq('customer_id',keepCustomerId).order('is_default',{ascending:false})
       ]);
       if(!jarRes.error){customerJarBalances={'20L':Math.max(0,Number(jarRes.data?.['20L']||0)),'5L':0};jarBalanceLoaded=true}
@@ -1306,6 +1306,21 @@ function findCustomers(term){
   },160);
 }
 
+
+async function loadCustomerLastPrices(id){
+  const map={},when={};
+  const put=(pid,price,ts)=>{const v=Number(price);if(pid==null||!Number.isFinite(v)||v<0)return;const t=ts?Date.parse(ts):0;if(!(pid in map)||t>=(when[pid]||0)){map[pid]=v;when[pid]=t||0}};
+  try{const {data}=await db.from('customer_product_prices').select('*').eq('customer_id',id).eq('is_active',true);(data||[]).forEach(p=>put(p.product_id,p.unit_price,p.updated_at||p.created_at))}catch(e){}
+  try{
+    const {data:ords}=await db.from('orders').select('order_id,created_at,order_date').eq('customer_id',id).not('order_status','in','(cancelled,refunded)').order('created_at',{ascending:false}).limit(60);
+    const ids=(ords||[]).map(o=>o.order_id),tsBy={};(ords||[]).forEach(o=>tsBy[o.order_id]=o.created_at||o.order_date);
+    if(ids.length){const {data:items}=await db.from('order_items').select('order_id,product_id,unit_price').in('order_id',ids);
+      // oldest first so newest order overwrites = last edited amount wins
+      (items||[]).slice().sort((a,b)=>Date.parse(tsBy[a.order_id]||0)-Date.parse(tsBy[b.order_id]||0)).forEach(x=>put(x.product_id,x.unit_price,tsBy[x.order_id]));}
+  }catch(e){}
+  return map;
+}
+
 let customerSelectRun=0;
 async function chooseCustomer(id){
   const run=++customerSelectRun;
@@ -1322,7 +1337,7 @@ async function chooseCustomer(id){
   const [addrRes,jarRes,priceRes]=await Promise.all([
     db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link,google_place_id,location_source').eq('customer_id',id).order('is_default',{ascending:false}),
     db.rpc('get_customer_jar_balances',{p_customer_id:Number(id)}),
-    db.from('customer_product_prices').select('product_id,unit_price').eq('customer_id',id).eq('is_active',true)
+    loadCustomerLastPrices(id).then(m=>({data:Object.entries(m).map(([product_id,unit_price])=>({product_id:Number(product_id),unit_price}))}))
   ]);
   if(run!==customerSelectRun)return;
   if(!jarRes.error){customerJarBalances={'20L':Math.max(0,Number(jarRes.data?.['20L']||0)),'5L':0};jarBalanceLoaded=true}
@@ -1330,7 +1345,7 @@ async function chooseCustomer(id){
   customerPrices={};
   (priceRes.data||[]).forEach(p=>{const v=Number(p.unit_price);if(Number.isFinite(v)&&v>=0)customerPrices[p.product_id]=v});
   if(priceRes.error)toast('Customer prices could not be loaded — catalogue prices applied: '+(priceRes.error.message||'error'));
-  applyCustomerPricesToCart();
+  applyCustomerPricesToCart();renderProducts();
   refreshJarUI();
   renderSavedAddressOptions(addrRes.data||[]);
   renderCart();
@@ -2167,5 +2182,22 @@ html body[data-m-tab="customer"] #main .catalog-panel,html body[data-m-tab="bill
 @media(min-width:901px){body.aq-shell #main .m-cart-bar{display:none!important}}
 </style>
 <script id="aq-pos-checkout-fixed">(function(){var a=document.querySelector(".sale-billing .checkout-actions"),pane=document.querySelector('[data-sale-pane="billing"]');if(a&&pane)pane.appendChild(a)})();</script>
+
+<style id="aq-pos-tabs-visible-fix">
+/* POS tabs always visible: Products | Customer | Billing (desktop sale-tabs, mobile m-tabs) */
+@media(min-width:901px){
+ body.aq-shell #main .m-tabs{display:none!important}
+ html body[data-m-tab] #main .cart-panel{display:flex!important;flex-direction:column!important}
+ html body[data-m-tab] #main .catalog-panel{display:flex!important;flex-direction:column!important}
+ body.aq-shell #main .sale-tabs{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;padding:10px!important;flex:none!important;position:relative!important;z-index:20!important;background:#e8eef8!important}
+ body.aq-shell #main .sale-tab{min-height:56px!important;font-size:16px!important;font-weight:900!important;border-radius:12px!important}
+}
+@media(max-width:900px){
+ body.aq-shell #main .m-tabs{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;padding:8px 6px!important;flex:none!important;position:relative!important;top:auto!important;z-index:120!important;background:#eef2f8!important;visibility:visible!important;opacity:1!important}
+ body.aq-shell #main .m-tab{min-height:58px!important;font-size:16px!important;font-weight:900!important;border-radius:14px!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;visibility:visible!important}
+ body.aq-shell #main .sale-tabs{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;padding:8px!important;flex:none!important}
+ body.aq-shell #main .sale-tab{min-height:54px!important;font-size:15px!important;font-weight:900!important;border-radius:12px!important}
+}
+</style>
 </body>
 </html>
