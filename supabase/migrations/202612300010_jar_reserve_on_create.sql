@@ -22,33 +22,28 @@
 --     deducts rider -> customer and the net effect is warehouse -qty.
 --     If the legacy body raises, the pre-funding rolls back with it.
 --
+--     jar_location_balances is a VIEW over jar_movements (verified live):
+--     balance = sum(to-location +quantity, from-location -quantity) grouped
+--     by location_type/location_id/jar_type/jar_condition. It has no
+--     updated_at and cannot be inserted into, updated, or locked FOR UPDATE.
+--     Balances therefore change ONLY through jar_movements inserts, and
+--     concurrent reservation checks are serialised with a transaction
+--     advisory lock keyed by jar_type instead of a row lock.
+--
 -- Idempotent: re-running does not add the 20 jars again (movement marker),
 -- does not duplicate reservations, and does not rename the wrapper.
 -- ============================================================================
 
 begin;
 
--- Live fix (apply attempt 2026-12-30 rolled back): inserting the marker
--- jar_movements row fired a live balance-maintenance trigger that updates
--- jar_location_balances.updated_at, but that column does not exist live
--- (ERROR: column "updated_at" of relation "jar_location_balances" does not
--- exist). This file itself never sets updated_at on jar_location_balances.
--- Adding the column idempotently lets the existing live trigger work
--- unchanged; inventory_reservations already has updated_at and
--- jar_movements has none (none is referenced for it here).
-alter table public.jar_location_balances
-  add column if not exists updated_at timestamptz not null default now();
-
 -- ----------------------------------------------------------------------------
 -- 1) Add 20 filled 20L jars to warehouse/company, exactly once.
---    Balance is read before/after the marker movement insert so that if a
---    jar_movements trigger maintains jar_location_balances, the 20 is not
---    counted twice; if no trigger does, the balance is raised manually.
+--    jar_location_balances is a view over jar_movements, so the opening
+--    adjustment movement (to warehouse/company, quantity 20,
+--    filled_delta +20) is the only write needed; the view balance rises
+--    by 20 automatically. The marker notes make re-runs a no-op.
 -- ----------------------------------------------------------------------------
 do $$
-declare
-  v_before integer;
-  v_after integer;
 begin
   if exists (
     select 1 from public.jar_movements
@@ -59,19 +54,6 @@ begin
     return;
   end if;
 
-  select balance into v_before
-  from public.jar_location_balances
-  where location_type = 'warehouse' and location_id = 'company'
-    and jar_type = '20L' and jar_condition = 'filled'
-  for update;
-
-  if not found then
-    insert into public.jar_location_balances
-      (location_type, location_id, jar_type, jar_condition, balance)
-    values ('warehouse', 'company', '20L', 'filled', 0);
-    v_before := 0;
-  end if;
-
   insert into public.jar_movements
     (movement_type, jar_type, jar_condition, quantity, empty_delta, filled_delta,
      from_location_type, from_location_id, to_location_type, to_location_id,
@@ -80,23 +62,6 @@ begin
     ('opening_adjustment', '20L', 'filled', 20, 0, 20,
      null, null, 'warehouse', 'company',
      auth.uid(), '202612300010 add 20 filled jars');
-
-  select balance into v_after
-  from public.jar_location_balances
-  where location_type = 'warehouse' and location_id = 'company'
-    and jar_type = '20L' and jar_condition = 'filled';
-
-  if v_after = v_before then
-    update public.jar_location_balances
-    set balance = balance + 20
-    where location_type = 'warehouse' and location_id = 'company'
-      and jar_type = '20L' and jar_condition = 'filled';
-  elsif v_after = v_before + 20 then
-    null; -- a jar_movements trigger already maintained the balance
-  else
-    raise exception '202612300010: unexpected warehouse 20L filled balance change % -> %',
-      v_before, v_after;
-  end if;
 end $$;
 
 -- ----------------------------------------------------------------------------
@@ -141,12 +106,15 @@ begin
     return new;
   end if;
 
-  -- Lock the stock row so concurrent creates cannot over-reserve.
+  -- jar_location_balances is a view (no row lock possible): serialise
+  -- concurrent creates for this jar_type with a transaction advisory lock
+  -- so they cannot over-reserve against the same view balance.
+  perform pg_advisory_xact_lock(hashtext('jar_reserve:' || v_jar_type));
+
   select b.balance into v_balance
   from public.jar_location_balances b
   where b.location_type = 'warehouse' and b.location_id = 'company'
-    and b.jar_type = v_jar_type and b.jar_condition = 'filled'
-  for update;
+    and b.jar_type = v_jar_type and b.jar_condition = 'filled';
   v_balance := coalesce(v_balance, 0);
 
   select coalesce(sum(r.quantity), 0)::integer into v_reserved_others
@@ -232,8 +200,10 @@ create trigger trg_release_jar_reservations_on_cancel
 -- ----------------------------------------------------------------------------
 -- 3) Fix the delivered source mismatch without touching the live-only body:
 --    rename private.mark_order_delivered to the legacy name (once) and wrap
---    it. The wrapper moves the reserved filled jars from the reservation
---    source (warehouse/company) into the rider's delivery_person balance,
+--    it. The wrapper transfers the reserved filled jars (one jar_movements
+--    'transfer' row, since balances are a view over movements) from the
+--    reservation source (warehouse/company) to the rider's
+--    delivery_person location,
 --    then calls the legacy body, which deducts rider -> customer, records
 --    movements/empty return/commission and fulfils the reservation.
 -- ----------------------------------------------------------------------------
@@ -319,11 +289,14 @@ begin
       continue; -- already in the rider balance the legacy body checks
     end if;
 
+    -- Same advisory lock as the reserve trigger: the balances view cannot
+    -- be row-locked, so serialise balance reads/transfers per jar_type.
+    perform pg_advisory_xact_lock(hashtext('jar_reserve:' || r.jar_type));
+
     select b.balance into v_rider_balance
     from public.jar_location_balances b
     where b.location_type = 'delivery_person' and b.location_id = v_rider
-      and b.jar_type = r.jar_type and b.jar_condition = 'filled'
-    for update;
+      and b.jar_type = r.jar_type and b.jar_condition = 'filled';
     v_rider_balance := coalesce(v_rider_balance, 0);
 
     v_shortfall := r.quantity - v_rider_balance;
@@ -334,8 +307,7 @@ begin
     select b.balance into v_source_balance
     from public.jar_location_balances b
     where b.location_type = r.source_type and b.location_id = r.source_id
-      and b.jar_type = r.jar_type and b.jar_condition = 'filled'
-    for update;
+      and b.jar_type = r.jar_type and b.jar_condition = 'filled';
     v_source_balance := coalesce(v_source_balance, 0);
 
     select coalesce(sum(ir.quantity), 0)::integer into v_reserved_others
@@ -352,20 +324,18 @@ begin
         v_rider_balance + greatest(v_source_balance - v_reserved_others, 0);
     end if;
 
-    update public.jar_location_balances
-    set balance = balance - v_shortfall
-    where location_type = r.source_type and location_id = r.source_id
-      and jar_type = r.jar_type and jar_condition = 'filled';
-
-    update public.jar_location_balances
-    set balance = balance + v_shortfall
-    where location_type = 'delivery_person' and location_id = v_rider
-      and jar_type = r.jar_type and jar_condition = 'filled';
-    if not found then
-      insert into public.jar_location_balances
-        (location_type, location_id, jar_type, jar_condition, balance)
-      values ('delivery_person', v_rider, r.jar_type, 'filled', v_shortfall);
-    end if;
+    -- Balances are a view over jar_movements: one transfer movement moves
+    -- the shortfall source -> rider (view: from -quantity, to +quantity).
+    -- filled_delta stays 0: no jars are created or filled, only relocated.
+    insert into public.jar_movements
+      (movement_type, jar_type, jar_condition, quantity, empty_delta,
+       filled_delta, from_location_type, from_location_id,
+       to_location_type, to_location_id, created_by, notes)
+    values
+      ('transfer', r.jar_type, 'filled', v_shortfall, 0,
+       0, r.source_type, r.source_id,
+       'delivery_person', v_rider, auth.uid(),
+       '202612300010 pre-fund rider for order ' || p_order_id);
   end loop;
 
   perform private.mark_order_delivered_legacy_202612300010(p_order_id);
@@ -409,11 +379,12 @@ begin
       continue;
     end if;
 
+    perform pg_advisory_xact_lock(hashtext('jar_reserve:' || r.jar_type));
+
     select b.balance into v_balance
     from public.jar_location_balances b
     where b.location_type = 'warehouse' and b.location_id = 'company'
-      and b.jar_type = r.jar_type and b.jar_condition = 'filled'
-    for update;
+      and b.jar_type = r.jar_type and b.jar_condition = 'filled';
     v_balance := coalesce(v_balance, 0);
 
     select coalesce(sum(ir.quantity), 0)::integer into v_reserved
