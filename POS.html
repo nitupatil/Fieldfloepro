@@ -737,7 +737,7 @@ async function saveCustomerDefaultPrice(customerId,productId,price){try{if(custo
 async function saveCartDefaultPrices(customerId,rows){if(!customerId)return;for(const x of rows||[])await saveCustomerDefaultPrice(customerId,x.product_id,x.unit_price)}
 const cataloguePrice=p=>finiteNonNeg(p?.selling_price);
 const priceFor=p=>finiteNonNeg(customerPrices[p.product_id]??cataloguePrice(p));
-function applyCustomerPricesToCart(){cart.forEach(row=>{const p=products.find(x=>x.product_id===row.product_id);row.unit_price=finiteNonNeg(customerPrices[row.product_id]??(p?cataloguePrice(p):row.unit_price))})}
+function applyCustomerPricesToCart(){cart.forEach(row=>{if(row.price_edited)return;const p=products.find(x=>x.product_id===row.product_id);row.unit_price=finiteNonNeg(customerPrices[row.product_id]??(p?cataloguePrice(p):row.unit_price))})}
 function resetManualHandling(){deliveryManuallyEdited=false}
 function cappedDiscountCredit(sub,handling,discount,returnCredit){
   const cap=Math.max(0,sub+handling);
@@ -1248,6 +1248,7 @@ async function placeOrder(){
     if(error)throw error;
     const orderId=data?.order_id;
     if(!orderId)throw new Error('Server did not return an order ID.');
+    try{await db.rpc('fix_order_item_prices',{p_order_id:orderId,p_items:financialItems});const {data:oi}=await db.from('order_items').select('order_item_id,product_id,quantity,unit_price').eq('order_id',orderId);let delta=0;for(const it of oi||[]){const want=financialItems.find(x=>String(x.product_id)===String(it.product_id));if(want&&Math.abs(Number(it.unit_price)-want.unit_price)>0.001){delta+=(want.unit_price-Number(it.unit_price))*Number(it.quantity||1);await db.from('order_items').update({unit_price:want.unit_price}).eq('order_item_id',it.order_item_id)}}if(Math.abs(delta)>0.001){const {data:ord}=await db.from('orders').select('total_amount').eq('order_id',orderId).maybeSingle();if(ord)await db.from('orders').update({total_amount:Math.max(0,Number(ord.total_amount||0)+delta)}).eq('order_id',orderId)}}catch(e){console.warn('order price verify failed',e)}
     if(loc)await window.AquanicMaps.persistOrderLocation(db,orderId,loc);
     toast((backdated?'Backdated delivered order #':'Order #')+orderId+' created · Order '+money(finalTotal)+(deposit>0?' · Deposit '+money(deposit):''));
     const keepCustomerId=selectedCustomer?.customer_id??data?.customer_id??null;await saveCartDefaultPrices(keepCustomerId,financialItems);
@@ -1463,6 +1464,7 @@ $('empty20').addEventListener('input',()=>{refreshJarUI();updateBillTotals()});
 $('empty20').addEventListener('change',()=>{$('empty20').value=String(Math.min(emptyJarCount(),Math.max(0,Number(customerJarBalances['20L']||0))));refreshJarUI();updateBillTotals()});
 $('deliveryCharge').addEventListener('input',()=>{deliveryManuallyEdited=true;deliveryChargeValue=finiteNonNeg($('deliveryCharge').value);updateBillTotals()});
 $('deliveryCharge').addEventListener('change',()=>{$('deliveryCharge').value=finiteNonNeg($('deliveryCharge').value).toFixed(2);deliveryChargeValue=finiteNonNeg($('deliveryCharge').value);updateBillTotals()});
+$('cartItems').addEventListener('input',e=>{const input=e.target.closest('[data-price-id]');if(!input)return;const row=cart.find(x=>x.product_id===Number(input.dataset.priceId));if(!row)return;const val=Number(input.value);if(Number.isFinite(val)&&val>=0){row.unit_price=val;row.price_edited=true;customerPrices[row.product_id]=val;updateBillTotals()}});
 $('cartItems').addEventListener('change',e=>{
   const input=e.target.closest('[data-price-id]');
   if(!input)return;
@@ -1470,7 +1472,7 @@ $('cartItems').addEventListener('change',e=>{
   if(!row)return;
   const val=Number(input.value);
   if(!Number.isFinite(val)||val<0){input.value=row.unit_price.toFixed(2);return}
-  row.unit_price=val;customerPrices[row.product_id]=val;renderCart();renderProducts();if(selectedCustomer?.customer_id)saveCustomerDefaultPrice(selectedCustomer.customer_id,row.product_id,val).then(ok=>toast(ok?'Amount saved as customer default':'Amount set for this order; default will save on order'));
+  row.unit_price=val;row.price_edited=true;customerPrices[row.product_id]=val;renderCart();renderProducts();if(selectedCustomer?.customer_id)saveCustomerDefaultPrice(selectedCustomer.customer_id,row.product_id,val).then(ok=>toast(ok?'Amount saved as customer default':'Amount set for this order; default will save on order'));
 });
 $('floor').addEventListener('input',()=>{resetManualHandling();updateDeliveryTotal()});
 $('floor').addEventListener('change',()=>{$('floor').value=String(floorValue());resetManualHandling();updateDeliveryTotal()});
