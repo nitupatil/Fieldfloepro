@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="accounts-statement-version" content="20261227-16">
-<meta name="accounts-css-version" content="20261227-16">
-<meta name="accounts-js-version" content="20261227-16">
+<meta name="accounts-statement-version" content="20261231-31-bottom-align">
+<meta name="accounts-css-version" content="20261231-31-bottom-align">
+<meta name="accounts-js-version" content="20261231-31-bottom-align">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2199,7 +2199,7 @@ body.aq-shell .screenbody:not(:has(.panel)){overflow-y:auto!important}
   }
   if(!document.querySelector('.acc-bottomnav')){
    var nav=document.createElement('nav');nav.className='acc-bottomnav';
-   nav.innerHTML='<a href="Dashboard">⌂<span>Overview</span></a><a href="Orders">▤<span>Orders</span></a><a href="POS">＋<span>POS</span></a><a href="Customers">♙<span>Customers</span></a><button type="button" id="accMore">•••<span>More</span></button>';
+   nav.innerHTML='<a href="Dashboard"><span class="acc-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span><span>Overview</span></a><a href="Orders"><span class="acc-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></span><span>Orders</span></a><a href="POS"><span class="acc-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg></span><span>POS</span></a><a href="Customers"><span class="acc-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/></svg></span><span>Customers</span></a><button type="button" id="accMore"><span class="acc-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span><span>More</span></button>';
    document.body.appendChild(nav);
    nav.querySelector('#accMore').addEventListener('click',function(){
     document.getElementById('sidebar').classList.add('open');
@@ -2240,5 +2240,16 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
 @media(max-width:900px){header.topbar,header.top{height:auto!important}}
 </style>
 <script src="assets/aquanic-nav.js?v=20261230-15" defer></script>
+<style id="aq-bottom-align-final">
+@media(max-width:900px){
+ .acc-bottomnav{align-items:stretch!important;height:calc(66px + env(safe-area-inset-bottom))!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+ .acc-bottomnav>*{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-end!important;text-align:center!important;padding:0 2px 4px!important;box-sizing:border-box!important;font-size:12px!important;line-height:16px!important;min-height:54px!important}
+ .acc-bottomnav .acc-bn-ico{display:grid!important;place-items:center!important;width:24px!important;height:24px!important;margin-bottom:3px!important}
+ .acc-bottomnav .acc-bn-ico svg{width:22px!important;height:22px!important;display:block!important}
+ .acc-bottomnav>*>span:last-child{display:block!important;height:16px!important;line-height:16px!important;white-space:nowrap!important}
+ .txn-receipt-actions{align-items:stretch!important}
+ .txn-rbtn{display:inline-flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1.2!important}
+}
+</style>
 </body>
 </html>
