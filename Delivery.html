@@ -1271,6 +1271,22 @@ header.top #topSearch[style*="none"]{display:none !important}
 #balanceCollectAmount{font-weight:800;font-size:19px}
 @media(min-width:901px){#balanceCollectModal{align-items:center;padding:14px}#balanceCollectModal .order-dialog{border-radius:22px;max-height:92dvh}}
 </style>
+
+<style id="aq-myqr-amount">
+.aq-myqr-btn{color:#ffb25e!important;font-weight:900!important}
+.aq-myqr-card{display:flex;align-items:center;gap:14px;width:100%;min-height:76px;margin:10px 0 16px;padding:16px;border:0;border-radius:18px;background:linear-gradient(135deg,#f97316,#ff9a3d);color:#fff;text-align:left;box-shadow:0 12px 26px rgba(249,115,22,.35);cursor:pointer}
+.aq-myqr-card span{font-size:38px;line-height:1}.aq-myqr-card b{font:900 24px Inter,sans-serif;white-space:nowrap}.aq-myqr-card small{display:block;font:700 14px Inter,sans-serif;opacity:.95;margin-top:2px}
+.aq-myqr-card:active{transform:translateY(2px)}
+#posView .pos-totals>div{grid-template-columns:minmax(0,1fr) 150px!important}
+#posView .pos-totals input,#posView .aq-amount-box{width:150px!important;min-height:56px!important;height:56px!important;justify-self:end!important;display:flex!important;align-items:center!important;justify-content:flex-end!important;padding:0 14px!important;border:1.5px solid #9fb0c9!important;border-radius:12px!important;background:#eef2f7!important;color:#102e44!important;font:900 20px Inter,sans-serif!important;text-align:right!important;box-sizing:border-box!important}
+#posView .pos-totals input{background:#fff!important}
+#posView .aq-amount-grand{background:#102e44!important;color:#fff!important;font-size:24px!important;border-color:#102e44!important}
+#posView .pos-totals>div>span{font-size:17px!important;font-weight:800!important;color:#102e44!important}
+#aqMyQrModal{position:fixed;inset:0;z-index:12000;background:rgba(7,20,38,.66);display:flex;align-items:center;justify-content:center;padding:16px}
+#aqMyQrModal .box{background:#fff;border-radius:20px;max-width:400px;width:100%;padding:22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#aqMyQrModal img{width:min(300px,80vw);height:min(300px,80vw);object-fit:contain}
+#aqMyQrModal button{flex:1;min-height:56px;border-radius:12px;font:900 16px Inter,sans-serif;cursor:pointer}
+</style>
 </head>
 <body id="aq-shell" class="aq-shell aq-transitions">
 <aside class="sidebar collapsed" id="sidebar">
@@ -1283,6 +1299,7 @@ header.top #topSearch[style*="none"]{display:none !important}
     <button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button>
     <button type="button" class="nav-link" data-menu-view="refillView" id="menuRefill">♻　Refill jars</button>
     <button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button>
+    <button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()">▦　My QR</button>
     <button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>
   </nav>
   <div class="bottom">
@@ -1394,11 +1411,11 @@ header.top #topSearch[style*="none"]{display:none !important}
             <select id="posAssignSelect" aria-label="Assign delivery to"><option value="me">Assign to me</option></select>
           </div>
           <div class="pos-totals">
-            <div><span>Products subtotal</span><b id="posSubtotal">₹0</b></div>
-            <div><span>Handling charges</span><b id="posDeliveryCharge">₹0</b></div>
+            <div><span>Amount</span><b id="posSubtotal" class="aq-amount-box" aria-readonly="true">₹0</b></div>
+            <div><span>Handling charges</span><b id="posDeliveryCharge" class="aq-amount-box" aria-readonly="true">₹0</b></div>
             <div><span>Discount</span><input id="posDiscount" type="number" min="0" value="0"></div>
             <div><span>New 20L jars (deposit)</span><input id="posDepositQty" type="number" min="0" step="1" value="0"></div>
-            <div class="grand"><span>Total</span><strong id="posTotal">₹0</strong></div>
+            <div class="grand"><span>Total amount</span><strong id="posTotal" class="aq-amount-box aq-amount-grand" aria-readonly="true">₹0</strong></div>
             <small id="posChargeHint">Delivery is FREE. Floor-based handling charges are calculated from jar type, floor and lift availability.</small>
           </div>
           <button type="button" class="pos-submit" id="posSubmit">Create order</button>
@@ -1451,6 +1468,7 @@ header.top #topSearch[style*="none"]{display:none !important}
     <section class="delivery-view" id="profileView">
       <div class="eyebrow">MY ACCOUNT</div>
       <h2 style="font:800 28px Manrope;margin:4px 0 6px">Delivery profile & earnings</h2>
+      <button type="button" class="aq-myqr-card" onclick="openMyQr()"><span>▦</span><b>My QR</b><small>Customer scans &amp; pays — amount tallies to you</small></button>
       <div class="profile-kpis" id="profileKpis"><div class="finance-empty">Loading your summary…</div></div>
       <div class="simple-panel" style="margin-top:16px"><h3>Commission history</h3><div id="commissionHistory" class="finance-empty">Loading…</div></div>
       <div class="simple-panel" style="margin-top:16px"><h3>Cash & refill settlement</h3><div id="cashHistory" class="finance-empty">Loading…</div></div>
@@ -1755,7 +1773,7 @@ async function boot(){
   window.__fieldflowUid=session.user.id;
   {const {data:staffRows,error:staffError}=await db.from('profiles').select('id,full_name,role').in('role',['delivery_boy','delivery_staff']).eq('is_active',true).order('full_name');if(staffError)console.warn('Could not load delivery staff',staffError);deliveryStaff=staffRows||[];const sel=$('posAssignSelect');if(sel){sel.innerHTML='<option value="me">Assign to me</option>'+deliveryStaff.filter(x=>x.id!==session.user.id).map(x=>'<option value="'+x.id+'">'+esc(x.full_name||'Delivery staff')+'</option>').join('');}}
   if(['delivery_boy','delivery_staff'].includes(role)){
-    $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
+    $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()">▦　My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
     $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-15">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
     $('adminDeliverySummary').style.display='grid';
@@ -4636,6 +4654,28 @@ body.aq-create-open .content{padding:8px 6px!important}
  fix();setInterval(fix,1500);
  document.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-aq-more],#menuBtn'))setTimeout(fix,30)},true);
 })();
+</script>
+
+<script>
+window.openMyQr=async function(){
+  var old=document.getElementById('aqMyQrModal');if(old)old.remove();
+  if(typeof closeMenu==='function')try{closeMenu()}catch(e){}
+  var m=document.createElement('div');m.id='aqMyQrModal';
+  m.innerHTML='<div class="box"><div style="font:900 13px Inter;color:#f97316;letter-spacing:.08em">AQUANIC · MY QR</div><h3 id="aqMyQrName" style="margin:6px 0 2px;font:900 24px Inter;color:#102e44">'+((document.getElementById('userName')||{}).textContent||'My QR')+'</h3><p style="margin:0 0 14px;font:700 14px Inter;color:#64748b">Customer scans &amp; enters amount. Payment tallies to you.</p><div id="aqMyQrBox" style="min-height:280px;display:flex;align-items:center;justify-content:center;font:800 16px Inter;color:#475569">Loading your QR…</div><div style="display:flex;gap:10px;margin-top:16px"><button id="aqMyQrDownload" type="button" style="border:0;background:#f97316;color:#fff">⬇ Download QR</button><button id="aqMyQrClose" type="button" style="border:1.5px solid #cbd5e1;background:#fff;color:#102e44">Close</button></div></div>';
+  document.body.appendChild(m);
+  var imgUrl='',qrName='employee';
+  m.querySelector('#aqMyQrClose').onclick=function(){m.remove()};
+  m.addEventListener('click',function(e){if(e.target===m)m.remove()});
+  m.querySelector('#aqMyQrDownload').onclick=function(){if(!imgUrl)return;fetch(imgUrl).then(function(r){return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Aquanic-QR-'+String(qrName).replace(/\s+/g,'-')+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}).catch(function(){window.open(imgUrl,'_blank')})};
+  try{
+    var res=await db.functions.invoke('razorpay-qr',{body:{action:'employee_qr',employee_id:window.__fieldflowUid||undefined}});
+    if(res.error)throw res.error;
+    var d=res.data||{};if(d.error)throw new Error(d.error);
+    qrName=d.employee_name||qrName;imgUrl=d.image_url||'';
+    m.querySelector('#aqMyQrName').textContent=qrName;
+    m.querySelector('#aqMyQrBox').innerHTML=imgUrl?'<img alt="My payment QR" src="'+imgUrl+'">':'QR created: '+(d.qr_id||'');
+  }catch(e){m.querySelector('#aqMyQrBox').textContent=(e&&e.message)||'Could not load your QR. Try again.'}
+};
 </script>
 </body>
 </html>
