@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261231-37-remove-back',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-38-pay-popup-save',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1773,7 +1773,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-37-remove-back">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-38-pay-popup-save">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -4384,12 +4384,12 @@ body.aq-create-open .content{padding:8px 6px!important}
 /* z-index must beat the order/balance sheets (9000 !important) and QR
    modal, otherwise the popup opens INVISIBLE behind the sheet — Nitish
    2026-12-30: tapping Select payment method, nothing appeared. */
-#aqPayPopup{position:fixed;inset:0;z-index:20000!important;display:none;align-items:flex-end;justify-content:center;background:rgba(10,22,40,.55)}
+#aqPayPopup{position:fixed;inset:0;z-index:20000!important;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(10,22,40,.55);box-sizing:border-box}
 #aqPayPopup.open{display:flex!important}
-.aq-pay-field,.aq-pay-opt,.aq-pay-close{touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto!important}
+.aq-pay-field,.aq-pay-opt,.aq-pay-close,.aq-pay-save{touch-action:manipulation;-webkit-tap-highlight-color:transparent;pointer-events:auto!important}
 .aq-pay-field *{pointer-events:none}
-.aq-pay-sheet{background:#fff;width:100%;max-width:480px;border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -12px 44px rgba(11,31,58,.35);box-sizing:border-box;animation:aqSheetUp .28s cubic-bezier(.22,1,.36,1) both}
-@media(min-width:769px){#aqPayPopup{align-items:center;padding:18px}.aq-pay-sheet{border-radius:18px;padding-bottom:16px}}
+.aq-pay-sheet{background:#fff;width:100%;max-width:440px;max-height:calc(100dvh - 36px);overflow-y:auto;border-radius:20px;padding:18px;box-shadow:0 24px 60px rgba(11,31,58,.4);box-sizing:border-box;animation:aqPayPop .22s cubic-bezier(.22,1,.36,1) both}@keyframes aqPayPop{from{opacity:0;transform:scale(.96) translateY(8px)}to{opacity:1;transform:none}}
+
 .aq-pay-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
 .aq-pay-head h3{margin:0;font:800 18px Inter,system-ui,sans-serif;color:#14213d}
 .aq-pay-close{width:40px;height:40px;border:1px solid #d5deec;background:#f6f9fd;border-radius:10px;font-size:16px;cursor:pointer;color:#334155}
@@ -4401,13 +4401,15 @@ body.aq-create-open .content{padding:8px 6px!important}
 .aq-pay-opt.selected{border-color:#2563eb;background:#eff6ff}
 .aq-pay-opt .aq-pay-ico{flex:0 0 38px;height:38px;display:flex;align-items:center;justify-content:center;background:#fff;border:1px solid #d5deec;border-radius:10px;font-size:18px}
 .aq-pay-opt .aq-pay-check{margin-left:auto;color:#16a34a;font-weight:900}
+.aq-pay-save{width:100%;min-height:58px;margin-top:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#f97316,#ea580c);color:#fff;font:800 18px Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(249,115,22,.35)}.aq-pay-save:disabled{opacity:.45;box-shadow:none}
 #orderActionMessage:not(:empty){color:#b91c1c!important;background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:10px 12px;font-size:14px}
 </style>
 <div id="aqPayPopup" role="dialog" aria-modal="true" aria-label="Select payment method">
   <div class="aq-pay-sheet">
     <div class="aq-pay-head"><h3>Select payment method</h3><button type="button" class="aq-pay-close" id="aqPayClose" aria-label="Close">✕</button></div>
-    <div class="aq-pay-hint"><span class="aq-pay-scroll">⇕</span> Scroll for more options · tap one to select</div>
+    <div class="aq-pay-hint"><span class="aq-pay-scroll">⇕</span> Select one, then tap Save</div>
     <div class="aq-pay-list" id="aqPayList"></div>
+    <button type="button" class="aq-pay-save" id="aqPaySave">Save</button>
   </div>
 </div>
 <script>
@@ -4418,7 +4420,7 @@ body.aq-create-open .content{padding:8px 6px!important}
 (function(){
   var ICONS={razorpay_qr:'▦',upi_qr:'▦',cash:'💵',upi:'📱',bank:'🏦',credit:'🧾',credit_adjust:'✓',already_paid:'✓',credit_card:'💳',debit_card:'💳',netbanking:'🏦',wallet:'👛'};
   var popup=document.getElementById('aqPayPopup'),list=document.getElementById('aqPayList');
-  var current=null,onSelectCb=null,openedAt=0;
+  var current=null,onSelectCb=null,openedAt=0,pendingValue=null;
   function labelOf(sel){var o=sel.options[sel.selectedIndex];return o&&o.value?o.textContent.trim():'Select payment method *'}
   function syncField(sel){if(sel.__aqField)sel.__aqField.querySelector('.aq-pay-label').textContent=labelOf(sel)}
   function enhance(id){
@@ -4451,7 +4453,7 @@ body.aq-create-open .content{padding:8px 6px!important}
   }
   function openPopup(id,cb){
     var sel=document.getElementById(id);if(!sel)return;
-    current=sel;onSelectCb=cb||null;list.innerHTML='';
+    current=sel;onSelectCb=cb||null;pendingValue=sel.value||null;list.innerHTML='';
     Array.prototype.forEach.call(sel.options,function(o){
       if(!o.value||o.style.display==='none')return;
       var b=document.createElement('button');b.type='button';
@@ -4465,22 +4467,26 @@ body.aq-create-open .content{padding:8px 6px!important}
            option under the finger and select it unseen — ignore picks
            in the first moments after opening. */
         if(Date.now()-openedAt<400)return;
-        if(picked)return;picked=true;
-        sel.value=o.value;
-        sel.dispatchEvent(new Event('change',{bubbles:true}));
-        syncField(sel);closePopup();
-        var f=onSelectCb;onSelectCb=null;if(f)f(o.value);
+        pendingValue=o.value;
+        Array.prototype.forEach.call(list.children,function(c){var on=c.dataset&&c.dataset.value===o.value;c.classList.toggle('selected',on);var chk=c.querySelector('.aq-pay-check');if(on&&!chk)c.insertAdjacentHTML('beforeend','<span class="aq-pay-check">✓</span>');if(!on&&chk)chk.remove()});
+        document.getElementById('aqPaySave').disabled=false;
       }
       b.addEventListener('pointerdown',pick);
       b.addEventListener('click',pick);
       list.appendChild(b);
     });
     if(!list.children.length)list.innerHTML='<div class="aq-pay-hint">No payment method enabled by admin</div>';
-    popup.classList.add('open');list.scrollTop=0;openedAt=Date.now();
+    document.getElementById('aqPaySave').disabled=!pendingValue;popup.classList.add('open');list.scrollTop=0;openedAt=Date.now();
   }
-  function closePopup(){popup.classList.remove('open');current=null}
+  function closePopup(){popup.classList.remove('open');current=null;pendingValue=null}
   window.__aqOpenPayPopup=openPopup;
   document.getElementById('aqPayClose').addEventListener('click',closePopup);
+  document.getElementById('aqPaySave').addEventListener('click',function(){
+    if(!current||!pendingValue)return;
+    var sel=current,val=pendingValue;
+    sel.value=val;sel.dispatchEvent(new Event('change',{bubbles:true}));syncField(sel);
+    var f=onSelectCb;onSelectCb=null;closePopup();if(f)f(val);
+  });
   /* The same tap that opens the popup can deliver a compatibility
      click onto the new backdrop and close it instantly (balance sheet
      field sits above the popup sheet) — ignore backdrop clicks that
