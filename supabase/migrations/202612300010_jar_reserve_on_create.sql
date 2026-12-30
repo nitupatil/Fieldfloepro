@@ -24,8 +24,8 @@
 --
 --     jar_location_balances is a VIEW over jar_movements (verified live):
 --     balance = sum(to-location +quantity, from-location -quantity) grouped
---     by location_type/location_id/jar_type/jar_condition. It has no
---     updated_at and cannot be inserted into, updated, or locked FOR UPDATE.
+--     by location_type/location_id/jar_type/jar_condition. It cannot be
+--     inserted into, updated, or locked FOR UPDATE.
 --     Balances therefore change ONLY through jar_movements inserts, and
 --     concurrent reservation checks are serialised with a transaction
 --     advisory lock keyed by jar_type instead of a row lock.
@@ -41,14 +41,14 @@ begin;
 --    jar_location_balances is a view over jar_movements, so the opening
 --    adjustment movement (to warehouse/company, quantity 20,
 --    filled_delta +20) is the only write needed; the view balance rises
---    by 20 automatically. The marker notes make re-runs a no-op.
+--    by 20 automatically. The batch_no marker makes re-runs a no-op.
 -- ----------------------------------------------------------------------------
 do $$
 begin
   if exists (
     select 1 from public.jar_movements
     where movement_type = 'opening_adjustment'
-      and notes = '202612300010 add 20 filled jars'
+      and batch_no = '202612300010'
   ) then
     raise notice '202612300010: 20 filled jars already added, skipping';
     return;
@@ -57,11 +57,11 @@ begin
   insert into public.jar_movements
     (movement_type, jar_type, jar_condition, quantity, empty_delta, filled_delta,
      from_location_type, from_location_id, to_location_type, to_location_id,
-     created_by, notes)
+     created_by, batch_no)
   values
     ('opening_adjustment', '20L', 'filled', 20, 0, 20,
      null, null, 'warehouse', 'company',
-     auth.uid(), '202612300010 add 20 filled jars');
+     auth.uid(), '202612300010');
 end $$;
 
 -- ----------------------------------------------------------------------------
@@ -143,7 +143,7 @@ begin
 
   if v_existing > 0 then
     update public.inventory_reservations
-    set quantity = v_new_total, updated_at = now()
+    set quantity = v_new_total
     where order_id = new.order_id
       and jar_type = v_jar_type
       and status = 'reserved'
@@ -152,10 +152,10 @@ begin
   else
     insert into public.inventory_reservations
       (order_id, jar_type, quantity, source_location_type, source_location_id,
-       status, reserved_by, reserved_at, updated_at)
+       status)
     values
       (new.order_id, v_jar_type, new.quantity, 'warehouse', 'company',
-       'reserved', auth.uid(), now(), now());
+       'reserved');
   end if;
 
   return new;
@@ -179,12 +179,12 @@ begin
      and coalesce(old.order_status, '') not in ('cancelled', 'refunded') then
     begin
       update public.inventory_reservations
-      set status = 'released', updated_at = now()
+      set status = 'released'
       where order_id = new.order_id and status = 'reserved';
     exception when check_violation then
       -- 'released' not in the status check constraint: use 'cancelled'.
       update public.inventory_reservations
-      set status = 'cancelled', updated_at = now()
+      set status = 'cancelled'
       where order_id = new.order_id and status = 'reserved';
     end;
   end if;
@@ -330,12 +330,12 @@ begin
     insert into public.jar_movements
       (movement_type, jar_type, jar_condition, quantity, empty_delta,
        filled_delta, from_location_type, from_location_id,
-       to_location_type, to_location_id, created_by, notes)
+       to_location_type, to_location_id, order_id, created_by, batch_no)
     values
       ('transfer', r.jar_type, 'filled', v_shortfall, 0,
        0, r.source_type, r.source_id,
-       'delivery_person', v_rider, auth.uid(),
-       '202612300010 pre-fund rider for order ' || p_order_id);
+       'delivery_person', v_rider, p_order_id, auth.uid(),
+       '202612300010');
   end loop;
 
   perform private.mark_order_delivered_legacy_202612300010(p_order_id);
@@ -401,7 +401,7 @@ begin
 
     if v_existing > 0 then
       update public.inventory_reservations
-      set quantity = quantity + v_needed, updated_at = now()
+      set quantity = quantity + v_needed
       where order_id = r.order_id and jar_type = r.jar_type
         and status = 'reserved'
         and source_location_type = 'warehouse'
@@ -409,10 +409,10 @@ begin
     else
       insert into public.inventory_reservations
         (order_id, jar_type, quantity, source_location_type, source_location_id,
-         status, reserved_by, reserved_at, updated_at)
+         status)
       values
         (r.order_id, r.jar_type, v_needed, 'warehouse', 'company',
-         'reserved', auth.uid(), now(), now());
+         'reserved');
     end if;
   end loop;
 end $$;
