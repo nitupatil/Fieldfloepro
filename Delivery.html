@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261231-41-outstanding',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-42-custacc-popup',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1654,7 +1654,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/aquanic-maps.js?v=20261224-14"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-41-outstanding"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-42-custacc-popup"></script>
 <script src="assets/aquanic-wa-toggles.js?v=20261229-2"></script>
 <script src="assets/aquanic-wa-receipt.js?v=20261229-2"></script>
 <script>
@@ -1778,7 +1778,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-41-outstanding">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-42-custacc-popup">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -4485,6 +4485,7 @@ body.aq-create-open .content{padding:8px 6px!important}
   }
   function closePopup(){popup.classList.remove('open');current=null;pendingValue=null}
   window.__aqOpenPayPopup=openPopup;
+  window.__aqEnhancePayField=enhance;
   document.getElementById('aqPayClose').addEventListener('click',closePopup);
   document.getElementById('aqPaySave').addEventListener('click',function(){
     if(!current||!pendingValue)return;
@@ -4932,5 +4933,37 @@ header.top{position:sticky!important;top:0!important;z-index:2000!important}
 .aq-pay-opt .aq-pay-ico{flex-basis:32px!important;height:32px!important;font-size:16px!important}
 .aq-pay-save{min-height:52px!important;margin-top:10px!important}
 </style>
+
+<style id="aq-custacc-pay-popup-final">
+/* Customer Account + Receive Payment (payment type): CENTER popup,
+   never bottom sheet (Nitish 2026-12-31). All options visible:
+   dialog capped to viewport, body scrolls, footer/Save stays fixed. */
+#balanceCustomerDetail{align-items:center!important;justify-content:center!important;padding:12px!important}
+#balanceCustomerDetail>.balance-account-dialog{width:min(100%,560px)!important;max-height:calc(100dvh - 24px)!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;border-radius:24px!important;margin:0!important;padding:18px 16px!important;box-sizing:border-box!important;animation:aqPayPop .22s cubic-bezier(.22,1,.36,1) both!important}
+#balanceCustomerDetail>.balance-account-dialog::before{display:none!important;content:none!important}
+#balanceCollectModal{align-items:center!important;justify-content:center!important;padding:12px!important}
+#balanceCollectModal .order-dialog{width:min(100%,560px)!important;max-height:calc(100dvh - 24px)!important;margin:0 auto!important;border-radius:24px!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;animation:aqPayPop .22s cubic-bezier(.22,1,.36,1) both!important}
+#balanceCollectModal .order-dialog-head{flex:0 0 auto!important}
+#balanceCollectModal .order-dialog-body{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important}
+#balanceCollectModal .order-dialog-foot{flex:0 0 auto!important}
+#aqPayPopup{align-items:center!important;justify-content:center!important;padding:12px!important}
+.aq-pay-sheet{border-radius:24px!important;max-height:calc(100dvh - 24px)!important}
+</style>
+<script>
+/* Money received/given form is built dynamically inside Customer
+   Account; its Payment type / Received-for selects were still native
+   (Android opens them from the bottom). Enhance them into the same
+   center popup + Save as every other payment type field. */
+(function(){
+  function tryEnhance(){
+    ['balanceAdjustMode','balanceAdjustType'].forEach(function(id){
+      var sel=document.getElementById(id);
+      if(sel&&!sel.__aqField&&window.__aqEnhancePayField)window.__aqEnhancePayField(id);
+    });
+  }
+  new MutationObserver(tryEnhance).observe(document.body,{childList:true,subtree:true});
+  tryEnhance();
+})();
+</script>
 </body>
 </html>
