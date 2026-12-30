@@ -510,7 +510,8 @@ button{cursor:pointer}
  #statementContent .statement-table-wrap .statement-table th:nth-child(1),#statementContent .statement-table-wrap .statement-table td:nth-child(1),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(1),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(1){width:13%;white-space:normal;font-size:10.5px}
  #statementContent .statement-table-wrap .statement-table th:nth-child(2),#statementContent .statement-table-wrap .statement-table td:nth-child(2),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(2),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(2){width:35%}
  #statementContent .statement-table-wrap .statement-table th:nth-child(3),#statementContent .statement-table-wrap .statement-table td:nth-child(3),#statementContent .statement-table-wrap .statement-table th:nth-child(4),#statementContent .statement-table-wrap .statement-table td:nth-child(4),#statementContent .statement-table-wrap .statement-table th:nth-child(5),#statementContent .statement-table-wrap .statement-table td:nth-child(5),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(3),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(3),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(4),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(4),#staffStatementContent .statement-table-wrap .statement-table th:nth-child(5),#staffStatementContent .statement-table-wrap .statement-table td:nth-child(5){width:17.3%;font-size:11.5px;white-space:normal;overflow-wrap:anywhere}
-}</style>
+}.txn-receipt-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.txn-rbtn{min-height:48px!important;padding:10px 16px!important;font-size:14px!important;font-weight:800!important;border-radius:12px!important}.txn-wa{background:#128c4a!important;color:#fff!important}@media print{.txn-receipt-actions{display:none!important}}
+</style>
 
 <style>
 /* AQUANIC_FIXED_WORKSPACE_HEADER */
@@ -1324,7 +1325,7 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/aquanic-receipt.js?v=20261229-4"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-30"></script>
 <script>
 const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
@@ -1534,10 +1535,13 @@ function receiptJarFieldsFor(orderId){
   const types=Object.keys(byType);
   return {date:order.order_date?new Date(order.order_date).toLocaleDateString('en-IN'):'',jarType:types.length?types.map(t=>types.length>1?t+' × '+byType[t]:t).join(', '):'',qty:qty||'',handling:Number(order.handling_charge??order.delivery_charge??0)||0};
 }
-window.printCollectionReceipt=function(index){
+window.__txnReceipts=window.__txnReceipts||{};
+window.txnReceiptButtons=function(store,i){return '<span class="txn-receipt-actions no-print"><button type="button" class="btn soft txn-rbtn" onclick="txnReceiptAction(\''+store+'\','+i+',\'download\')">⬇ Download PDF</button><button type="button" class="btn soft txn-rbtn" onclick="txnReceiptAction(\''+store+'\','+i+',\'print\')">⎙ Print receipt</button><button type="button" class="btn soft txn-rbtn txn-wa" onclick="txnReceiptAction(\''+store+'\','+i+',\'whatsapp\')">WhatsApp receipt</button></span>'};
+window.txnReceiptAction=function(store,i,action){const x=(window.__txnReceipts[store]||[])[i];if(!x)return;const r=x.__receipt||x;if(window.AquanicReceipt&&AquanicReceipt.open(r,null,action))return;toast('Allow pop-ups to open the receipt.')};
+window.printCollectionReceipt=function(index,action){
   const x=(window.collectionReceiptData||[])[Number(index)];
   if(!x)return;
-  if(window.AquanicReceipt&&AquanicReceipt.open({title:'Payment Receipt',receiptNo:x.receipt,date:fmt(x.date),customer:x.name||x.party,mobile:x.mobile,mode:x.mode,reference:x.reference,orders:[{id:x.orderId,...receiptJarFieldsFor(x.orderId),amount:x.amount,credit:0,paid:x.amount}],paid:x.amount}))return;
+  if(window.AquanicReceipt&&AquanicReceipt.open({title:'Payment Receipt',receiptNo:x.receipt,date:fmt(x.date),customer:x.name||x.party,mobile:x.mobile,mode:x.mode,reference:x.reference,orders:[{id:x.orderId,...receiptJarFieldsFor(x.orderId),amount:x.amount,credit:0,paid:x.amount}],paid:x.amount},null,action))return;
   toast('Allow pop-ups to print the receipt.');
 };
 
@@ -1567,8 +1571,9 @@ function renderSection(k){
     data.supplier_account_entries.forEach(x=>a.push({date:x.entry_date,ref:x.reference||'Supplier entry '+x.entry_id,what:safeLabel(x.entry_type),party:'Supplier #'+x.supplier_id,debit:+x.debit||0,credit:+x.credit||0}));
     a.sort((x,y)=>new Date(y.date||0)-new Date(x.date||0));
     window.exportData=a;
-    rows=a.map(x=>'<tr><td>'+fmt(x.date)+'</td><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.what)+'</td><td>'+esc(x.party)+'</td><td class="num">'+(x.debit?money(x.debit):'—')+'</td><td class="num pos">'+(x.credit?money(x.credit):'—')+'</td></tr>');
-    body=toolbar('<input class="search" id="search" placeholder="Search transactions…">','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','Reference','Particulars','Party','Debit','Credit'],rows);
+    window.__txnReceipts.transactions=a.map(x=>({__receipt:{title:x.credit>0?'Payment Receipt':'Transaction Receipt',receiptNo:x.ref,date:fmt(x.date),customer:x.party,mobile:x.mobile||'—',mode:x.mode||'—',reference:x.ref,note:x.what,orders:[{id:x.orderId||null,date:fmt(x.date),desc:x.what,amount:x.debit||x.credit,credit:0,paid:x.credit||0}],total:x.debit||x.credit,paid:x.credit||0,balance:Math.max(0,(x.debit||0)-(x.credit||0))}}));
+    rows=a.map((x,i)=>'<tr><td>'+fmt(x.date)+'</td><td><b>'+esc(x.ref)+'</b></td><td>'+esc(x.what)+'</td><td>'+esc(x.party)+'</td><td class="num">'+(x.debit?money(x.debit):'—')+'</td><td class="num pos">'+(x.credit?money(x.credit):'—')+'</td><td>'+txnReceiptButtons('transactions',i)+'</td></tr>');
+    body=toolbar('<input class="search" id="search" placeholder="Search transactions…">','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','Reference','Particulars','Party','Debit','Credit','Receipt'],rows);
   }
   if(k==='customers'){
     const exportRows=[],life=data.life||data;
@@ -1604,7 +1609,8 @@ function renderSection(k){
     const ct=collectionsTotals();
     window.collectionReceiptData=receipts;
     window.exportData=receipts.concat([{date:'',receipt:'GROSS WATER COLLECTIONS',party:'',mode:'',reference:'',amount:ct.gross},{date:'',receipt:'LESS REFUNDS',party:'',mode:'',reference:'',amount:-ct.refunds},{date:'',receipt:'NET WATER COLLECTIONS',party:'',mode:'',reference:'',amount:ct.net},{date:'',receipt:'JAR DEPOSIT RECEIVED',party:'',mode:'',reference:'separate liability',amount:ct.depositReceived},{date:'',receipt:'JAR DEPOSIT REFUNDED',party:'',mode:'',reference:'separate liability',amount:-ct.depositRefunded},{date:'',receipt:'TOTAL CASH IN (water + deposit)',party:'',mode:'',reference:'',amount:ct.cashIn}]);
-    rows=receipts.map((x,i)=>'<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.receipt)+'</td><td>'+esc(x.party)+'</td><td>'+esc(x.mode)+'</td><td>'+esc(x.reference)+'</td><td class="num pos">'+money(x.amount)+'</td><td><button type="button" class="btn soft" onclick="printCollectionReceipt('+i+')">Print receipt</button></td></tr>');
+    window.__txnReceipts.collections=receipts.map(x=>({__receipt:{title:'Payment Receipt',receiptNo:x.receipt,date:fmt(x.date),customer:x.name||x.party,mobile:x.mobile,mode:x.mode,reference:x.reference,orders:[{id:x.orderId,...receiptJarFieldsFor(x.orderId),amount:x.amount,credit:0,paid:x.amount}],paid:x.amount}}));
+    rows=receipts.map((x,i)=>'<tr><td>'+fmt(x.date)+'</td><td>'+esc(x.receipt)+'</td><td>'+esc(x.party)+'</td><td>'+esc(x.mode)+'</td><td>'+esc(x.reference)+'</td><td class="num pos">'+money(x.amount)+'</td><td>'+txnReceiptButtons('collections',i)+'</td></tr>');
     body=toolbar('<div class="pill">Water gross <strong>'+money(ct.gross)+'</strong></div><div class="pill">Refunds <strong>'+money(ct.refunds)+'</strong></div><div class="pill">Net water collections <strong>'+money(ct.net)+'</strong></div><div class="pill">Jar deposit net (separate) <strong>'+money(ct.depositNet)+'</strong></div><div class="pill">Total cash in <strong>'+money(ct.cashIn)+'</strong></div>','<button type="button" class="btn" id="exportBtn">↓ Export CSV</button>')+table(['Date','Receipt','Customer / Order','Mode','Reference / Notes','Amount',''],rows);
   }
   if(k==='expenses'){
@@ -1644,15 +1650,17 @@ function renderSection(k){
     const depSum=depositSummary(depRows);
     const charged=depSum.charged,received=depSum.received,refunded=depSum.refunded;
     const outstanding=depSum.held,chargedUnpaid=depSum.chargedUnpaid,overRefunded=depSum.overRefunded;
-    rows=depRows.slice().sort((x,y)=>new Date(y.entry_date||0)-new Date(x.entry_date||0)).map(x=>{
+    const depSorted=depRows.slice().sort((x,y)=>new Date(y.entry_date||0)-new Date(x.entry_date||0));
+    window.__txnReceipts.deposits=depSorted.map(x=>{const cu=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));return{__receipt:{title:'Jar Deposit Receipt',receiptNo:'Entry #'+x.entry_id,date:fmt(x.entry_date),customer:cu?.customer_name||'Customer #'+x.customer_id,mobile:cu?.contact_number||cu?.whatsapp_number||'—',reference:x.reference||x.notes||'Jar deposit',orders:[{date:fmt(x.entry_date),desc:'Jar deposit',amount:Number(x.debit||0)||Number(x.credit||0),paid:Number(x.credit||0)}],total:Number(x.debit||0)||Number(x.credit||0),paid:Number(x.credit||0),balance:Math.max(0,Number(x.debit||0)-Number(x.credit||0))}}});
+    rows=depSorted.map((x,di)=>{
       const customer=data.customers.find(c=>String(c.customer_id)===String(x.customer_id));
       const debit=Number(x.debit||0),credit=Number(x.credit||0);
       const kind=depType(x)!=='deposit'?'Deposit refunded':debit>0?'Deposit charged / due':credit>0?'Deposit received':'Deposit adjustment';
-      return '<tr data-audit-table="customer_account_entries" data-audit-id="'+x.entry_id+'"><td>'+fmt(x.entry_date)+'</td><td>'+esc(customer?.customer_name||'Customer #'+x.customer_id)+'</td><td>'+kind+'</td><td>'+esc(x.reference||x.notes||'—')+'</td><td class="num">'+(debit?money(debit):'—')+'</td><td class="num pos">'+(credit?money(credit):'—')+'</td></tr>';
+      return '<tr data-audit-table="customer_account_entries" data-audit-id="'+x.entry_id+'"><td>'+fmt(x.entry_date)+'</td><td>'+esc(customer?.customer_name||'Customer #'+x.customer_id)+'</td><td>'+kind+'</td><td>'+esc(x.reference||x.notes||'—')+'</td><td class="num">'+(debit?money(debit):'—')+'</td><td class="num pos">'+(credit?money(credit):'—')+'</td><td>'+txnReceiptButtons('deposits',di)+'</td></tr>';
     });
     window.exportData=depRows;
     const summary='<div style="display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px"><span class="pill">Deposit charged <strong>'+money(charged)+'</strong></span><span class="pill">Deposit received <strong>'+money(received)+'</strong></span><span class="pill">Deposit held (received − refunded) <strong>'+money(outstanding)+'</strong></span><span class="pill">Refunds paid <strong>'+money(refunded)+'</strong></span><span class="pill">Charged but unpaid <strong>'+money(chargedUnpaid)+'</strong></span>'+(overRefunded>0?'<span class="pill">Over-refunded (check entries) <strong>'+money(overRefunded)+'</strong></span>':'')+'</div>';
-    body=summary+toolbar('<div class="pill">POS deposit charges are recorded separately from orders. Record the actual receipt here when the customer pays.</div>','<button type="button" class="btn primary" id="addDeposit">＋ Record deposit received / refund</button>')+table(['Date','Customer','Type','Reference','Debit','Credit'],rows);
+    body=summary+toolbar('<div class="pill">POS deposit charges are recorded separately from orders. Record the actual receipt here when the customer pays.</div>','<button type="button" class="btn primary" id="addDeposit">＋ Record deposit received / refund</button>')+table(['Date','Customer','Type','Reference','Debit','Credit','Receipt'],rows);
   }
   if(k==='cash'){
     const balances={};
@@ -1787,7 +1795,8 @@ async function customerLedger(id){
     const visible=entries.concat(memoEntries).filter(x=>new Date(x.date).getTime()>=fromTs&&new Date(x.date).getTime()<toTs).sort((a,b)=>new Date(a.date||0)-new Date(b.date||0));
     let balance=opening;const debit=visible.reduce((n,x)=>n+x.debit,0),credit=visible.reduce((n,x)=>n+x.credit,0);
     // Calculate running balances oldest-first, then reverse only the rendered rows.
-    const chronologicalRows=visible.map(x=>{balance+=x.debit-x.credit;return '<tr data-audit-table="'+(x.auditTable||'')+'" data-audit-id="'+(x.auditId||'')+'"><td class="stmt-date">'+fmt(x.date)+'</td><td><strong>'+esc(x.ref)+'</strong><div class="stmt-part">'+esc(x.kind)+'</div></td><td class="num stmt-debit">'+(x.debit?money(x.debit):'—')+'</td><td class="num stmt-credit">'+(x.credit?money(x.credit):'—')+'</td><td class="num stmt-bal">'+money(Math.abs(balance))+(balance>0?' Dr':balance<0?' Cr':'')+'</td></tr>'});
+    window.__txnReceipts.statement=[];let __balBefore=opening;
+    const chronologicalRows=visible.map((x,xi)=>{const balBefore=__balBefore;balance+=x.debit-x.credit;__balBefore=balance;window.__txnReceipts.statement.push({__receipt:{title:x.credit>0?'Payment Receipt':'Transaction Receipt',receiptNo:x.ref,date:fmt(x.date),customer:c?.customer_name||'Customer',mobile:c?.contact_number||c?.whatsapp_number||'—',reference:x.ref,note:x.kind,orders:[{date:fmt(x.date),desc:x.kind,amount:x.debit||x.credit,paid:x.credit||0}],total:x.debit||x.credit,paid:x.credit||0,balance:Math.max(0,balance),balanceBefore:balBefore,balanceAfter:balance}});return '<tr data-audit-table="'+(x.auditTable||'')+'" data-audit-id="'+(x.auditId||'')+'"><td class="stmt-date">'+fmt(x.date)+'</td><td><strong>'+esc(x.ref)+'</strong><div class="stmt-part">'+esc(x.kind)+'</div>'+(x.memo?'':txnReceiptButtons('statement',xi))+'</td><td class="num stmt-debit">'+(x.debit?money(x.debit):'—')+'</td><td class="num stmt-credit">'+(x.credit?money(x.credit):'—')+'</td><td class="num stmt-bal">'+money(Math.abs(balance))+(balance>0?' Dr':balance<0?' Cr':'')+'</td></tr>'});
     const displayRows=chronologicalRows.slice().reverse();
     $('statementContent').innerHTML='<div class="statement-print-head"><img src="assets/aquanic-logo.svg" alt="Aquanic"><div><strong>AQUANIC · CUSTOMER ACCOUNT STATEMENT</strong><br>Freshness in Every Drop</div></div>'+'<div class="stmt-head"><div><div class="stmt-name">'+esc(c?.customer_name||'Customer')+'</div><div class="stmt-meta">Customer #'+esc(id)+' · '+(esc(c?.contact_number||'No mobile number'))+'</div></div><div class="stmt-period"><div><span>Period</span><strong>'+(from?fmt(from):'Beginning')+' – '+(to?fmt(to):'Present')+'</strong></div><div><span>Generated</span><strong>'+fmt(new Date())+'</strong></div></div></div>'
     +'<div class="statement-summary stmt-cards"><div class="statement-stat"><small>Opening balance</small><strong>'+(opening?money(opening):'Nil')+'</strong><span>'+(opening>0?'Due at start':opening<0?'Advance':'Nil')+'</span></div><div class="statement-stat stmt-card-debit"><small>Total debit · added to due</small><strong>'+money(debit)+'</strong><span>Orders &amp; charges</span></div><div class="statement-stat stmt-card-credit"><small>Total credit · paid / reduced</small><strong>'+money(credit)+'</strong><span>Received</span></div><div class="statement-stat stmt-card-close"><small>Closing balance</small><strong>'+money(Math.abs(balance))+'</strong><span>'+(balance>0?'Customer due':balance<0?'Advance':'Settled')+'</span></div></div>'

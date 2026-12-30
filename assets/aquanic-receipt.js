@@ -30,7 +30,7 @@ function normalize(r){
     balanceBefore:r.balanceBefore,balanceAfter:r.balanceAfter,note:r.note||''};
 }
 
-function html(r){
+function html(r,action){
   var d=normalize(r);
   var rows=d.orders.map(function(o){
     return '<tr><td class="nowrap">'+esc(o.date||'—')+'</td>'
@@ -72,7 +72,7 @@ function html(r){
   +'.totals tr.paid td{color:#047857;font-size:16px}.totals tr.bal td{border-top:1px dashed #94a3b8}'
   +'.foot{text-align:center;border-top:1px solid #cbd5e1;margin-top:22px;padding-top:12px;font-size:12px;color:#475569}'
   +'.actions{text-align:center;margin:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}'
-  +'.actions button,.actions a{background:#2554e8;color:#fff;border:0;border-radius:10px;padding:11px 20px;font:800 14px Arial,sans-serif;cursor:pointer;text-decoration:none}'
+  +'.actions button,.actions a{background:#2554e8;color:#fff;border:0;border-radius:12px;padding:16px 24px;min-height:56px;font:800 16px Arial,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}'
   +'.actions .wa{background:#128c4a}.actions .ghost{background:#fff;color:#2554e8;border:1.5px solid #2554e8}'
   +'@media print{body{background:#fff;padding:0}.receipt{border:0;padding:4px;max-width:none}.no-print{display:none!important}}'
   +'@media(max-width:520px){body{padding:8px}.receipt{padding:12px}.info{grid-template-columns:1fr}table{font-size:11.5px}th,td{padding:5px 4px}th{font-size:9.5px}}'
@@ -94,7 +94,7 @@ function html(r){
   +'</table>'
   +(d.note?'<div class="muted" style="margin-top:12px">'+esc(d.note)+'</div>':'')
   +'<div class="foot"><b>Aquanic · Freshness in Every Drop.</b><br>Payment received successfully. Thank you for choosing Aquanic!<br><b>- Team Aquanic</b></div></main>'
-  +'<div class="actions no-print"><button onclick="downloadPdf()">⬇ Download PDF</button>'
+  + '<div class="actions no-print"><button onclick="downloadPdf()">⬇ Download PDF</button>'
   +'<button class="wa" onclick="sharePdf()">Share PDF on WhatsApp</button>'
   +(waNum?'<a class="ghost" target="_blank" rel="noopener" href="'+esc(waUrl)+'">WhatsApp message</a>':'')
   +'<button class="ghost" onclick="window.print()">Print</button></div>'
@@ -107,13 +107,14 @@ function html(r){
   +'var blob=await makePdf().outputPdf("blob");var file=new File([blob],FNAME,{type:"application/pdf"});'
   +'if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Aquanic Receipt"});return}'
   +'throw 0}catch(e){downloadPdf();alert("PDF downloaded — attach it in WhatsApp to send to the customer.")}}'
+  +'var ACT='+JSON.stringify(action||'')+';window.addEventListener("load",function(){setTimeout(function(){if(ACT==="download")downloadPdf();else if(ACT==="print")window.print();else if(ACT==="whatsapp")sharePdf()},450)});'
   +'<\/script></body></html>';
 }
 
-function open(r,existingWindow){
+function open(r,existingWindow,action){
   var w=(existingWindow&&!existingWindow.closed)?existingWindow:window.open('','_blank','width=760,height=900');
   if(!w)return false;
-  w.document.open();w.document.write(html(r));w.document.close();
+  w.document.open();w.document.write(html(r,action));w.document.close();
   return true;
 }
 window.AquanicReceipt={html:html,open:open,normalize:normalize};
