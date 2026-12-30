@@ -28,7 +28,7 @@ function normalize(r){
     date:r.date||new Date().toLocaleString('en-IN'),customer:r.customer||'Customer',mobile:r.mobile||'—',
     mode:modeLabel(r.mode),reference:r.reference||'—',receivedBy:r.receivedBy||r.received_by_name||r.received_by||'Team Aquanic',orders:orders,total:total,credit:credit,
     payable:payable,paid:paid,balance:balance,
-    balanceBefore:r.balanceBefore,balanceAfter:r.balanceAfter,note:r.note||''};
+    balanceBefore:r.balanceBefore,balanceAfter:r.balanceAfter,note:r.note||'',dueBill:!!r.dueBill};
 }
 
 function html(r,action){
@@ -49,7 +49,7 @@ function html(r,action){
   var balLabel=function(v){return money(Math.abs(v))+(v>0.009?' outstanding':v<-0.009?' advance':' settled')};
   var waText='Aquanic '+d.title+'\nReceipt: '+d.receiptNo+'\nCustomer: '+d.customer
     +'\nTotal: '+money(d.total)+(d.credit>0?'\nLess credit: −'+money(d.credit):'')
-    +'\nTotal payable: '+money(d.payable)+'\nPaid: '+money(d.paid)+' ('+d.mode+')'
+    +'\nTotal payable: '+money(d.payable)+(d.dueBill?'\nPlease pay this due amount. Thank you!':'\nPaid: '+money(d.paid)+' ('+d.mode+')')
     +'\nBalance: '+money(d.balance)+'\nReceived by: '+d.receivedBy+'\nThank you for choosing Aquanic!\n- Team Aquanic';
   var waNum=String(d.mobile||'').replace(/\D/g,'');
   if(waNum.length===10)waNum='91'+waNum;
@@ -82,7 +82,7 @@ function html(r,action){
   +'<div class="title"><b>'+esc(d.title)+'</b><div class="muted">Receipt no. '+esc(d.receiptNo)+'</div><div class="muted">'+esc(d.date)+'</div></div></div>'
   +'<div class="info"><div><span>Customer</span><b>'+esc(d.customer)+'</b></div><div><span>Mobile</span><b>'+esc(d.mobile)+'</b></div>'
   +'<div><span>Payment type</span><b>'+esc(d.mode)+'</b></div><div><span>Reference</span><b>'+esc(d.reference)+'</b></div>'
-  +'<div><span>Received by</span><b>'+esc(d.receivedBy)+'</b></div></div>'
+  +(d.dueBill?'':'<div><span>Received by</span><b>'+esc(d.receivedBy)+'</b></div>')+'</div>'
   +'<table><thead><tr><th>Date</th><th>Order</th><th>Jar type</th><th class="c">Qty</th><th class="n">Amount</th><th class="n">Handling</th><th class="n">Credit</th><th class="n">Paid</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +(hasHandling?'<div class="muted" style="margin-top:6px">Handling charges are included in the Amount.</div>':'')
   +'<table class="totals">'
@@ -95,12 +95,12 @@ function html(r,action){
     ?tot('Account balance before',balLabel(num(d.balanceBefore)))+tot('Account balance after',balLabel(num(d.balanceAfter))):'')
   +'</table>'
   +(d.note?'<div class="muted" style="margin-top:12px">'+esc(d.note)+'</div>':'')
-  +'<div class="foot"><b>Aquanic · Freshness in Every Drop.</b><br>Payment received by <b>'+esc(d.receivedBy)+'</b>. Thank you for choosing Aquanic!<br><b>- Team Aquanic</b></div></main>'
+  +'<div class="foot"><b>Aquanic · Freshness in Every Drop.</b><br>'+(d.dueBill?'This is a due bill — payment not yet received. Please pay <b>'+money(d.balance)+'</b>. Thank you for choosing Aquanic!':'Payment received by <b>'+esc(d.receivedBy)+'</b>. Thank you for choosing Aquanic!')+'<br><b>- Team Aquanic</b></div></main>'
   + '<div class="actions no-print"><button onclick="downloadPdf()">⬇ Download PDF</button>'
   +'<button class="wa" onclick="sharePdf()">Share PDF on WhatsApp</button>'
   +(waNum?'<a class="ghost" target="_blank" rel="noopener" href="'+esc(waUrl)+'">WhatsApp message</a>':'')
   +'<button class="ghost" onclick="window.print()">Print</button></div>'
-  +'<script>var FNAME='+JSON.stringify('Aquanic-Receipt-'+String(d.receiptNo).replace(/[^a-z0-9]+/gi,'-')+'.pdf')+';'
+  +'<script>var FNAME='+JSON.stringify((d.dueBill?'Aquanic-Due-Bill-':'Aquanic-Receipt-')+String(d.receiptNo).replace(/[^a-z0-9]+/gi,'-')+'.pdf')+';'
   +'function makePdf(){return window.html2pdf().set({margin:[10,10,10,10],filename:FNAME,image:{type:"jpeg",quality:0.98},'
   +'html2canvas:{scale:2,useCORS:true,backgroundColor:"#ffffff",logging:false},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},'
   +'pagebreak:{mode:["css","legacy"],avoid:["tr"]}}).from(document.getElementById("receiptDoc"))}'
