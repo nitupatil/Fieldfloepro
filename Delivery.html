@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-25-reservation-dedupe',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-26-bottom-text',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -595,8 +595,6 @@ button{cursor:pointer}
 .history-filter-bar input{height:44px;min-width:0;border:1px solid #dfe6f2;border-radius:12px;background:#f9fbff;padding:0 12px;color:var(--ink);font-weight:700}
 .history-filter-actions{display:flex;gap:8px}
 @media(max-width:640px){.history-filter-bar{grid-template-columns:1fr 1fr}.history-filter-actions{grid-column:1/-1}.history-filter-actions .btn{flex:1}}
-</style>
-
 </style>
 <style>
 /* AQUANIC_FIXED_DELIVERY_SEARCH */
@@ -1775,7 +1773,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-25-reservation-dedupe">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-26-bottom-text">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -4848,5 +4846,12 @@ header.top{position:sticky!important;top:0!important;z-index:2000!important}
 @media(max-width:380px){header.top .em-mobile-title{font-size:16px!important}#aqHeaderMyQr{padding:0 9px!important;font-size:14px!important}}
 </style>
 <script id="aq-hiddenfix-final-js">(function(){function back(){var a=document.querySelector('.delivery-top-actions'),h=document.querySelector('header.top');if(a&&h&&a.parentNode!==h)h.appendChild(a);}back();document.addEventListener('DOMContentLoaded',back);setInterval(back,2000);})();</script>
+<style id="aq-bottom-text-final">
+/* bottom bar text never corrupted/clipped/overlapping */
+#aqBottomNav .aq-tab span{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;max-width:100%!important;line-height:1.15!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important}
+#aqBottomNav{box-sizing:border-box!important}
+.pos-stepnav button,#posSubmit{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.toast{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+</style>
 </body>
 </html>

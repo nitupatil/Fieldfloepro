@@ -2,7 +2,7 @@
 <html lang="en">
 <head><script>/*aq-menu-early*/try{if(localStorage.getItem('aqSidebarCollapsed')==='1')document.documentElement.classList.add('aq-menu-collapsed')}catch(e){}</script>
 <meta charset="UTF-8">
-<script id="aq-pos-fresh-guard">(function(){try{var V='20261230-25-reservation-dedupe',u=new URL(location.href),flag='aqPosV:'+V;if(u.searchParams.get('v')===V){if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}return}if(!sessionStorage.getItem(flag)){sessionStorage.setItem(flag,'1');u.searchParams.set('v',V);location.replace(u.toString())}}catch(e){}})();</script>
+<script id="aq-pos-fresh-guard">(function(){try{var V='20261230-26-bottom-text',u=new URL(location.href),flag='aqPosV:'+V;if(u.searchParams.get('v')===V){if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}return}if(!sessionStorage.getItem(flag)){sessionStorage.setItem(flag,'1');u.searchParams.set('v',V);location.replace(u.toString())}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f3a">
 <link rel="icon" href="assets/aquanic-icon.svg">
@@ -667,7 +667,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
     <button type="button" class="m-cart-bar-btn" id="mGoCartBtn">Continue →</button>
   </div>
 <nav class="pos-bottom-nav" id="aqBottomNav" aria-label="Mobile navigation">
-<a href="Dashboard"><span>⌂</span>Overview</a><a href="Orders"><span>▦</span>Orders</a><a href="POS" class="active"><span>🛒</span>POS</a><a href="Customers"><span>👥</span>Customers</a><button type="button" id="posMoreBtn"><span>☰</span>More</button></nav>
+<a href="Dashboard"><span class="aq-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></span>Overview</a><a href="Orders"><span class="aq-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></span>Orders</a><a href="POS" class="active"><span class="aq-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/><path d="M3 3h2l2.4 12.4a1 1 0 0 0 1 .6h8.9a1 1 0 0 0 1-.8L20 7H6"/></svg></span>POS</a><a href="Customers"><span class="aq-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M18.5 14.9c1.7.8 2.5 2.4 2.5 5.1"/></svg></span>Customers</a><button type="button" id="posMoreBtn"><span class="aq-bn-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>More</button></nav>
 </main>
 
 <!-- ADD NEW ADDRESS POPUP: search / paste Google link / pin, all in one place -->
@@ -2213,6 +2213,14 @@ html body[data-m-tab="customer"] #main .catalog-panel,html body[data-m-tab="bill
 .cart-price-line{gap:6px!important;margin-top:2px!important}
 .cart-row{padding:6px 2px!important}
 @media(max-width:900px){.price-edit{width:100px!important;height:46px!important;min-height:46px!important;font-size:17px!important}}
+</style>
+<style id="aq-bottom-text-final">
+/* bottom bar text never corrupted/clipped/overlapping */
+.pos-bottom-nav a,.pos-bottom-nav button{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif!important;line-height:1.15!important}
+.pos-bottom-nav .aq-bn-ico{display:grid!important;place-items:center!important;width:24px!important;height:24px!important}
+.pos-bottom-nav .aq-bn-ico svg{width:22px!important;height:22px!important;display:block!important}
+.m-cart-bar-btn{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+.toast{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
 </style>
 </body>
 </html>
