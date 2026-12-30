@@ -1325,7 +1325,7 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-30"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-40-receivedby"></script>
 <script>
 const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
@@ -1405,7 +1405,7 @@ async function guard(){
  if(error)throw new Error('Administrator profile lookup failed: '+error.message);
  if(!p){showAccountsError('Your signed-in account has no Aquanic profile. Retry or contact an administrator.');return false}
  if(p.is_active!==true||!['admin','administrator'].includes(String(p.role||'').trim().toLowerCase())){await db.auth.signOut();location.href='./';return false}
- user=session.user;const displayName=p.full_name||session.user.email?.split('@')[0]||'Administrator';
+ user=session.user;const displayName=p.full_name||session.user.email?.split('@')[0]||'Administrator';window.__aqMyName=displayName;
  $('userName').textContent=displayName;$('avatar').textContent=displayName.trim()[0].toUpperCase();
  {const n=today(),y=Number(n.slice(5,7))>=4?Number(n.slice(0,4)):Number(n.slice(0,4))-1;const fy=document.querySelector('#period option[value="fy"]');if(fy)fy.textContent='FY '+y+'–'+String(y+1).slice(2)}
  return true;
@@ -1537,11 +1537,11 @@ function receiptJarFieldsFor(orderId){
 }
 window.__txnReceipts=window.__txnReceipts||{};
 window.txnReceiptButtons=function(store,i){return '<span class="txn-receipt-actions no-print"><button type="button" class="btn soft txn-rbtn" onclick="txnReceiptAction(\''+store+'\','+i+',\'download\')">⬇ Download PDF</button><button type="button" class="btn soft txn-rbtn" onclick="txnReceiptAction(\''+store+'\','+i+',\'print\')">⎙ Print receipt</button><button type="button" class="btn soft txn-rbtn txn-wa" onclick="txnReceiptAction(\''+store+'\','+i+',\'whatsapp\')">WhatsApp receipt</button></span>'};
-window.txnReceiptAction=function(store,i,action){const x=(window.__txnReceipts[store]||[])[i];if(!x)return;const r=x.__receipt||x;if(window.AquanicReceipt&&AquanicReceipt.open(r,null,action))return;toast('Allow pop-ups to open the receipt.')};
+window.txnReceiptAction=function(store,i,action){const x=(window.__txnReceipts[store]||[])[i];if(!x)return;const r=x.__receipt||x;r.receivedBy=r.receivedBy||x.receivedBy||window.__aqMyName||'Team Aquanic';if(window.AquanicReceipt&&AquanicReceipt.open(r,null,action))return;toast('Allow pop-ups to open the receipt.')};
 window.printCollectionReceipt=function(index,action){
   const x=(window.collectionReceiptData||[])[Number(index)];
   if(!x)return;
-  if(window.AquanicReceipt&&AquanicReceipt.open({title:'Payment Receipt',receiptNo:x.receipt,date:fmt(x.date),customer:x.name||x.party,mobile:x.mobile,mode:x.mode,reference:x.reference,orders:[{id:x.orderId,...receiptJarFieldsFor(x.orderId),amount:x.amount,credit:0,paid:x.amount}],paid:x.amount},null,action))return;
+  if(window.AquanicReceipt&&AquanicReceipt.open({title:'Payment Receipt',receivedBy:x.receivedBy||window.__aqMyName||'Team Aquanic',receiptNo:x.receipt,date:fmt(x.date),customer:x.name||x.party,mobile:x.mobile,mode:x.mode,reference:x.reference,orders:[{id:x.orderId,...receiptJarFieldsFor(x.orderId),amount:x.amount,credit:0,paid:x.amount}],paid:x.amount},null,action))return;
   toast('Allow pop-ups to print the receipt.');
 };
 
