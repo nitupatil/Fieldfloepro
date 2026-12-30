@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261231-43-duebill',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-44-settleanyone',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1655,7 +1655,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/aquanic-maps.js?v=20261224-14"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-43-duebill"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-44-settleanyone"></script>
 <script src="assets/aquanic-wa-toggles.js?v=20261229-2"></script>
 <script src="assets/aquanic-wa-receipt.js?v=20261229-2"></script>
 <script>
@@ -1779,7 +1779,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-43-duebill">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-44-settleanyone">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -2983,7 +2983,7 @@ $('confirmBalanceCollection').onclick=async()=>{
     $('balanceCustomerDetail').classList.remove('open');showDeliveryView('ordersView');
   }catch(e){
     if(receiptWindow&&!receiptWindow.closed)receiptWindow.close();
-    $('balanceCollectError').textContent=(e.message||'Unable to record settlement.')+(/record_customer_settlement/.test(e.message||'')?' Run migration 202612290002_exact_customer_settlement.sql in Supabase first.':'');
+    $('balanceCollectError').textContent=(e.message||'Unable to record settlement.')+(/not assigned|only access customers assigned|only collect/i.test(e.message||'')?' Ask admin to run SQL 026 (settlement any employee) in Supabase.':/record_customer_settlement/.test(e.message||'')?' Run migration 202612290002_exact_customer_settlement.sql in Supabase first.':'');
   }finally{btn.disabled=false;btn.textContent=$('balanceCollectMode').value==='razorpay_qr'?'▦ Generate QR':'Record payment';validateSettlementAmount(false)}
 };
 
