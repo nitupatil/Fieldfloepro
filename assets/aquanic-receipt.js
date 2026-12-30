@@ -11,7 +11,8 @@ var modeLabel=function(m){m=String(m||'').toLowerCase();
   if(m==='razorpay_qr'||m==='qr')return 'UPI QR (Razorpay)';
   if(m==='upi')return 'UPI'; if(m==='cash')return 'Cash';
   if(m==='bank'||m==='bank_transfer')return 'Bank transfer';
-  if(m==='credit'||m==='credit_adjust')return 'Credit adjustment';
+  if(m==='credit'||m==='unpaid'||m==='credit_unpaid'||m==='receivable')return 'Outstanding';
+  if(m==='credit_adjust')return 'Credit adjustment';
   if(m==='card')return 'Card'; return m?m.replace(/_/g,' ').toUpperCase():'—'};
 
 function normalize(r){
@@ -45,7 +46,7 @@ function html(r,action){
   }).join('');
   var hasHandling=d.orders.some(function(o){return o.handling>0});
   var tot=function(label,val,cls){return '<tr class="'+(cls||'')+'"><td>'+label+'</td><td class="n">'+val+'</td></tr>'};
-  var balLabel=function(v){return money(Math.abs(v))+(v>0.009?' receivable':v<-0.009?' advance':' settled')};
+  var balLabel=function(v){return money(Math.abs(v))+(v>0.009?' outstanding':v<-0.009?' advance':' settled')};
   var waText='Aquanic '+d.title+'\nReceipt: '+d.receiptNo+'\nCustomer: '+d.customer
     +'\nTotal: '+money(d.total)+(d.credit>0?'\nLess credit: −'+money(d.credit):'')
     +'\nTotal payable: '+money(d.payable)+'\nPaid: '+money(d.paid)+' ('+d.mode+')'
@@ -80,7 +81,7 @@ function html(r,action){
   +'<div class="head"><div><img src="assets/aquanic-logo.svg" alt="Aquanic" width="175" height="56" style="width:175px;height:56px;display:block" onerror="this.outerHTML=\'<div class=&quot;brand&quot;>AQUANIC</div>\'"><div class="muted">Freshness in Every Drop.</div></div>'
   +'<div class="title"><b>'+esc(d.title)+'</b><div class="muted">Receipt no. '+esc(d.receiptNo)+'</div><div class="muted">'+esc(d.date)+'</div></div></div>'
   +'<div class="info"><div><span>Customer</span><b>'+esc(d.customer)+'</b></div><div><span>Mobile</span><b>'+esc(d.mobile)+'</b></div>'
-  +'<div><span>Payment mode</span><b>'+esc(d.mode)+'</b></div><div><span>Reference</span><b>'+esc(d.reference)+'</b></div>'
+  +'<div><span>Payment type</span><b>'+esc(d.mode)+'</b></div><div><span>Reference</span><b>'+esc(d.reference)+'</b></div>'
   +'<div><span>Received by</span><b>'+esc(d.receivedBy)+'</b></div></div>'
   +'<table><thead><tr><th>Date</th><th>Order</th><th>Jar type</th><th class="c">Qty</th><th class="n">Amount</th><th class="n">Handling</th><th class="n">Credit</th><th class="n">Paid</th></tr></thead><tbody>'+rows+'</tbody></table>'
   +(hasHandling?'<div class="muted" style="margin-top:6px">Handling charges are included in the Amount.</div>':'')

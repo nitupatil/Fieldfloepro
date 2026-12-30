@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f3a">
-<meta name="accounts-statement-version" content="20261231-31-bottom-align">
-<meta name="accounts-css-version" content="20261231-31-bottom-align">
-<meta name="accounts-js-version" content="20261231-31-bottom-align">
+<meta name="accounts-statement-version" content="20261231-41-outstanding">
+<meta name="accounts-css-version" content="20261231-41-outstanding">
+<meta name="accounts-js-version" content="20261231-41-outstanding">
 <title>Accounts | Aquanic</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1278,7 +1278,7 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
     <div class="kpis">
       <div class="kpi"><small title="Delivered sales">Delivered sales</small><strong id="sales">₹0.00</strong><span title="Delivered orders">Delivered orders</span></div>
       <div class="kpi"><small title="Net water collections">Net water collections</small><strong id="collections" class="pos">₹0.00</strong><span title="Excl. jar deposits · receipts less refunds">Excl. jar deposits · receipts less refunds</span></div>
-      <div class="kpi"><small title="Customer receivables">Customer receivables</small><strong id="receivable">₹0.00</strong><span title="Delivered unpaid balance">Delivered unpaid balance</span></div>
+      <div class="kpi"><small title="Customer outstanding">Customer outstanding</small><strong id="receivable">₹0.00</strong><span title="Delivered unpaid balance">Delivered unpaid balance</span></div>
       <div class="kpi"><small title="Operating expenses">Operating expenses</small><strong id="expenses">₹0.00</strong><span title="Recorded expenses">Recorded expenses</span></div>
       <div class="kpi"><small title="Refunds">Refunds</small><strong id="refunds">₹0.00</strong><span title="Refunded payments">Refunded payments</span></div>
       <div class="kpi"><small title="Staff commission pending">Staff commission pending</small><strong id="staffDue">₹0.00</strong><span title="Successful deliveries">Successful deliveries</span></div>
@@ -1295,7 +1295,7 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
       <button type="button" class="module" data-open="suppliers"><span class="ico">▱</span><span><b>Supplier accounts</b><small>Supplier directory, purchases, payments and balances.</small></span></button>
       <button type="button" class="module" data-open="deposits"><span class="ico">◉</span><span><b>Jar deposits</b><small>Refundable deposits recorded in customer accounts.</small></span></button>
       <button type="button" class="module" data-open="cash"><span class="ico">▣</span><span><b>Cash &amp; bank</b><small>Cashbook and bankbook with calculated balances.</small></span></button>
-      <a class="module" href="Reports" style="text-decoration:none"><span class="ico">▥</span><span><b>Reports</b><small>Profit estimate, receivables, payables and CSV export.</small></span></a>
+      <a class="module" href="Reports" style="text-decoration:none"><span class="ico">▥</span><span><b>Reports</b><small>Profit estimate, outstanding, payables and CSV export.</small></span></a>
     </div>
   </div>
 </main>
@@ -1325,7 +1325,7 @@ html body.aq-shell.aq-accounts #detailModal.show:has(:is(#statementContent,#staf
 <div class="toast" id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-40-receivedby"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-41-outstanding"></script>
 <script>
 const db=window.supabase.createClient("https://pldwrbjolcytodqedrqc.supabase.co","sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);
@@ -1682,7 +1682,7 @@ function renderSection(k){
       const totalExpenses=Number(p.total_expenses||0),profit=Number(p.net_profit||0);
       const cash=collectionsTotals().net,receivable=(data.customers||[]).reduce((n,c)=>n+Math.max(0,customerBalance(c.customer_id,data.life||data).balance),0);
       const period=(accountPnlPeriod.from||'Beginning')+' to '+(accountPnlPeriod.to||'Present');
-      body='<div class="kpis"><div class="kpi"><small>Delivered sales</small><strong>'+money(sales)+'</strong></div><div class="kpi"><small>Other income</small><strong>'+money(other)+'</strong></div><div class="kpi"><small>Refunds</small><strong>'+money(refund)+'</strong></div><div class="kpi"><small>Net income</small><strong>'+money(income)+'</strong></div><div class="kpi"><small>Cost of goods sold</small><strong>'+money(cost)+'</strong></div><div class="kpi"><small>Operating expenses</small><strong>'+money(expense)+'</strong></div><div class="kpi"><small>Delivery commission</small><strong>'+money(commission)+'</strong></div><div class="kpi"><small>Total expenses</small><strong>'+money(totalExpenses)+'</strong></div><div class="kpi"><small>Net profit / (loss)</small><strong>'+money(profit)+'</strong></div><div class="kpi"><small>Net collections · '+esc(period)+'</small><strong>'+money(cash)+'</strong></div><div class="kpi"><small>Outstanding receivables</small><strong>'+money(receivable)+'</strong></div><div class="kpi"><small>Delivered orders</small><strong>'+Number(p.delivered_orders||0)+'</strong></div></div><div class="notice">Revenue is recognised only after successful delivery, even when unpaid. Refundable jar deposits are excluded. Refunds reduce income. Cost of goods sold uses the cost snapshot on each order item; water / inventory purchases are not expensed a second time. Cash collected and outstanding receivables are shown separately and do not change net profit.</div><button type="button" class="btn" id="exportBtn">↓ Export CSV</button>';
+      body='<div class="kpis"><div class="kpi"><small>Delivered sales</small><strong>'+money(sales)+'</strong></div><div class="kpi"><small>Other income</small><strong>'+money(other)+'</strong></div><div class="kpi"><small>Refunds</small><strong>'+money(refund)+'</strong></div><div class="kpi"><small>Net income</small><strong>'+money(income)+'</strong></div><div class="kpi"><small>Cost of goods sold</small><strong>'+money(cost)+'</strong></div><div class="kpi"><small>Operating expenses</small><strong>'+money(expense)+'</strong></div><div class="kpi"><small>Delivery commission</small><strong>'+money(commission)+'</strong></div><div class="kpi"><small>Total expenses</small><strong>'+money(totalExpenses)+'</strong></div><div class="kpi"><small>Net profit / (loss)</small><strong>'+money(profit)+'</strong></div><div class="kpi"><small>Net collections · '+esc(period)+'</small><strong>'+money(cash)+'</strong></div><div class="kpi"><small>Customer outstanding</small><strong>'+money(receivable)+'</strong></div><div class="kpi"><small>Delivered orders</small><strong>'+Number(p.delivered_orders||0)+'</strong></div></div><div class="notice">Revenue is recognised only after successful delivery, even when unpaid. Refundable jar deposits are excluded. Refunds reduce income. Cost of goods sold uses the cost snapshot on each order item; water / inventory purchases are not expensed a second time. Cash collected and customer outstanding is shown separately and do not change net profit.</div><button type="button" class="btn" id="exportBtn">↓ Export CSV</button>';
       window.exportData=[{period,delivered_sales:sales,other_income:other,refunds:refund,net_income:income,cost_of_goods_sold:cost,operating_expenses:expense,delivery_commission:commission,total_expenses:totalExpenses,net_profit:profit,cash_collected:cash,outstanding_receivables:receivable,delivered_orders:Number(p.delivered_orders||0)}];
     }
   }
