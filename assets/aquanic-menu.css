@@ -496,3 +496,9 @@ html,html body#aq-shell.aq-shell{background:#eef2f8!important}
 @media(max-width:767px){
  html body#aq-shell.aq-shell .content{background:#eef2f8!important;overscroll-behavior:contain!important}
 }
+
+/* 2026-12-31 v35: huge navy arcs below Quick actions = stray refresh-float SVG.
+   Remove floats everywhere, cap every button/icon SVG so none can blow up. */
+.aq-dashboard-floats{display:none!important;visibility:hidden!important}
+button svg,a svg,.icon-btn svg,.aq-erp-iconbtn svg,.menu-btn svg{width:20px!important;height:20px!important;max-width:24px!important;max-height:24px!important;flex:none!important}
+svg{max-width:100%}

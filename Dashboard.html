@@ -190,7 +190,7 @@ td:nth-child(4),th:nth-child(4){text-align:right;font-weight:700}
 }
 
 </style>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261231-34-quickarcs"></head>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="assets/aquanic-menu.css?v=20261231-35-arcsremove"></head>
 <body id="aq-shell" class="aq-shell aq-dashboard">
 <div class="app">
 <aside class="sidebar" id="sidebar">
@@ -529,8 +529,7 @@ boot();
   var topbar=document.querySelector('.aq-erp-topbar'),refresh=document.getElementById('refreshBtn');
   if(refresh&&topbar){var old=topbar.querySelector('.aq-erp-refresh');refresh.type='button';refresh.className='aq-erp-iconbtn aq-erp-refresh';refresh.title='Refresh dashboard';refresh.setAttribute('aria-label','Refresh dashboard');refresh.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14 5l2-2 M20 20v-4h-4"/></svg>';if(old)old.replaceWith(refresh);else if(!topbar.contains(refresh))topbar.appendChild(refresh);}
   if(floatWrap)floatWrap.remove();
-  var floats=document.querySelector('.aq-dashboard-floats');
-  if(!floats){floats=document.createElement('div');floats.className='aq-dashboard-floats';floats.setAttribute('aria-label','Dashboard quick controls');floats.innerHTML='<button type="button" class="aq-float-refresh" aria-label="Refresh dashboard" title="Refresh dashboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14-5L4 8 M4 4v4h4 M4 13a8 8 0 0 0 14 5l2-2 M20 20v-4h-4"/></svg></button><button type="button" class="aq-float-new" aria-label="Create new order" title="Create new order">＋</button>';document.body.appendChild(floats);floats.querySelector('.aq-float-refresh').addEventListener('click',function(){var b=document.getElementById('refreshBtn');if(b)b.click()});floats.querySelector('.aq-float-new').addEventListener('click',function(){location.href='POS'});}
+  document.querySelectorAll('.aq-dashboard-floats').forEach(function(e){e.remove()});
   function closeSearch(input){var wrap=input.closest('.aq-erp-search,.global-search');if(!wrap)return;var list=wrap.querySelector('.aq-erp-results,.search-results');if(list)list.classList.remove('open');input.setAttribute('aria-expanded','false');}
   document.querySelectorAll('.aq-erp-search input,.global-search input').forEach(function(input){input.addEventListener('keydown',function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();e.stopImmediatePropagation();closeSearch(input);input.blur();}},true);});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')document.querySelectorAll('.aq-erp-search input,.global-search input').forEach(closeSearch);},true);
