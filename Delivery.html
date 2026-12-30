@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261231-36-earnings-scroll',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-37-remove-back',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1422,7 +1422,6 @@ header.top #topSearch[style*="none"]{display:none !important}
         </aside>
       </div>
       <div class="pos-stepnav">
-        <button type="button" id="posStepBack" class="pos-step-back">‹ Back</button>
         <button type="button" id="posStepNext" class="pos-step-next">Continue ›</button>
       </div>
     </section>
@@ -1774,7 +1773,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-36-earnings-scroll">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-37-remove-back">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -3910,7 +3909,6 @@ main.main>header.top+section.content{margin-top:0!important}
   /* Tabs switch freely anytime, like POS: customer/address can be filled
      before products. Validation runs only on Create order (submit). */
   document.getElementById('posStepNext').addEventListener('click',function(){setStep(step+1)});
-  document.getElementById('posStepBack').addEventListener('click',function(){setStep(step-1)});
   view.querySelectorAll('.pos-step-tab').forEach(function(t){
     t.addEventListener('click',function(){setStep(Number(t.dataset.posStepGo))});
   });
@@ -4896,6 +4894,17 @@ header.top{position:sticky!important;top:0!important;z-index:2000!important}
 @media(max-width:900px){
  #profileView.active{padding-left:2px!important;padding-right:2px!important}
  #profileView .simple-panel{padding:16px 12px!important}
+}
+</style>
+<style id="aq-remove-back-final">
+/* No Back button in Create: Products/Customer/Billing tabs switch freely.
+   Continue full width on steps 1-2; Billing shows only Create order, lower. */
+@media(max-width:900px){
+ #posView .pos-step-back{display:none!important}
+ #posView .pos-step-next{flex:1 1 100%!important;width:100%!important}
+ #posView[data-pos-step="3"] .pos-stepnav{display:none!important}
+ #posView[data-pos-step="3"] #posSubmit{bottom:calc(82px + env(safe-area-inset-bottom))!important}
+ #posView[data-pos-step="3"] .pos-cart{padding-bottom:170px!important}
 }
 </style>
 </body>
