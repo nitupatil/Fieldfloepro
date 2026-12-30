@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-15',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-16-bigapk',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -2955,20 +2955,13 @@ $('confirmBalanceCollection').onclick=async()=>{
   }
 
   function buildBottomNav() {
-    if (isAdmin()) {
-      /* Admin keeps exactly the destinations the ERP sidebar offers. */
-      nav.innerHTML =
-        tab('ordersView', 'truck', 'Delivery') +
-        tab('historyView', 'clock', 'History') +
-        linkTab('Dashboard', 'grid', 'Overview') +
-        linkTab('Orders', 'wallet', 'All orders') +
-        moreTab();
+    if (false) {
     } else {
       nav.innerHTML =
         tab('ordersView', 'truck', 'Orders') +
         tab('historyView', 'clock', 'History') +
         '<button type="button" class="aq-tab aq-tab-fab" data-aq-view="posView" aria-label="Create order"><span class="aq-fab">' + ICONS.plus + '</span><span>Create</span></button>' +
-        tab('balanceView', 'wallet', 'Balance') +
+        tab('balanceView', 'wallet', 'Balances') +
         moreTab();
     }
     sync();
@@ -4462,5 +4455,150 @@ body.aq-create-open .content{padding:8px 6px!important}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
+
+<style id="aq-delivery-big-apk-20261230">
+/* Delivery BIG APK (Nitish 2026-12-30): mobile only, desktop untouched.
+   Page never scrolls; only lists/forms inside a view scroll. Everything big:
+   min 52px touch targets, large type, 3D raised cards + press effect. */
+@media(max-width:900px){
+ html,body{height:100dvh!important;overflow:hidden!important;overscroll-behavior:none}
+ body{font-size:17px!important;background:#eaf1f9!important}
+ .main{height:100dvh!important;display:flex!important;flex-direction:column!important;overflow:hidden!important;margin:0!important;width:100%!important}
+ header.top{flex:0 0 auto!important;background:linear-gradient(135deg,#0b1f3a,#123a63)!important;padding:10px 10px 12px!important;gap:8px!important;box-shadow:0 8px 24px rgba(11,31,58,.35)!important;z-index:60!important}
+ #menuBtn,.menu{width:56px!important;height:56px!important;min-width:56px!important;font-size:28px!important;border-radius:16px!important;background:rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(0,0,0,.25)!important}
+ .em-mobile-title{font-size:21px!important}
+ .em-mobile-title small{font-size:12px!important;color:#bcd7f5!important}
+ #refreshBtn{width:56px!important;height:56px!important;min-height:56px!important;font-size:30px!important;line-height:1!important;border-radius:16px!important}
+ .em-admin-dot{width:44px!important;height:44px!important;font-size:19px!important}
+ #topSearch input{height:58px!important;font-size:17px!important;border-radius:16px!important;padding:0 16px!important;box-shadow:inset 0 2px 6px rgba(11,31,58,.12)!important}
+ .content{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding:10px 6px calc(96px + env(safe-area-inset-bottom))!important;display:flex!important;flex-direction:column!important}
+ .delivery-view{animation:none!important}
+ .delivery-view.active{display:flex!important;flex-direction:column!important;flex:1 1 auto!important;min-height:0!important;overflow:hidden!important}
+ .delivery-tabs{display:none!important}
+ button,a.btn,.btn{min-height:52px}
+ button:active,a:active{transform:translateY(2px) scale(.985)!important}
+ input,select,textarea{font-size:17px!important}
+ /* summary + filter chips: big, fixed */
+ .admin-delivery-summary{gap:7px!important;margin-bottom:9px!important}
+ .admin-delivery-stat{min-height:72px!important;border-radius:16px!important;border:0!important;padding:10px 8px 10px 13px!important;background:linear-gradient(180deg,#fff,#eef4fc)!important;box-shadow:0 8px 18px rgba(16,35,70,.14),inset 0 1px 0 #fff!important}
+ .admin-delivery-stat small{font-size:10.5px!important;white-space:nowrap!important;letter-spacing:0!important}
+ .admin-delivery-stat strong{font-size:24px!important}
+ .admin-delivery-filters{gap:8px!important;margin-bottom:9px!important;flex-wrap:nowrap!important;overflow-x:auto!important;padding:2px!important;scrollbar-width:none}
+ .admin-delivery-filters button{flex:1 1 0!important;min-width:0!important;min-height:54px!important;padding:0 6px!important;white-space:nowrap!important;border-radius:999px!important;font-size:15px!important;font-weight:800!important;box-shadow:0 6px 14px rgba(16,35,70,.14)!important}
+ #resultCount,#historyCount{font-size:15px!important;margin-bottom:8px!important}
+ /* lists: the only scrollers */
+ .mobile-orders{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;gap:12px!important;padding:3px 2px 10px!important}
+ .mobile-order{border-radius:20px!important;border:0!important;padding:18px!important;gap:12px!important;background:linear-gradient(180deg,#fff,#f4f8fd)!important;box-shadow:0 12px 26px rgba(16,35,70,.16),inset 0 1px 0 #fff!important}
+ .mobile-order-name{font-size:23px!important;line-height:1.2!important}
+ .mobile-order .muted{font-size:14px!important}
+ .status{font-size:12px!important;padding:7px 12px!important}
+ .mobile-order-address{font-size:16px!important;line-height:1.5!important;padding:13px 14px!important;border-radius:14px!important}
+ .mobile-order-meta{gap:8px!important}
+ .mobile-order-meta>div{padding:11px!important;border-radius:14px!important}
+ .mobile-order-meta small{font-size:11px!important}
+ .mobile-order-meta strong{font-size:17px!important}
+ .mobile-order-actions{gap:9px!important}
+ .mobile-order-actions a,.mobile-order-actions button{min-height:62px!important;font-size:16px!important;border-radius:16px!important;box-shadow:0 8px 16px rgba(16,35,70,.16),inset 0 1px 0 rgba(255,255,255,.5)!important}
+ .mobile-order-actions .primary{background:linear-gradient(135deg,#ff7a2f,#f0520d)!important;border:0!important}
+ .empty{font-size:17px!important;padding:44px 14px!important;border-radius:18px!important}
+ /* headings */
+ #historyView>h2,#refillView h2,#profileView>h2,#balanceView>h2{font-size:27px!important}
+ .eyebrow{font-size:12px!important}
+ .muted{font-size:15px}
+ /* history filter big */
+ #historyView .history-filter-bar{display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important;padding:12px!important;border-radius:18px!important;border:0!important;box-shadow:0 10px 22px rgba(16,35,70,.13)!important;margin-bottom:9px!important}
+ #historyView .history-filter-bar label{font-size:14px!important;font-weight:800!important;display:grid!important;gap:6px!important}
+ #historyView .history-filter-bar input{height:56px!important;min-height:56px!important;font-size:16px!important;border-radius:14px!important;width:100%!important}
+ .history-filter-actions{grid-column:1/-1!important;display:grid!important;grid-template-columns:1fr 1fr!important;gap:9px!important}
+ .history-filter-actions .btn{min-height:56px!important;height:56px!important;font-size:17px!important;border-radius:14px!important}
+ /* create order */
+ #posView .pos-stepbar{gap:8px!important;padding:0!important;margin-bottom:10px!important}
+ #posView .pos-step-tab{min-height:60px!important;font-size:16px!important;border-radius:16px!important;box-shadow:0 7px 16px rgba(16,35,70,.14)!important}
+ #posView .pos-step-tab span{width:30px!important;height:30px!important;flex-basis:30px!important;font-size:15px!important}
+ .pos-layout{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+ .pos-catalog,.pos-cart{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding-bottom:86px!important}
+ .pos-heading h2,.pos-cart-head h2{font-size:24px!important}
+ #posProductSearch{height:58px!important;border-radius:16px!important;font-size:17px!important}
+ .pos-products{grid-template-columns:1fr 1fr!important;gap:12px!important}
+ .pos-product{min-height:205px!important;border-radius:20px!important;border:0!important;padding:14px!important;gap:7px!important;background:linear-gradient(180deg,#fff,#eef5fd)!important;box-shadow:0 12px 24px rgba(16,35,70,.16),inset 0 1px 0 #fff!important}
+ .pos-product img,.pos-product .placeholder{height:105px!important;border-radius:16px!important;font-size:48px!important}
+ .pos-product b{font-size:19px!important;line-height:1.25!important}
+ .pos-product small{font-size:14px!important}
+ .pos-product strong{font-size:23px!important}
+ .pos-customer label,.pos-cart label{font-size:15px!important;font-weight:800!important}
+ .pos-customer input,.pos-customer select,.pos-cart input,.pos-cart select{min-height:58px!important;height:58px!important;border-radius:14px!important;padding:0 14px!important;font-size:17px!important;width:100%!important;box-sizing:border-box!important}
+ .pos-address-actions button,#posSaveCustomerBtn{min-height:58px!important;font-size:17px!important;border-radius:14px!important;width:100%!important}
+ .pos-customer-suggestions{max-height:46dvh!important;overflow-y:auto!important;border-radius:16px!important;box-shadow:0 18px 40px rgba(11,31,58,.3)!important}
+ .pos-suggestion{min-height:66px!important;font-size:17px!important;padding:13px 15px!important}
+ .pos-totals{font-size:17px!important;border-radius:18px!important;padding:16px!important;box-shadow:0 10px 22px rgba(16,35,70,.13)!important}
+ .pos-totals .grand strong,#posTotal{font-size:30px!important}
+ .pos-submit{min-height:66px!important;font-size:19px!important;border-radius:16px!important;background:linear-gradient(135deg,#ff7a2f,#f0520d)!important;box-shadow:0 12px 24px rgba(240,82,13,.4),inset 0 1px 0 rgba(255,255,255,.4)!important}
+ #posView .pos-stepnav{bottom:calc(92px + env(safe-area-inset-bottom))!important;left:6px!important;right:6px!important;border-radius:18px!important;padding:8px!important}
+ #posView .pos-step-back,#posView .pos-step-next{min-height:62px!important;font-size:18px!important;border-radius:14px!important}
+ /* refill / profile / balances */
+ #refillView,#profileView{overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding-bottom:12px!important}
+ .simple-panel{border-radius:20px!important;border:0!important;padding:18px!important;box-shadow:0 12px 26px rgba(16,35,70,.15),inset 0 1px 0 #fff!important}
+ .refill-form{grid-template-columns:1fr 1fr!important;gap:12px!important}
+ .refill-form label{font-size:15px!important;font-weight:800!important}
+ .refill-form input,.refill-form select{height:60px!important;border-radius:14px!important;font-size:18px!important;padding:0 13px!important;width:100%!important;box-sizing:border-box!important}
+ .refill-total{font-size:19px!important;padding:16px!important;border-radius:16px!important}
+ .refill-total strong{font-size:28px!important}
+ #completeRefill{min-height:66px!important;font-size:19px!important}
+ .profile-kpis{grid-template-columns:1fr 1fr!important;gap:11px!important}
+ .profile-kpi{border-radius:18px!important;padding:17px!important;box-shadow:0 10px 22px rgba(16,35,70,.14)!important}
+ .profile-kpi strong,.profile-kpi b{font-size:25px!important}
+ #balanceView .simple-panel{flex:1 1 auto!important;min-height:0!important;display:flex!important;flex-direction:column!important}
+ #balanceSearch{height:60px!important;border-radius:16px!important;font-size:17px!important;width:100%!important}
+ #balanceSearchResults{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+ .balance-result{min-height:76px!important;border-radius:17px!important;padding:16px!important;margin-bottom:11px!important;font-size:17px!important;box-shadow:0 10px 22px rgba(16,35,70,.14)!important}
+ /* drawer 82% big */
+ body#aq-shell #sidebar{position:fixed!important;inset:0 auto 0 0!important;z-index:600!important;background:linear-gradient(180deg,#12263f,#0b1f3a)!important;transform:translateX(-105%)!important;transition:transform .3s ease!important;border-radius:0 26px 26px 0!important}
+ body#aq-shell #sidebar.open{transform:translateX(0)!important}
+ #sidebar,.sidebar{width:82vw!important;max-width:370px!important;min-width:0!important;height:100dvh!important;box-shadow:24px 0 50px rgba(11,31,58,.4)!important}
+ .sidebar .nav-link{min-height:66px!important;height:66px!important;font-size:20px!important;border-radius:16px!important;margin:5px 10px!important;padding:0 16px!important}
+ #aqDrawerClose{width:56px!important;height:56px!important;font-size:24px!important;border-radius:16px!important}
+ .sidebar .bottom{padding:16px!important}
+ .sidebar .logout{min-height:56px!important;font-size:17px!important;border-radius:14px!important;padding:0 18px!important}
+ #userName{font-size:19px!important}
+ /* bottom menu big + raised orange create */
+ #aqBottomNav{display:flex!important;height:calc(82px + env(safe-area-inset-bottom))!important;padding:8px 5px calc(8px + env(safe-area-inset-bottom))!important;background:rgba(255,255,255,.98)!important;border-top:0!important;box-shadow:0 -10px 30px rgba(11,31,58,.2)!important;z-index:450!important}
+ #aqBottomNav .aq-tab{min-height:64px!important;font-size:13px!important;font-weight:800!important;gap:4px!important;border-radius:16px!important;color:#5b6b84!important}
+ #aqBottomNav .aq-tab svg{width:29px!important;height:29px!important}
+ #aqBottomNav .aq-tab.active{color:#e0520d!important;background:#fff1e8!important}
+ #aqBottomNav .aq-tab .aq-fab{width:70px!important;height:70px!important;margin-top:-38px!important;border-radius:50%!important;display:grid!important;place-items:center!important;background:linear-gradient(135deg,#ff8a3d,#f0520d)!important;color:#fff!important;border:5px solid #fff!important;box-shadow:0 14px 28px rgba(240,82,13,.5),inset 0 2px 0 rgba(255,255,255,.45)!important}
+ #aqBottomNav .aq-tab .aq-fab svg{width:34px!important;height:34px!important}
+ /* popups / sheets big */
+ #orderActionModal{align-items:flex-end!important;padding:0!important}
+ #orderActionModal>.finance-item{width:100%!important;max-height:94dvh!important;overflow-y:auto!important;border-radius:26px 26px 0 0!important;padding:22px 18px calc(20px + env(safe-area-inset-bottom))!important}
+ .finance-head h2{font-size:25px!important}
+ .finance-actions .btn{min-height:62px!important;font-size:17px!important;border-radius:15px!important}
+ #orderActionModal input,#orderActionModal select,#orderActionModal textarea,.aq-pay-field{min-height:60px!important;height:60px!important;font-size:17px!important;border-radius:14px!important}
+ .order-dialog,.addr-dialog,.pos-new-customer-dialog{width:100%!important;max-height:94dvh!important;border-radius:26px 26px 0 0!important}
+ .order-dialog-head h2,.addr-dialog-head h2{font-size:25px!important}
+ .order-dialog-body{overflow-y:auto!important;font-size:16px!important}
+ .order-dialog input,.order-dialog select,.addr-dialog input,.addr-dialog select,.addr-dialog textarea,.pos-new-customer-dialog input,.pos-new-customer-dialog select,.pos-new-customer-dialog textarea{min-height:58px!important;font-size:17px!important;border-radius:14px!important}
+ .order-dialog-foot button,.addr-foot button{min-height:62px!important;font-size:17px!important;border-radius:15px!important;padding:0 20px!important}
+ .settle-seg button{min-height:68px!important;font-size:17px!important;border-radius:16px!important}
+ .settle-item{min-height:72px!important;font-size:16px!important;border-radius:16px!important;padding:14px!important}
+ .settle-item input[type=checkbox]{width:30px!important;height:30px!important;flex:0 0 30px!important}
+ .aq-pay-sheet{border-radius:26px 26px 0 0!important;padding:20px 16px calc(18px + env(safe-area-inset-bottom))!important}
+ .aq-pay-head h3{font-size:23px!important}
+ .aq-pay-close{width:54px!important;height:54px!important;border-radius:15px!important;font-size:20px!important}
+ .aq-pay-opt{min-height:70px!important;font-size:18px!important;border-radius:16px!important}
+ .rzp-dialog{width:100%!important;max-height:96dvh!important;border-radius:26px 26px 0 0!important}
+ .rzp-tab{min-height:58px!important;font-size:16px!important;border-radius:14px!important}
+ .rzp-select,#rzpAmount{min-height:60px!important;height:60px!important;font-size:18px!important;border-radius:14px!important}
+ .rzp-get{min-height:66px!important;font-size:19px!important;border-radius:16px!important}
+ .rzp-amount{font-size:36px!important}
+ .toast{font-size:16px!important;padding:16px 18px!important;border-radius:16px!important;bottom:calc(100px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:380px){
+ .admin-delivery-stat strong{font-size:20px!important}
+ .mobile-order-meta{grid-template-columns:1fr 1fr!important}
+ .mobile-order-actions a,.mobile-order-actions button{font-size:14.5px!important}
+ .refill-form{grid-template-columns:1fr!important}
+ #aqBottomNav .aq-tab{font-size:12px!important}
+}
+</style>
 </body>
 </html>
