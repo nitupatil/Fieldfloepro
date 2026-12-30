@@ -733,7 +733,7 @@ const finiteNonNeg=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,n)
 const intNonNeg=v=>Math.trunc(finiteNonNeg(v));
 const floorValue=()=>intNonNeg($('floor').value);
 
-async function saveCustomerDefaultPrice(customerId,productId,price){if(!customerId||!productId||!Number.isFinite(Number(price))||Number(price)<0)return false;try{const {data:rows}=await db.from('customer_product_prices').select('*').eq('customer_id',customerId).eq('product_id',productId).eq('is_active',true).limit(1);if(rows&&rows.length){const key=rows[0].id??rows[0].price_id??rows[0].customer_product_price_id;let q=db.from('customer_product_prices').update({unit_price:Number(price),updated_at:new Date().toISOString()});q=key!=null?q.eq(Object.keys(rows[0]).find(k=>['id','price_id','customer_product_price_id'].includes(k)),key):q.eq('customer_id',customerId).eq('product_id',productId);const {error}=await q;if(error)throw error}else{const {error}=await db.from('customer_product_prices').insert({customer_id:customerId,product_id:productId,unit_price:Number(price),is_active:true});if(error)throw error}return true}catch(e){console.warn('customer default price save failed',e);return false}}
+async function saveCustomerDefaultPrice(customerId,productId,price){try{if(customerId&&productId&&Number.isFinite(Number(price)))localStorage.setItem('aqLastAmt_'+customerId+'_'+productId,JSON.stringify({price:Number(price),at:Date.now()}))}catch(e){} if(!customerId||!productId||!Number.isFinite(Number(price))||Number(price)<0)return false;try{const {data:rows}=await db.from('customer_product_prices').select('*').eq('customer_id',customerId).eq('product_id',productId).eq('is_active',true).limit(1);if(rows&&rows.length){const key=rows[0].id??rows[0].price_id??rows[0].customer_product_price_id;let q=db.from('customer_product_prices').update({unit_price:Number(price),updated_at:new Date().toISOString()});q=key!=null?q.eq(Object.keys(rows[0]).find(k=>['id','price_id','customer_product_price_id'].includes(k)),key):q.eq('customer_id',customerId).eq('product_id',productId);const {error}=await q;if(error)throw error}else{const {error}=await db.from('customer_product_prices').insert({customer_id:customerId,product_id:productId,unit_price:Number(price),is_active:true});if(error)throw error}return true}catch(e){console.warn('customer default price save failed',e);return false}}
 async function saveCartDefaultPrices(customerId,rows){if(!customerId)return;for(const x of rows||[])await saveCustomerDefaultPrice(customerId,x.product_id,x.unit_price)}
 const cataloguePrice=p=>finiteNonNeg(p?.selling_price);
 const priceFor=p=>finiteNonNeg(customerPrices[p.product_id]??cataloguePrice(p));
@@ -1321,6 +1321,7 @@ async function loadCustomerLastPrices(id){
       // oldest first so newest order overwrites = last edited amount wins
       (items||[]).slice().sort((a,b)=>Date.parse(tsBy[a.order_id]||0)-Date.parse(tsBy[b.order_id]||0)).forEach(x=>put(x.product_id,x.unit_price,tsBy[x.order_id]));}
   }catch(e){}
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('aqLastAmt_'+id+'_')){const v=JSON.parse(localStorage.getItem(k)||'{}');put(k.slice(('aqLastAmt_'+id+'_').length),v.price,v.at?new Date(v.at).toISOString():null)}}}catch(e){}
   return map;
 }
 
@@ -2201,6 +2202,14 @@ html body[data-m-tab="customer"] #main .catalog-panel,html body[data-m-tab="bill
  body.aq-shell #main .sale-tabs{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:8px!important;padding:8px!important;flex:none!important}
  body.aq-shell #main .sale-tab{min-height:54px!important;font-size:15px!important;font-weight:900!important;border-radius:12px!important}
 }
+</style>
+
+<style id="aq-amount-compact-final">
+/* compact clean amount: easy tap, less height; last edited = customer default */
+.price-edit{width:92px!important;height:44px!important;min-height:44px!important;font-size:16px!important;border-radius:10px!important;padding:0 8px!important}
+.cart-price-line{gap:6px!important;margin-top:2px!important}
+.cart-row{padding:6px 2px!important}
+@media(max-width:900px){.price-edit{width:100px!important;height:46px!important;min-height:46px!important;font-size:17px!important}}
 </style>
 </body>
 </html>

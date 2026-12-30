@@ -1299,7 +1299,7 @@ header.top #topSearch[style*="none"]{display:none !important}
     <button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button>
     <button type="button" class="nav-link" data-menu-view="refillView" id="menuRefill">♻　Refill jars</button>
     <button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button>
-    <button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()">▦　My QR</button>
+    <button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>
     <button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>
   </nav>
   <div class="bottom">
@@ -1773,9 +1773,9 @@ async function boot(){
   window.__fieldflowUid=session.user.id;
   {const {data:staffRows,error:staffError}=await db.from('profiles').select('id,full_name,role').in('role',['delivery_boy','delivery_staff']).eq('is_active',true).order('full_name');if(staffError)console.warn('Could not load delivery staff',staffError);deliveryStaff=staffRows||[];const sel=$('posAssignSelect');if(sel){sel.innerHTML='<option value="me">Assign to me</option>'+deliveryStaff.filter(x=>x.id!==session.user.id).map(x=>'<option value="'+x.id+'">'+esc(x.full_name||'Delivery staff')+'</option>').join('');}}
   if(['delivery_boy','delivery_staff'].includes(role)){
-    $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()">▦　My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
+    $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-18-amount">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()">▦　My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-19-myqrcompact">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -2153,13 +2153,13 @@ function renderPosProducts(){
   $('posProducts').innerHTML=productsHtml+depositHtml||'<div class="finance-empty">No products found.</div>';
 }
 
-async function saveCustomerDefaultPriceDel(customerId,productId,price){if(!customerId||!productId||!Number.isFinite(Number(price))||Number(price)<0)return false;try{const {data:rows}=await db.from('customer_product_prices').select('*').eq('customer_id',customerId).eq('product_id',productId).eq('is_active',true).limit(1);if(rows&&rows.length){const keyName=['id','price_id','customer_product_price_id'].find(k=>rows[0][k]!=null);let q=db.from('customer_product_prices').update({unit_price:Number(price),updated_at:new Date().toISOString()});q=keyName?q.eq(keyName,rows[0][keyName]):q.eq('customer_id',customerId).eq('product_id',productId);const {error}=await q;if(error)throw error}else{const {error}=await db.from('customer_product_prices').insert({customer_id:customerId,product_id:productId,unit_price:Number(price),is_active:true});if(error)throw error}return true}catch(e){console.warn('customer default price save failed',e);return false}}
+async function saveCustomerDefaultPriceDel(customerId,productId,price){try{if(customerId&&productId&&Number.isFinite(Number(price)))localStorage.setItem('aqLastAmt_'+customerId+'_'+productId,JSON.stringify({price:Number(price),at:Date.now()}))}catch(e){} if(!customerId||!productId||!Number.isFinite(Number(price))||Number(price)<0)return false;try{const {data:rows}=await db.from('customer_product_prices').select('*').eq('customer_id',customerId).eq('product_id',productId).eq('is_active',true).limit(1);if(rows&&rows.length){const keyName=['id','price_id','customer_product_price_id'].find(k=>rows[0][k]!=null);let q=db.from('customer_product_prices').update({unit_price:Number(price),updated_at:new Date().toISOString()});q=keyName?q.eq(keyName,rows[0][keyName]):q.eq('customer_id',customerId).eq('product_id',productId);const {error}=await q;if(error)throw error}else{const {error}=await db.from('customer_product_prices').insert({customer_id:customerId,product_id:productId,unit_price:Number(price),is_active:true});if(error)throw error}return true}catch(e){console.warn('customer default price save failed',e);return false}}
 async function saveCartDefaultPricesDel(customerId){if(!customerId)return false;let ok=true;for(const x of posCart)ok=await saveCustomerDefaultPriceDel(customerId,x.product_id,x.unit_price)&&ok;return ok}
 function addPosProduct(id){const p=posProducts.find(x=>String(x.product_id)===String(id));if(!p)return;const x=posCart.find(x=>x.product_id===p.product_id);if(x)x.quantity++;else posCart.push({...p,quantity:1,unit_price:Number(posCustomerPrices[p.product_id]??p.selling_price??0)});renderPosCart()}
 function changePosQty(id,delta){const x=posCart.find(x=>String(x.product_id)===String(id));if(!x)return;x.quantity+=delta;if(x.quantity<=0)posCart=posCart.filter(y=>y!==x);renderPosCart()}
 function renderPosCart(){
   const _cartTotal=posCart.reduce((n,x)=>n+x.quantity,0);$('posCartCount').textContent=_cartTotal+(_cartTotal===1?' item':' items');
-  $('posCartItems').innerHTML=posCart.length?posCart.map(x=>'<div class="pos-cart-row"><div style="flex:1"><b>'+esc(x.product_name||x.jar_type)+'</b><label style="display:block;font-weight:900;margin-top:6px">Amount ₹ <input class="aq-price-edit" data-pos-price="'+x.product_id+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+Number(x.unit_price).toFixed(2)+'" style="width:128px;height:56px;font-size:20px;font-weight:900;text-align:center;border:2px solid #94a3b8;border-radius:12px"></label><small>'+money(x.unit_price*x.quantity)+' total</small></div><div class="pos-qty"><button type="button" data-pos-qty="-1" data-id="'+x.product_id+'">−</button><b>'+x.quantity+'</b><button type="button" data-pos-qty="1" data-id="'+x.product_id+'">＋</button></div></div>').join(''):'<div class="finance-empty">Tap a product to add it to the cart.</div>';
+  $('posCartItems').innerHTML=posCart.length?posCart.map(x=>'<div class="pos-cart-row"><div style="flex:1"><b>'+esc(x.product_name||x.jar_type)+'</b><label style="display:inline-flex;align-items:center;gap:6px;font-weight:900;margin-top:4px;font-size:14px">Amount ₹ <input class="aq-price-edit" data-pos-price="'+x.product_id+'" type="number" inputmode="decimal" min="0" step="0.01" value="'+Number(x.unit_price).toFixed(2)+'" style="width:104px;height:46px;min-height:46px;font-size:17px;font-weight:900;text-align:center;border:2px solid #94a3b8;border-radius:10px;padding:0 6px"></label><small>'+money(x.unit_price*x.quantity)+' total</small></div><div class="pos-qty"><button type="button" data-pos-qty="-1" data-id="'+x.product_id+'">−</button><b>'+x.quantity+'</b><button type="button" data-pos-qty="1" data-id="'+x.product_id+'">＋</button></div></div>').join(''):'<div class="finance-empty">Tap a product to add it to the cart.</div>';
   const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);
   $('posSubtotal').textContent=money(sub);
   updatePosCharges();
@@ -2227,6 +2227,7 @@ async function loadCustomerLastPricesDel(id){
     if(ids.length){const {data:items}=await db.from('order_items').select('order_id,product_id,unit_price').in('order_id',ids);
       (items||[]).slice().sort((a,b)=>Date.parse(tsBy[a.order_id]||0)-Date.parse(tsBy[b.order_id]||0)).forEach(x=>put(x.product_id,x.unit_price,tsBy[x.order_id]));}
   }catch(e){}
+try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('aqLastAmt_'+id+'_')){const v=JSON.parse(localStorage.getItem(k)||'{}');put(k.slice(('aqLastAmt_'+id+'_').length),v.price,v.at?new Date(v.at).toISOString():null)}}}catch(e){}
   return map;
 }
 async function loadPosCustomerPrices(id){const seq=++posCustomerPriceSeq;const prices=await loadCustomerLastPricesDel(id);if(seq!==posCustomerPriceSeq||String(posCustomerId)!==String(id))return;posCustomerPrices=prices;posCart.forEach(x=>x.unit_price=Number(posCustomerPrices[x.product_id]??x.selling_price??x.unit_price));renderPosProducts();renderPosCart()}
@@ -4696,7 +4697,7 @@ window.openMyQr=async function(){
  function ensure(){
   var nav=document.getElementById('workspaceNav');
   if(nav&&!nav.querySelector('.aq-myqr-btn')){
-    var b=document.createElement('button');b.type='button';b.className='nav-link aq-myqr-btn';b.innerHTML='▦　My QR';b.onclick=function(){if(window.openMyQr)window.openMyQr()};
+    var b=document.createElement('button');b.type='button';b.className='nav-link aq-myqr-btn';b.innerHTML='<span class="aq-qr-ico" aria-hidden="true">▦</span>My QR';b.onclick=function(){if(window.openMyQr)window.openMyQr()};
     var bal=nav.querySelector('[data-menu-view="balanceView"]');
     if(bal)nav.insertBefore(b,bal);else nav.appendChild(b);
   }
@@ -4709,6 +4710,57 @@ window.openMyQr=async function(){
  ensure();document.addEventListener('DOMContentLoaded',ensure);
  new MutationObserver(ensure).observe(document.getElementById('workspaceNav'),{childList:true});
  setInterval(ensure,2000);
+})();</script>
+
+<style id="aq-myqr-compact-final">
+/* My QR prominent + compact clean amount + unclipped drawer/bottom nav */
+.aq-qr-ico{display:inline-grid;place-items:center;width:34px;height:34px;flex:0 0 34px;border-radius:10px;background:rgba(255,255,255,.25);font-size:22px;line-height:1}
+#aqHeaderMyQr{display:inline-flex;align-items:center;gap:7px;min-height:48px;padding:0 16px;border:0;border-radius:14px;background:linear-gradient(135deg,#f97316,#ff9a3d);color:#fff;font:900 16px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(249,115,22,.4);white-space:nowrap}
+#aqHeaderMyQr .aq-qr-ico{width:28px;height:28px;flex-basis:28px;font-size:18px;border-radius:8px}
+@media(max-width:900px){
+ #sidebar{display:flex!important;flex-direction:column!important;height:100dvh!important;max-height:100dvh!important;overflow:hidden!important;box-sizing:border-box!important;padding:calc(env(safe-area-inset-top) + 14px) 10px calc(env(safe-area-inset-bottom) + 12px)!important}
+ #sidebar .brand{flex:0 0 auto!important;margin:0 52px 10px 2px!important;padding:8px 10px!important}
+ #aqDrawerClose{position:absolute!important;top:calc(env(safe-area-inset-top) + 14px)!important;right:12px!important;width:48px!important;height:48px!important;min-height:48px!important;font-size:21px!important;border-radius:14px!important;z-index:5!important}
+ #sidebar .nav-label{flex:0 0 auto!important;margin:2px 8px 6px!important}
+ #workspaceNav{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;display:flex!important;flex-direction:column!important;gap:2px!important;padding:2px 0 8px!important}
+ #workspaceNav .nav-link{display:flex!important;align-items:center!important;gap:12px!important;min-height:56px!important;height:auto!important;font-size:18px!important;font-weight:800!important;border-radius:14px!important;margin:2px 4px!important;padding:8px 14px!important;text-align:left!important;width:auto!important}
+ #workspaceNav .aq-myqr-btn{order:-1!important;min-height:64px!important;font-size:21px!important;background:linear-gradient(135deg,#f97316,#ff9a3d)!important;color:#fff!important;box-shadow:0 10px 24px rgba(249,115,22,.45)!important;margin-bottom:10px!important}
+ #sidebar .bottom{flex:0 0 auto!important;display:flex!important;align-items:center!important;gap:10px!important;margin-top:8px!important;padding:12px 6px 2px!important;border-top:1px solid rgba(255,255,255,.18)!important}
+ #sidebar .avatar{width:44px!important;height:44px!important;flex:0 0 44px!important}
+ #sidebar .profile{min-width:0!important;flex:1 1 auto!important}
+ #userName{display:block!important;font-size:17px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ #sidebar .profile small{display:block!important;white-space:nowrap!important}
+ #sidebar .logout{min-height:48px!important;height:48px!important;font-size:16px!important;border-radius:12px!important;padding:0 16px!important;flex:0 0 auto!important}
+ #aqBottomNav{height:calc(74px + env(safe-area-inset-bottom))!important;padding:6px 5px calc(6px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important}
+ #aqBottomNav .aq-tab{min-height:58px!important;font-size:12.5px!important;gap:3px!important;padding:4px 0 2px!important}
+ #aqBottomNav .aq-tab svg{width:26px!important;height:26px!important}
+ #aqBottomNav .aq-tab .aq-fab{width:62px!important;height:62px!important;margin-top:-32px!important}
+ #aqHeaderMyQr{min-height:52px;padding:0 14px;font-size:15px}
+ /* compact clean amount boxes: still easy tap, much less height */
+ #posView .pos-totals{padding:12px!important;gap:6px!important}
+ #posView .pos-totals>div{grid-template-columns:minmax(0,1fr) 124px!important;align-items:center!important;gap:10px!important}
+ #posView .pos-totals input,#posView .aq-amount-box{width:124px!important;height:46px!important;min-height:46px!important;padding:0 10px!important;border-radius:10px!important;font-size:17px!important}
+ #posView .aq-amount-grand{font-size:20px!important}
+ #posView .pos-totals>div>span{font-size:15.5px!important}
+ #posView .pos-cart-row{padding:10px 12px!important}
+ #posView .aq-price-edit{width:104px!important;flex:0 0 104px!important;height:46px!important;min-height:46px!important}
+ #posView .pos-cart-row label{white-space:nowrap!important;margin-left:8px!important}
+ .aq-myqr-card{min-height:68px!important;padding:13px 16px!important;margin:8px 0 14px!important}
+}
+</style>
+<script id="aq-myqr-compact-final-js">(function(){
+ function ensure(){
+  var acts=document.querySelector('.delivery-top-actions');
+  if(acts&&!document.getElementById('aqHeaderMyQr')){
+    var b=document.createElement('button');b.type='button';b.id='aqHeaderMyQr';
+    b.innerHTML='<span class="aq-qr-ico" aria-hidden="true">▦</span>My QR';
+    b.onclick=function(){if(window.openMyQr)window.openMyQr()};
+    acts.insertBefore(b,acts.firstChild);
+  }
+  var nav=document.getElementById('workspaceNav');
+  if(nav){var q=nav.querySelector('.aq-myqr-btn');if(q&&nav.firstElementChild!==q)nav.insertBefore(q,nav.firstElementChild);}
+ }
+ ensure();document.addEventListener('DOMContentLoaded',ensure);setInterval(ensure,2000);
 })();</script>
 </body>
 </html>
