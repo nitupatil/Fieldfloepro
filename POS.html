@@ -2,6 +2,7 @@
 <html lang="en">
 <head><script>/*aq-menu-early*/try{if(localStorage.getItem('aqSidebarCollapsed')==='1')document.documentElement.classList.add('aq-menu-collapsed')}catch(e){}</script>
 <meta charset="UTF-8">
+<script id="aq-pos-fresh-guard">(function(){try{var V='20261230-23-rate60',u=new URL(location.href),flag='aqPosV:'+V;if(u.searchParams.get('v')===V){if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}return}if(!sessionStorage.getItem(flag)){sessionStorage.setItem(flag,'1');u.searchParams.set('v',V);location.replace(u.toString())}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f3a">
 <link rel="icon" href="assets/aquanic-icon.svg">
@@ -1248,7 +1249,7 @@ async function placeOrder(){
     if(error)throw error;
     const orderId=data?.order_id;
     if(!orderId)throw new Error('Server did not return an order ID.');
-    try{await db.rpc('fix_order_item_prices',{p_order_id:orderId,p_items:financialItems});const {data:oi}=await db.from('order_items').select('order_item_id,product_id,quantity,unit_price').eq('order_id',orderId);let delta=0;for(const it of oi||[]){const want=financialItems.find(x=>String(x.product_id)===String(it.product_id));if(want&&Math.abs(Number(it.unit_price)-want.unit_price)>0.001){delta+=(want.unit_price-Number(it.unit_price))*Number(it.quantity||1);await db.from('order_items').update({unit_price:want.unit_price}).eq('order_item_id',it.order_item_id)}}if(Math.abs(delta)>0.001){const {data:ord}=await db.from('orders').select('total_amount').eq('order_id',orderId).maybeSingle();if(ord)await db.from('orders').update({total_amount:Math.max(0,Number(ord.total_amount||0)+delta)}).eq('order_id',orderId)}}catch(e){console.warn('order price verify failed',e)}
+    try{let fr=await db.rpc('fix_order_item_prices',{p_order_id:orderId,p_items:financialItems});if(fr.error){console.warn('fix_order_item_prices failed, retry',fr.error);fr=await db.rpc('fix_order_item_prices',{p_order_id:orderId,p_items:financialItems});if(fr.error)console.warn('fix_order_item_prices retry failed',fr.error)}const {data:oi}=await db.from('order_items').select('order_item_id,product_id,quantity,unit_price').eq('order_id',orderId);let delta=0;for(const it of oi||[]){const want=financialItems.find(x=>String(x.product_id)===String(it.product_id));if(want&&Math.abs(Number(it.unit_price)-want.unit_price)>0.001){delta+=(want.unit_price-Number(it.unit_price))*Number(it.quantity||1);await db.from('order_items').update({unit_price:want.unit_price}).eq('order_item_id',it.order_item_id)}}if(Math.abs(delta)>0.001){const {data:ord}=await db.from('orders').select('total_amount').eq('order_id',orderId).maybeSingle();if(ord)await db.from('orders').update({total_amount:Math.max(0,Number(ord.total_amount||0)+delta)}).eq('order_id',orderId)}}catch(e){console.warn('order price verify failed',e)}
     if(loc)await window.AquanicMaps.persistOrderLocation(db,orderId,loc);
     toast((backdated?'Backdated delivered order #':'Order #')+orderId+' created · Order '+money(finalTotal)+(deposit>0?' · Deposit '+money(deposit):''));
     const keepCustomerId=selectedCustomer?.customer_id??data?.customer_id??null;await saveCartDefaultPrices(keepCustomerId,financialItems);
