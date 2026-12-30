@@ -1751,7 +1751,7 @@ async function boot(){
   const role=String(p?.role||'').trim().toLowerCase();
   if(error||!p||p.is_active!==true){await db.auth.signOut();location.replace('./');return}
   if(!['delivery_boy','delivery_staff','admin','administrator'].includes(role)){location.replace('Dashboard');return}
-  window.__fieldflowRole=['admin','administrator'].includes(role)?'admin':'delivery_boy';setTimeout(()=>{try{aqLockDeliveryAmount()}catch(e){}},50);
+  window.__fieldflowRole=['admin','administrator'].includes(role)?'admin':'delivery_boy';
   window.__fieldflowUid=session.user.id;
   {const {data:staffRows,error:staffError}=await db.from('profiles').select('id,full_name,role').in('role',['delivery_boy','delivery_staff']).eq('is_active',true).order('full_name');if(staffError)console.warn('Could not load delivery staff',staffError);deliveryStaff=staffRows||[];const sel=$('posAssignSelect');if(sel){sel.innerHTML='<option value="me">Assign to me</option>'+deliveryStaff.filter(x=>x.id!==session.user.id).map(x=>'<option value="'+x.id+'">'+esc(x.full_name||'Delivery staff')+'</option>').join('');}}
   if(['delivery_boy','delivery_staff'].includes(role)){
@@ -2164,7 +2164,7 @@ async function updatePosCharges(){
     $('posDeliveryCharge').textContent='—';
     $('posChargeHint').textContent='Could not calculate handling charges: '+posChargeError+'. The order cannot be created until this is fixed.';
   }
-  aqLockDeliveryAmount();const discountRaw=aqIsDeliveryBoy()?0:Number($('posDiscount').value||0);
+  const discountRaw=Number($('posDiscount').value||0);
   const discount=Number.isFinite(discountRaw)?Math.min(Math.max(0,discountRaw),sub+posCharge):0;
   const deposit=depositQty*posJarDepositRate;
   $('posTotal').textContent=money(Math.max(0,sub+posCharge-discount)+deposit);
@@ -2207,11 +2207,6 @@ async function loadCustomerLastPricesDel(id){
       (items||[]).slice().sort((a,b)=>Date.parse(tsBy[a.order_id]||0)-Date.parse(tsBy[b.order_id]||0)).forEach(x=>put(x.product_id,x.unit_price,tsBy[x.order_id]));}
   }catch(e){}
   return map;
-}
-function aqIsDeliveryBoy(){return window.__fieldflowRole==='delivery_boy'}
-function aqLockDeliveryAmount(){
-  const disc=document.getElementById('posDiscount');
-  if(disc&&aqIsDeliveryBoy()){disc.value='0';disc.disabled=true;disc.readOnly=true;disc.title='Amount admin hi change kar sakta hai';disc.style.background='#eef2f7';disc.style.color='#64748b'}
 }
 async function loadPosCustomerPrices(id){const seq=++posCustomerPriceSeq;const prices=await loadCustomerLastPricesDel(id);if(seq!==posCustomerPriceSeq||String(posCustomerId)!==String(id))return;posCustomerPrices=prices;posCart.forEach(x=>x.unit_price=Number(posCustomerPrices[x.product_id]??x.selling_price??x.unit_price));renderPosProducts();renderPosCart()}
 function posCustomerDisplayName(c){c=c||{};return String(c.customer_name||c.name||c.full_name||c.customerName||c.display_name||'').trim()}
@@ -2448,7 +2443,7 @@ async function savePosCustomerOnly(){
 $('posSaveCustomerBtn').addEventListener('click',savePosCustomerOnly);
 $('posSubmit').onclick=async()=>{
   const name=$('posCustomerName').value.trim(),mobile=$('posMobile').value.replace(/\D/g,''),address=$('posAddress').value.trim(),floor=Number($('posFloor').value),lift=$('posLift').value==='true';
-  aqLockDeliveryAmount();let discount=aqIsDeliveryBoy()?0:Number($('posDiscount').value||0);
+  let discount=Number($('posDiscount').value||0);
   const goStep=n=>{if(window.__setPosStep)window.__setPosStep(n)};
   if(!posCart.length){$('posError').textContent='Select at least one product first.';toast('Select at least one product first.');goStep(1);return}
   if(!name){$('posError').textContent='Enter customer name.';toast('Enter customer name.');goStep(2);setTimeout(()=>$('posCustomerName').focus(),60);return}
