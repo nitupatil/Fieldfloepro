@@ -41,14 +41,19 @@ begin;
 --    jar_location_balances is a view over jar_movements, so the opening
 --    adjustment movement (to warehouse/company, quantity 20,
 --    filled_delta +20) is the only write needed; the view balance rises
---    by 20 automatically. The movement_type marker
---    ('opening_adjustment_202612300010') makes re-runs a no-op.
+--    by 20 automatically. movement_type is constrained live to
+--    opening_balance/refill/delivery/empty_return/transfer/adjustment/
+--    damaged/lost, so this uses 'adjustment'; re-runs are a no-op when an
+--    identical adjustment row already exists (see marker check below).
 -- ----------------------------------------------------------------------------
 do $$
 begin
   if exists (
     select 1 from public.jar_movements
-    where movement_type = 'opening_adjustment_202612300010'
+    where movement_type = 'adjustment'
+      and jar_type = '20L' and jar_condition = 'filled'
+      and quantity = 20 and filled_delta = 20
+      and to_location_type = 'warehouse' and to_location_id = 'company'
   ) then
     raise notice '202612300010: 20 filled jars already added, skipping';
     return;
@@ -59,7 +64,7 @@ begin
      from_location_type, from_location_id, to_location_type, to_location_id,
      created_by)
   values
-    ('opening_adjustment_202612300010', '20L', 'filled', 20, 0, 20,
+    ('adjustment', '20L', 'filled', 20, 0, 20,
      null, null, 'warehouse', 'company',
      auth.uid());
 end $$;
@@ -70,7 +75,7 @@ end $$;
 --    Available = warehouse/company filled balance - active reservations.
 --    Insufficient stock raises, rolling back the whole order creation, and
 --    the create screens already show the RPC error message verbatim.
---    Multi-item orders aggregate into one reservation per order + jar_type.
+--    Each order item gets its own reservation (order_item_id FK).
 -- ----------------------------------------------------------------------------
 create or replace function private.reserve_jars_on_order_item_insert()
 returns trigger
@@ -123,7 +128,7 @@ begin
     and r.jar_type = v_jar_type
     and r.source_location_type = 'warehouse'
     and r.source_location_id = 'company'
-    and r.order_id <> new.order_id;
+    and r.order_item_id is distinct from new.order_item_id;
 
   select coalesce(sum(r.quantity), 0)::integer into v_existing
   from public.inventory_reservations r
@@ -131,7 +136,7 @@ begin
     and r.jar_type = v_jar_type
     and r.source_location_type = 'warehouse'
     and r.source_location_id = 'company'
-    and r.order_id = new.order_id;
+    and r.order_item_id = new.order_item_id;
 
   v_new_total := v_existing + new.quantity;
 
@@ -144,18 +149,18 @@ begin
   if v_existing > 0 then
     update public.inventory_reservations
     set quantity = v_new_total
-    where order_id = new.order_id
+    where order_item_id = new.order_item_id
       and jar_type = v_jar_type
       and status = 'reserved'
       and source_location_type = 'warehouse'
       and source_location_id = 'company';
   else
     insert into public.inventory_reservations
-      (order_id, jar_type, quantity, source_location_type, source_location_id,
-       status)
+      (order_id, order_item_id, jar_type, quantity, source_location_type,
+       source_location_id, status)
     values
-      (new.order_id, v_jar_type, new.quantity, 'warehouse', 'company',
-       'reserved');
+      (new.order_id, new.order_item_id, v_jar_type, new.quantity,
+       'warehouse', 'company', 'reserved');
   end if;
 
   return new;
@@ -177,16 +182,9 @@ as $$
 begin
   if new.order_status in ('cancelled', 'refunded')
      and coalesce(old.order_status, '') not in ('cancelled', 'refunded') then
-    begin
-      update public.inventory_reservations
-      set status = 'released'
-      where order_id = new.order_id and status = 'reserved';
-    exception when check_violation then
-      -- 'released' not in the status check constraint: use 'cancelled'.
-      update public.inventory_reservations
-      set status = 'cancelled'
-      where order_id = new.order_id and status = 'reserved';
-    end;
+    update public.inventory_reservations
+    set status = 'released'
+    where order_id = new.order_id and status = 'reserved';
   end if;
   return new;
 end;
@@ -356,19 +354,19 @@ declare
   v_needed integer;
 begin
   for r in
-    select o.order_id, p.jar_type, sum(oi.quantity)::integer as qty
+    select o.order_id, oi.order_item_id, p.jar_type,
+           oi.quantity::integer as qty
     from public.orders o
     join public.order_items oi on oi.order_id = o.order_id
     join public.products p on p.product_id = oi.product_id
     where o.order_status not in ('delivered', 'cancelled', 'refunded')
       and p.jar_type is not null and trim(p.jar_type) <> ''
       and oi.quantity > 0
-    group by o.order_id, p.jar_type
-    order by o.order_id, p.jar_type
+    order by o.order_id, oi.order_item_id
   loop
     select coalesce(sum(ir.quantity), 0)::integer into v_existing
     from public.inventory_reservations ir
-    where ir.order_id = r.order_id and ir.jar_type = r.jar_type
+    where ir.order_item_id = r.order_item_id and ir.jar_type = r.jar_type
       and ir.status = 'reserved'
       and ir.source_location_type = 'warehouse'
       and ir.source_location_id = 'company';
@@ -401,17 +399,17 @@ begin
     if v_existing > 0 then
       update public.inventory_reservations
       set quantity = quantity + v_needed
-      where order_id = r.order_id and jar_type = r.jar_type
+      where order_item_id = r.order_item_id and jar_type = r.jar_type
         and status = 'reserved'
         and source_location_type = 'warehouse'
         and source_location_id = 'company';
     else
       insert into public.inventory_reservations
-        (order_id, jar_type, quantity, source_location_type, source_location_id,
-         status)
+        (order_id, order_item_id, jar_type, quantity, source_location_type,
+         source_location_id, status)
       values
-        (r.order_id, r.jar_type, v_needed, 'warehouse', 'company',
-         'reserved');
+        (r.order_id, r.order_item_id, r.jar_type, v_needed,
+         'warehouse', 'company', 'reserved');
     end if;
   end loop;
 end $$;
