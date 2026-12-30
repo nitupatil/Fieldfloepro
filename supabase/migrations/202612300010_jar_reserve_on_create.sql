@@ -28,6 +28,17 @@
 
 begin;
 
+-- Live fix (apply attempt 2026-12-30 rolled back): inserting the marker
+-- jar_movements row fired a live balance-maintenance trigger that updates
+-- jar_location_balances.updated_at, but that column does not exist live
+-- (ERROR: column "updated_at" of relation "jar_location_balances" does not
+-- exist). This file itself never sets updated_at on jar_location_balances.
+-- Adding the column idempotently lets the existing live trigger work
+-- unchanged; inventory_reservations already has updated_at and
+-- jar_movements has none (none is referenced for it here).
+alter table public.jar_location_balances
+  add column if not exists updated_at timestamptz not null default now();
+
 -- ----------------------------------------------------------------------------
 -- 1) Add 20 filled 20L jars to warehouse/company, exactly once.
 --    Balance is read before/after the marker movement insert so that if a
