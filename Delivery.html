@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-20-profileqr',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-21-topqr',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1775,7 +1775,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-20-profileqr">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-21-topqr">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -4797,5 +4797,36 @@ window.openMyQr=async function(){
  }
  ensure();document.addEventListener('DOMContentLoaded',ensure);setInterval(ensure,1500);
 })();</script>
+
+<style id="aq-topqr-visible-final">
+/* Profile + My QR pinned in TOP header row, never wraps to bottom (2026-12-30) */
+header.top{position:sticky!important;top:0!important;z-index:2000!important}
+#aqHeaderMyQr,#aqHeaderProfile{position:relative!important;top:auto!important;bottom:auto!important;flex:0 0 auto!important}
+@media(max-width:900px){
+ header.top{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto!important;grid-template-areas:"menu title actions" "search search search"!important;align-items:center!important;column-gap:7px!important;row-gap:8px!important;flex-wrap:nowrap!important;padding:calc(env(safe-area-inset-top) + 9px) 9px 10px!important;background:linear-gradient(135deg,#0b1f3a,#123a63)!important;box-shadow:0 8px 24px rgba(11,31,58,.35)!important;overflow:visible!important}
+ header.top .left{grid-area:menu!important;display:block!important}
+ header.top .em-mobile-title{grid-area:title!important;display:block!important;min-width:0!important;margin:0!important;color:#fff!important;font-size:18px!important;line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ header.top .em-mobile-title small{display:block!important;color:#bcd3f2!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ header.top .erp-heading{display:none!important}
+ header.top .actions,header.top .delivery-top-actions{grid-area:actions!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important;margin:0!important;visibility:visible!important;opacity:1!important}
+ header.top #topSearch{grid-area:search!important;order:initial!important;width:100%!important;max-width:none!important;margin:0!important}
+ #aqHeaderMyQr{display:inline-flex!important;min-height:52px!important;height:52px!important;padding:0 13px!important;font-size:15px!important;border:2px solid rgba(255,255,255,.75)!important}
+ #aqHeaderProfile{display:inline-grid!important;width:52px!important;height:52px!important;min-width:52px!important;font-size:23px!important;border:2px solid rgba(255,255,255,.75)!important}
+ #menuBtn,.menu{width:52px!important;height:52px!important;min-width:52px!important}
+}
+@media(max-width:520px){#refreshBtn{display:none!important}}
+@media(max-width:380px){#aqHeaderMyQr{padding:0 10px!important;font-size:14px!important}header.top .em-mobile-title{font-size:16px!important}}
+</style>
+
+<style id="aq-topqr-fixed-top">
+@media(max-width:900px){
+ body>.delivery-top-actions,header.top .actions,header.top .delivery-top-actions{position:fixed!important;top:calc(env(safe-area-inset-top) + 8px)!important;right:9px!important;bottom:auto!important;left:auto!important;z-index:3000!important;display:flex!important;flex-wrap:nowrap!important;gap:7px!important;margin:0!important}
+ header.top .em-mobile-title{padding-right:185px!important}
+ #aqHeaderMyQr{height:52px!important;min-height:52px!important}
+ #aqHeaderProfile{width:52px!important;height:52px!important;min-width:52px!important}
+}
+</style>
+
+<script id="aq-topqr-fixed-top-js">(function(){function move(){var a=document.querySelector('.delivery-top-actions');if(a&&a.parentNode!==document.body)document.body.appendChild(a);}move();document.addEventListener('DOMContentLoaded',move);setInterval(move,1500);})();</script>
 </body>
 </html>
