@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-16-bigapk',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-17-myqr',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1775,7 +1775,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()">▦　My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-15">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-17-myqr">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()">▦　My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -4677,5 +4677,33 @@ window.openMyQr=async function(){
   }catch(e){m.querySelector('#aqMyQrBox').textContent=(e&&e.message)||'Could not load your QR. Try again.'}
 };
 </script>
+
+<style id="aq-myqr-visible-fix">
+.aq-myqr-btn{display:flex!important;visibility:visible!important;opacity:1!important;background:linear-gradient(135deg,#f97316,#ff9a3d)!important;color:#fff!important;font-weight:900!important}
+.aq-myqr-card{display:flex!important;visibility:visible!important;opacity:1!important}
+@media(max-width:900px){
+ #sidebar{display:flex!important;flex-direction:column!important;overflow:hidden!important}
+ #workspaceNav{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;padding-bottom:8px!important}
+ #sidebar .bottom{flex:0 0 auto!important}
+}
+</style>
+<script id="aq-myqr-visible-fix-js">(function(){
+ function ensure(){
+  var nav=document.getElementById('workspaceNav');
+  if(nav&&!nav.querySelector('.aq-myqr-btn')){
+    var b=document.createElement('button');b.type='button';b.className='nav-link aq-myqr-btn';b.innerHTML='▦　My QR';b.onclick=function(){if(window.openMyQr)window.openMyQr()};
+    var bal=nav.querySelector('[data-menu-view="balanceView"]');
+    if(bal)nav.insertBefore(b,bal);else nav.appendChild(b);
+  }
+  var prof=document.getElementById('profileView');
+  if(prof&&!prof.querySelector('.aq-myqr-card')){
+    var c=document.createElement('button');c.type='button';c.className='aq-myqr-card';c.innerHTML='<span>▦</span><b>My QR</b><small>Customer scans &amp; pays — amount tallies to you</small>';c.onclick=function(){if(window.openMyQr)window.openMyQr()};
+    var k=document.getElementById('profileKpis');if(k)prof.insertBefore(c,k);else prof.appendChild(c);
+  }
+ }
+ ensure();document.addEventListener('DOMContentLoaded',ensure);
+ new MutationObserver(ensure).observe(document.getElementById('workspaceNav'),{childList:true});
+ setInterval(ensure,2000);
+})();</script>
 </body>
 </html>
