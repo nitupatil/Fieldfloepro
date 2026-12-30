@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-21-topqr',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-22-hiddenfix',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -814,7 +814,7 @@ header.top #topSearch[style*="none"]{display:none !important}
   header.top{height:60px;padding:0 20px;justify-content:flex-start;background:#fff;border-bottom:1px solid var(--erp-line);box-shadow:0 1px 4px rgba(16,25,45,.05)}
   header.top + *{margin-top:60px !important}
   .erp-heading{flex:0 0 230px}
-  header.top #topSearch{margin:0 16px !important;max-width:560px !important}
+  html body#aq-shell header.top #topSearch{margin:0 16px !important;max-width:560px !important}
   header.top #topSearch input{height:38px !important;border-radius:8px;font-size:13.5px;background:#f3f6fb;border-color:var(--erp-line);padding:0 14px}
   header.top .actions{margin-left:auto}
   header.top .actions .btn{height:38px;padding:0 16px;border-radius:8px;font-size:13px}
@@ -924,14 +924,14 @@ header.top #topSearch[style*="none"]{display:none !important}
     border-bottom:0;border-radius:0 0 20px 20px;
     box-shadow:0 10px 26px -8px rgba(29,78,216,.55);
   }
-  header.top .left{order:1}
+  html body#aq-shell header.top .left{order:1}
   .erp-heading{order:2;flex:1 1 auto}
   .erp-breadcrumb{display:none}
   #erpPageTitle{color:#fff;font-size:18px}
   .erp-live{color:#d9fff0;background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.3)}
   header.top .actions{order:3}
   header.top .actions .btn{height:40px;padding:0 13px;border-radius:999px;font-size:12.5px;background:#fff;color:var(--blue-dark);box-shadow:0 4px 12px rgba(13,27,54,.25)}
-  header.top #topSearch{order:4;flex:0 0 auto;width:calc(100% + 52px);margin:0 0 0 -52px !important;max-width:none !important}
+  html body#aq-shell header.top #topSearch{order:4;flex:0 0 auto;width:calc(100% + 52px);margin:0 0 0 -52px !important;max-width:none !important}
   header.top #topSearch input{height:46px !important;border:0;border-radius:14px;font-size:16px !important;padding:0 16px !important;box-shadow:0 6px 16px rgba(13,27,54,.22)}
   #menuBtn{
     top:calc(env(safe-area-inset-top) + 9px) !important;left:12px !important;
@@ -1052,7 +1052,7 @@ header.top #topSearch[style*="none"]{display:none !important}
   border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:20px}
  header.top .actions{margin-left:auto}
  #refreshBtn{width:44px;height:44px;border:0;border-radius:14px;background:rgba(255,255,255,.16);color:#fff;font-size:19px}
- header.top #topSearch{order:5;flex:1 0 100%;margin:2px 0 0 -52px!important;width:calc(100% + 52px);max-width:none!important}
+ html body#aq-shell header.top #topSearch{order:5;flex:1 0 100%;margin:2px 0 0 -52px!important;width:calc(100% + 52px);max-width:none!important}
  header.top #topSearch input{height:48px!important;border:0;border-radius:15px;font-size:16px!important;padding:0 16px!important;box-shadow:0 6px 16px rgba(13,27,54,.22)}
  /* frozen shell, only list/form scrolls */
  .content{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;
@@ -1775,7 +1775,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-21-topqr">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-22-hiddenfix">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -3284,7 +3284,7 @@ header.top .left{display:none!important}.menu{display:none!important}
  .main{margin-left:0!important;width:100%!important}
  header.top{height:auto!important;min-height:54px!important;background:#12263f!important;border-bottom:0!important;padding:8px 10px!important;flex-wrap:wrap!important}
  .menu{position:static!important;display:grid!important;place-items:center;flex:0 0 auto;width:38px;height:38px;border:0;background:transparent;color:#fff;font-size:20px;cursor:pointer}
- header.top .left{display:block!important;position:static!important;flex:0 0 auto!important}
+ html body#aq-shell header.top .left{display:block!important;position:static!important;flex:0 0 auto!important}
  .erp-heading{display:none!important}
  .em-mobile-title{display:block;color:#fff;font:800 16px Inter,sans-serif;line-height:1.15}
  .em-mobile-title small{display:block;font:600 10px Inter,sans-serif;color:#93a7c4}
@@ -3308,10 +3308,10 @@ header.top .left{display:none!important}.menu{display:none!important}
  #aqBottomNav .aq-tab svg{width:21px;height:21px}
  #aqBottomNav .aq-tab.active{color:#f97316}
 
- header.top .left{margin:0!important;transform:none!important}
+ html body#aq-shell header.top .left{margin:0!important;transform:none!important}
  #menuBtn{position:static!important;margin:0!important;transform:none!important;inset:auto!important}
  .em-mobile-title{margin-right:auto!important}
- header.top #topSearch{width:100%!important;margin:6px 0 2px!important;box-sizing:border-box!important;flex:1 1 100%!important}
+ html body#aq-shell header.top #topSearch{width:100%!important;margin:6px 0 2px!important;box-sizing:border-box!important;flex:1 1 100%!important}
  .actions{margin-left:0!important}
  #sidebar{width:100%!important;min-width:0!important;max-width:none!important;height:100dvh!important;max-height:none!important;top:0!important;bottom:0!important;left:0!important;right:auto!important;border-radius:0!important;transform:translateX(-105%)!important;visibility:visible!important}
  #sidebar.open{transform:none!important}
@@ -3961,8 +3961,8 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
   padding:calc(env(safe-area-inset-top) + 8px) 10px 10px!important;margin:0!important;box-sizing:border-box!important;
   background:linear-gradient(135deg,#0b1f3a,#12325e)!important;color:#fff!important;border:0!important;border-radius:0 0 18px 18px!important;z-index:400!important}
  html body#aq-shell.aq-shell body#aq-shell .erp-heading{flex:1 1 0!important;min-width:0!important} body#aq-shell #erpPageTitle{font-size:17px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
- header.top #topSearch{order:5!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;margin:2px 0 0!important;box-sizing:border-box!important}
- html body#aq-shell.aq-shell header.top #topSearch[style*="none"]{display:none!important}
+ html body#aq-shell header.top #topSearch{order:5!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;margin:2px 0 0!important;box-sizing:border-box!important}
+ html body#aq-shell.aq-shell html body#aq-shell header.top #topSearch[style*="none"]{display:none!important}
  html body#aq-shell.aq-shell header.top #topSearch input{width:100%!important;height:46px!important;box-sizing:border-box!important}
  html body#aq-shell.aq-shell .content{margin:0!important;padding:8px 6px calc(78px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;width:100%!important}
  html body#aq-shell.aq-shell .admin-delivery-summary{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;width:100%!important;box-sizing:border-box!important}
@@ -4772,7 +4772,7 @@ window.openMyQr=async function(){
 #aqHeaderMyQr{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;gap:6px;min-height:48px;padding:0 13px;border:0;border-radius:14px;background:linear-gradient(135deg,#f97316,#ff9a3d);color:#fff;font:900 15px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(249,115,22,.4);white-space:nowrap}
 @media(max-width:900px){
  header.top{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important;padding:calc(env(safe-area-inset-top) + 9px) 9px 11px!important;overflow:visible!important}
- header.top .left{flex:0 0 auto!important}
+ html body#aq-shell header.top .left{flex:0 0 auto!important}
  #menuBtn,.menu{width:50px!important;height:50px!important;min-width:50px!important}
  .em-mobile-title{flex:1 1 0!important;min-width:0!important;margin:0!important;font-size:18px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
  .em-mobile-title small{font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
@@ -4783,7 +4783,7 @@ window.openMyQr=async function(){
  #aqHeaderProfile{width:50px!important;height:50px!important;min-width:50px!important;font-size:23px!important}
  #refreshBtn{width:50px!important;height:50px!important;min-height:50px!important;min-width:50px!important;font-size:25px!important}
  body#aq-shell .erp-heading{flex:1 1 0!important;min-width:0!important} body#aq-shell #erpPageTitle{font-size:17px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
- header.top #topSearch{order:5!important;flex:1 1 100%!important;width:100%!important;margin:3px 0 0!important}
+ html body#aq-shell header.top #topSearch{order:5!important;flex:1 1 100%!important;width:100%!important;margin:3px 0 0!important}
 }
 @media(max-width:380px){.em-mobile-title small{display:none!important}#aqHeaderMyQr{padding:0 9px!important;font-size:13.5px!important}}
 </style>
@@ -4803,13 +4803,13 @@ window.openMyQr=async function(){
 header.top{position:sticky!important;top:0!important;z-index:2000!important}
 #aqHeaderMyQr,#aqHeaderProfile{position:relative!important;top:auto!important;bottom:auto!important;flex:0 0 auto!important}
 @media(max-width:900px){
- header.top{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto!important;grid-template-areas:"menu title actions" "search search search"!important;align-items:center!important;column-gap:7px!important;row-gap:8px!important;flex-wrap:nowrap!important;padding:calc(env(safe-area-inset-top) + 9px) 9px 10px!important;background:linear-gradient(135deg,#0b1f3a,#123a63)!important;box-shadow:0 8px 24px rgba(11,31,58,.35)!important;overflow:visible!important}
- header.top .left{grid-area:menu!important;display:block!important}
- header.top .em-mobile-title{grid-area:title!important;display:block!important;min-width:0!important;margin:0!important;color:#fff!important;font-size:18px!important;line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body#aq-shell header.top{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto!important;grid-template-areas:"menu title actions" "search search search"!important;align-items:center!important;column-gap:7px!important;row-gap:8px!important;flex-wrap:nowrap!important;padding:calc(env(safe-area-inset-top) + 9px) 9px 10px!important;background:linear-gradient(135deg,#0b1f3a,#123a63)!important;box-shadow:0 8px 24px rgba(11,31,58,.35)!important;overflow:visible!important}
+ html body#aq-shell header.top .left{grid-area:menu!important;display:block!important}
+ html body#aq-shell header.top .em-mobile-title{grid-area:title!important;display:block!important;min-width:0!important;margin:0!important;color:#fff!important;font-size:18px!important;line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
  header.top .em-mobile-title small{display:block!important;color:#bcd3f2!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
- header.top .erp-heading{display:none!important}
+ html body#aq-shell header.top .erp-heading{display:none!important}
  header.top .actions,header.top .delivery-top-actions{grid-area:actions!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important;margin:0!important;visibility:visible!important;opacity:1!important}
- header.top #topSearch{grid-area:search!important;order:initial!important;width:100%!important;max-width:none!important;margin:0!important}
+ html body#aq-shell header.top #topSearch{grid-area:search!important;order:initial!important;width:100%!important;max-width:none!important;margin:0!important}
  #aqHeaderMyQr{display:inline-flex!important;min-height:52px!important;height:52px!important;padding:0 13px!important;font-size:15px!important;border:2px solid rgba(255,255,255,.75)!important}
  #aqHeaderProfile{display:inline-grid!important;width:52px!important;height:52px!important;min-width:52px!important;font-size:23px!important;border:2px solid rgba(255,255,255,.75)!important}
  #menuBtn,.menu{width:52px!important;height:52px!important;min-width:52px!important}
@@ -4818,15 +4818,31 @@ header.top{position:sticky!important;top:0!important;z-index:2000!important}
 @media(max-width:380px){#aqHeaderMyQr{padding:0 10px!important;font-size:14px!important}header.top .em-mobile-title{font-size:16px!important}}
 </style>
 
-<style id="aq-topqr-fixed-top">
+<style id="aq-hiddenfix-final">
+/* Hidden/clipped fix 2026-12-30: header is one clean grid, actions stay
+   INSIDE header (never fixed overlay over search/title/menu). */
 @media(max-width:900px){
- body>.delivery-top-actions,header.top .actions,header.top .delivery-top-actions{position:fixed!important;top:calc(env(safe-area-inset-top) + 8px)!important;right:9px!important;bottom:auto!important;left:auto!important;z-index:3000!important;display:flex!important;flex-wrap:nowrap!important;gap:7px!important;margin:0!important}
- header.top .em-mobile-title{padding-right:185px!important}
- #aqHeaderMyQr{height:52px!important;min-height:52px!important}
- #aqHeaderProfile{width:52px!important;height:52px!important;min-width:52px!important}
+ html body#aq-shell.aq-shell header.top{display:grid!important;grid-template-columns:52px minmax(0,1fr) auto!important;grid-template-areas:"menu title actions" "search search search"!important;align-items:center!important;column-gap:8px!important;row-gap:8px!important;padding:calc(env(safe-area-inset-top) + 9px) 9px 10px!important;background:linear-gradient(135deg,#0b1f3a,#123a63)!important;overflow:visible!important;height:auto!important;min-height:0!important}
+ html body#aq-shell.aq-shell header.top .left{grid-area:menu!important;display:block!important;position:static!important}
+ #menuBtn,.menu{position:static!important;width:52px!important;height:52px!important;min-width:52px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important}
+ html body#aq-shell.aq-shell header.top .em-mobile-title{grid-area:title!important;display:block!important;min-width:0!important;margin:0!important;padding:0!important;color:#fff!important;font-size:19px!important;line-height:1.05!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ header.top .em-mobile-title small{display:block!important;color:#bcd3f2!important;font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ html body#aq-shell.aq-shell header.top .erp-heading{display:none!important}
+ html body#aq-shell.aq-shell header.top .actions,html body#aq-shell.aq-shell header.top .delivery-top-actions,body>.delivery-top-actions{grid-area:actions!important;position:static!important;display:flex!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important;margin:0!important;visibility:visible!important;opacity:1!important}
+ html body#aq-shell.aq-shell header.top #topSearch{grid-area:search!important;width:100%!important;max-width:none!important;margin:0!important;position:relative!important}
+ html body#aq-shell.aq-shell header.top #topSearch[style*="none"]{display:none!important}
+ #aqHeaderMyQr{display:inline-flex!important;height:52px!important;min-height:52px!important;padding:0 12px!important;font-size:15px!important;white-space:nowrap!important}
+ #aqHeaderProfile{display:inline-grid!important;width:52px!important;height:52px!important;min-width:52px!important}
+ /* Billing: Create order button always fully visible above Back + bottom nav */
+ #posView[data-pos-step="3"] #posSubmit{position:fixed!important;left:10px!important;right:10px!important;bottom:calc(152px + env(safe-area-inset-bottom))!important;z-index:166!important;height:58px!important;width:auto!important;margin:0!important}
+ #posView[data-pos-step="3"] .pos-cart{padding-bottom:150px!important}
+ #posView .pos-stepnav{bottom:calc(82px + env(safe-area-inset-bottom))!important}
+ /* Compact view headings so content is not pushed/hidden */
+ #profileView>h2,#balanceView>h2{font-size:23px!important;line-height:1.15!important}
+ #aqBottomNav{padding-top:10px!important}
 }
+@media(max-width:380px){header.top .em-mobile-title{font-size:16px!important}#aqHeaderMyQr{padding:0 9px!important;font-size:14px!important}}
 </style>
-
-<script id="aq-topqr-fixed-top-js">(function(){function move(){var a=document.querySelector('.delivery-top-actions');if(a&&a.parentNode!==document.body)document.body.appendChild(a);}move();document.addEventListener('DOMContentLoaded',move);setInterval(move,1500);})();</script>
+<script id="aq-hiddenfix-final-js">(function(){function back(){var a=document.querySelector('.delivery-top-actions'),h=document.querySelector('header.top');if(a&&h&&a.parentNode!==h)h.appendChild(a);}back();document.addEventListener('DOMContentLoaded',back);setInterval(back,2000);})();</script>
 </body>
 </html>
