@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-27-orderid-fix',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-28-balance-suggest',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1773,7 +1773,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-27-orderid-fix">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-28-balance-suggest">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -2614,10 +2614,16 @@ function settleBreakupHtml(gross){return creditAvailable()>.009?'<br><small>Unpa
 function syncCreditUi(){const wrap=$('balanceCreditWrap');if(!wrap)return;const avail=creditAvailable();wrap.style.display=avail>.009?'block':'none';if(avail<=.009){$('balanceCreditAmount').value='0';return}$('balanceCreditAvail').textContent='· available '+money(avail);const gross=paySheetMode==='single'&&paySingleOrder?Number(paySingleOrder.totalDue||0):settlementTotal();$('balanceCreditAmount').max=Math.min(avail,gross);const allocs=settlementAllocations();$('balanceCreditAlloc').textContent=chosenCredit()>.009?('Credit allocation: '+allocs.filter(a=>a.credit_part>.009).map(a=>'Order #'+a.order_id+' '+money(a.credit_part)).join(' · ')+' · Remaining to pay '+money(Math.max(0,gross-chosenCredit()))):'Credit is optional. Enter 0 to collect full amount.'}
 async function searchBalanceCustomers(){
   const q=$('balanceSearch').value.trim(),request=++balanceSearchRequest;
-  if(window.__fieldflowRole==='delivery_boy'&&q.length<2){$('balanceSearchResults').innerHTML='<div class="finance-empty">Enter at least 2 characters to search customers assigned to your deliveries.</div>';return}
   $('balanceSearchResults').innerHTML='<div class="finance-empty">'+(q?'Searching customers…':'Loading all customers…')+'</div>';
-  const {data,error}=await db.rpc('search_delivery_customer_balance',{p_search:q});
+  let {data,error}=await db.rpc('search_delivery_customer_balance',{p_search:q});
   if(request!==balanceSearchRequest)return;
+  if(error||!Array.isArray(data)||!data.length){
+    let cq=db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').order('customer_name').limit(50);
+    if(q)cq=cq.or('customer_name.ilike.%'+q.replace(/[%_,()]/g,'')+'%,contact_number.ilike.%'+q.replace(/[%_,()]/g,'')+'%,whatsapp_number.ilike.%'+q.replace(/[%_,()]/g,'')+'%');
+    const fb=await cq;
+    if(request!==balanceSearchRequest)return;
+    if(!fb.error&&Array.isArray(fb.data)&&fb.data.length){data=fb.data.map(c=>({...c,balance:0,balance_type:'settled',address:''}));error=null}
+  }
   if(error){$('balanceSearchResults').innerHTML='<div class="order-error">'+esc(error.message)+'</div>';return}
   balanceCustomers=Array.isArray(data)?data:[];
   $('balanceSearchResults').innerHTML=balanceCustomers.length?balanceCustomers.slice(0,50).map((c,i)=>{const k=c.balance_type||(Number(c.balance)>0?'receivable':Number(c.balance)<0?'payable':'settled');return '<button type="button" class="balance-result" data-balance-customer="'+i+'"><span><strong>'+esc(c.customer_name)+'</strong><small>'+esc(c.contact_number||c.whatsapp_number||'No mobile')+' · #'+c.customer_id+'</small><small class="balance-address">'+esc(c.address||'Address not added')+'</small></span><span class="balance-pill '+k+'">'+money(Math.abs(Number(c.balance||0)))+'<small>'+k+'</small></span></button>'}).join('')+(balanceCustomers.length>50?'<div class="finance-empty">Showing first 50 — type more to narrow the search.</div>':''):'<div class="finance-empty">'+(q?'No matching customers found.':'No customers have been added yet.')+'</div>';
@@ -4852,6 +4858,16 @@ header.top{position:sticky!important;top:0!important;z-index:2000!important}
 #aqBottomNav{box-sizing:border-box!important}
 .pos-stepnav button,#posSubmit{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
 .toast{max-width:calc(100vw - 24px)!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+</style>
+<style id="aq-balance-suggest-final">
+/* Check balance: big clearly visible customer suggestions, all customers */
+#balanceSearch{min-height:60px!important;font-size:17px!important;padding:14px 16px!important}
+#balanceSearchResults{display:block!important}
+#balanceSearchResults .balance-result{min-height:84px!important;padding:18px!important;margin-top:12px!important;border:2px solid #d7e3f5!important;border-radius:18px!important;background:#fff!important;align-items:center!important}
+#balanceSearchResults .balance-result strong{font-size:20px!important;line-height:1.2!important}
+#balanceSearchResults .balance-result small{font-size:15px!important;line-height:1.35!important}
+#balanceSearchResults .balance-pill{font-size:21px!important}
+#balanceSearchResults .finance-empty{font-size:16px!important;padding:28px 18px!important}
 </style>
 </body>
 </html>
