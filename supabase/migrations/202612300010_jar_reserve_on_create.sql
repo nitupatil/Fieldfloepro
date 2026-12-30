@@ -5,21 +5,31 @@
 -- "add 20 filled jar in records". Delivered orders' reservations are ignored.
 --
 -- Verified live state before this migration:
---   * jar_location_balances warehouse/company 20L filled = 149;
---     employee filled = 0; no delivery_person balance rows.
---   * private.assign_order (admin) checks warehouse/company filled and
---     inserts inventory_reservations (warehouse/company, 'reserved') without
---     deducting balance. Delivery-create bypasses assign_order, so no
---     reservation was made at create time.
---   * private.mark_order_delivered checks source delivery_person/<rider uuid>
---     (no such balance row -> "Insufficient filled ... Available: 0"), then
---     inserts jar_movements delivery/empty_return, updates delivered +
---     commission, and marks reservations 'fulfilled'. Its body is NOT in
---     this repo (live-only), so it is preserved untouched below: it is
---     renamed to mark_order_delivered_legacy_202612300010 and wrapped.
---     The wrapper pre-funds the rider balance from the reservation source
---     (warehouse/company) inside the same transaction, so the legacy body
---     deducts rider -> customer and the net effect is warehouse -qty.
+--   * jar_location_balances rows: company/null 20L filled = 149,
+--     employee/<Kiran uuid> 20L filled = 0, customer/20 filled = 1,
+--     company 5L filled = 0.
+--   * Location vocabulary differs per table (verified live):
+--     jar_movements from/to types = company, supplier, employee, customer,
+--     refill_station, vehicle (company id is null); movement types =
+--     opening, refill, delivery, empty_return, transfer, adjustment;
+--     empty/filled_delta >= 0, quantity > 0.
+--     inventory_reservations source types = warehouse, employee, vehicle,
+--     customer, supplier, refill_station (no 'company'), so the reservation
+--     source label stays warehouse/company while movements/balances use
+--     company/null for the same pool.
+--   * Delivery-create bypasses assign_order, so no reservation was made at
+--     create time.
+--   * private.mark_order_delivered source is employee/<rider uuid>
+--     (company/null when unassigned); it checks that balance, inserts
+--     jar_movements delivery source->customer and empty_return
+--     customer->source, updates delivered + commission
+--     (calculate_delivery_commission(floor, lift)), and marks reservations
+--     'fulfilled'. Its body is NOT in this repo (live-only), so it is
+--     preserved untouched below: it is renamed to
+--     mark_order_delivered_legacy_202612300010 and wrapped. The wrapper
+--     pre-funds the rider employee balance from company/null inside the
+--     same transaction, so the legacy body deducts rider -> customer and
+--     the net effect is company -qty.
 --     If the legacy body raises, the pre-funding rolls back with it.
 --
 --     jar_location_balances is a VIEW over jar_movements (verified live):
@@ -37,13 +47,13 @@
 begin;
 
 -- ----------------------------------------------------------------------------
--- 1) Add 20 filled 20L jars to warehouse/company, exactly once.
+-- 1) Add 20 filled 20L jars to company/null, exactly once.
 --    jar_location_balances is a view over jar_movements, so the opening
---    adjustment movement (to warehouse/company, quantity 20,
+--    adjustment movement (to company/null, quantity 20,
 --    filled_delta +20) is the only write needed; the view balance rises
 --    by 20 automatically. movement_type is constrained live to
---    opening_balance/refill/delivery/empty_return/transfer/adjustment/
---    damaged/lost, so this uses 'adjustment'; re-runs are a no-op when an
+--    opening/refill/delivery/empty_return/transfer/adjustment,
+--    so this uses 'adjustment'; re-runs are a no-op when an
 --    identical adjustment row already exists (see marker check below).
 -- ----------------------------------------------------------------------------
 do $$
@@ -53,7 +63,7 @@ begin
     where movement_type = 'adjustment'
       and jar_type = '20L' and jar_condition = 'filled'
       and quantity = 20 and filled_delta = 20
-      and to_location_type = 'warehouse' and to_location_id = 'company'
+      and to_location_type = 'company' and to_location_id is null
   ) then
     raise notice '202612300010: 20 filled jars already added, skipping';
     return;
@@ -65,14 +75,15 @@ begin
      created_by)
   values
     ('adjustment', '20L', 'filled', 20, 0, 20,
-     null, null, 'warehouse', 'company',
+     null, null, 'company', null,
      auth.uid());
 end $$;
 
 -- ----------------------------------------------------------------------------
 -- 2) Reserve filled jars on order creation, for every order path
 --    (delivery create, POS, public, admin): AFTER INSERT on order_items.
---    Available = warehouse/company filled balance - active reservations.
+--    Available = company/null filled balance - active reservations
+--    (reservation source label warehouse/company).
 --    Insufficient stock raises, rolling back the whole order creation, and
 --    the create screens already show the RPC error message verbatim.
 --    Each order item gets its own reservation (order_item_id FK).
@@ -118,7 +129,7 @@ begin
 
   select b.balance into v_balance
   from public.jar_location_balances b
-  where b.location_type = 'warehouse' and b.location_id = 'company'
+  where b.location_type = 'company' and b.location_id is null
     and b.jar_type = v_jar_type and b.jar_condition = 'filled';
   v_balance := coalesce(v_balance, 0);
 
@@ -199,9 +210,9 @@ create trigger trg_release_jar_reservations_on_cancel
 -- 3) Fix the delivered source mismatch without touching the live-only body:
 --    rename private.mark_order_delivered to the legacy name (once) and wrap
 --    it. The wrapper transfers the reserved filled jars (one jar_movements
---    'transfer' row, since balances are a view over movements) from the
---    reservation source (warehouse/company) to the rider's
---    delivery_person location,
+--    'transfer' row, since balances are a view over movements) from
+--    company/null (reservation source label warehouse/company) to the
+--    rider's employee location,
 --    then calls the legacy body, which deducts rider -> customer, records
 --    movements/empty return/commission and fulfils the reservation.
 -- ----------------------------------------------------------------------------
@@ -248,6 +259,8 @@ declare
   v_rider_balance integer;
   v_reserved_others integer;
   v_shortfall integer;
+  v_mov_source_type text;
+  v_mov_source_id text;
 begin
   select * into v_order
   from public.orders
@@ -283,8 +296,18 @@ begin
       )
     group by p.jar_type
   loop
-    if r.source_type = 'delivery_person' and r.source_id = v_rider then
+    if r.source_type = 'employee' and r.source_id = v_rider then
       continue; -- already in the rider balance the legacy body checks
+    end if;
+
+    -- Map reservation source vocabulary to jar_movements/balance
+    -- vocabulary: warehouse/company label = company/null pool.
+    if r.source_type = 'warehouse' then
+      v_mov_source_type := 'company';
+      v_mov_source_id := null;
+    else
+      v_mov_source_type := r.source_type;
+      v_mov_source_id := r.source_id;
     end if;
 
     -- Same advisory lock as the reserve trigger: the balances view cannot
@@ -293,7 +316,7 @@ begin
 
     select b.balance into v_rider_balance
     from public.jar_location_balances b
-    where b.location_type = 'delivery_person' and b.location_id = v_rider
+    where b.location_type = 'employee' and b.location_id = v_rider
       and b.jar_type = r.jar_type and b.jar_condition = 'filled';
     v_rider_balance := coalesce(v_rider_balance, 0);
 
@@ -304,7 +327,8 @@ begin
 
     select b.balance into v_source_balance
     from public.jar_location_balances b
-    where b.location_type = r.source_type and b.location_id = r.source_id
+    where b.location_type = v_mov_source_type
+      and b.location_id is not distinct from v_mov_source_id
       and b.jar_type = r.jar_type and b.jar_condition = 'filled';
     v_source_balance := coalesce(v_source_balance, 0);
 
@@ -331,8 +355,8 @@ begin
        to_location_type, to_location_id, order_id, created_by)
     values
       ('transfer', r.jar_type, 'filled', v_shortfall, 0,
-       0, r.source_type, r.source_id,
-       'delivery_person', v_rider, p_order_id, auth.uid());
+       0, v_mov_source_type, v_mov_source_id,
+       'employee', v_rider, p_order_id, auth.uid());
   end loop;
 
   perform private.mark_order_delivered_legacy_202612300010(p_order_id);
@@ -380,7 +404,7 @@ begin
 
     select b.balance into v_balance
     from public.jar_location_balances b
-    where b.location_type = 'warehouse' and b.location_id = 'company'
+    where b.location_type = 'company' and b.location_id is null
       and b.jar_type = r.jar_type and b.jar_condition = 'filled';
     v_balance := coalesce(v_balance, 0);
 
