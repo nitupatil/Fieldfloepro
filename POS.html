@@ -732,6 +732,9 @@ let customerPrices={},handlingError=null,handlingCalcPending=false,deliveryCalcT
 const finiteNonNeg=v=>{const n=Number(v);return Number.isFinite(n)?Math.max(0,n):0};
 const intNonNeg=v=>Math.trunc(finiteNonNeg(v));
 const floorValue=()=>intNonNeg($('floor').value);
+
+async function saveCustomerDefaultPrice(customerId,productId,price){if(!customerId||!productId||!Number.isFinite(Number(price))||Number(price)<0)return false;try{const {data:rows}=await db.from('customer_product_prices').select('*').eq('customer_id',customerId).eq('product_id',productId).eq('is_active',true).limit(1);if(rows&&rows.length){const key=rows[0].id??rows[0].price_id??rows[0].customer_product_price_id;let q=db.from('customer_product_prices').update({unit_price:Number(price),updated_at:new Date().toISOString()});q=key!=null?q.eq(Object.keys(rows[0]).find(k=>['id','price_id','customer_product_price_id'].includes(k)),key):q.eq('customer_id',customerId).eq('product_id',productId);const {error}=await q;if(error)throw error}else{const {error}=await db.from('customer_product_prices').insert({customer_id:customerId,product_id:productId,unit_price:Number(price),is_active:true});if(error)throw error}return true}catch(e){console.warn('customer default price save failed',e);return false}}
+async function saveCartDefaultPrices(customerId,rows){if(!customerId)return;for(const x of rows||[])await saveCustomerDefaultPrice(customerId,x.product_id,x.unit_price)}
 const cataloguePrice=p=>finiteNonNeg(p?.selling_price);
 const priceFor=p=>finiteNonNeg(customerPrices[p.product_id]??cataloguePrice(p));
 function applyCustomerPricesToCart(){cart.forEach(row=>{const p=products.find(x=>x.product_id===row.product_id);row.unit_price=finiteNonNeg(customerPrices[row.product_id]??(p?cataloguePrice(p):row.unit_price))})}
@@ -1247,7 +1250,7 @@ async function placeOrder(){
     if(!orderId)throw new Error('Server did not return an order ID.');
     if(loc)await window.AquanicMaps.persistOrderLocation(db,orderId,loc);
     toast((backdated?'Backdated delivered order #':'Order #')+orderId+' created · Order '+money(finalTotal)+(deposit>0?' · Deposit '+money(deposit):''));
-    const keepCustomerId=selectedCustomer?.customer_id??data?.customer_id??null;
+    const keepCustomerId=selectedCustomer?.customer_id??data?.customer_id??null;await saveCartDefaultPrices(keepCustomerId,financialItems);
     cart=[];try{localStorage.removeItem('aqPosCart')}catch(e){};depositItem={qty:0,rate:jarDepositRate,manualRate:false};
     $('discount').value='0';$('notes').value='';$('empty20').value='0';
     $('address').value='';$('floor').value='0';$('lift').value='false';$('savedAddress').innerHTML='<option value="">Saved addresses…</option>';$('savedAddress').value='';
@@ -1466,7 +1469,7 @@ $('cartItems').addEventListener('change',e=>{
   if(!row)return;
   const val=Number(input.value);
   if(!Number.isFinite(val)||val<0){input.value=row.unit_price.toFixed(2);return}
-  row.unit_price=val;renderCart();
+  row.unit_price=val;customerPrices[row.product_id]=val;renderCart();renderProducts();if(selectedCustomer?.customer_id)saveCustomerDefaultPrice(selectedCustomer.customer_id,row.product_id,val).then(ok=>toast(ok?'Amount saved as customer default':'Amount set for this order; default will save on order'));
 });
 $('floor').addEventListener('input',()=>{resetManualHandling();updateDeliveryTotal()});
 $('floor').addEventListener('change',()=>{$('floor').value=String(floorValue());resetManualHandling();updateDeliveryTotal()});
@@ -1884,7 +1887,7 @@ body.aq-shell #main .cart-bottom{flex:none!important;min-width:0!important}
 body.aq-shell #main .cart-row{grid-template-columns:minmax(0,1fr) auto!important;min-width:0!important}
 body.aq-shell #main .cart-row>div{min-width:0!important}
 body.aq-shell #main .cart-row strong{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:14px!important;line-height:1.25!important}
-body.aq-shell #main .price-edit{width:66px!important;height:28px!important}
+body.aq-shell #main .price-edit{width:118px!important;height:56px!important;font-size:20px!important;font-weight:900!important;border-radius:12px!important;text-align:center!important}
 body.aq-shell #main .line-controls{flex:none!important;gap:4px!important}
 body.aq-shell #main .qtybtn{width:30px!important;height:30px!important;min-width:30px!important}
 body.aq-shell #main .remove{width:26px!important;height:30px!important}
