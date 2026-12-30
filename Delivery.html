@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261230-18-amount',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261230-20-profileqr',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1320,7 +1320,7 @@ header.top #topSearch[style*="none"]{display:none !important}
       <input class="search" id="search" type="search" placeholder="Search customer, mobile, order # or address…" aria-label="Search deliveries">
     </div>
     <div class="actions delivery-top-actions">
-      <span class="em-admin"><span class="em-admin-dot" id="topAdminDot">A</span><span id="topAdminName">Administrator</span></span><button type="button" class="btn" id="refreshBtn" title="Refresh" aria-label="Refresh">↻</button>
+      <button type="button" id="aqHeaderMyQr" onclick="openMyQr()" aria-label="My QR"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" id="aqHeaderProfile" onclick="showDeliveryView('profileView')" aria-label="My profile"><span id="aqHeaderProfileDot">◉</span></button><span class="em-admin"><span class="em-admin-dot" id="topAdminDot">A</span><span id="topAdminName">Administrator</span></span><button type="button" class="btn" id="refreshBtn" title="Refresh" aria-label="Refresh">↻</button>
       <button type="button" class="btn primary" id="deliveryNewBtn">＋ New order</button>
     </div>
   </header>
@@ -1775,7 +1775,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-19-myqrcompact">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261230-20-profileqr">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -3960,7 +3960,8 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
   display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:8px!important;
   padding:calc(env(safe-area-inset-top) + 8px) 10px 10px!important;margin:0!important;box-sizing:border-box!important;
   background:linear-gradient(135deg,#0b1f3a,#12325e)!important;color:#fff!important;border:0!important;border-radius:0 0 18px 18px!important;z-index:400!important}
- html body#aq-shell.aq-shell header.top #topSearch{order:5!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;margin:2px 0 0!important;box-sizing:border-box!important}
+ html body#aq-shell.aq-shell body#aq-shell .erp-heading{flex:1 1 0!important;min-width:0!important} body#aq-shell #erpPageTitle{font-size:17px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
+ header.top #topSearch{order:5!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;margin:2px 0 0!important;box-sizing:border-box!important}
  html body#aq-shell.aq-shell header.top #topSearch[style*="none"]{display:none!important}
  html body#aq-shell.aq-shell header.top #topSearch input{width:100%!important;height:46px!important;box-sizing:border-box!important}
  html body#aq-shell.aq-shell .content{margin:0!important;padding:8px 6px calc(78px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;width:100%!important}
@@ -4761,6 +4762,40 @@ window.openMyQr=async function(){
   if(nav){var q=nav.querySelector('.aq-myqr-btn');if(q&&nav.firstElementChild!==q)nav.insertBefore(q,nav.firstElementChild);}
  }
  ensure();document.addEventListener('DOMContentLoaded',ensure);setInterval(ensure,2000);
+})();</script>
+
+<style id="aq-profileqr-header-final">
+/* Profile icon + My QR always visible in header, every role (2026-12-30).
+   Root cause: .em-admin was display:none on mobile and header flex overflow
+   pushed JS-added My QR out of view. Static buttons + compact grid fix it. */
+#aqHeaderProfile{display:inline-grid!important;place-items:center;width:48px;height:48px;min-width:48px;border:2px solid rgba(255,255,255,.65);border-radius:50%;background:#f97316;color:#fff;font:900 22px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(249,115,22,.4);padding:0}
+#aqHeaderMyQr{display:inline-flex!important;visibility:visible!important;opacity:1!important;align-items:center;gap:6px;min-height:48px;padding:0 13px;border:0;border-radius:14px;background:linear-gradient(135deg,#f97316,#ff9a3d);color:#fff;font:900 15px Inter,sans-serif;cursor:pointer;box-shadow:0 8px 20px rgba(249,115,22,.4);white-space:nowrap}
+@media(max-width:900px){
+ header.top{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:7px!important;padding:calc(env(safe-area-inset-top) + 9px) 9px 11px!important;overflow:visible!important}
+ header.top .left{flex:0 0 auto!important}
+ #menuBtn,.menu{width:50px!important;height:50px!important;min-width:50px!important}
+ .em-mobile-title{flex:1 1 0!important;min-width:0!important;margin:0!important;font-size:18px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ .em-mobile-title small{font-size:11px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+ header.top .actions,.delivery-top-actions{display:flex!important;visibility:visible!important;opacity:1!important;align-items:center!important;gap:7px!important;margin:0!important;flex:0 0 auto!important}
+ body#aq-shell .em-admin,.em-admin{display:none!important}
+ #aqHeaderMyQr{min-height:50px!important;height:50px!important;padding:0 11px!important;font-size:14.5px!important}
+ #aqHeaderMyQr .aq-qr-ico{width:26px!important;height:26px!important;flex-basis:26px!important;font-size:17px!important}
+ #aqHeaderProfile{width:50px!important;height:50px!important;min-width:50px!important;font-size:23px!important}
+ #refreshBtn{width:50px!important;height:50px!important;min-height:50px!important;min-width:50px!important;font-size:25px!important}
+ body#aq-shell .erp-heading{flex:1 1 0!important;min-width:0!important} body#aq-shell #erpPageTitle{font-size:17px!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;display:block!important}
+ header.top #topSearch{order:5!important;flex:1 1 100%!important;width:100%!important;margin:3px 0 0!important}
+}
+@media(max-width:380px){.em-mobile-title small{display:none!important}#aqHeaderMyQr{padding:0 9px!important;font-size:13.5px!important}}
+</style>
+<script id="aq-profileqr-header-final-js">(function(){
+ function ensure(){
+  var acts=document.querySelector('.delivery-top-actions');if(!acts)return;
+  if(!document.getElementById('aqHeaderMyQr')){var b=document.createElement('button');b.type='button';b.id='aqHeaderMyQr';b.innerHTML='<span class="aq-qr-ico">▦</span>My QR';b.onclick=function(){window.openMyQr&&window.openMyQr()};acts.insertBefore(b,acts.firstChild);}
+  if(!document.getElementById('aqHeaderProfile')){var p=document.createElement('button');p.type='button';p.id='aqHeaderProfile';p.setAttribute('aria-label','My profile');p.innerHTML='<span id="aqHeaderProfileDot">◉</span>';p.onclick=function(){window.showDeliveryView&&window.showDeliveryView('profileView')};var q=document.getElementById('aqHeaderMyQr');acts.insertBefore(p,q?q.nextSibling:acts.firstChild);}
+  var u=document.getElementById('userName'),d=document.getElementById('aqHeaderProfileDot');
+  if(u&&d&&u.textContent.trim()&&u.textContent.trim()!=='Delivery staff')d.textContent=u.textContent.trim().charAt(0).toUpperCase();
+ }
+ ensure();document.addEventListener('DOMContentLoaded',ensure);setInterval(ensure,1500);
 })();</script>
 </body>
 </html>
