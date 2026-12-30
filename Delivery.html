@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261231-31-bottom-align',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-36-earnings-scroll',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1774,7 +1774,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-31-bottom-align">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-36-earnings-scroll">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -4880,6 +4880,22 @@ header.top{position:sticky!important;top:0!important;z-index:2000!important}
  #aqBottomNav .aq-tab-fab .aq-fab{flex:none!important;margin-bottom:3px!important}
  .txn-receipt-actions{align-items:stretch!important}
  .txn-rbtn{display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1.2!important}
+}
+</style>
+<style id="aq-earnings-scroll-final">
+/* Earnings/profile: Commission history + Cash & refill settlement below
+   Cash received must be reachable. Flex-column view was shrinking/clipping
+   panels and bottom nav covered the end. Make profile a real scroller. */
+#profileView.active{display:block!important;overflow-y:auto!important;overflow-x:hidden!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;overscroll-behavior:contain!important;height:100%!important;max-height:100%!important;min-height:0!important;padding-bottom:calc(132px + env(safe-area-inset-bottom))!important;box-sizing:border-box!important;scroll-padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
+#profileView.active>*{flex:none!important;flex-shrink:0!important}
+#profileView .simple-panel{display:block!important;overflow:visible!important;height:auto!important;max-height:none!important}
+#profileView #commissionHistory,#profileView #cashHistory{display:block!important;overflow:visible!important;height:auto!important;max-height:none!important}
+#profileView .history-scroll{display:block!important;overflow-x:auto!important;overflow-y:visible!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-x pan-y!important;max-width:100%!important}
+#profileView .history-table{min-width:580px!important;width:100%!important}
+#profileView .history-table th,#profileView .history-table td{white-space:nowrap!important;padding:13px 12px!important;font-size:13px!important}
+@media(max-width:900px){
+ #profileView.active{padding-left:2px!important;padding-right:2px!important}
+ #profileView .simple-panel{padding:16px 12px!important}
 }
 </style>
 </body>
