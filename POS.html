@@ -2005,7 +2005,6 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
  .product-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important;padding:8px!important}
  .product-card,.product{min-height:150px!important;height:100%!important;margin:0!important}
  .m-cart-bar{position:fixed!important;left:6px!important;right:6px!important;bottom:calc(70px + env(safe-area-inset-bottom))!important;z-index:300!important;margin:0!important}
-}
 @media(min-width:901px){.pos-wrap{gap:10px!important;padding:10px!important}.panel{margin:0!important}}
 </style>
 <style>/*aq-pos-3tabs-final*/
@@ -2020,7 +2019,6 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
  body[data-m-tab="billing"] .sale-pane[data-sale-pane="items"] .sale-pane-foot{display:none!important}
  .product-grid{display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px!important}
  .catalog-panel{display:flex!important;flex-direction:column!important}
-}
 @media(min-width:901px){.catalog-panel{display:flex!important}.product-grid{display:grid!important}}
 </style>
 
@@ -2131,5 +2129,43 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
 }
 </style>
 <script id="aq-customer-form-fix-js">(function(){function kb(){var h=window.visualViewport?Math.max(0,window.innerHeight-window.visualViewport.height):0;document.documentElement.style.setProperty('--aq-kb',h+'px')}if(window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}kb();document.addEventListener('focusin',function(e){if(e.target.closest&&e.target.closest('[data-sale-pane="customer"]'))setTimeout(function(){e.target.scrollIntoView({block:'center',behavior:'smooth'})},250)});})();</script>
+<style id="aq-pos-bottom-final">
+html,body{height:100dvh!important;overflow:hidden!important}
+body.aq-shell #main.main{height:100dvh!important;max-height:100dvh!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}
+body.aq-shell #main .topbar,body.aq-shell #main .m-tabs{flex:none!important}
+body.aq-shell #main .pos-wrap{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;padding-bottom:10px!important}
+body.aq-shell #main .cart-panel,body.aq-shell #main .catalog-panel{min-height:0!important;height:100%!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+body.aq-shell #main .product-grid{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+body.aq-shell #main .sale-pane{height:100%!important}
+body.aq-shell #main .sale-pane.active{flex:1 1 auto!important;min-height:0!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+body.aq-shell #main .sale-pane .cart-items,body.aq-shell #main .sale-pane .cart-bottom{flex:1 1 0!important;height:auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding-bottom:18px!important}
+body.aq-shell #main .sale-pane-foot{flex:none!important;position:sticky!important;bottom:0!important;z-index:5!important}
+body.aq-shell #main .sale-next{min-height:54px!important;font-size:16px!important;padding:0 18px!important}
+body.aq-shell #main .checkout-actions{flex:none!important;position:relative!important;z-index:6!important;background:#f8fafc!important;padding:10px 12px calc(10px + env(safe-area-inset-bottom))!important;margin:0!important;border-top:1.5px solid #b6c2d4!important;box-shadow:0 -8px 18px rgba(15,42,80,.10)!important}
+body.aq-shell #main .submit-order{min-height:62px!important;font-size:17px!important}
+body.aq-shell #main .bill-btn{min-height:54px!important;font-size:15px!important}
+body.aq-shell #main .field,body.aq-shell #main select.field{min-height:54px!important;font-size:16px!important}
+@media(max-width:900px){
+ body.aq-shell #main.main{padding-bottom:calc(66px + env(safe-area-inset-bottom))!important}
+ body.aq-shell #main .pos-wrap{display:flex!important;flex-direction:column!important;padding:6px 4px 6px!important}
+ body.aq-shell #main .cart-panel,body.aq-shell #main .catalog-panel{flex:1 1 auto!important;width:100%!important;height:calc(100vh - 272px)!important;max-height:none!important;align-self:stretch!important}body.aq-shell #main .sale-pane{height:auto!important}body.aq-shell #main .checkout-actions{margin-top:auto!important}
+ body.aq-shell #main .m-tabs{display:grid!important;grid-template-columns:1fr 1fr 1fr!important}
+ body.aq-shell #main .m-tab{min-height:54px!important;font-size:15px!important}
+ body[data-m-tab="products"] #main .cart-panel{display:none!important}
+ body[data-m-tab="customer"] #main .catalog-panel,body[data-m-tab="billing"] #main .catalog-panel,body[data-m-tab="cart"] #main .catalog-panel{display:none!important}
+ body[data-m-tab="billing"] #main .sale-pane[data-sale-pane="items"]{display:none!important}
+ body.aq-shell #main .product-grid{grid-template-columns:1fr 1fr!important}
+ body.aq-shell #main .m-cart-bar{position:static!important;flex:none!important;display:flex!important;align-items:center!important;gap:8px!important;margin:6px 4px 0!important;min-height:68px!important;padding:8px!important;border-radius:10px!important;background:#0f2547!important;z-index:auto!important}
+ body.aq-shell #main .m-cart-bar-btn{min-height:54px!important;font-size:15px!important;padding:0 14px!important;flex:1!important}
+ body.aq-shell #main .m-cart-bar-info{flex:1.1!important;min-width:0!important}
+ .pos-bottom-nav{height:calc(66px + env(safe-area-inset-bottom))!important;z-index:900!important}
+ .pos-bottom-nav a,.pos-bottom-nav button{min-height:56px!important;font-size:12px!important}
+ body.aq-shell #main .sale-pane[data-sale-pane="customer"] .cart-bottom{max-height:none!important;padding-bottom:24px!important}
+}
+html body[data-m-tab="products"] #main .cart-panel{display:none!important}
+html body[data-m-tab="customer"] #main .catalog-panel,html body[data-m-tab="billing"] #main .catalog-panel,html body[data-m-tab="cart"] #main .catalog-panel{display:none!important}
+@media(min-width:901px){body.aq-shell #main .m-cart-bar{display:none!important}}
+</style>
+<script id="aq-pos-checkout-fixed">(function(){var a=document.querySelector(".sale-billing .checkout-actions"),pane=document.querySelector('[data-sale-pane="billing"]');if(a&&pane)pane.appendChild(a)})();</script>
 </body>
 </html>
