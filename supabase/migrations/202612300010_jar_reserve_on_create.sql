@@ -13,10 +13,11 @@
 --     refill_station, vehicle (company id is null); movement types =
 --     opening, refill, delivery, empty_return, transfer, adjustment;
 --     empty/filled_delta >= 0, quantity > 0.
---     inventory_reservations source types = warehouse, employee, vehicle,
---     customer, supplier, refill_station (no 'company'), so the reservation
---     source label stays warehouse/company while movements/balances use
---     company/null for the same pool.
+--     inventory_reservations columns are reservation_id, order_id,
+--     order_item_id, jar_type, quantity, status, reserved_at, updated_at
+--     (no source location columns); reservations are against the
+--     company/null pool, and the wrapper moves any shortfall
+--     company/null -> employee/<rider uuid>.
 --   * Delivery-create bypasses assign_order, so no reservation was made at
 --     create time.
 --   * private.mark_order_delivered source is employee/<rider uuid>
@@ -83,7 +84,7 @@ end $$;
 -- 2) Reserve filled jars on order creation, for every order path
 --    (delivery create, POS, public, admin): AFTER INSERT on order_items.
 --    Available = company/null filled balance - active reservations
---    (reservation source label warehouse/company).
+--    for that jar_type (status = 'reserved').
 --    Insufficient stock raises, rolling back the whole order creation, and
 --    the create screens already show the RPC error message verbatim.
 --    Each order item gets its own reservation (order_item_id FK).
@@ -137,16 +138,12 @@ begin
   from public.inventory_reservations r
   where r.status = 'reserved'
     and r.jar_type = v_jar_type
-    and r.source_location_type = 'warehouse'
-    and r.source_location_id = 'company'
     and r.order_item_id is distinct from new.order_item_id;
 
   select coalesce(sum(r.quantity), 0)::integer into v_existing
   from public.inventory_reservations r
   where r.status = 'reserved'
     and r.jar_type = v_jar_type
-    and r.source_location_type = 'warehouse'
-    and r.source_location_id = 'company'
     and r.order_item_id = new.order_item_id;
 
   v_new_total := v_existing + new.quantity;
@@ -162,16 +159,13 @@ begin
     set quantity = v_new_total
     where order_item_id = new.order_item_id
       and jar_type = v_jar_type
-      and status = 'reserved'
-      and source_location_type = 'warehouse'
-      and source_location_id = 'company';
+      and status = 'reserved';
   else
     insert into public.inventory_reservations
-      (order_id, order_item_id, jar_type, quantity, source_location_type,
-       source_location_id, status)
+      (order_id, order_item_id, jar_type, quantity, status)
     values
       (new.order_id, new.order_item_id, v_jar_type, new.quantity,
-       'warehouse', 'company', 'reserved');
+       'reserved');
   end if;
 
   return new;
@@ -211,7 +205,7 @@ create trigger trg_release_jar_reservations_on_cancel
 --    rename private.mark_order_delivered to the legacy name (once) and wrap
 --    it. The wrapper transfers the reserved filled jars (one jar_movements
 --    'transfer' row, since balances are a view over movements) from
---    company/null (reservation source label warehouse/company) to the
+--    company/null pool to the
 --    rider's employee location,
 --    then calls the legacy body, which deducts rider -> customer, records
 --    movements/empty return/commission and fulfils the reservation.
@@ -259,8 +253,6 @@ declare
   v_rider_balance integer;
   v_reserved_others integer;
   v_shortfall integer;
-  v_mov_source_type text;
-  v_mov_source_id text;
 begin
   select * into v_order
   from public.orders
@@ -278,13 +270,11 @@ begin
   v_rider := v_order.assigned_delivery_person::text;
 
   for r in
-    select jar_type, quantity,
-           coalesce(source_location_type, 'warehouse') as source_type,
-           coalesce(source_location_id, 'company') as source_id
+    select jar_type, quantity
     from public.inventory_reservations
     where order_id = p_order_id and status = 'reserved'
     union all
-    select p.jar_type, sum(oi.quantity)::integer, 'warehouse', 'company'
+    select p.jar_type, sum(oi.quantity)::integer
     from public.order_items oi
     join public.products p on p.product_id = oi.product_id
     where oi.order_id = p_order_id
@@ -296,20 +286,8 @@ begin
       )
     group by p.jar_type
   loop
-    if r.source_type = 'employee' and r.source_id = v_rider then
-      continue; -- already in the rider balance the legacy body checks
-    end if;
-
-    -- Map reservation source vocabulary to jar_movements/balance
-    -- vocabulary: warehouse/company label = company/null pool.
-    if r.source_type = 'warehouse' then
-      v_mov_source_type := 'company';
-      v_mov_source_id := null;
-    else
-      v_mov_source_type := r.source_type;
-      v_mov_source_id := r.source_id;
-    end if;
-
+    -- Pool is always company/null; shortfall moves company/null ->
+    -- employee/<rider uuid> below.
     -- Same advisory lock as the reserve trigger: the balances view cannot
     -- be row-locked, so serialise balance reads/transfers per jar_type.
     perform pg_advisory_xact_lock(hashtext('jar_reserve:' || r.jar_type));
@@ -327,8 +305,8 @@ begin
 
     select b.balance into v_source_balance
     from public.jar_location_balances b
-    where b.location_type = v_mov_source_type
-      and b.location_id is not distinct from v_mov_source_id
+    where b.location_type = 'company'
+      and b.location_id is null
       and b.jar_type = r.jar_type and b.jar_condition = 'filled';
     v_source_balance := coalesce(v_source_balance, 0);
 
@@ -336,8 +314,6 @@ begin
     from public.inventory_reservations ir
     where ir.status = 'reserved'
       and ir.jar_type = r.jar_type
-      and ir.source_location_type = r.source_type
-      and ir.source_location_id = r.source_id
       and ir.order_id <> p_order_id;
 
     if v_source_balance - v_reserved_others < v_shortfall then
@@ -347,7 +323,7 @@ begin
     end if;
 
     -- Balances are a view over jar_movements: one transfer movement moves
-    -- the shortfall source -> rider (view: from -quantity, to +quantity).
+    -- the shortfall company/null -> rider (view: from -quantity, to +quantity).
     -- filled_delta stays 0: no jars are created or filled, only relocated.
     insert into public.jar_movements
       (movement_type, jar_type, jar_condition, quantity, empty_delta,
@@ -355,7 +331,7 @@ begin
        to_location_type, to_location_id, order_id, created_by)
     values
       ('transfer', r.jar_type, 'filled', v_shortfall, 0,
-       0, v_mov_source_type, v_mov_source_id,
+       0, 'company', null,
        'employee', v_rider, p_order_id, auth.uid());
   end loop;
 
@@ -391,9 +367,7 @@ begin
     select coalesce(sum(ir.quantity), 0)::integer into v_existing
     from public.inventory_reservations ir
     where ir.order_item_id = r.order_item_id and ir.jar_type = r.jar_type
-      and ir.status = 'reserved'
-      and ir.source_location_type = 'warehouse'
-      and ir.source_location_id = 'company';
+      and ir.status = 'reserved';
 
     v_needed := r.qty - v_existing;
     if v_needed <= 0 then
@@ -410,9 +384,7 @@ begin
 
     select coalesce(sum(ir.quantity), 0)::integer into v_reserved
     from public.inventory_reservations ir
-    where ir.status = 'reserved' and ir.jar_type = r.jar_type
-      and ir.source_location_type = 'warehouse'
-      and ir.source_location_id = 'company';
+    where ir.status = 'reserved' and ir.jar_type = r.jar_type;
 
     if v_balance - v_reserved < v_needed then
       raise notice '202612300010: skipping backfill order % % x% (available %)',
@@ -424,16 +396,13 @@ begin
       update public.inventory_reservations
       set quantity = quantity + v_needed
       where order_item_id = r.order_item_id and jar_type = r.jar_type
-        and status = 'reserved'
-        and source_location_type = 'warehouse'
-        and source_location_id = 'company';
+        and status = 'reserved';
     else
       insert into public.inventory_reservations
-        (order_id, order_item_id, jar_type, quantity, source_location_type,
-         source_location_id, status)
+        (order_id, order_item_id, jar_type, quantity, status)
       values
         (r.order_id, r.order_item_id, r.jar_type, v_needed,
-         'warehouse', 'company', 'reserved');
+         'reserved');
     end if;
   end loop;
 end $$;
