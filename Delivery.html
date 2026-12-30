@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261231-38-pay-popup-save',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-39-order-pay-popup',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1773,7 +1773,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-38-pay-popup-save">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-39-order-pay-popup">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -4912,6 +4912,20 @@ header.top{position:sticky!important;top:0!important;z-index:2000!important}
  #posView[data-pos-step="3"] #posSubmit{bottom:calc(82px + env(safe-area-inset-bottom))!important}
  #posView[data-pos-step="3"] .pos-cart{padding-bottom:170px!important}
 }
+</style>
+
+<style id="aq-order-pay-popup-final">
+/* Order action = center popup (not bottom sheet); payment popup: all options visible */
+#orderActionModal{align-items:center!important;justify-content:center!important;padding:14px!important}
+#orderActionModal>.finance-item{width:min(100%,460px)!important;max-height:calc(100dvh - 28px)!important;overflow-y:auto!important;border-radius:20px!important;padding:18px!important;animation:aqPayPop .22s cubic-bezier(.22,1,.36,1) both!important}
+#orderActionModal>.finance-item::before{display:none!important;content:none!important}
+#aqPayPopup{padding:12px!important}
+.aq-pay-sheet{display:flex!important;flex-direction:column!important;max-height:calc(100dvh - 24px)!important;overflow:hidden!important;padding:14px!important}
+.aq-pay-head,.aq-pay-hint,.aq-pay-save{flex:0 0 auto!important}
+.aq-pay-list{flex:1 1 auto!important;min-height:0!important;max-height:none!important;overflow-y:auto!important;gap:6px!important}
+.aq-pay-opt{min-height:48px!important;padding:7px 12px!important;font-size:15px!important}
+.aq-pay-opt .aq-pay-ico{flex-basis:32px!important;height:32px!important;font-size:16px!important}
+.aq-pay-save{min-height:52px!important;margin-top:10px!important}
 </style>
 </body>
 </html>
