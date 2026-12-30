@@ -623,7 +623,12 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
           </div>
         </div>
 
-        <div class="checkout-actions">
+        <div id="backdatedBox" style="margin:12px 0;padding:14px;border:2px solid #f59e0b;border-radius:14px;background:#fffbeb">
+<label style="display:flex;align-items:center;gap:12px;font-size:18px;font-weight:800;min-height:52px;cursor:pointer"><input type="checkbox" id="backdatedToggle" style="width:30px;height:30px;flex:none"> Backdated entry (purani date)</label>
+<div id="backdatedDateWrap" style="display:none;margin-top:10px"><label style="font-size:16px;font-weight:700">Order / Delivery date select karo</label>
+<input type="date" id="backdatedDate" style="width:100%;min-height:56px;font-size:18px;padding:10px;border:2px solid #94a3b8;border-radius:12px;margin-top:6px">
+<div style="font-size:14px;margin-top:8px;color:#475569">Order delivered dikhega, jar reserve/stock minus nahi hoga, WhatsApp nahi jayega. Saari date yahi hogi.</div></div></div>
+<div class="checkout-actions">
           <button type="button" class="submit-order" id="placeOrder">PLACE ORDER · PAYMENT LATER</button>
           <div class="bill-actions">
             <button type="button" class="bill-btn pdf" id="downloadPdfBtn">⬇ Quotation PDF</button>
@@ -1145,7 +1150,7 @@ function buildOrderRpcPayload(o){
   return {
     p_latitude:o.latitude??null,p_longitude:o.longitude??null,p_google_location_link:o.googleLocationLink||null,p_google_place_id:o.googlePlaceId||null,
     p_customer_name:o.name,p_mobile:o.mobile,p_full_address:o.address,p_floor_number:o.floor,p_lift_available:o.lift,
-    p_items:o.items,p_notes:o.notes,p_delivery_date:null,p_financial_items:o.financialItems,
+    p_items:o.items,p_notes:o.notes,p_delivery_date:o.deliveryDate||null,p_financial_items:o.financialItems,
     p_subtotal:o.subtotal,p_delivery_charge:o.deliveryCharge,p_discount:o.discount,
     p_total_amount:o.total,p_jar_deposit_amount:o.deposit,p_jar_deposit_quantity:o.depositQty,
     p_empty_jars_received:o.emptyJars
@@ -1191,7 +1196,7 @@ async function placeOrder(){
   if(!cart.length){toast('Items tab: add at least one product first.');goSaleTab('items');return}
   if(handlingCalcPending){toast('Calculating handling charges — try again in a moment.');return}
   if(handlingError){toast('Handling charge could not be calculated: '+handlingError+' Order blocked.');notice('Handling charge could not be calculated: '+handlingError+' Order and quotation are blocked until this succeeds.');return}
-  const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=floorValue(),lift=$('lift').value==='true',discount=finiteNonNeg($('discount').value),deliveryCharge=finiteNonNeg($('deliveryCharge').value),deposit=jarDepositAmount(),empty20=emptyJarCount();
+  const backdated=$('backdatedToggle')?.checked,backDate=$('backdatedDate')?.value||null; if(backdated&&(!backDate||backDate>new Date().toISOString().slice(0,10))){toast('Billing tab: backdated date select karo (aaj se pehle).');goSaleTab('billing','backdatedDate');return} const name=$('customerName').value.trim(),mobile=$('mobile').value.replace(/\D/g,''),address=$('address').value.trim(),floor=floorValue(),lift=$('lift').value==='true',discount=finiteNonNeg($('discount').value),deliveryCharge=finiteNonNeg($('deliveryCharge').value),deposit=jarDepositAmount(),empty20=emptyJarCount();
   $('floor').value=String(floor);$('empty20').value=String(empty20);$('deliveryCharge').value=deliveryCharge.toFixed(2);deliveryChargeValue=deliveryCharge;
   if(name.length<2){toast('Customer details tab: enter customer name.');goSaleTab('customer','customerName');return}
   if(mobile.length!==10){toast('Customer details tab: enter a valid 10-digit mobile.');goSaleTab('customer','mobile');return}
@@ -1218,7 +1223,7 @@ async function placeOrder(){
         name,mobile,address,floor,lift,items,notes:orderNotes,financialItems,
         subtotal:finalSubtotal,deliveryCharge,discount:capped.discount+capped.returnCredit,
         total:finalTotal,deposit,depositQty:depositItem.qty,emptyJars:empty20,
-        savedAddressId:savedAddr?savedAddr.address_id:null,
+        savedAddressId:savedAddr?savedAddr.address_id:null,deliveryDate:backdated?backDate:null,
         latitude:loc?.latitude,longitude:loc?.longitude,googleLocationLink:loc?.google_location_link,googlePlaceId:loc?.google_place_id
       });
       // Live RPC signature has no location params yet: strip them (persisted post-order below).
@@ -1228,12 +1233,12 @@ async function placeOrder(){
       // not block a genuinely new customer, so only log it here; the
       // duplicate-key retry below is the safety net.
       try{await resolveExistingCustomerForOrder(mobile)}catch(e){console.warn('Existing-customer check failed',e)}
-      let result=await db.rpc('create_fieldflow_order_finalized',payload);
+      let result=await db.rpc(backdated?'create_backdated_order_finalized':'create_fieldflow_order_finalized',payload);
       if(result.error&&/customers_whatsapp_unique|duplicate key/i.test(result.error.message||'')){
         // Race: customer was created between check and insert. Fetch and
         // align the existing row, then retry the order exactly once.
         await resolveExistingCustomerForOrder(mobile);
-        result=await db.rpc('create_fieldflow_order_finalized',payload);
+        result=await db.rpc(backdated?'create_backdated_order_finalized':'create_fieldflow_order_finalized',payload);
       }
       return result;
     })();
@@ -1241,7 +1246,7 @@ async function placeOrder(){
     const orderId=data?.order_id;
     if(!orderId)throw new Error('Server did not return an order ID.');
     if(loc)await window.AquanicMaps.persistOrderLocation(db,orderId,loc);
-    toast('Order #'+orderId+' created · Order '+money(finalTotal)+(deposit>0?' · Deposit '+money(deposit):''));
+    toast((backdated?'Backdated delivered order #':'Order #')+orderId+' created · Order '+money(finalTotal)+(deposit>0?' · Deposit '+money(deposit):''));
     const keepCustomerId=selectedCustomer?.customer_id??data?.customer_id??null;
     cart=[];try{localStorage.removeItem('aqPosCart')}catch(e){};depositItem={qty:0,rate:jarDepositRate,manualRate:false};
     $('discount').value='0';$('notes').value='';$('empty20').value='0';
@@ -1453,6 +1458,7 @@ $('floor').addEventListener('change',()=>{$('floor').value=String(floorValue());
 $('lift').addEventListener('change',()=>{resetManualHandling();updateDeliveryTotal()});
 $('clearCart').onclick=()=>{cart=[];try{localStorage.removeItem('aqPosCart')}catch(e){};depositItem={qty:0,rate:jarDepositRate,manualRate:false};$('discount').value='0';$('notes').value='';$('empty20').value='0';deliveryChargeValue=0;$('deliveryCharge').value='0';handlingError=null;customerSelectRun++;$('customerName').value='';$('mobile').value='';$('customerSuggestions').innerHTML='';clearCustomerJarState();document.querySelectorAll('[data-sale-tab]').forEach(b=>b.classList.toggle('active',b.dataset.saleTab==='items'));document.querySelectorAll('[data-sale-pane]').forEach(x=>x.classList.toggle('active',x.dataset.salePane==='items'));renderCart();toast('Sale reset')};
 updateAddressSummary();
+$('backdatedToggle')?.addEventListener('change',e=>{$('backdatedDateWrap').style.display=e.target.checked?'block':'none';$('placeOrder').textContent=e.target.checked?'SAVE BACKDATED DELIVERED ORDER':'PLACE ORDER · PAYMENT LATER';if(e.target.checked&&!$('backdatedDate').value)$('backdatedDate').value=new Date(Date.now()-864e5).toISOString().slice(0,10);$('backdatedDate').max=new Date().toISOString().slice(0,10)});
 $('placeOrder').onclick=placeOrder;
 $('downloadPdfBtn').onclick=()=>downloadAquanicPdf(getCurrentDraftBillInfo());
 if($('waQuotationBtn'))$('waQuotationBtn').onclick=sendQuotationWhatsApp;
@@ -2115,5 +2121,15 @@ header.topbar,header.top{margin-top:0!important;top:0!important}
 })();
 </script>
 <script src="assets/aquanic-nav.js?v=20261230-15" defer></script>
+<style id="aq-customer-form-fix">
+@media(max-width:900px){
+ .sale-pane[data-sale-pane="customer"]{overflow:hidden!important}
+ .sale-pane[data-sale-pane="customer"] .cart-bottom{overflow-y:auto!important;max-height:calc(100dvh - 210px)!important;padding-bottom:190px!important;-webkit-overflow-scrolling:touch}
+ .suggestions{position:relative;z-index:900!important;max-height:min(320px,44dvh)!important;overflow-y:auto!important}
+ .suggestions button,.suggestion{min-height:56px!important;font-size:16px!important}
+ .sale-pane[data-sale-pane="customer"] input,.sale-pane[data-sale-pane="customer"] select{min-height:54px!important;font-size:16px!important}
+}
+</style>
+<script id="aq-customer-form-fix-js">(function(){function kb(){var h=window.visualViewport?Math.max(0,window.innerHeight-window.visualViewport.height):0;document.documentElement.style.setProperty('--aq-kb',h+'px')}if(window.visualViewport){visualViewport.addEventListener('resize',kb);visualViewport.addEventListener('scroll',kb)}kb();document.addEventListener('focusin',function(e){if(e.target.closest&&e.target.closest('[data-sale-pane="customer"]'))setTimeout(function(){e.target.scrollIntoView({block:'center',behavior:'smooth'})},250)});})();</script>
 </body>
 </html>

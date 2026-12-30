@@ -4600,5 +4600,12 @@ body.aq-create-open .content{padding:8px 6px!important}
  #aqBottomNav .aq-tab{font-size:12px!important}
 }
 </style>
+<style id="aq-customer-form-fix">
+#posView .pos-step-panel,#posView [data-pos-step-panel]{overflow-y:auto!important;-webkit-overflow-scrolling:touch;padding-bottom:200px!important}
+.pos-customer-suggestions{z-index:950!important;max-height:min(340px,46dvh)!important;overflow-y:auto!important}
+.pos-suggestion{min-height:60px!important}
+@media(max-width:900px){#posView input,#posView select,#posView textarea{min-height:54px!important;font-size:16px!important}}
+</style>
+<script id="aq-customer-form-fix-js">(function(){document.addEventListener('focusin',function(e){if(e.target.closest&&e.target.closest('#posView'))setTimeout(function(){e.target.scrollIntoView({block:'center',behavior:'smooth'})},250)});})();</script>
 </body>
 </html>
