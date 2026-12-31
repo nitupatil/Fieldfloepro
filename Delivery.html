@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{if(!/^https?:$/.test(location.protocol))return;
-  var V='20261231-51-payhistabove',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-52-depositcoverage',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1415,7 +1415,7 @@ header.top #topSearch[style*="none"]{display:none !important}
             <div><span>Discount</span><input id="posDiscount" type="number" min="0" value="0"></div>
             <div><span>New 20L jars (deposit)</span><input id="posDepositQty" type="number" min="0" step="1" value="0"></div>
             <div class="grand"><span>Total amount</span><strong id="posTotal" class="aq-amount-box aq-amount-grand" aria-readonly="true">₹0</strong></div>
-            <small id="posChargeHint">Delivery is FREE. Floor-based handling charges are calculated from jar type, floor and lift availability.</small>
+            <small id="posDepositCoverage" style="display:block;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px;font-weight:800">Deposit coverage: —</small><small id="posChargeHint">Delivery is FREE. Floor-based handling charges are calculated from jar type, floor and lift availability.</small>
           </div>
           <button type="button" class="pos-submit" id="posSubmit">Create order</button>
           <div class="order-error" id="posError"></div>
@@ -1654,8 +1654,8 @@ header.top #topSearch[style*="none"]{display:none !important}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="assets/aquanic-maps.js?v=20261231-51-payhistabove"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-51-payhistabove"></script>
+<script defer src="assets/aquanic-maps.js?v=20261231-52-depositcoverage"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-52-depositcoverage"></script>
 <script src="aquanic-wa-toggles.js?v=20261231-47-edge-backdated"></script>
 <script src="aquanic-wa-receipt.js?v=20261231-47-edge-backdated"></script>
 <script>
@@ -2129,7 +2129,7 @@ $('markDeliveredAction').onclick=async()=>{
   finally{window.__delivering=false;button.disabled=false;button.textContent='Confirm delivered'}
 };
 
-let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null,posJarDepositEnabled=false,posJarDepositRate=0,posChargeError=null,posSettingsError=null,posCustomerPriceSeq=0;
+let posProducts=[],posCart=[],posCharge=0,posCalcToken=0,posCustomerPrices={},posCustomerId=null,posDepositsHeld=0,posJarDepositEnabled=false,posJarDepositRate=0,posChargeError=null,posSettingsError=null,posCustomerPriceSeq=0;
 async function loadPosProducts(){
   if(!posProducts.length){
     const {data,error}=await db.from('products').select('product_id,product_name,jar_type,selling_price,image_url,is_active,display_order').eq('is_active',true).order('display_order',{ascending:true});
@@ -2168,13 +2168,15 @@ function renderPosCart(){
   $('posSubtotal').textContent=money(sub);
   updatePosCharges();
 }
+function posRequiredDepositQty(available20){return posJarDepositEnabled?Math.max(0,available20-Math.max(0,Number(posDepositsHeld||0))):0}
+async function loadPosDepositsHeld(id){if(!id){posDepositsHeld=0;return}try{const {data,error}=await db.from('orders').select('jar_deposit_quantity').eq('customer_id',id).not('order_status','in','(cancelled,refunded)');if(!error&&String(posCustomerId)===String(id)){posDepositsHeld=(data||[]).reduce((n,o)=>n+Math.max(0,Number(o.jar_deposit_quantity||0)),0);updatePosCharges()}}catch(e){console.warn('deposit coverage load failed',e)}}
 async function updatePosCharges(){
   const token=++posCalcToken;
   const floorRaw=Number($('posFloor').value||0),floor=Number.isFinite(floorRaw)?Math.max(0,Math.trunc(floorRaw)):0,lift=$('posLift').value==='true';
   const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);
   const available20=posCart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+x.quantity,0);
   const depositQtyRaw=Number($('posDepositQty').value||0);
-  const depositQty=Number.isFinite(depositQtyRaw)?Math.min(available20,Math.max(0,Math.trunc(depositQtyRaw))):0;
+  const reqDep=posRequiredDepositQty(available20);const depositQty=Math.min(available20,Math.max(reqDep,Number.isFinite(depositQtyRaw)?Math.trunc(depositQtyRaw):0));if(String(depositQty)!==String($('posDepositQty').value))$('posDepositQty').value=String(depositQty);$('posDepositQty').min=String(reqDep);const cov=$('posDepositCoverage');if(cov)cov.textContent=available20?('Deposit coverage: '+posDepositsHeld+' deposit(s) held · order '+available20+' jar(s)'+(reqDep?' · extra '+reqDep+' × '+money(posJarDepositRate)+' added':' · no extra deposit')):'Deposit coverage: add 20L jar';
   $('posDepositQty').max=String(available20);
   try{
     const vals=await Promise.all(posCart.map(async x=>{const {data,error}=await db.rpc('calculate_delivery_charge',{p_jar_type:x.jar_type,p_floor:floor,p_lift_available:lift});if(error)throw error;return Number(data||0)*x.quantity}));
@@ -2219,7 +2221,7 @@ function addAddress(a={}){
 function openPosNewCustomer(){const q=$('posCustomerName').value.trim();$('newPosName').value=q;$('newPosMobile').value=$('posMobile').value.replace(/\D/g,'');$('newPosWhatsapp').value=$('newPosMobile').value;$('newPosNotes').value='';$('posAddresses').innerHTML='';addPosAddress();$('posNewCustomerError').textContent='';hidePosCustomerSuggestions();$('posNewCustomerModal').classList.add('open')}
 function addPosAddress(a={}){addAddress(a)}
 function closePosNewCustomer(){$('posNewCustomerModal').classList.remove('open')}
-function resetPosCustomerPrices(){posCustomerPriceSeq++;posCustomerId=null;posCustomerPrices={};posCart.forEach(x=>{if(!x.price_edited)x.unit_price=Number(x.selling_price??x.unit_price)});renderPosProducts();renderPosCart()}
+function resetPosCustomerPrices(){posCustomerPriceSeq++;posCustomerId=null;posDepositsHeld=0;posCustomerPrices={};posCart.forEach(x=>{if(!x.price_edited)x.unit_price=Number(x.selling_price??x.unit_price)});renderPosProducts();renderPosCart()}
 
 async function loadCustomerLastPricesDel(id){
   const map={},when={};
@@ -2237,7 +2239,7 @@ try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.s
 async function loadPosCustomerPrices(id){const seq=++posCustomerPriceSeq;const prices=await loadCustomerLastPricesDel(id);if(seq!==posCustomerPriceSeq||String(posCustomerId)!==String(id))return;posCustomerPrices=prices;posCart.forEach(x=>{if(!x.price_edited)x.unit_price=Number(posCustomerPrices[x.product_id]??x.selling_price??x.unit_price)});renderPosProducts();renderPosCart()}
 function posCustomerDisplayName(c){c=c||{};return String(c.customer_name||c.name||c.full_name||c.customerName||c.display_name||'').trim()}
 function normalizePosCustomer(c){c=c||{};const name=posCustomerDisplayName(c);return {...c,customer_id:c.customer_id??c.id??null,customer_name:name,contact_number:c.contact_number||c.mobile||c.phone||'',whatsapp_number:c.whatsapp_number||c.whatsapp||'',full_address:c.full_address||c.address||'',floor_number:c.floor_number??null,lift_available:c.lift_available??null,landmark:null}}
-function choosePosCustomer(c,address){c=normalizePosCustomer(c);const a=normalizePosCustomer(address||c);posCustomerId=c.customer_id;$('posCustomerName').value=c.customer_name||'';$('posMobile').value=c.contact_number||c.whatsapp_number||'';$('posAddress').value=a.full_address||'';$('posFloor').value=a.floor_number??0;$('posLift').value=String(a.lift_available===true||a.lift_available==='true');posNewAddressState=null;posMapValue=null;posSavedLoc=(a.latitude!=null&&a.longitude!=null)?{latitude:Number(a.latitude),longitude:Number(a.longitude),google_location_link:a.google_location_link||null,google_place_id:a.google_place_id||null,location_source:a.location_source||null}:null;updatePosAddressSummary();hidePosCustomerSuggestions();loadPosCustomerPrices(c.customer_id);updatePosCharges()}
+function choosePosCustomer(c,address){c=normalizePosCustomer(c);const a=normalizePosCustomer(address||c);posCustomerId=c.customer_id;$('posCustomerName').value=c.customer_name||'';$('posMobile').value=c.contact_number||c.whatsapp_number||'';$('posAddress').value=a.full_address||'';$('posFloor').value=a.floor_number??0;$('posLift').value=String(a.lift_available===true||a.lift_available==='true');posNewAddressState=null;posMapValue=null;posSavedLoc=(a.latitude!=null&&a.longitude!=null)?{latitude:Number(a.latitude),longitude:Number(a.longitude),google_location_link:a.google_location_link||null,google_place_id:a.google_place_id||null,location_source:a.location_source||null}:null;updatePosAddressSummary();hidePosCustomerSuggestions();loadPosCustomerPrices(c.customer_id);loadPosDepositsHeld(c.customer_id);updatePosCharges()}
 async function searchPosCustomers(term){
   const fromMobile=term!==undefined&&document.activeElement&&document.activeElement.id==='posMobile';
   const q=String(term!==undefined?term:$('posCustomerName').value).trim(),seq=++posCustomerSearchSeq;
@@ -2310,7 +2312,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.pos-name-wrap'))hid
 $('posAddAddress').onclick=()=>addPosAddress();$('closePosNewCustomer').onclick=closePosNewCustomer;$('cancelPosNewCustomer').onclick=closePosNewCustomer;
 $('posNewCustomerModal').addEventListener('click',e=>{if(e.target===$('posNewCustomerModal'))closePosNewCustomer()});
 $('posNewCustomerForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('newPosName').value.trim(),mobile=$('newPosMobile').value.replace(/\D/g,''),wa=$('newPosWhatsapp').value.replace(/\D/g,''),nodes=[...$('posAddresses').querySelectorAll('.address-card')],addr=nodes.map(n=>({full_address:n.querySelector('[data-k=full_address]').value.trim(),google_location_link:n.querySelector('[data-k=google_location_link]').value.trim(),floor_number:Number(n.querySelector('[data-k=floor_number]').value||0),lift_available:n.querySelector('[data-k=lift_available]').value==='true',latitude:n.querySelector('[data-k=latitude]').value?Number(n.querySelector('[data-k=latitude]').value):null,longitude:n.querySelector('[data-k=longitude]').value?Number(n.querySelector('[data-k=longitude]').value):null,google_place_id:n.querySelector('[data-k=google_place_id]')?.value.trim()||null}));if(name.length<2||mobile.length!==10||!addr.length||addr.some(x=>x.full_address.length<5)){$('posNewCustomerError').textContent='Enter customer name, valid 10-digit mobile and at least one complete delivery address.';return}const btn=$('savePosNewCustomer');btn.disabled=true;btn.textContent='Saving…';try{const {data,error}=await db.rpc('create_delivery_customer',{p_customer_name:name,p_contact_number:mobile,p_whatsapp_number:wa||mobile,p_address:addr[0].full_address,p_floor:addr[0].floor_number,p_lift_available:addr[0].lift_available,p_landmark:null});if(error)throw error;const c=typeof data==='string'?JSON.parse(data):data;const nc=normalizePosCustomer(c);if(nc.floor_number==null)nc.floor_number=addr[0].floor_number;if(nc.lift_available==null)nc.lift_available=addr[0].lift_available;nc.full_address=nc.full_address||addr[0].full_address;posLocalCustomers=[nc,...posLocalCustomers.filter(x=>String(x.customer_id)!==String(nc.customer_id))];choosePosCustomer(nc,nc);closePosNewCustomer();toast('Welcome, '+c.customer_name+'! Customer added.')}catch(err){$('posNewCustomerError').textContent=err.message||'Unable to save customer'}finally{btn.disabled=false;btn.textContent='Save customer'}});
-$('posMobile').addEventListener('blur',async()=>{const mobile=$('posMobile').value.replace(/\D/g,'');if(mobile.length!==10){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}const {data:c,error}=await db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();if(error||!c){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}posCustomerId=c.customer_id;if(!$('posCustomerName').value.trim())$('posCustomerName').value=c.customer_name||'';await loadPosCustomerPrices(c.customer_id)});
+$('posMobile').addEventListener('blur',async()=>{const mobile=$('posMobile').value.replace(/\D/g,'');if(mobile.length!==10){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}const {data:c,error}=await db.from('customers').select('customer_id,customer_name,contact_number,whatsapp_number').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();if(error||!c){if(posCustomerId!==null||Object.keys(posCustomerPrices).length)resetPosCustomerPrices();return}posCustomerId=c.customer_id;loadPosDepositsHeld(c.customer_id);if(!$('posCustomerName').value.trim())$('posCustomerName').value=c.customer_name||'';await loadPosCustomerPrices(c.customer_id)});
 $('posProducts').addEventListener('click',e=>{const dep=e.target.closest('[data-pos-deposit]');if(dep){const input=$('posDepositQty'),available20=posCart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+x.quantity,0),next=Math.min(available20,Math.max(0,Math.trunc(Number(input.value||0))+1));if(next<=Number(input.value||0))toast(available20?'Deposit already covers all '+available20+(available20===1?' new 20L jar':' new 20L jars')+' in this order.':'Add a 20L jar to the order before adding its deposit.');input.value=String(next);updatePosCharges();return}const b=e.target.closest('[data-pos-add]');if(b)addPosProduct(b.dataset.posAdd)});
 $('posCartItems').addEventListener('click',e=>{const b=e.target.closest('[data-pos-qty]');if(b)changePosQty(b.dataset.id,Number(b.dataset.posQty))});
 $('posCartItems').addEventListener('input',e=>{const inp=e.target.closest('[data-pos-price]');if(!inp)return;const row=posCart.find(x=>String(x.product_id)===String(inp.dataset.posPrice));if(!row)return;const val=Number(inp.value);if(Number.isFinite(val)&&val>=0){row.unit_price=val;row.price_edited=true;posCustomerPrices[row.product_id]=val;updatePosCharges()}});
@@ -2476,6 +2478,7 @@ $('posSubmit').onclick=async()=>{
   if(!posCart.length){$('posError').textContent='Select at least one product first.';toast('Select at least one product first.');goStep(1);return}
   if(!name){$('posError').textContent='Enter customer name.';toast('Enter customer name.');goStep(2);setTimeout(()=>$('posCustomerName').focus(),60);return}
   if(mobile.length!==10){$('posError').textContent='Enter a valid 10-digit mobile number.';toast('Enter a valid 10-digit mobile number.');goStep(2);setTimeout(()=>$('posMobile').focus(),60);return}
+  if(!posCustomerId){try{const {data:ex}=await db.from('customers').select('customer_id').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();if(ex){posCustomerId=ex.customer_id;await loadPosDepositsHeld(ex.customer_id);await updatePosCharges();$('posError').textContent='Deposit coverage checked: '+posDepositsHeld+' deposit(s) held. Review total and tap Create order again.';toast($('posError').textContent);goStep(3);return}}catch(e){console.warn('deposit coverage mobile lookup failed',e)}}
   if(address.length<5){$('posError').textContent='Add delivery address.';toast('Add delivery address.');goStep(2);openPosAddressPopup(false);return}
   if(!Number.isInteger(floor)||floor<0){$('posError').textContent='Enter a valid floor number (0 or more).';return}
   if(!Number.isFinite(discount)||discount<0){$('posError').textContent='Enter a valid discount (₹0 or more).';return}
@@ -2498,7 +2501,7 @@ $('posSubmit').onclick=async()=>{
     if(depositQty>0&&posSettingsError)throw new Error('Jar deposit settings could not be loaded ('+posSettingsError+'). Reopen Create order and try again.');
     if(depositQty>0&&(!posJarDepositEnabled||posJarDepositRate<=0))throw new Error('Jar deposit is disabled or its rate is not configured in Settings.');
     const available20=items.filter(x=>String(posProducts.find(p=>p.product_id===x.product_id)?.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+x.quantity,0);
-    if(depositQty>available20)throw new Error('Deposit quantity cannot exceed the 20L jars in this order.');
+    if(depositQty>available20)throw new Error('Deposit quantity cannot exceed the 20L jars in this order.');const reqDepSubmit=posRequiredDepositQty(available20);if(depositQty<reqDepSubmit)throw new Error('Deposit coverage: customer has '+posDepositsHeld+' deposit(s), order is '+available20+' jar(s) — add '+reqDepSubmit+' extra jar deposit before creating order.');if(reqDepSubmit>0&&(!posJarDepositEnabled||posJarDepositRate<=0))throw new Error('Deposit coverage: '+reqDepSubmit+' extra jar deposit required, but deposit rate is not configured in Settings.');
     let chargeToken;do{chargeToken=posCalcToken;await updatePosCharges()}while(posCalcToken!==chargeToken+1);
     if(posChargeError)throw new Error('Handling charges could not be calculated ('+posChargeError+'), so the order was not created. Check the floor/lift details and try again.');
     const sub=posCart.reduce((n,x)=>n+x.unit_price*x.quantity,0);
@@ -2540,7 +2543,7 @@ $('posSubmit').onclick=async()=>{
     $('orderSuccessTitle').textContent='Order created successfully';
     $('orderSuccessDetail').textContent='Order #'+newOrderId+' · '+money(successTotal)+(assignOk?(' · Assigned to '+assigneeName):' · Admin can assign from Orders');
     ov.hidden=false;requestAnimationFrame(()=>ov.classList.add('show'));
-    posCart=[];posCustomerPrices={};posCustomerId=null;posCustomerPriceSeq++;renderPosCart();
+    posCart=[];posCustomerPrices={};posCustomerId=null;posDepositsHeld=0;posCustomerPriceSeq++;renderPosCart();
     ['posCustomerName','posMobile','posAddress','posNotes'].forEach(id=>$(id).value='');
     hidePosCustomerSuggestions();$('posFloor').value='0';$('posLift').value='false';
     posNewAddressState=null;posMapValue=null;posSavedLoc=null;updatePosAddressSummary();

@@ -2,7 +2,7 @@
 <html lang="en">
 <head><script>/*aq-menu-early*/try{if(localStorage.getItem('aqSidebarCollapsed')==='1')document.documentElement.classList.add('aq-menu-collapsed')}catch(e){}</script>
 <meta charset="UTF-8">
-<script id="aq-pos-fresh-guard">(function(){try{if(!/^https?:$/.test(location.protocol))return;var V='20261231-47-edge-backdated',u=new URL(location.href),flag='aqPosV:'+V;if(u.searchParams.get('v')===V){if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}return}if(!sessionStorage.getItem(flag)){sessionStorage.setItem(flag,'1');u.searchParams.set('v',V);location.replace(u.toString())}}catch(e){}})();</script>
+<script id="aq-pos-fresh-guard">(function(){try{if(!/^https?:$/.test(location.protocol))return;var V='20261231-52-depositcoverage',u=new URL(location.href),flag='aqPosV:'+V;if(u.searchParams.get('v')===V){if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}return}if(!sessionStorage.getItem(flag)){sessionStorage.setItem(flag,'1');u.searchParams.set('v',V);location.replace(u.toString())}}catch(e){}})();</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1f3a">
 <link rel="icon" href="assets/aquanic-icon.svg">
@@ -613,7 +613,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
           <div class="sum-grid">
             <div class="sum-item"><span>Subtotal</span><strong id="subtotal">₹0.00</strong></div>
             <div class="sum-item"><label for="deliveryCharge">Handling charges (₹)</label><input class="num-mini" id="deliveryCharge" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
-            <div class="sum-item"><span>Deposit</span><strong id="depositLine">₹0.00</strong></div>
+            <div class="sum-item"><span>Deposit</span><strong id="depositLine">₹0.00</strong></div><div class="sum-item" id="depositCoverageRow" style="grid-column:1/-1;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px"><span>Deposit coverage</span><strong id="depositCoverage" style="font-size:13px;text-align:right">—</strong></div>
             <div class="sum-item"><label for="discount">Discount (₹)</label><input class="num-mini" id="discount" type="number" inputmode="decimal" min="0" step="0.01" value="0"></div>
             <div class="sum-item green" id="returnCreditRow" style="display:none"><span>Extra empty-jar credit</span><strong id="emptyJarCredit">−₹0.00</strong></div>
             <div class="sum-item" id="capNote" style="display:none;color:var(--amber)"><span>Discount/credit capped at subtotal + handling</span><strong id="capExcess"></strong></div>
@@ -716,7 +716,7 @@ header.topbar + *, header.top + * { margin-top: 64px !important; }
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/aquanic-maps.js?v=20261231-49-404paths"></script>
-<script src="aquanic-wa-toggles.js?v=20261231-47-edge-backdated"></script>
+<script src="aquanic-wa-toggles.js?v=20261231-52-depositcoverage"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 const SUPABASE_URL="https://pldwrbjolcytodqedrqc.supabase.co";
@@ -726,7 +726,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let products=[],cart=[],category='all',busy=false,profile=null,customerMatches=[],selectedCustomer=null;
 let deliveryChargeValue=0,deliveryManuallyEdited=false,aquanicLogoSvgCache=null,deliveryChargeRules={};
 let jarDepositRate=0,jarReturnCreditRate=0,jarDepositEnabled=true,customerJarBalances={'20L':0,'5L':0},jarBalanceLoaded=true;
-let depositItem={qty:0,rate:0,manualRate:false};
+let depositItem={qty:0,rate:0,manualRate:false};let customerDepositsHeld=0,depositCoverageLoaded=true;
 let newAddressState=null,posMapPicker=null,posMapValue=null,addressDraftValue=null,lastAddressFocus=null,committedSavedAddressId='';
 let lastDeliveryBreakdown='';
 let customerPrices={},handlingError=null,handlingCalcPending=false,deliveryCalcTimer=null;
@@ -747,7 +747,7 @@ function cappedDiscountCredit(sub,handling,discount,returnCredit){
   return {discount:effDiscount,returnCredit:effReturnCredit,excessDiscount:finiteNonNeg(discount)-effDiscount,excessReturnCredit:finiteNonNeg(returnCredit)-effReturnCredit};
 }
 function clearCustomerJarState(){
-  selectedCustomer=null;customerPrices={};customerJarBalances={'20L':0,'5L':0};jarBalanceLoaded=true;
+  selectedCustomer=null;customerPrices={};customerJarBalances={'20L':0,'5L':0};jarBalanceLoaded=true;customerDepositsHeld=0;depositCoverageLoaded=true;
   $('empty20').value='0';savedAddressesById=new Map();$('savedAddress').innerHTML='<option value="">Saved addresses…</option>';$('address').value='';$('floor').value='0';$('lift').value='false';
   newAddressState=null;posMapValue=null;committedSavedAddressId='';updateAddressSummary();
   applyCustomerPricesToCart();resetManualHandling();
@@ -849,7 +849,7 @@ function change(id,delta){
 }
 
 function changeDeposit(delta){
-  depositItem.qty=Math.min(filled20JarCount(),Math.max(0,depositItem.qty+delta));
+  depositItem.qty=Math.min(filled20JarCount(),Math.max(requiredDepositQty(),depositItem.qty+delta));if(depositItem.qty<=requiredDepositQty()&&delta<0)toast('Deposit coverage: '+requiredDepositQty()+' extra deposit required for this order — cannot remove.');
   renderCart();
 }
 
@@ -857,6 +857,8 @@ function emptyJarCount(){return intNonNeg($('empty20').value)}
 function filled20JarCount(){return cart.filter(x=>String(x.jar_type||'').toUpperCase()==='20L').reduce((n,x)=>n+Number(x.quantity||0),0)}
 function emptyJarReturnCredit(){return Math.max(0,emptyJarCount()-filled20JarCount())*jarReturnCreditRate}
 function jarDepositAmount(){return Math.max(0,depositItem.qty)*Math.max(0,Number(depositItem.rate||0))}
+function requiredDepositQty(){return jarDepositEnabled?Math.max(0,filled20JarCount()-Math.max(0,Number(customerDepositsHeld||0))):0}
+function enforceDepositCoverage(){const req=requiredDepositQty();if(depositItem.qty<req){depositItem.qty=req;if(!depositItem.manualRate)depositItem.rate=jarDepositRate}depositItem.qty=Math.min(filled20JarCount(),Math.max(req,intNonNeg(depositItem.qty)));const el=$('depositCoverage');if(el)el.textContent=filled20JarCount()?(customerDepositsHeld+' deposit(s) held · order '+filled20JarCount()+' jar(s)'+(req?' · extra '+req+' × '+money(jarDepositRate)+' added':' · no extra deposit')):'Add 20L jar';return req}
 
 function refreshJarUI(){
   const held=Math.max(0,Number(customerJarBalances['20L']||0));
@@ -886,7 +888,7 @@ function updateBillTotals(){
 }
 
 function renderCart(){
-  depositItem.qty=Math.min(intNonNeg(depositItem.qty),filled20JarCount());
+  enforceDepositCoverage();
   refreshJarUI();
   const prodCount=cart.reduce((a,x)=>a+x.quantity,0);
   const totalCount=prodCount+depositItem.qty;
@@ -1221,7 +1223,7 @@ async function resolveExistingCustomerForOrder(mobile){
 
 async function placeOrder(){
   if(busy)return;
-  depositItem.qty=Math.min(intNonNeg(depositItem.qty),filled20JarCount());
+  const reqDep=enforceDepositCoverage();renderCart();if(reqDep>0&&(!jarDepositEnabled||jarDepositRate<=0)){toast('Deposit coverage: '+reqDep+' extra jar deposit required, but deposit rate is not configured in Settings. Order blocked.');return}if(depositItem.qty<reqDep){toast('Deposit coverage: add '+reqDep+' extra jar deposit before creating order.');return}
   if(!cart.length){toast('Items tab: add at least one product first.');goSaleTab('items');return}
   if(handlingCalcPending){toast('Calculating handling charges — try again in a moment.');return}
   if(handlingError){toast('Handling charge could not be calculated: '+handlingError+' Order blocked.');notice('Handling charge could not be calculated: '+handlingError+' Order and quotation are blocked until this succeeds.');return}
@@ -1229,6 +1231,7 @@ async function placeOrder(){
   $('floor').value=String(floor);$('empty20').value=String(empty20);$('deliveryCharge').value=deliveryCharge.toFixed(2);deliveryChargeValue=deliveryCharge;
   if(name.length<2){toast('Customer details tab: enter customer name.');goSaleTab('customer','customerName');return}
   if(mobile.length!==10){toast('Customer details tab: enter a valid 10-digit mobile.');goSaleTab('customer','mobile');return}
+  if(!selectedCustomer){try{const {data:ex}=await db.from('customers').select('customer_id').or('contact_number.eq.'+mobile+',whatsapp_number.eq.'+mobile).limit(1).maybeSingle();if(ex){const {data:deps}=await db.from('orders').select('jar_deposit_quantity').eq('customer_id',ex.customer_id).not('order_status','in','(cancelled,refunded)');customerDepositsHeld=(deps||[]).reduce((n,o)=>n+Math.max(0,Number(o.jar_deposit_quantity||0)),0);enforceDepositCoverage();renderCart();toast('Deposit coverage checked: '+customerDepositsHeld+' deposit(s) held, extra '+requiredDepositQty()+' added. Review total and tap Place Order again.');return}}catch(e){console.warn('deposit coverage mobile lookup failed',e)}}
   if(address.length<5){toast('Customer details tab: add delivery address.');goSaleTab('customer');return}
   if(empty20>Number(customerJarBalances['20L']||0)){toast('Billing tab: empty collection exceeds customer 20L jar balance.');goSaleTab('billing','empty20');return}
   if(!jarBalanceLoaded){toast('Customer jar balance not verified yet.');return}
@@ -1361,7 +1364,7 @@ async function chooseCustomer(id){
   const run=++customerSelectRun;
   selectedCustomer=customerMatches.find(x=>String(x.customer_id)===String(id));
   if(!selectedCustomer)return;
-  jarBalanceLoaded=false;customerJarBalances={'20L':0,'5L':0};$('empty20').value='0';customerPrices={};resetManualHandling();
+  jarBalanceLoaded=false;customerJarBalances={'20L':0,'5L':0};customerDepositsHeld=0;depositCoverageLoaded=false;$('empty20').value='0';customerPrices={};resetManualHandling();
   $('customerName').value=selectedCustomer.customer_name;
   $('mobile').value=(selectedCustomer.contact_number||selectedCustomer.whatsapp_number||'').replace(/\D/g,'').slice(-10);
   $('customerSuggestions').classList.remove('show');
@@ -1369,14 +1372,16 @@ async function chooseCustomer(id){
   $('address').value='';$('floor').value='0';$('lift').value='false';
   newAddressState=null;posMapValue=null;committedSavedAddressId='';updateAddressSummary();
 
-  const [addrRes,jarRes,priceRes]=await Promise.all([
+  const [addrRes,jarRes,priceRes,depRes]=await Promise.all([
     db.from('customer_addresses').select('address_id,address_label,full_address,floor_number,lift_available,is_default,latitude,longitude,google_location_link,google_place_id,location_source').eq('customer_id',id).order('is_default',{ascending:false}),
     db.rpc('get_customer_jar_balances',{p_customer_id:Number(id)}),
-    loadCustomerLastPrices(id).then(m=>({data:Object.entries(m).map(([product_id,unit_price])=>({product_id:Number(product_id),unit_price}))}))
+    loadCustomerLastPrices(id).then(m=>({data:Object.entries(m).map(([product_id,unit_price])=>({product_id:Number(product_id),unit_price}))})),
+    db.from('orders').select('jar_deposit_quantity').eq('customer_id',id).not('order_status','in','(cancelled,refunded)')
   ]);
   if(run!==customerSelectRun)return;
   if(!jarRes.error){customerJarBalances={'20L':Math.max(0,Number(jarRes.data?.['20L']||0)),'5L':0};jarBalanceLoaded=true}
   else toast('Customer jar balance could not be loaded: '+(jarRes.error.message||'error'));
+  if(!depRes.error){customerDepositsHeld=(depRes.data||[]).reduce((n,o)=>n+Math.max(0,Number(o.jar_deposit_quantity||0)),0);depositCoverageLoaded=true}else toast('Deposit coverage could not be loaded: '+(depRes.error.message||'error'));
   customerPrices={};
   (priceRes.data||[]).forEach(p=>{const v=Number(p.unit_price);if(Number.isFinite(v)&&v>=0)customerPrices[p.product_id]=v});
   if(priceRes.error)toast('Customer prices could not be loaded — catalogue prices applied: '+(priceRes.error.message||'error'));
