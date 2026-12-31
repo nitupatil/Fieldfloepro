@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261231-45-qrauto',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-46-qronly',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1281,9 +1281,9 @@ header.top #topSearch[style*="none"]{display:none !important}
 #posView .pos-totals input{background:#fff!important}
 #posView .aq-amount-grand{background:#102e44!important;color:#fff!important;font-size:24px!important;border-color:#102e44!important}
 #posView .pos-totals>div>span{font-size:17px!important;font-weight:800!important;color:#102e44!important}
-#aqMyQrModal{position:fixed;inset:0;z-index:12000;background:rgba(7,20,38,.66);display:flex;align-items:center;justify-content:center;padding:16px}
-#aqMyQrModal .box{background:#fff;border-radius:20px;max-width:400px;width:100%;padding:22px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
-#aqMyQrModal img{width:min(300px,80vw);height:min(300px,80vw);object-fit:contain}
+#aqMyQrModal{position:fixed;inset:0;z-index:12000;background:rgba(7,20,38,.66);display:flex;align-items:center;justify-content:center;padding:10px}
+#aqMyQrModal .box{background:#fff;border-radius:20px;max-width:600px;width:100%;padding:14px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+#aqMyQrModal img{width:min(92vw,calc(100dvh - 150px),560px);height:min(92vw,calc(100dvh - 150px),560px);object-fit:contain}#aqMyQrPlain{width:min(92vw,calc(100dvh - 150px),560px);height:min(92vw,calc(100dvh - 150px),560px)}#aqMyQrPlain canvas,#aqMyQrPlain img{width:100%!important;height:100%!important;display:block}
 #aqMyQrModal button{flex:1;min-height:56px;border-radius:12px;font:900 16px Inter,sans-serif;cursor:pointer}
 </style>
 </head>
@@ -1655,7 +1655,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/aquanic-maps.js?v=20261224-14"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-45-qrauto"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-46-qronly"></script>
 <script src="assets/aquanic-wa-toggles.js?v=20261229-2"></script>
 <script src="assets/aquanic-wa-receipt.js?v=20261229-2"></script>
 <script>
@@ -1779,7 +1779,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-45-qrauto">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-46-qronly">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -3415,23 +3415,23 @@ main.main>header.top+section.content{margin-top:0!important}
 #razorpayQrModal{z-index:9000!important}
 .rzp-pos-brand,.rzp-pos-context,.rzp-cancel,.rzp-success{display:none}
 #razorpayQrModal.pos-mode{background:#eef4fb;padding:0;align-items:stretch}
-#razorpayQrModal.pos-mode .rzp-dialog{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;padding:0;background:linear-gradient(180deg,#0f2a52 0,#0f2a52 74px,#eef4fb 74px)}
+#razorpayQrModal.pos-mode .rzp-dialog{width:100%;max-width:none;height:100dvh;max-height:100dvh;border-radius:0;padding:0;background:#eef4fb}
 #razorpayQrModal.pos-mode .rzp-scroll{flex:1;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:0 18px calc(18px + env(safe-area-inset-bottom))}
 #razorpayQrModal.pos-mode .rzp-head,#razorpayQrModal.pos-mode .rzp-tabs,#razorpayQrModal.pos-mode .rzp-label,#razorpayQrModal.pos-mode #rzpSplitInfo,#razorpayQrModal.pos-mode #rzpNoMethod,#razorpayQrModal.pos-mode .rzp-foot{display:none}
 #razorpayQrModal.pos-mode.expired .rzp-foot{display:block;width:min(100%,440px);margin:auto auto 0;border:0;box-shadow:none;background:transparent;padding:10px 0 calc(14px + env(safe-area-inset-bottom))}
 .rzp-pos-brand{height:74px;align-items:center;justify-content:center;gap:9px;color:#fff;font:800 22px Manrope,Inter,sans-serif;letter-spacing:.14em}
-#razorpayQrModal.pos-mode .rzp-pos-brand{display:flex}
+#razorpayQrModal.pos-mode .rzp-pos-brand{display:none}
 .rzp-pos-brand .drop{font-size:24px;letter-spacing:0}
-#razorpayQrModal.pos-mode .rzp-qrbox{flex:1;display:none;border:0;background:transparent;margin:0;padding:18px 0 0;width:100%;flex-direction:column;align-items:center}
+#razorpayQrModal.pos-mode .rzp-qrbox{flex:1;display:none;border:0;background:transparent;margin:0;padding:14px 0 0;width:100%;flex-direction:column;align-items:center}
 #razorpayQrModal.pos-mode .rzp-qrbox.show{display:flex}
-#razorpayQrModal.pos-mode .rzp-amount{font:800 clamp(42px,9vw,64px) Manrope,Inter,sans-serif;line-height:1;color:#0f2a52}
+#razorpayQrModal.pos-mode .rzp-amount{font:800 clamp(34px,8vw,46px) Manrope,Inter,sans-serif;line-height:1;color:#0f2a52}
 .rzp-pos-context{margin-top:8px;font:700 14px Inter,sans-serif;color:#52627c;text-align:center}
-#razorpayQrModal.pos-mode .rzp-pos-context{display:block}
-.rzp-qr-frame{margin-top:18px;background:#fff;border-radius:22px;padding:18px;box-shadow:0 18px 45px rgba(15,42,82,.16);line-height:0}
-#rzpQrCanvas{width:min(86vw,54dvh,520px);height:min(86vw,54dvh,520px);max-width:100%}
-#rzpQrImage{width:min(86vw,520px);height:auto;max-height:min(62dvh,640px);object-fit:contain;max-width:100%}
+#razorpayQrModal.pos-mode .rzp-pos-context{display:none}
+.rzp-qr-frame{margin-top:12px;background:#fff;border-radius:18px;padding:14px;box-shadow:0 18px 45px rgba(15,42,82,.16);line-height:0}
+#rzpQrCanvas{width:min(92vw,calc(100dvh - 235px),640px);height:min(92vw,calc(100dvh - 235px),640px);max-width:100%}
+#rzpQrImage{width:min(92vw,640px);height:auto;max-height:calc(100dvh - 235px);object-fit:contain;max-width:100%}
 #rzpQrCanvas{display:none}#rzpQrCanvas canvas,#rzpQrCanvas img{width:100%!important;height:100%!important;display:block}
-.rzp-scan{margin-top:18px;font:800 17px Inter,sans-serif;color:#14213d}
+.rzp-scan{display:none}
 #razorpayQrModal.pos-mode .rzp-note{display:none}
 #razorpayQrModal.pos-mode .rzp-status{margin-top:12px;font-size:15px;display:flex;align-items:center;gap:9px}
 #razorpayQrModal.pos-mode .rzp-status.waiting::before{content:"";width:11px;height:11px;border-radius:50%;background:#f59e0b;animation:rzpPulse 1.1s ease-in-out infinite}
@@ -3459,7 +3459,7 @@ main.main>header.top+section.content{margin-top:0!important}
 .rzp-success p{margin:10px 0 0;font:700 16px Inter,sans-serif;opacity:.92}
 .rzp-confetti{position:absolute;top:-14px;width:9px;height:15px;border-radius:2px;opacity:0;animation:rzpFall 1.9s ease-in forwards}
 @keyframes rzpFall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(105dvh) rotate(680deg);opacity:0}}
-@media(max-height:700px){#razorpayQrModal.pos-mode .rzp-dialog{background:linear-gradient(180deg,#0f2a52 0,#0f2a52 56px,#eef4fb 56px)}.rzp-pos-brand{height:56px;font-size:18px}#razorpayQrModal.pos-mode .rzp-qrbox{padding-top:10px}#razorpayQrModal.pos-mode .rzp-amount{font-size:36px}.rzp-pos-context{margin-top:4px;font-size:13px}.rzp-qr-frame{padding:12px;margin-top:10px}#rzpQrCanvas{width:min(80vw,42dvh,520px);height:min(80vw,42dvh,520px)}#rzpQrImage{max-height:52dvh}.rzp-scan{margin-top:10px;font-size:15px}#razorpayQrModal.pos-mode .rzp-status{margin-top:7px}.rzp-cancel{min-height:48px}}
+@media(max-height:700px){#razorpayQrModal.pos-mode .rzp-qrbox{padding-top:8px}#razorpayQrModal.pos-mode .rzp-amount{font-size:32px}.rzp-qr-frame{padding:10px;margin-top:8px}#rzpQrCanvas{width:min(94vw,calc(100dvh - 205px),640px);height:min(94vw,calc(100dvh - 205px),640px)}#rzpQrImage{max-height:calc(100dvh - 205px)}#razorpayQrModal.pos-mode .rzp-status{margin-top:7px}.rzp-cancel{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.rzp-confetti,.rzp-spinner,#razorpayQrModal.pos-mode .rzp-status.waiting::before{animation:none}.rzp-tick circle,.rzp-tick path{animation-duration:.01s}}
 @media(max-width:640px){#razorpayQrModal:not(.pos-mode){align-items:flex-end;padding:0 0 calc(76px + env(safe-area-inset-bottom))}.rzp-dialog{width:100%;max-height:calc(100dvh - 76px - env(safe-area-inset-bottom));border-radius:18px 18px 0 0;padding:16px 14px 0}.rzp-foot{margin:0 -14px;padding-left:14px;padding-right:14px;padding-bottom:14px}}
 </style>
@@ -4738,7 +4738,9 @@ window.openMyQr=async function(){
   var old=document.getElementById('aqMyQrModal');if(old)old.remove();
   if(typeof closeMenu==='function')try{closeMenu()}catch(e){}
   var m=document.createElement('div');m.id='aqMyQrModal';
-  m.innerHTML='<div class="box"><div style="font:900 13px Inter;color:#f97316;letter-spacing:.08em">AQUANIC · MY QR</div><h3 id="aqMyQrName" style="margin:6px 0 2px;font:900 24px Inter;color:#102e44">'+((document.getElementById('userName')||{}).textContent||'My QR')+'</h3><p style="margin:0 0 14px;font:700 14px Inter;color:#64748b">Customer scans &amp; enters amount. Payment tallies to you.</p><div id="aqMyQrBox" style="min-height:280px;display:flex;align-items:center;justify-content:center;font:800 16px Inter;color:#475569">Loading your QR…</div><div style="display:flex;gap:10px;margin-top:16px"><button id="aqMyQrDownload" type="button" style="border:0;background:#f97316;color:#fff">⬇ Download QR</button><button id="aqMyQrClose" type="button" style="border:1.5px solid #cbd5e1;background:#fff;color:#102e44">Close</button></div></div>';
+  /* View = ONLY the QR, as large as the screen allows, easy to scan.
+     Download = the full poster (name/branding), unchanged. */
+  m.innerHTML='<div class="box"><div id="aqMyQrBox" style="min-height:280px;display:flex;align-items:center;justify-content:center;font:800 16px Inter;color:#475569">Loading your QR…</div><div style="display:flex;gap:10px;margin-top:12px"><button id="aqMyQrDownload" type="button" style="border:0;background:#f97316;color:#fff">⬇ Download QR</button><button id="aqMyQrClose" type="button" style="border:1.5px solid #cbd5e1;background:#fff;color:#102e44">Close</button></div></div>';
   document.body.appendChild(m);
   var imgUrl='',qrName='employee';
   m.querySelector('#aqMyQrClose').onclick=function(){m.remove()};
@@ -4749,8 +4751,29 @@ window.openMyQr=async function(){
     if(res.error)throw res.error;
     var d=res.data||{};if(d.error)throw new Error(d.error);
     qrName=d.employee_name||qrName;imgUrl=d.image_url||'';
-    m.querySelector('#aqMyQrName').textContent=qrName;
-    m.querySelector('#aqMyQrBox').innerHTML=imgUrl?'<img alt="My payment QR" src="'+imgUrl+'">':'QR created: '+(d.qr_id||'');
+    var box=m.querySelector('#aqMyQrBox');
+    if(!imgUrl){box.textContent='QR created: '+(d.qr_id||'');return}
+    box.innerHTML='<img alt="My payment QR" src="'+imgUrl+'">';
+    /* Poster makes the QR small on screen: decode it and show ONLY the
+       plain square QR, full size. Download still gives the poster. */
+    try{
+      var im=await new Promise(function(res,rej){var i=new Image();i.crossOrigin='anonymous';i.onload=function(){res(i)};i.onerror=rej;i.src=imgUrl});
+      var text=null;
+      try{if('BarcodeDetector' in window){var codes=await new BarcodeDetector({formats:['qr_code']}).detect(im);if(codes&&codes[0]&&codes[0].rawValue)text=codes[0].rawValue}}catch(e){}
+      if(!text&&window.jsQR){
+        var scale=Math.min(1,1600/Math.max(im.naturalWidth,im.naturalHeight));
+        var w=Math.round(im.naturalWidth*scale),h=Math.round(im.naturalHeight*scale);
+        var c=document.createElement('canvas');c.width=w;c.height=h;
+        var ctx=c.getContext('2d',{willReadFrequently:true});
+        ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);
+        var found=window.jsQR(ctx.getImageData(0,0,w,h).data,w,h,{inversionAttempts:'attemptBoth'});
+        if(found&&found.data)text=found.data;
+      }
+      if(text&&window.QRCode&&document.body.contains(m)){
+        box.innerHTML='<div id="aqMyQrPlain"></div>';
+        new QRCode(m.querySelector('#aqMyQrPlain'),{text:text,width:900,height:900,colorDark:'#000000',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M});
+      }
+    }catch(e){/* keep poster view if decode fails */}
   }catch(e){m.querySelector('#aqMyQrBox').textContent=(e&&e.message)||'Could not load your QR. Try again.'}
 };
 </script>
