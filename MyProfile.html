@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1f3a"><link rel="icon" type="image/svg+xml" href="assets/aquanic-icon.svg">
+<meta name="theme-color" content="#0b1f3a"><link rel="icon" type="image/svg+xml" href="aquanic-icon.svg">
 <title>My Profile | Aquanic</title>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}body{margin:0;font-family:'DM Sans',sans-serif;background:#eef3fb;color:#0b1220}
@@ -16,7 +16,7 @@
 .btn.blue{background:#2554e8}.btn.ghost{background:#fff;color:#173db8;border:1px solid #cbd5e1}
 .kicker{font:800 12px Manrope;color:#2554e8;letter-spacing:.08em}</style></head>
 <body>
-<header class="top"><a href="Dashboard">‹</a><h1>My Profile</h1><span id="topAdminName" title="My payment QR"></span></header>
+<header class="top"><a href="Dashboard.html">‹</a><h1>My Profile</h1><span id="topAdminName" title="My payment QR"></span></header>
 <main class="wrap">
 <section class="card"><div class="kicker">AQUANIC · MY QR</div>
 <h2 id="userName">Loading…</h2><div class="sub" id="userRole"></div>
@@ -26,18 +26,39 @@
 <button class="btn blue" id="reloadBtn" type="button">▦ Show / Refresh My QR</button>
 <button class="btn ghost" id="backfillBtn" type="button" hidden>Create QR for all employees</button>
 <div class="sub" id="msg" style="margin-top:10px"></div></section>
-<section class="card"><a href="EmployeeSetup" style="font-weight:800;color:#173db8;text-decoration:none">Employees — har employee ka QR dekho / download karo ›</a></section>
+<section class="card"><a href="EmployeeSetup.html" style="font-weight:800;color:#173db8;text-decoration:none">Employees — har employee ka QR dekho / download karo ›</a></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const sb=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77',{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=id=>document.getElementById(id);let imgUrl='',myName='employee';
+/* Supabase functions.invoke masks the server reason as the generic
+   "Edge Function returned a non-2xx status code"; the real error is in
+   error.context (the Response). Extract error/message/detail (JSON),
+   then plain text, then HTTP status, so the user sees the actual cause. */
+async function aqEdgeError(error,data,fallback){
+  var detail=(data&&(data.error||data.message||data.detail))||'';
+  if(detail&&typeof detail!=='string')detail=JSON.stringify(detail);
+  var ctx=error&&error.context;
+  if(!detail&&ctx&&typeof ctx.clone==='function'){
+    try{var j=await ctx.clone().json();detail=(j&&(j.error||j.message||j.detail))||'';
+      if(detail&&typeof detail!=='string')detail=JSON.stringify(detail)}catch(e){}
+    if(!detail){try{var t=String(await ctx.clone().text()||'').trim();
+      if(t&&t.length<=300&&t.charAt(0)!=='<')detail=t}catch(e){}}
+  }
+  if(!detail&&ctx&&ctx.status)detail='Server returned HTTP '+ctx.status+'.';
+  if(!detail)detail=(error&&error.message)||fallback||'Request failed. Please try again.';
+  var err=new Error(detail);
+  err.status=(ctx&&ctx.status)||(error&&error.status)||null;
+  err.code=(error&&error.code)||null;
+  return err;
+}
 async function invokeQr(body){const {data:{session}}=await sb.auth.getSession();if(!session)throw new Error('Session expired — login again');return sb.functions.invoke('razorpay-qr',{body,headers:{Authorization:'Bearer '+session.access_token}})}
 async function loadQr(){
   $('qrBox').textContent='Loading your QR…';$('msg').textContent='';
   try{
     const {data,error}=await invokeQr({action:'employee_qr'});
-    if(error)throw error; if(data&&data.error)throw new Error(data.error);
+    if(error)throw await aqEdgeError(error,data,'QR load nahi hua'); if(data&&data.error)throw new Error(data.error);
     myName=(data&&data.employee_name)||myName; $('userName').textContent=myName; $('topAdminName').textContent=myName;
     imgUrl=(data&&data.image_url)||'';
     $('qrBox').innerHTML=imgUrl?'<img alt="My payment QR" src="'+imgUrl+'">':'QR created: '+((data&&data.qr_id)||'');
@@ -50,18 +71,18 @@ $('downloadBtn').onclick=async()=>{if(!imgUrl){await loadQr();if(!imgUrl)return}
   catch(e){window.open(imgUrl,'_blank')}};
 $('backfillBtn').onclick=async()=>{$('msg').textContent='Sab employees ke QR bana raha hoon…';
   try{const {data,error}=await invokeQr({action:'employee_qr_backfill'});
-  if(error)throw error;if(data&&data.error)throw new Error(data.error);
+  if(error)throw await aqEdgeError(error,data,'Employee QR backfill failed');if(data&&data.error)throw new Error(data.error);
   $('msg').textContent='Done — sab employees ke QR ready hain.';loadQr()}
   catch(e){$('msg').textContent=(e&&e.message)||String(e)}};
 (async()=>{const {data:{session}}=await sb.auth.getSession();
-  if(!session){location.replace('./');return}
+  if(!session){location.replace('index.html');return}
   const {data:p}=await sb.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
-  if(!p||p.is_active!==true){await sb.auth.signOut();location.replace('./');return}
+  if(!p||p.is_active!==true){await sb.auth.signOut();location.replace('index.html');return}
   myName=p.full_name||'Employee';$('userName').textContent=myName;$('topAdminName').textContent=myName;
   $('userRole').textContent=String(p.role||'').toLowerCase().includes('admin')?'Administrator':'Delivery staff';
   if(String(p.role||'').toLowerCase().includes('admin'))$('backfillBtn').hidden=false;
   loadQr();
 })();
 </script>
-<script src="assets/aquanic-nav.js?v=20261230-15" defer></script>
+<script src="aquanic-nav.js?v=20261230-15" defer></script>
 </body></html>

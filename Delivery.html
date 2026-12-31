@@ -13,8 +13,8 @@
    force a fresh copy, then strip the query back to the clean URL. Runs in
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
-(function(){try{
-  var V='20261231-46-qronly',u=new URL(location.href),flag='aqDeliveryV:'+V;
+(function(){try{if(!/^https?:$/.test(location.protocol))return;
+  var V='20261231-47-edge-backdated',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1290,7 +1290,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 <body id="aq-shell" class="aq-shell aq-transitions">
 <aside class="sidebar collapsed" id="sidebar">
   <button type="button" id="aqDrawerClose" class="aq-drawer-close" aria-label="Close menu" onclick="closeMenu()">✕</button>
-  <div class="brand aq-brand"><img class="aq-logo" src="assets/aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
+  <div class="brand aq-brand"><img class="aq-logo" src="aquanic-logo.svg" alt="Aquanic"><span class="aq-brand-sub">Freshness in Every Drop</span></div>
   <div class="nav-label">WORKSPACE</div>
   <nav class="nav" id="workspaceNav">
     <button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button>
@@ -1654,10 +1654,10 @@ header.top #topSearch[style*="none"]{display:none !important}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="assets/aquanic-maps.js?v=20261224-14"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-46-qronly"></script>
-<script src="assets/aquanic-wa-toggles.js?v=20261229-2"></script>
-<script src="assets/aquanic-wa-receipt.js?v=20261229-2"></script>
+<script defer src="aquanic-maps.js?v=20261224-14"></script>
+<script src="aquanic-receipt.js?v=20261231-46-qronly"></script>
+<script src="aquanic-wa-toggles.js?v=20261231-47-edge-backdated"></script>
+<script src="aquanic-wa-receipt.js?v=20261231-47-edge-backdated"></script>
 <script>
 const db=window.supabase.createClient('https://pldwrbjolcytodqedrqc.supabase.co','sb_publishable_NvlCKo8LQFIi74V0FPgZ_Q_qT40YS77');
 const $=id=>document.getElementById(id);
@@ -1768,18 +1768,18 @@ function requestUserLocation(){
 
 async function boot(){
   const {data:{session}}=await db.auth.getSession();
-  if(!session){location.replace('./');return}
+  if(!session){location.replace('index.html');return}
   const {data:p,error}=await db.from('profiles').select('full_name,role,is_active').eq('id',session.user.id).maybeSingle();
   const role=String(p?.role||'').trim().toLowerCase();
-  if(error||!p||p.is_active!==true){await db.auth.signOut();location.replace('./');return}
-  if(!['delivery_boy','delivery_staff','admin','administrator'].includes(role)){location.replace('Dashboard');return}
+  if(error||!p||p.is_active!==true){await db.auth.signOut();location.replace('index.html');return}
+  if(!['delivery_boy','delivery_staff','admin','administrator'].includes(role)){location.replace('Dashboard.html');return}
   window.__fieldflowRole=['admin','administrator'].includes(role)?'admin':'delivery_boy';
   window.__fieldflowUid=session.user.id;
   {const {data:staffRows,error:staffError}=await db.from('profiles').select('id,full_name,role').in('role',['delivery_boy','delivery_staff']).eq('is_active',true).order('full_name');if(staffError)console.warn('Could not load delivery staff',staffError);deliveryStaff=staffRows||[];const sel=$('posAssignSelect');if(sel){sel.innerHTML='<option value="me">Assign to me</option>'+deliveryStaff.filter(x=>x.id!==session.user.id).map(x=>'<option value="'+x.id+'">'+esc(x.full_name||'Delivery staff')+'</option>').join('');}}
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-46-qronly">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard.html">▦　Overview</a><a class="nav-link" href="Orders.html">▤　Orders</a><a class="nav-link" href="POS.html">▦　Point of sale</a><a class="nav-link" href="Customers.html">♙　Customers</a><a class="nav-link" href="Inventory.html">▣　Inventory & jars</a><a class="nav-link" href="Accounts.html">▤　Accounts</a><a class="nav-link active" href="Delivery.html?v=20261231-47-edge-backdated">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -2608,7 +2608,7 @@ $('applyHistoryFilter').addEventListener('click',render);
 $('clearHistoryFilter').addEventListener('click',()=>{$('historyFrom').value='';$('historyTo').value='';render()});
 
 $('refreshBtn').onclick=()=>{requestUserLocation();db.auth.getSession().then(({data:{session}})=>session&&loadOrders(session.user.id))};
-$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('./')};
+$('logoutBtn').onclick=async()=>{await db.auth.signOut();location.replace('index.html')};
 boot().catch(e=>{console.error(e);$('notice').textContent=e.message||'Unable to load delivery workspace';$('notice').classList.add('show')});
 
 let balanceCustomers=[],activeBalanceCustomer=null,balanceOrders=[],balanceSearchTimer=null,balanceSearchRequest=0,activeBalanceDepositHeld=null,activeBalanceEntriesKnown=false,balanceCollectionRecorded=null,activeBalanceCredit=0,activeBalanceCreditBreakup='';
@@ -3026,7 +3026,7 @@ $('confirmBalanceCollection').onclick=async()=>{
   };
 
   function isAdmin() {
-    return !!workspaceNav.querySelector('a.nav-link[href="Dashboard"]');
+    return !!workspaceNav.querySelector('a.nav-link[href="Dashboard.html"]');
   }
   function currentView() {
     var active = document.querySelector('.delivery-view.active');
@@ -3664,14 +3664,31 @@ main.main>header.top+section.content{margin-top:0!important}
   $('rzpTabSettlement').onclick=function(){setTab('settlement')};
   $('rzpAmount').addEventListener('input',refreshSplit);
 
+  /* Supabase functions.invoke masks the server reason as the generic
+     "Edge Function returned a non-2xx status code"; the real error is in
+     error.context (the Response). Extract error/message/detail (JSON),
+     then plain text, then HTTP status, so the user sees the actual cause. */
+  async function aqEdgeError(error,data,fallback){
+    var detail=(data&&(data.error||data.message||data.detail))||'';
+    if(detail&&typeof detail!=='string')detail=JSON.stringify(detail);
+    var ctx=error&&error.context;
+    if(!detail&&ctx&&typeof ctx.clone==='function'){
+      try{var j=await ctx.clone().json();detail=(j&&(j.error||j.message||j.detail))||'';
+        if(detail&&typeof detail!=='string')detail=JSON.stringify(detail)}catch(e){}
+      if(!detail){try{var t=String(await ctx.clone().text()||'').trim();
+        if(t&&t.length<=300&&t.charAt(0)!=='<')detail=t}catch(e){}}
+    }
+    if(!detail&&ctx&&ctx.status)detail='Server returned HTTP '+ctx.status+'.';
+    if(!detail)detail=(error&&error.message)||fallback||'Request failed. Please try again.';
+    var err=new Error(detail);
+    err.status=(ctx&&ctx.status)||(error&&error.status)||null;
+    err.code=(error&&error.code)||null;
+    return err;
+  }
   async function invoke(body){
     if(window.__RAZORPAY_QR_MOCK__)return window.__RAZORPAY_QR_MOCK__(body);
     var res=await db.functions.invoke('razorpay-qr',{body:body});
-    if(res.error){
-      var msg=res.error.message||'QR payment failed';
-      try{var j=await res.error.context.json();if(j&&j.error)msg=j.error}catch(e){}
-      throw new Error(msg);
-    }
+    if(res.error)throw await aqEdgeError(res.error,res.data,'QR payment failed');
     return res.data;
   }
   async function onPaid(data){
@@ -4734,6 +4751,27 @@ body.aq-create-open .content{padding:8px 6px!important}
 </script>
 
 <script>
+/* Supabase functions.invoke masks the server reason as the generic
+   "Edge Function returned a non-2xx status code"; the real error is in
+   error.context (the Response). Extract error/message/detail (JSON),
+   then plain text, then HTTP status, so the user sees the actual cause. */
+async function aqEdgeError(error,data,fallback){
+  var detail=(data&&(data.error||data.message||data.detail))||'';
+  if(detail&&typeof detail!=='string')detail=JSON.stringify(detail);
+  var ctx=error&&error.context;
+  if(!detail&&ctx&&typeof ctx.clone==='function'){
+    try{var j=await ctx.clone().json();detail=(j&&(j.error||j.message||j.detail))||'';
+      if(detail&&typeof detail!=='string')detail=JSON.stringify(detail)}catch(e){}
+    if(!detail){try{var t=String(await ctx.clone().text()||'').trim();
+      if(t&&t.length<=300&&t.charAt(0)!=='<')detail=t}catch(e){}}
+  }
+  if(!detail&&ctx&&ctx.status)detail='Server returned HTTP '+ctx.status+'.';
+  if(!detail)detail=(error&&error.message)||fallback||'Request failed. Please try again.';
+  var err=new Error(detail);
+  err.status=(ctx&&ctx.status)||(error&&error.status)||null;
+  err.code=(error&&error.code)||null;
+  return err;
+}
 window.openMyQr=async function(){
   var old=document.getElementById('aqMyQrModal');if(old)old.remove();
   if(typeof closeMenu==='function')try{closeMenu()}catch(e){}
@@ -4748,7 +4786,7 @@ window.openMyQr=async function(){
   m.querySelector('#aqMyQrDownload').onclick=function(){if(!imgUrl)return;fetch(imgUrl).then(function(r){return r.blob()}).then(function(b){var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='Aquanic-QR-'+String(qrName).replace(/\s+/g,'-')+'.png';a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},2000)}).catch(function(){window.open(imgUrl,'_blank')})};
   try{
     var res=await db.functions.invoke('razorpay-qr',{body:{action:'employee_qr',employee_id:window.__fieldflowUid||undefined}});
-    if(res.error)throw res.error;
+    if(res.error)throw await aqEdgeError(res.error,res.data,'Could not load your QR. Try again.');
     var d=res.data||{};if(d.error)throw new Error(d.error);
     qrName=d.employee_name||qrName;imgUrl=d.image_url||'';
     var box=m.querySelector('#aqMyQrBox');
