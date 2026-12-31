@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{if(!/^https?:$/.test(location.protocol))return;
-  var V='20261231-47-edge-backdated',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-51-payhistabove',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1654,8 +1654,8 @@ header.top #topSearch[style*="none"]{display:none !important}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="assets/aquanic-maps.js?v=20261231-50-payhistory-404paths"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-50-payhistory-pdfparent"></script>
+<script defer src="assets/aquanic-maps.js?v=20261231-51-payhistabove"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-51-payhistabove"></script>
 <script src="aquanic-wa-toggles.js?v=20261231-47-edge-backdated"></script>
 <script src="aquanic-wa-receipt.js?v=20261231-47-edge-backdated"></script>
 <script>
@@ -5080,7 +5080,7 @@ header.top{position:sticky!important;top:0!important;z-index:2000!important}
 
 <style>
 #aqPayHistBtn{width:100%;min-height:60px;margin-top:12px;border:0;border-radius:14px;background:#0b6e4f;color:#fff;font-weight:900;font-size:17px;cursor:pointer}
-#aqPayHistOverlay{position:fixed;inset:0;z-index:1200;background:rgba(8,25,45,.55);display:none;align-items:center;justify-content:center;padding:14px 14px 92px;box-sizing:border-box}
+#aqPayHistOverlay{position:fixed;inset:0;z-index:21000!important;background:rgba(8,25,45,.55);display:none;align-items:center;justify-content:center;padding:14px 14px 92px;box-sizing:border-box}
 #aqPayHistOverlay.open{display:flex}
 .aq-ph-dialog{background:#fff;width:min(560px,100%);max-height:100%;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}
 .aq-ph-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 10px}
