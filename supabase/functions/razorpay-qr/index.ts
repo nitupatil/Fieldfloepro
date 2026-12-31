@@ -156,7 +156,7 @@ async function handleCreate(req: Request, body: any) {
         return json({ error: `Order #${a.order_id} does not belong to this customer` }, 400);
       if (["cancelled","refunded"].includes(String(o.order_status).toLowerCase()))
         return json({ error: `Order #${a.order_id} is cancelled` }, 400);
-      if (staff.role === "delivery_boy" && o.assigned_delivery_person !== staff.id)
+      if (context !== "settlement" && staff.role === "delivery_boy" && o.assigned_delivery_person !== staff.id)
         return json({ error: `Order #${a.order_id} is not assigned to you` }, 403);
       const due = Math.round(Math.max(0, Number(o.total_amount||0) - Number(o.amount_received||0)) * 100) / 100;
       if (partialSingle) {
@@ -199,7 +199,7 @@ async function handleCreate(req: Request, body: any) {
     if (!order) return json({ error: "Order not found" }, 404);
     if (["cancelled", "refunded"].includes(String(order.order_status).toLowerCase()))
       return json({ error: "Order is cancelled" }, 400);
-    if (staff.role === "delivery_boy" && order.assigned_delivery_person !== staff.id)
+    if (context !== "settlement" && staff.role === "delivery_boy" && order.assigned_delivery_person !== staff.id)
       return json({ error: "This order is not assigned to you" }, 403);
     resolvedCustomerId = resolvedCustomerId || order.customer_id;
     const orderDue = Math.max(0, Number(order.total_amount || 0) - Number(order.amount_received || 0));
@@ -209,7 +209,7 @@ async function handleCreate(req: Request, body: any) {
       return json({ error: `Order part exceeds order due ₹${orderDue.toFixed(2)}` }, 400);
     if (!allocations && depositPart > Number(order.jar_deposit_amount || 0) + 0.009)
       return json({ error: "Deposit part exceeds jar deposit on this order" }, 400);
-  } else if (resolvedCustomerId && staff.role === "delivery_boy") {
+  } else if (context !== "settlement" && resolvedCustomerId && staff.role === "delivery_boy") {
     const { data } = await sb(`orders?customer_id=eq.${resolvedCustomerId}&assigned_delivery_person=eq.${staff.id}&select=order_id&limit=1`);
     if (!Array.isArray(data) || !data.length)
       return json({ error: "You can only collect from customers assigned to your deliveries" }, 403);
