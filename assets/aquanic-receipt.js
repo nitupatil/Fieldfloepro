@@ -113,11 +113,93 @@ function html(r,action){
   +'<\/script></body></html>';
 }
 
-function open(r,existingWindow,action){
-  var w=(existingWindow&&!existingWindow.closed)?existingWindow:window.open('','_blank','width=760,height=900');
-  if(!w)return false;
-  w.document.open();w.document.write(html(r,action));w.document.close();
+function fname(r){var d=normalize(r);return (d.dueBill?'Aquanic-Due-Bill-':'Aquanic-Receipt-')+String(d.receiptNo).replace(/[^a-z0-9]+/gi,'-')+'.pdf'}
+function saveBlob(blob,name){
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;a.download=name;a.rel='noopener';a.style.display='none';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url)},4000);
   return true;
 }
-window.AquanicReceipt={html:html,open:open,normalize:normalize};
+function renderFrame(r){
+  return new Promise(function(resolve,reject){
+    var f=document.createElement('iframe');
+    f.setAttribute('aria-hidden','true');
+    f.style.cssText='position:fixed;left:-10000px;top:0;width:800px;height:1100px;border:0;opacity:0;pointer-events:none';
+    f.srcdoc=html(r,'');
+    var done=false;
+    var timer=setTimeout(function(){if(!done){done=true;f.remove();reject(new Error('Receipt render timed out'))}},20000);
+    f.onload=function(){
+      var tries=0;
+      (function wait(){
+        if(done)return;
+        try{
+          if(f.contentWindow&&typeof f.contentWindow.html2pdf==='function'){
+            done=true;clearTimeout(timer);resolve(f);return;
+          }
+        }catch(e){}
+        if(++tries>100){done=true;clearTimeout(timer);f.remove();reject(new Error('PDF library did not load'));return}
+        setTimeout(wait,150);
+      })();
+    };
+    document.body.appendChild(f);
+  });
+}
+function pdfBlob(r){
+  return renderFrame(r).then(function(f){
+    var w=f.contentWindow;
+    return w.html2pdf().set({margin:[10,10,10,10],filename:fname(r),
+      image:{type:'jpeg',quality:0.98},
+      html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['css','legacy'],avoid:['tr']}})
+      .from(w.document.getElementById('receiptDoc')).outputPdf('blob')
+      .then(function(blob){f.remove();return blob;},
+            function(e){f.remove();throw e;});
+  });
+}
+function download(r){
+  pdfBlob(r).then(function(blob){saveBlob(blob,fname(r));})
+  .catch(function(e){
+    console.warn('Receipt PDF download failed, saving HTML copy:',e);
+    saveBlob(new Blob([html(r,'')],{type:'text/html'}),fname(r).replace(/\.pdf$/,'.html'));
+  });
+  return true;
+}
+function share(r){
+  pdfBlob(r).then(function(blob){
+    var file=new File([blob],fname(r),{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      return navigator.share({files:[file],title:'Aquanic Receipt'});
+    }
+    saveBlob(blob,fname(r));
+    var d=normalize(r),num=String(d.mobile||'').replace(/\D/g,'');
+    if(num.length===10)num='91'+num;
+    if(num)window.open('https://wa.me/'+num+'?text='+encodeURIComponent('Aquanic '+d.title+' PDF downloaded — attaching it here.\n- Team Aquanic'),'_blank');
+  }).catch(function(e){console.warn('Receipt share failed:',e);download(r);});
+  return true;
+}
+function printReceipt(r,existingWindow){
+  if(existingWindow&&!existingWindow.closed){
+    existingWindow.document.open();existingWindow.document.write(html(r,'print'));existingWindow.document.close();
+    return true;
+  }
+  renderFrame(r).then(function(f){
+    try{f.contentWindow.focus();f.contentWindow.print();}catch(e){console.warn(e)}
+    setTimeout(function(){f.remove()},60000);
+  }).catch(function(e){console.warn('Receipt print failed:',e);download(r);});
+  return true;
+}
+function open(r,existingWindow,action){
+  if(action==='download')return download(r);
+  if(action==='whatsapp')return share(r);
+  if(action==='print')return printReceipt(r,existingWindow);
+  if(existingWindow&&!existingWindow.closed){
+    existingWindow.document.open();existingWindow.document.write(html(r,action));existingWindow.document.close();
+    return true;
+  }
+  return download(r);
+}
+window.AquanicReceipt={html:html,open:open,download:download,share:share,print:printReceipt,normalize:normalize};
 })();

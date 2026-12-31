@@ -1655,7 +1655,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="aquanic-maps.js?v=20261224-14"></script>
-<script src="aquanic-receipt.js?v=20261231-46-qronly"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-48-duebilldl"></script>
 <script src="aquanic-wa-toggles.js?v=20261231-47-edge-backdated"></script>
 <script src="aquanic-wa-receipt.js?v=20261231-47-edge-backdated"></script>
 <script>
@@ -2879,14 +2879,14 @@ function downloadDueBill(){
     receivedBy:'Team Aquanic',
     note:'Due bill only — payment not yet received. Day-wise jars shown in short. '+(creditAvailable()>.009&&credit<=.009?'Credit available '+money(creditAvailable())+' can be adjusted while settling.':'')};
   if(window.AquanicReceipt&&AquanicReceipt.open(r,null,'download'))return;
-  toast('Allow pop-ups to download the due bill.');
+  toast('Due bill PDF is downloading…');
 }
 document.addEventListener('click',e=>{if(e.target.closest('#dueBillBtn'))downloadDueBill()});
 window.txnReceiptButtons=function(orderId){return '<div class="txn-receipt-actions"><button type="button" class="txn-rbtn" data-txn-receipt="'+orderId+'" data-txn-action="download">⬇ Download PDF</button><button type="button" class="txn-rbtn" data-txn-receipt="'+orderId+'" data-txn-action="print">⎙ Print receipt</button><button type="button" class="txn-rbtn txn-wa" data-txn-receipt="'+orderId+'" data-txn-action="whatsapp">WhatsApp receipt</button></div>'};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-txn-receipt]');if(!b)return;let o=orders.find(x=>String(x.order_id)===String(b.dataset.txnReceipt));if(!o){const bo=(typeof balanceOrders!=='undefined'?balanceOrders:[]).find(x=>String(x.order_id)===String(b.dataset.txnReceipt));if(bo)o={...bo,customer:activeBalanceCustomer||{}}}if(!o)return;const c=o.customer||{};const received=Number(o.amount_received||0);const r={title:received>0?'Payment Receipt':'Transaction Receipt',receiptNo:'Order #'+o.order_id,date:dateText(o.delivered_at||o.order_date),customer:c.customer_name||'Customer #'+o.customer_id,mobile:c.whatsapp_number||c.contact_number||'—',mode:o.payment_mode||'—',reference:'Order #'+o.order_id,receivedBy:o.delivery_person_name||window.__aqMyName||'Team Aquanic',orders:[{id:o.order_id,date:dateText(o.delivered_at||o.order_date),jarType:(o.items||[]).map(i=>i.products?.jar_type).filter(Boolean).join(', '),qty:(o.items||[]).reduce((n,i)=>n+Number(i.quantity||0),0)||'',amount:Number(o.total_amount||0),paid:received}],total:Number(o.total_amount||0),paid:received,balance:Math.max(0,Number(o.total_amount||0)-received)};if(window.AquanicReceipt&&AquanicReceipt.open(r,null,b.dataset.txnAction))return;toast('Allow pop-ups to open the receipt.')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-txn-receipt]');if(!b)return;let o=orders.find(x=>String(x.order_id)===String(b.dataset.txnReceipt));if(!o){const bo=(typeof balanceOrders!=='undefined'?balanceOrders:[]).find(x=>String(x.order_id)===String(b.dataset.txnReceipt));if(bo)o={...bo,customer:activeBalanceCustomer||{}}}if(!o)return;const c=o.customer||{};const received=Number(o.amount_received||0);const r={title:received>0?'Payment Receipt':'Transaction Receipt',receiptNo:'Order #'+o.order_id,date:dateText(o.delivered_at||o.order_date),customer:c.customer_name||'Customer #'+o.customer_id,mobile:c.whatsapp_number||c.contact_number||'—',mode:o.payment_mode||'—',reference:'Order #'+o.order_id,receivedBy:o.delivery_person_name||window.__aqMyName||'Team Aquanic',orders:[{id:o.order_id,date:dateText(o.delivered_at||o.order_date),jarType:(o.items||[]).map(i=>i.products?.jar_type).filter(Boolean).join(', '),qty:(o.items||[]).reduce((n,i)=>n+Number(i.quantity||0),0)||'',amount:Number(o.total_amount||0),paid:received}],total:Number(o.total_amount||0),paid:received,balance:Math.max(0,Number(o.total_amount||0)-received)};if(window.AquanicReceipt&&AquanicReceipt.open(r,null,b.dataset.txnAction))return;toast('Receipt PDF is downloading…')});
 function printCustomerReceipt(r,existingWindow){r.receivedBy=r.receivedBy||window.__aqMyName||'Team Aquanic';
   if(window.AquanicReceipt&&AquanicReceipt.open(r,existingWindow))return true;
-  toast('Payment recorded. Allow pop-ups to print the receipt.');return false;
+  toast('Payment recorded. Receipt is downloading…');return false;
 }
 async function openHistoryCollection(id){
   const o=orders.find(x=>String(x.order_id)===String(id));if(!o)return;
