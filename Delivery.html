@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{
-  var V='20261231-44-settleanyone',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-45-qrauto',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1655,7 +1655,7 @@ header.top #topSearch[style*="none"]{display:none !important}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="assets/aquanic-maps.js?v=20261224-14"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-44-settleanyone"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-45-qrauto"></script>
 <script src="assets/aquanic-wa-toggles.js?v=20261229-2"></script>
 <script src="assets/aquanic-wa-receipt.js?v=20261229-2"></script>
 <script>
@@ -1779,7 +1779,7 @@ async function boot(){
   if(['delivery_boy','delivery_staff'].includes(role)){
     $('workspaceNav').innerHTML='<button type="button" class="nav-link active" data-menu-view="ordersView">🚚　My orders</button><button type="button" class="nav-link" data-menu-view="historyView">🕘　History</button><button type="button" class="nav-link" data-menu-view="posView">＋　Create order</button><button type="button" class="nav-link" data-menu-view="refillView">♻　Refill jars</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button><button type="button" class="nav-link" data-menu-view="balanceView">₹　Check balance</button>';
   }else{
-    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-44-settleanyone">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
+    $('workspaceNav').innerHTML='<a class="nav-link" href="Dashboard">▦　Overview</a><a class="nav-link" href="Orders">▤　Orders</a><a class="nav-link" href="POS">▦　Point of sale</a><a class="nav-link" href="Customers">♙　Customers</a><a class="nav-link" href="Inventory">▣　Inventory & jars</a><a class="nav-link" href="Accounts">▤　Accounts</a><a class="nav-link active" href="Delivery?v=20261231-45-qrauto">🚚　Delivery</a><button type="button" class="nav-link" data-menu-view="historyView">🕘　Delivery history</button><button type="button" class="nav-link" data-menu-view="profileView">◉　My profile</button><button type="button" class="nav-link aq-myqr-btn" onclick="openMyQr()"><span class="aq-qr-ico" aria-hidden="true">▦</span>My QR</button>';
     $('adminDeliverySummary').style.display='grid';
     $('adminDeliveryFilters').style.display='flex';
     $('adminDeliveryFilters').addEventListener('click',e=>{
@@ -3640,8 +3640,21 @@ main.main>header.top+section.content{margin-top:0!important}
     state=opts;
     $('rzpContextInfo').textContent=(opts.customerName?opts.customerName+' · ':'')+(opts.orderId?'Order #'+opts.orderId:'Customer settlement');
     $('razorpayQrModal').classList.add('open');
-    setTab(opts.context||'order');loadPaymentMethods();
-    setTimeout(function(){$('rzpAmount').focus();$('rzpAmount').select()},60);
+    setTab(opts.context||'order');
+    /* Amount was already chosen/edited on the payment sheet and the user
+       already tapped Generate QR there -- generate straight away, no
+       second amount screen / second Generate QR tap. Show the POS
+       generating screen immediately; on error the form returns for retry. */
+    selectedMethod='upi_qr';
+    var amt=Number($('rzpAmount').value||0);
+    if(amt>0)enterPos(amt,'upi_qr');
+    var myState=state;
+    loadPaymentMethods().then(function(){
+      if(state!==myState||!$('razorpayQrModal').classList.contains('open'))return;
+      if(selectedMethod!=='upi_qr'){exitPos();return} /* QR off by admin: let user pick another method */
+      var btn=$('rzpGetQr');
+      if(btn&&!btn.disabled)btn.click();
+    });
   };
   function closeQr(){stopPoll();exitPos();$('razorpayQrModal').classList.remove('open')}
   $('rzpCancelQr').onclick=closeQr;$('rzpCancelLink').onclick=closeQr;
@@ -3892,7 +3905,7 @@ main.main>header.top+section.content{margin-top:0!important}
           var so=paySingleOrder;
           var creditApplied=(typeof chosenCredit==='function')?Math.min(chosenCredit(),creditAvailable(),Number(so.totalDue||0)):0;
           var collectable=Math.max(0,Math.round((Number(so.totalDue||0)-creditApplied)*100)/100);
-          openRazorpayQr({context:'settlement',hideTabs:true,partialSingle:true,allocations:null,amount:collectable,orderId:so.order_id,
+          openRazorpayQr({context:'settlement',hideTabs:true,partialSingle:true,allocations:null,amount:(function(){var entered=Number($('balanceCollectAmount').value||0);return entered>0?Math.min(entered,collectable):collectable})(),orderId:so.order_id,
             customerId:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_id:so.customer_id,
             customerName:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?activeBalanceCustomer.customer_name:'',customerPhone:(typeof activeBalanceCustomer!=='undefined'&&activeBalanceCustomer)?(activeBalanceCustomer.whatsapp_number||activeBalanceCustomer.contact_number||''):'',
             grossOrderDue:Number(so.due||0),grossDepositDue:Number(so.depositDue||0),creditApplied:creditApplied,
