@@ -144,6 +144,8 @@ function pdfBlob(r){
     var host=document.createElement('div');
     host.setAttribute('aria-hidden','true');
     host.style.cssText='position:fixed;left:-10000px;top:0;width:760px;background:#fff;z-index:-1;pointer-events:none';
+    var styles=parsed.querySelectorAll('style');
+    styles.forEach(function(st){host.appendChild(st.cloneNode(true))});
     var node=source.cloneNode(true);
     host.appendChild(node);document.body.appendChild(host);
     return window.html2pdf().set({margin:[10,10,10,10],filename:fname(r),
