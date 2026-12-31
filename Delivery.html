@@ -1654,8 +1654,8 @@ header.top #topSearch[style*="none"]{display:none !important}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="assets/aquanic-maps.js?v=20261231-49-404paths"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-49-pdfparent"></script>
+<script defer src="assets/aquanic-maps.js?v=20261231-50-payhistory-404paths"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-50-payhistory-pdfparent"></script>
 <script src="aquanic-wa-toggles.js?v=20261231-47-edge-backdated"></script>
 <script src="aquanic-wa-receipt.js?v=20261231-47-edge-backdated"></script>
 <script>
@@ -5075,6 +5075,110 @@ header.top{position:sticky!important;top:0!important;z-index:2000!important}
   }
   new MutationObserver(tryEnhance).observe(document.body,{childList:true,subtree:true});
   tryEnhance();
+})();
+</script>
+
+<style>
+#aqPayHistBtn{width:100%;min-height:60px;margin-top:12px;border:0;border-radius:14px;background:#0b6e4f;color:#fff;font-weight:900;font-size:17px;cursor:pointer}
+#aqPayHistOverlay{position:fixed;inset:0;z-index:1200;background:rgba(8,25,45,.55);display:none;align-items:center;justify-content:center;padding:14px 14px 92px;box-sizing:border-box}
+#aqPayHistOverlay.open{display:flex}
+.aq-ph-dialog{background:#fff;width:min(560px,100%);max-height:100%;border-radius:18px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.aq-ph-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px 10px}
+.aq-ph-head h2{margin:2px 0;font-size:21px}.aq-ph-head p{margin:0;color:#5b6b7c;font-size:14px}
+.aq-ph-close{width:48px;height:48px;flex:0 0 48px;border:0;border-radius:50%;background:#eef2f7;font-size:20px;cursor:pointer}
+#aqPayHistList{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 14px 16px;display:grid;gap:10px}
+.aq-ph-row{border:1.5px solid #d7e0ea;border-radius:14px;padding:12px}
+.aq-ph-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.aq-ph-amt{font-size:20px;font-weight:900;color:#0b6e4f;white-space:nowrap}
+.aq-ph-meta{color:#43566a;font-size:14px;line-height:1.45}
+.aq-ph-actions{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}
+.aq-ph-actions button{min-height:52px;border-radius:12px;border:0;font-weight:900;font-size:15px;cursor:pointer;background:#2554e8;color:#fff}
+.aq-ph-actions .ghost{background:#eef4ff;color:#173db8;border:1.5px solid #2554e8}
+.aq-ph-actions .wa{background:#128c4a}
+.aq-ph-empty{padding:26px 12px;text-align:center;color:#5b6b7c;font-size:16px}
+</style>
+<div id="aqPayHistOverlay" role="dialog" aria-modal="true" aria-label="Payment history">
+ <div class="aq-ph-dialog">
+  <div class="aq-ph-head"><div><div class="eyebrow">PAYMENT HISTORY</div><h2 id="aqPayHistName">Customer</h2><p id="aqPayHistSub"></p></div><button type="button" class="aq-ph-close" id="aqPayHistClose" aria-label="Close">✕</button></div>
+  <div id="aqPayHistList"><div class="aq-ph-empty">Loading payments…</div></div>
+ </div>
+</div>
+<script>
+(function(){
+  var rows=[];
+  function escH(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function modeLabel(m){m=String(m||'').toLowerCase();return m==='upi'?'UPI':m==='cash'?'Cash':m==='bank'?'Bank transfer':m==='qr'||m==='upi_qr'?'UPI QR':m?m.replaceAll('_',' '):'—'}
+  function addButton(){
+    var dlg=document.querySelector('#balanceCustomerDetail.open .balance-account-dialog');
+    if(!dlg||dlg.querySelector('#aqPayHistBtn'))return;
+    if(!dlg.querySelector('.balance-detail-head'))return;
+    var b=document.createElement('button');b.type='button';b.id='aqPayHistBtn';b.textContent='🧾 Payment History';
+    var anchor=dlg.querySelector('.balance-adjust-actions')||dlg.querySelector('.balance-detail-head');
+    anchor.parentNode.insertBefore(b,anchor);
+    b.addEventListener('click',openHistory);
+  }
+  new MutationObserver(addButton).observe(document.body,{childList:true,subtree:true});
+  document.getElementById('aqPayHistClose').addEventListener('click',closeHistory);
+  document.getElementById('aqPayHistOverlay').addEventListener('click',function(e){if(e.target===this)closeHistory()});
+  function closeHistory(){document.getElementById('aqPayHistOverlay').classList.remove('open')}
+  async function openHistory(){
+    var c=(typeof activeBalanceCustomer!=='undefined')?activeBalanceCustomer:null;if(!c)return;
+    var ov=document.getElementById('aqPayHistOverlay'),list=document.getElementById('aqPayHistList');
+    document.getElementById('aqPayHistName').textContent=c.customer_name||('Customer #'+c.customer_id);
+    document.getElementById('aqPayHistSub').textContent='All payments received from this customer';
+    list.innerHTML='<div class="aq-ph-empty">Loading payments…</div>';ov.classList.add('open');
+    try{
+      var ordRes=await db.from('orders').select('order_id,total_amount,order_date').eq('customer_id',c.customer_id);
+      var orders=ordRes.data||[],orderIds=orders.map(function(o){return o.order_id});
+      var orderMap={};orders.forEach(function(o){orderMap[o.order_id]=o});
+      var payRes=orderIds.length?await db.from('order_payments').select('*').in('order_id',orderIds).order('received_at',{ascending:false}):{data:[]};
+      var entRes=await db.from('customer_account_entries').select('*').eq('customer_id',c.customer_id).gt('credit',0).order('entry_date',{ascending:false});
+      rows=[];
+      (payRes.data||[]).forEach(function(p){
+        if(String(p.payment_mode||'').toLowerCase()==='credit')return;
+        if(!(Number(p.amount)>0))return;
+        rows.push({date:p.received_at||p.created_at,amount:Number(p.amount),mode:p.payment_mode,
+          ref:'Order #'+p.order_id+(p.payment_reference?' · '+p.payment_reference:''),
+          notes:p.notes||'',orderId:p.order_id,orderTotal:orderMap[p.order_id]?Number(orderMap[p.order_id].total_amount||0):null,
+          byId:p.received_by||p.created_by||p.collected_by||null,receiptNo:'Payment #'+(p.payment_id||p.order_id)});
+      });
+      (entRes.data||[]).forEach(function(e){
+        var t=String(e.entry_type||'').toLowerCase();
+        if(t==='credit_adjustment')return;
+        rows.push({date:e.entry_date||e.created_at,amount:Number(e.credit||0),mode:e.payment_mode||'',
+          ref:(e.reference||t.replaceAll('_',' ')),notes:e.notes||'',orderId:null,orderTotal:null,
+          byId:e.created_by||null,receiptNo:'Entry #'+(e.entry_id||'')});
+      });
+      rows.sort(function(a,b){return new Date(b.date||0)-new Date(a.date||0)});
+      var ids=[...new Set(rows.map(function(r){return r.byId}).filter(Boolean))];
+      if(ids.length){
+        var prof=await db.from('profiles').select('id,full_name').in('id',ids);
+        var names={};(prof.data||[]).forEach(function(p){names[p.id]=p.full_name});
+        rows.forEach(function(r){r.receivedBy=names[r.byId]||window.__aqMyName||'Team Aquanic'});
+      }else rows.forEach(function(r){r.receivedBy=window.__aqMyName||'Team Aquanic'});
+      if(!rows.length){list.innerHTML='<div class="aq-ph-empty">No payments received from this customer yet.</div>';return}
+      var total=rows.reduce(function(n,r){return n+r.amount},0);
+      document.getElementById('aqPayHistSub').textContent=rows.length+(rows.length===1?' payment':' payments')+' · Total received '+money(total);
+      list.innerHTML=rows.map(function(r,i){
+        return '<div class="aq-ph-row"><div class="aq-ph-top"><div class="aq-ph-meta"><b>'+escH(dateText(r.date))+'</b><br>'+escH(modeLabel(r.mode))+' · '+escH(r.ref)+'<br>Received by '+escH(r.receivedBy)+'</div><div class="aq-ph-amt">'+money(r.amount)+'</div></div>'
+        +'<div class="aq-ph-actions"><button type="button" data-ph="'+i+'" data-act="download">⬇ Download receipt</button><button type="button" class="ghost" data-ph="'+i+'" data-act="print">⎙ Print</button><button type="button" class="wa" data-ph="'+i+'" data-act="whatsapp">WhatsApp</button></div></div>';
+      }).join('');
+    }catch(err){list.innerHTML='<div class="aq-ph-empty">Could not load payment history. '+escH(err.message||err)+'</div>'}
+  }
+  document.getElementById('aqPayHistList').addEventListener('click',function(e){
+    var b=e.target.closest('[data-ph]');if(!b)return;
+    var r=rows[Number(b.dataset.ph)];if(!r)return;
+    var c=activeBalanceCustomer||{};
+    var receipt={title:'Payment Receipt',receiptNo:r.receiptNo,date:dateText(r.date),
+      customer:c.customer_name||'Customer #'+c.customer_id,mobile:c.whatsapp_number||c.contact_number||'—',
+      mode:modeLabel(r.mode),reference:r.ref,receivedBy:r.receivedBy||'Team Aquanic',
+      orders:[{id:r.orderId||'—',date:dateText(r.date),jarType:'',qty:'',amount:r.orderTotal!=null?r.orderTotal:r.amount,paid:r.amount}],
+      total:r.orderTotal!=null?r.orderTotal:r.amount,paid:r.amount,
+      balance:r.orderTotal!=null?Math.max(0,r.orderTotal-r.amount):0};
+    if(window.AquanicReceipt&&AquanicReceipt.open(receipt,null,b.dataset.act))return;
+    if(typeof toast==='function')toast('Receipt PDF is downloading…');
+  });
+  window.__aqPaymentHistory={open:openHistory,rows:function(){return rows}};
 })();
 </script>
 </body>
