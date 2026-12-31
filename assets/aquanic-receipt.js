@@ -122,41 +122,36 @@ function saveBlob(blob,name){
   setTimeout(function(){URL.revokeObjectURL(url)},4000);
   return true;
 }
-function renderFrame(r){
-  return new Promise(function(resolve,reject){
-    var f=document.createElement('iframe');
-    f.setAttribute('aria-hidden','true');
-    f.style.cssText='position:fixed;left:-10000px;top:0;width:800px;height:1100px;border:0;opacity:0;pointer-events:none';
-    f.srcdoc=html(r,'');
-    var done=false;
-    var timer=setTimeout(function(){if(!done){done=true;f.remove();reject(new Error('Receipt render timed out'))}},20000);
-    f.onload=function(){
-      var tries=0;
-      (function wait(){
-        if(done)return;
-        try{
-          if(f.contentWindow&&typeof f.contentWindow.html2pdf==='function'){
-            done=true;clearTimeout(timer);resolve(f);return;
-          }
-        }catch(e){}
-        if(++tries>100){done=true;clearTimeout(timer);f.remove();reject(new Error('PDF library did not load'));return}
-        setTimeout(wait,150);
-      })();
-    };
-    document.body.appendChild(f);
-  });
+var pdfLibPromise=null;
+function ensurePdfLib(){
+  if(typeof window.html2pdf==='function')return Promise.resolve();
+  if(pdfLibPromise)return pdfLibPromise;
+  pdfLibPromise=new Promise(function(resolve,reject){
+    var s=document.createElement('script');
+    s.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+    s.crossOrigin='anonymous';s.referrerPolicy='no-referrer';
+    s.onload=function(){if(typeof window.html2pdf==='function')resolve();else reject(new Error('PDF library loaded but html2pdf is unavailable'))};
+    s.onerror=function(){reject(new Error('Could not load the PDF library. Check network/ad-blocker settings.'))};
+    document.head.appendChild(s);
+  }).catch(function(e){pdfLibPromise=null;throw e});
+  return pdfLibPromise;
 }
 function pdfBlob(r){
-  return renderFrame(r).then(function(f){
-    var w=f.contentWindow;
-    return w.html2pdf().set({margin:[10,10,10,10],filename:fname(r),
+  return ensurePdfLib().then(function(){
+    var parsed=new DOMParser().parseFromString(html(r,''),'text/html');
+    var source=parsed.getElementById('receiptDoc');
+    if(!source)throw new Error('Receipt content could not be prepared');
+    var host=document.createElement('div');
+    host.setAttribute('aria-hidden','true');
+    host.style.cssText='position:fixed;left:-10000px;top:0;width:760px;background:#fff;z-index:-1;pointer-events:none';
+    var node=source.cloneNode(true);
+    host.appendChild(node);document.body.appendChild(host);
+    return window.html2pdf().set({margin:[10,10,10,10],filename:fname(r),
       image:{type:'jpeg',quality:0.98},
       html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false},
       jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
       pagebreak:{mode:['css','legacy'],avoid:['tr']}})
-      .from(w.document.getElementById('receiptDoc')).outputPdf('blob')
-      .then(function(blob){f.remove();return blob;},
-            function(e){f.remove();throw e;});
+      .from(node).outputPdf('blob').then(function(blob){host.remove();return blob;},function(e){host.remove();throw e});
   });
 }
 function download(r){
