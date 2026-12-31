@@ -14,7 +14,7 @@
    <head> before the user can type, and the session flag makes a loop
    impossible; typed/unsaved form data is never touched. */
 (function(){try{if(!/^https?:$/.test(location.protocol))return;
-  var V='20261231-52-depositcoverage',u=new URL(location.href),flag='aqDeliveryV:'+V;
+  var V='20261231-53-defaultpricefix',u=new URL(location.href),flag='aqDeliveryV:'+V;
   if(u.searchParams.get('v')===V){
     if(sessionStorage.getItem(flag)){u.searchParams.delete('v');history.replaceState(null,'',u.pathname+(u.search||'')+u.hash)}
     return;
@@ -1654,8 +1654,8 @@ header.top #topSearch[style*="none"]{display:none !important}
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script defer src="assets/aquanic-maps.js?v=20261231-52-depositcoverage"></script>
-<script src="assets/aquanic-receipt.js?v=20261231-52-depositcoverage"></script>
+<script defer src="assets/aquanic-maps.js?v=20261231-53-defaultpricefix"></script>
+<script src="assets/aquanic-receipt.js?v=20261231-53-defaultpricefix"></script>
 <script src="aquanic-wa-toggles.js?v=20261231-47-edge-backdated"></script>
 <script src="aquanic-wa-receipt.js?v=20261231-47-edge-backdated"></script>
 <script>
@@ -2157,7 +2157,7 @@ function renderPosProducts(){
   $('posProducts').innerHTML=productsHtml+depositHtml||'<div class="finance-empty">No products found.</div>';
 }
 
-async function saveCustomerDefaultPriceDel(customerId,productId,price){try{if(customerId&&productId&&Number.isFinite(Number(price)))localStorage.setItem('aqLastAmt_'+customerId+'_'+productId,JSON.stringify({price:Number(price),at:Date.now()}))}catch(e){} if(!customerId||!productId||!Number.isFinite(Number(price))||Number(price)<0)return false;try{const {data:rows}=await db.from('customer_product_prices').select('*').eq('customer_id',customerId).eq('product_id',productId).eq('is_active',true).limit(1);if(rows&&rows.length){const keyName=['id','price_id','customer_product_price_id'].find(k=>rows[0][k]!=null);let q=db.from('customer_product_prices').update({unit_price:Number(price),updated_at:new Date().toISOString()});q=keyName?q.eq(keyName,rows[0][keyName]):q.eq('customer_id',customerId).eq('product_id',productId);const {error}=await q;if(error)throw error}else{const {error}=await db.from('customer_product_prices').insert({customer_id:customerId,product_id:productId,unit_price:Number(price),is_active:true});if(error)throw error}return true}catch(e){console.warn('customer default price save failed',e);return false}}
+async function saveCustomerDefaultPriceDel(customerId,productId,price){try{if(customerId&&productId&&Number.isFinite(Number(price)))localStorage.setItem('aqLastAmt_'+customerId+'_'+productId,JSON.stringify({price:Number(price),at:Date.now()}))}catch(e){} if(!customerId||!productId||!Number.isFinite(Number(price))||Number(price)<0)return false;try{const {data:rows}=await db.from('customer_product_prices').select('*').eq('customer_id',customerId).eq('product_id',productId).eq('is_active',true).limit(1);if(rows&&rows.length){const keyName=['id','price_id','customer_product_price_id'].find(k=>rows[0][k]!=null);let q=db.from('customer_product_prices').update({unit_price:Number(price)});q=keyName?q.eq(keyName,rows[0][keyName]):q.eq('customer_id',customerId).eq('product_id',productId);const {error}=await q;if(error)throw error}else{const {error}=await db.from('customer_product_prices').insert({customer_id:customerId,product_id:productId,unit_price:Number(price),is_active:true});if(error)throw error}return true}catch(e){console.warn('customer default price save failed',e);return false}}
 async function saveCartDefaultPricesDel(customerId){if(!customerId)return false;let ok=true;for(const x of posCart)ok=await saveCustomerDefaultPriceDel(customerId,x.product_id,x.unit_price)&&ok;return ok}
 function addPosProduct(id){const p=posProducts.find(x=>String(x.product_id)===String(id));if(!p)return;const x=posCart.find(x=>x.product_id===p.product_id);if(x)x.quantity++;else posCart.push({...p,quantity:1,unit_price:Number(posCustomerPrices[p.product_id]??p.selling_price??0)});renderPosCart()}
 function changePosQty(id,delta){const x=posCart.find(x=>String(x.product_id)===String(id));if(!x)return;x.quantity+=delta;if(x.quantity<=0)posCart=posCart.filter(y=>y!==x);renderPosCart()}
@@ -2226,7 +2226,7 @@ function resetPosCustomerPrices(){posCustomerPriceSeq++;posCustomerId=null;posDe
 async function loadCustomerLastPricesDel(id){
   const map={},when={};
   const put=(pid,price,ts)=>{const v=Number(price);if(pid==null||!Number.isFinite(v)||v<0)return;const t=ts?Date.parse(ts):0;if(!(pid in map)||t>=(when[pid]||0)){map[pid]=v;when[pid]=t||0}};
-  try{const {data}=await db.from('customer_product_prices').select('*').eq('customer_id',id).eq('is_active',true);(data||[]).forEach(p=>put(p.product_id,p.unit_price,p.updated_at||p.created_at))}catch(e){}
+  try{const {data}=await db.from('customer_product_prices').select('*').eq('customer_id',id).eq('is_active',true);(data||[]).forEach(p=>put(p.product_id,p.unit_price,p.created_at))}catch(e){}
   try{
     const {data:ords}=await db.from('orders').select('order_id,created_at,order_date').eq('customer_id',id).not('order_status','in','(cancelled,refunded)').order('created_at',{ascending:false}).limit(60);
     const ids=(ords||[]).map(o=>o.order_id),tsBy={};(ords||[]).forEach(o=>tsBy[o.order_id]=o.created_at||o.order_date);
